@@ -1,0 +1,84 @@
+# Docker Compose file for MemoraNexus with S3 file storage (SeaweedFS)
+#
+# SeaweedFS (Apache 2.0) provides an S3-compatible object storage backend
+# for storing uploaded files instead of PostgreSQL BYTEA storage.
+#
+# Make sure to set the required environment variables before running:
+# - MEMORANEXUS_DB_PASSWORD: Password for the PostgreSQL user
+# - Configure LLM provider variables as needed (see below in the memoranexus service)
+#
+# Usage:
+# docker compose up -d
+#
+# Optional environment variables with defaults:
+# - MEMORANEXUS_VERSION: MemoraNexus application version (default: latest)
+# - MEMORANEXUS_DB_USER: PostgreSQL user (default: memoranexus_user)
+# - MEMORANEXUS_DB_NAME: PostgreSQL database name (default: memoranexus_db)
+# - MEMORANEXUS_DB_VERSION: PostgreSQL version (default: 18)
+# - SEAWEEDFS_S3_ACCESS_KEY: S3 access key (default: memoranexus_s3_key)
+# - SEAWEEDFS_S3_SECRET_KEY: S3 secret key (default: memoranexus_s3_secret)
+
+services:
+  db:
+    image: pgvector/pgvector:pg${MEMORANEXUS_DB_VERSION:-18}
+    container_name: memoranexus-db
+    restart: always
+    environment:
+      POSTGRES_USER: ${MEMORANEXUS_DB_USER:-memoranexus_user}
+      POSTGRES_PASSWORD: ${MEMORANEXUS_DB_PASSWORD:?Please set the MEMORANEXUS_DB_PASSWORD env variable}
+      POSTGRES_DB: ${MEMORANEXUS_DB_NAME:-memoranexus_db}
+    volumes:
+      - pg_data:/var/lib/postgresql/${MEMORANEXUS_DB_VERSION:-18}/docker
+    networks:
+      - memoranexus-net
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    container_name: memoranexus-seaweedfs
+    restart: always
+    # Single-node mode: master + volume + filer + S3 gateway all in one process
+    command: >
+      server
+      -s3
+      -s3.port=8333
+      -s3.config=/etc/seaweedfs/s3.json
+      -ip.bind=0.0.0.0
+    volumes:
+      - seaweedfs_data:/data
+      - ./s3.json:/etc/seaweedfs/s3.json:ro
+    # Expose S3 API port (uncomment to access from host)
+    # ports:
+    #   - "8333:8333"
+    networks:
+      - memoranexus-net
+
+  memoranexus:
+    image: "${MEMORANEXUS_IMAGE:?Set MEMORANEXUS_IMAGE to a local or published image}"
+    stop_grace_period: 75s  # outlasts start-all.sh's 60s shutdown wait
+    container_name: memoranexus-app
+    ports:
+      - "8888:8888"
+      - "9999:9999"
+    environment:
+      - MEMORANEXUS_API_LLM_API_KEY=${MEMORANEXUS_API_LLM_API_KEY:?Please set the MEMORANEXUS_API_LLM_API_KEY env variable}
+      - MEMORANEXUS_API_DATABASE_URL=postgresql://${MEMORANEXUS_DB_USER:-memoranexus_user}:${MEMORANEXUS_DB_PASSWORD:?Please set the MEMORANEXUS_DB_PASSWORD env variable}@db:5432/${MEMORANEXUS_DB_NAME:-memoranexus_db}
+      # S3 file storage configuration (SeaweedFS)
+      - MEMORANEXUS_API_FILE_STORAGE_TYPE=s3
+      - MEMORANEXUS_API_FILE_STORAGE_S3_BUCKET=memoranexus
+      - MEMORANEXUS_API_FILE_STORAGE_S3_ENDPOINT=http://seaweedfs:8333
+      - MEMORANEXUS_API_FILE_STORAGE_S3_REGION=us-east-1
+      - MEMORANEXUS_API_FILE_STORAGE_S3_ACCESS_KEY_ID=${SEAWEEDFS_S3_ACCESS_KEY:-memoranexus_s3_key}
+      - MEMORANEXUS_API_FILE_STORAGE_S3_SECRET_ACCESS_KEY=${SEAWEEDFS_S3_SECRET_KEY:-memoranexus_s3_secret}
+    depends_on:
+      - db
+      - seaweedfs
+    networks:
+      - memoranexus-net
+
+networks:
+  memoranexus-net:
+    driver: bridge
+
+volumes:
+  pg_data:
+  seaweedfs_data:

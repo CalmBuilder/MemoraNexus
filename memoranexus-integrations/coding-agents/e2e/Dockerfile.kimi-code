@@ -1,0 +1,3 @@
+FROM memoranexus-coding-agents-e2e-base
+ARG VERSION=latest
+RUN npm install --global "@moonshot-ai/kimi-code@${VERSION}" && command -v kimi

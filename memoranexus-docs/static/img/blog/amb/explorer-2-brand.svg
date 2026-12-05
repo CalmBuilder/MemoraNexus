@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1100" viewBox="0 0 1200 1100" role="img" aria-labelledby="title desc">
+<title id="title">Historical benchmark query example</title><desc id="desc">Agent Memory Benchmark · longmemeval / s / upstream RAG · illustration, not a screenshot</desc>
+<rect width="1200" height="1100" fill="#0a2035"/>
+<text x="54" y="49" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#f4fbff" text-anchor="start">MemoraNexus</text>
+<path d="M54 66 H1146" stroke="#33516c"/>
+<text x="600" y="112" font-family="system-ui,sans-serif" font-size="36" font-weight="700" fill="#f4fbff" text-anchor="middle">Historical benchmark query example</text>
+<text x="600" y="144" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#b5d4e6" text-anchor="middle">Agent Memory Benchmark · longmemeval / s / upstream RAG · illustration, not a screenshot</text>
+<text x="600" y="183" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#ffd997" text-anchor="middle">Upstream historical result; not a measurement of this MemoraNexus deployment.</text>
+<rect x="55" y="215" width="1090" height="145" rx="14" fill="#102d43" stroke="#345875"/>
+<text x="80" y="255" font-family="system-ui,sans-serif" font-size="24" font-weight="700" fill="#80e0ba" text-anchor="start">94.6% · 473 / 500 correct</text>
+<text x="80" y="289" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#d8e9f7" text-anchor="start">Answer model: gemini-3.1-pro-preview · Judge: gemini-2.5-flash-lite</text>
+<text x="80" y="320" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#d8e9f7" text-anchor="start">Ingest/doc: 2662.1 ms · Recall p50: 2694 ms · Context: 43,624 tokens</text>
+<rect x="55" y="385" width="1090" height="225" rx="14" fill="#102d43" stroke="#345875"/>
+<text x="80" y="422" font-family="system-ui,sans-serif" font-size="19" font-weight="700" fill="#f4fbff" text-anchor="start">Query: What degree did I graduate with?</text>
+<text x="80" y="457" font-family="system-ui,sans-serif" font-size="16" font-weight="400" fill="#d8e9f7" text-anchor="start">System answer: You graduated with a degree in Business Administration.</text>
+<text x="80" y="489" font-family="system-ui,sans-serif" font-size="16" font-weight="400" fill="#d8e9f7" text-anchor="start">Gold answer: Business Administration</text>
+<text x="80" y="522" font-family="system-ui,sans-serif" font-size="16" font-weight="400" fill="#80e0ba" text-anchor="start">Judge verdict: Correct — the response directly answers the degree question.</text>
+<text x="80" y="555" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#d8e9f7" text-anchor="start">Example reasoning references a memory dated May 30, 2023.</text>
+<text x="80" y="585" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#a9c8dd" text-anchor="start">This query: recall 2560 ms · 42,513 tokens</text>
+<text x="55" y="654" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#65d4cb" text-anchor="start">QUESTION TYPE</text>
+<rect x="55" y="665" width="1090" height="43" rx="5" fill="#102d43"/>
+<text x="75" y="692" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#d8e9f7" text-anchor="start">single-session-user</text>
+<text x="800" y="692" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#d8e9f7" text-anchor="start">70 questions</text>
+<text x="1105" y="692" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#80e0ba" text-anchor="end">97.1%</text>
+<rect x="55" y="714" width="1090" height="43" rx="5" fill="#123349"/>
+<text x="75" y="741" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#d8e9f7" text-anchor="start">multi-session</text>
+<text x="800" y="741" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#d8e9f7" text-anchor="start">133 questions</text>
+<text x="1105" y="741" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#80e0ba" text-anchor="end">91.0%</text>
+<rect x="55" y="763" width="1090" height="43" rx="5" fill="#102d43"/>
+<text x="75" y="790" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#d8e9f7" text-anchor="start">single-session-preference</text>
+<text x="800" y="790" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#d8e9f7" text-anchor="start">30 questions</text>
+<text x="1105" y="790" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#80e0ba" text-anchor="end">76.7%</text>
+<rect x="55" y="812" width="1090" height="43" rx="5" fill="#123349"/>
+<text x="75" y="839" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#d8e9f7" text-anchor="start">temporal-reasoning</text>
+<text x="800" y="839" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#d8e9f7" text-anchor="start">133 questions</text>
+<text x="1105" y="839" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#80e0ba" text-anchor="end">97.0%</text>
+<rect x="55" y="861" width="1090" height="43" rx="5" fill="#102d43"/>
+<text x="75" y="888" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#d8e9f7" text-anchor="start">knowledge-update</text>
+<text x="800" y="888" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#d8e9f7" text-anchor="start">78 questions</text>
+<text x="1105" y="888" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#80e0ba" text-anchor="end">97.4%</text>
+<rect x="55" y="910" width="1090" height="43" rx="5" fill="#123349"/>
+<text x="75" y="937" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#d8e9f7" text-anchor="start">single-session-assistant</text>
+<text x="800" y="937" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#d8e9f7" text-anchor="start">56 questions</text>
+<text x="1105" y="937" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#80e0ba" text-anchor="end">100.0%</text>
+<path d="M54 1045 H1146" stroke="#33516c"/>
+<text x="54" y="1076" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#b5d4e6" text-anchor="start">Historical upstream benchmark example · values and models require independent verification</text>
+<text x="1146" y="1076" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#b5d4e6" text-anchor="end">Remember. Reflect. Evolve.</text>
+</svg>

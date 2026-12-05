@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="892" viewBox="0 0 2400 892" role="img" aria-labelledby="title desc">
+<title id="title">Historical retain leaderboard</title><desc id="desc">Upstream screenshot · scores and prices at that time · quality, speed, cost and schema reliability. Historical upstream data, not a current project measurement.</desc>
+<rect width="2400" height="892" fill="#0b1d2d"/>
+<text x="48" y="58" font-family="system-ui,sans-serif" font-size="31" font-weight="700" fill="#edf8ff">MemoraNexus</text>
+<text x="48" y="122" font-family="system-ui,sans-serif" font-size="46" font-weight="700" fill="#edf8ff">Historical retain leaderboard</text>
+<text x="48" y="163" font-family="system-ui,sans-serif" font-size="25" fill="#b2c9da">Upstream screenshot · scores and prices at that time · quality, speed, cost and schema reliability</text>
+<text x="66.0" y="220" text-anchor="start" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">Model / provider</text>
+<text x="726.4" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">Total</text>
+<text x="726.4" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">score</text>
+<text x="943.1" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">LoCoMo</text>
+<text x="943.1" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">quality score</text>
+<text x="1159.9" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">Speed</text>
+<text x="1159.9" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">score</text>
+<text x="1376.6" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">Latency s /</text>
+<text x="1376.6" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">tokens/s</text>
+<text x="1593.4" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">Cost</text>
+<text x="1593.4" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">score</text>
+<text x="1810.1" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">Input / output</text>
+<text x="1810.1" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">USD per 1M</text>
+<text x="2026.9" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">Reliability</text>
+<text x="2026.9" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">score</text>
+<text x="2243.6" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">Schema</text>
+<text x="2243.6" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">tests</text>
+<rect x="48" y="276" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="350" x2="2352" y2="350" stroke="#35546b"/>
+<text x="66.0" y="321" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">openai/gpt-oss-20b · Groq</text>
+<text x="726.4" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">81.2</text>
+<text x="943.1" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">83.9</text>
+<text x="1159.9" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">57.0</text>
+<text x="1376.6" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">7.5 / 2,434</text>
+<text x="1593.4" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">91.7</text>
+<text x="1810.1" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">$0.05 / $0.08</text>
+<text x="2026.9" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">100.0</text>
+<text x="2243.6" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">50 / 50</text>
+<line x1="48" y1="426" x2="2352" y2="426" stroke="#35546b"/>
+<text x="66.0" y="397" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">gpt-4.1-nano · OpenAI</text>
+<text x="726.4" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">79.7</text>
+<text x="943.1" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">87.2</text>
+<text x="1159.9" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">54.0</text>
+<text x="1376.6" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">8.5 / 263</text>
+<text x="1593.4" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">81.6</text>
+<text x="1810.1" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">$0.07 / $0.30</text>
+<text x="2026.9" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">100.0</text>
+<text x="2243.6" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">50 / 50</text>
+<rect x="48" y="428" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="502" x2="2352" y2="502" stroke="#35546b"/>
+<text x="66.0" y="473" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">openai/gpt-oss-120b · Groq</text>
+<text x="726.4" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">79.7</text>
+<text x="943.1" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">84.7</text>
+<text x="1159.9" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">55.4</text>
+<text x="1376.6" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">8.1 / 1,604</text>
+<text x="1593.4" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">84.7</text>
+<text x="1810.1" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">$0.10 / $0.16</text>
+<text x="2026.9" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">100.0</text>
+<text x="2243.6" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">50 / 50</text>
+<line x1="48" y1="578" x2="2352" y2="578" stroke="#35546b"/>
+<text x="66.0" y="549" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">gpt-4o-mini · OpenAI</text>
+<text x="726.4" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">74.3</text>
+<text x="943.1" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">81.0</text>
+<text x="1159.9" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">52.5</text>
+<text x="1376.6" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">9.0 / 183</text>
+<text x="1593.4" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">69.0</text>
+<text x="1810.1" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">$0.15 / $0.60</text>
+<text x="2026.9" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">100.0</text>
+<text x="2243.6" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">50 / 50</text>
+<rect x="48" y="580" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="654" x2="2352" y2="654" stroke="#35546b"/>
+<text x="66.0" y="625" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">llama-3.3-70b-versatile · Groq</text>
+<text x="726.4" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">73.7</text>
+<text x="943.1" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">85.5</text>
+<text x="1159.9" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">67.4</text>
+<text x="1376.6" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">4.8 / 306</text>
+<text x="1593.4" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">50.4</text>
+<text x="1810.1" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">$0.59 / $0.79</text>
+<text x="2026.9" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">84.0</text>
+<text x="2243.6" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">42 / 50</text>
+<line x1="48" y1="730" x2="2352" y2="730" stroke="#35546b"/>
+<text x="66.0" y="701" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">gemini-2.5-flash-lite · Google</text>
+<text x="726.4" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">73.3</text>
+<text x="943.1" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">84.7</text>
+<text x="1159.9" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">38.7</text>
+<text x="1376.6" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">15.8 / 621</text>
+<text x="1593.4" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">76.9</text>
+<text x="1810.1" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">$0.10 / $0.40</text>
+<text x="2026.9" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">96.0</text>
+<text x="2243.6" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">48 / 50</text>
+<rect x="48" y="732" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="806" x2="2352" y2="806" stroke="#35546b"/>
+<text x="66.0" y="777" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">gpt-4.1-mini · OpenAI</text>
+<text x="726.4" y="777" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">73.2</text>
+<text x="943.1" y="777" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">86.4</text>
+<text x="1159.9" y="777" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">39.3</text>
+<text x="1376.6" y="777" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">15.4 / 229</text>
+<text x="1593.4" y="777" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">69.0</text>
+<text x="1810.1" y="777" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">$0.15 / $0.60</text>
+<text x="2026.9" y="777" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">100.0</text>
+<text x="2243.6" y="777" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">50 / 50</text>
+<text x="48" y="870" font-family="system-ui,sans-serif" font-size="22" fill="#b2c9da">Historical upstream results and prices; not a measurement or ranking of the current MemoraNexus project.</text>
+</svg>

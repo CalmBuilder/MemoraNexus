@@ -1,0 +1,76 @@
+{
+  "name": "@memoranexus/openclaw",
+  "version": "1.2.3",
+  "description": "MemoraNexus memory plugin for OpenClaw - biomimetic long-term memory with fact extraction",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "memoranexus-openclaw-backfill": "dist/backfill.js",
+    "memoranexus-openclaw-setup": "dist/setup.js"
+  },
+  "type": "module",
+  "openclaw": {
+    "extensions": [
+      "./dist/index.js"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.7.0",
+      "minGatewayVersion": "2026.7.0"
+    },
+    "build": {
+      "openclawVersion": "2026.11.8"
+    }
+  },
+  "keywords": [
+    "openclaw",
+    "memory",
+    "ai",
+    "agent",
+    "memoranexus",
+    "long-term-memory"
+  ],
+  "author": "MemoraNexus contributors",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CalmBuilder/MemoraNexus.git",
+    "directory": "memoranexus-integrations/openclaw"
+  },
+  "files": [
+    "dist",
+    "openclaw.plugin.json",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "clean": "rm -rf dist",
+    "prepack": "node scripts/pack-manifest.mjs strip",
+    "postpack": "node scripts/pack-manifest.mjs restore",
+    "backfill:help": "node dist/backfill.js --help",
+    "test": "vitest run src",
+    "test:watch": "vitest src",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "prepublishOnly": "npm run clean && npm run build"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.2.0",
+    "@memoranexus/all": "file:../../memoranexus-all-npm",
+    "memoranexus-sdk": "file:../../memoranexus-clients/typescript"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@vitest/ui": "^4.1.12",
+    "typescript": "^5.3.0",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "overrides": {
+    "rollup": "^4.59.0",
+    "picomatch": ">=2.3.2 <3.0.0 || >=4.0.4",
+    "vite": ">=8.0.5",
+    "postcss": ">=8.5.23 <9.0.0"
+  }
+}

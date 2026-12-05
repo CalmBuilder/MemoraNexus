@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+<title id="title">Retaining project conventions</title><desc id="desc">A historical DeepSeek Harness session example. Historical upstream example, redrawn as a diagram; the integration is not verified here.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071729"/><stop offset="1" stop-color="#123956"/></linearGradient>
+ <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#65cfc8"/></marker>
+ <marker id="arrow-start" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto"><path d="M10 0 L0 5 L10 10Z" fill="#65cfc8"/></marker>
+ <style>
+ .brand { font: 700 22px system-ui,sans-serif; fill:#f4fbff; }
+ .title { font: 700 42px system-ui,sans-serif; fill:#f4fbff; letter-spacing:-.5px; }
+ .subtitle { font: 400 19px system-ui,sans-serif; fill:#b3c8d8; }
+ .label { font: 700 21px system-ui,sans-serif; fill:#f4fbff; }
+ .small { font: 400 15px system-ui,sans-serif; fill:#b5c9db; }
+ .footer { font: 400 14px system-ui,sans-serif; fill:#a8c0d4; }
+ .arrow { stroke:#65cfc8; stroke-width:3; fill:none; }
+ </style>
+</defs>
+<rect width="1200" height="675" fill="url(#bg)"/>
+<text x="58" y="56" class="brand">MemoraNexus</text>
+<path d="M58 79H1142" stroke="#cce8ff" opacity=".16"/>
+<text x="600" y="132" text-anchor="middle" class="title">Retaining project conventions</text>
+<text x="600" y="166" text-anchor="middle" class="subtitle">A historical DeepSeek Harness session example</text>
+<rect x="75" y="235" width="455" height="152" rx="18" fill="#102a43" stroke="#58cfc2" stroke-opacity=".65"/><text x="302" y="308" class="label" text-anchor="middle">Two project rules</text><text x="302" y="335" class="small" text-anchor="middle">pnpm only · Conventional Commits PR titles</text><line x1="535" y1="311" x2="655" y2="311" class="arrow" marker-end="url(#arrow)"/><rect x="660" y="235" width="465" height="152" rx="18" fill="#102a43" stroke="#69aef4" stroke-opacity=".65"/><text x="892" y="308" class="label" text-anchor="middle">Stored conventions</text><text x="892" y="335" class="small" text-anchor="middle">a document for future sessions</text><text x="600" y="484" class="label" text-anchor="middle">The source session retained both conventions</text>
+<path d="M58 608H1142" stroke="#cce8ff" opacity=".16"/>
+<text x="58" y="640" class="footer">Historical upstream example, redrawn as a diagram; the integration is not verified here.</text>
+<text x="1142" y="640" class="footer" text-anchor="end">Remember. Reflect. Evolve.</text>
+</svg>

@@ -1,0 +1,36 @@
+apiVersion: 1
+
+providers:
+  # Default LGTM dashboards
+  - name: "RED Metrics (classic histogram)"
+    type: file
+    options:
+      path: /otel-lgtm/grafana-dashboard-red-metrics-classic.json
+      foldersFromFilesStructure: false
+  - name: "RED Metrics (exponential/native histogram)"
+    type: file
+    options:
+      path: /otel-lgtm/grafana-dashboard-red-metrics-native.json
+      foldersFromFilesStructure: false
+  - name: "JVM Metrics"
+    type: file
+    options:
+      path: /otel-lgtm/grafana-dashboard-jvm-metrics.json
+      foldersFromFilesStructure: false
+
+  # MemoraNexus dashboards
+  - name: "MemoraNexus Operations"
+    type: file
+    options:
+      path: /otel-lgtm/memoranexus-operations.json
+      foldersFromFilesStructure: false
+  - name: "MemoraNexus LLM"
+    type: file
+    options:
+      path: /otel-lgtm/memoranexus-llm.json
+      foldersFromFilesStructure: false
+  - name: "MemoraNexus API Service"
+    type: file
+    options:
+      path: /otel-lgtm/memoranexus-api-service.json
+      foldersFromFilesStructure: false

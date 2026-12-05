@@ -1,0 +1,113 @@
+# MemoraNexus
+
+> Agent Memory That Learns
+
+MemoraNexus is an agent memory system that gives AI agents persistent, structured memory across sessions. It extracts facts, entities, and relationships from conversations and enables temporal reasoning, opinion formation, and multi-strategy retrieval.
+
+## Links
+
+- [Full Documentation (llms-full.txt)](http://localhost:3000/llms-full.txt): Complete documentation for LLM consumption
+- [Quick Start](http://localhost:3000/developer/api/quickstart): Get started in 60 seconds
+- [Python SDK](http://localhost:3000/sdks/python): Python client library
+- [TypeScript SDK](http://localhost:3000/sdks/nodejs): Node.js/TypeScript client
+- [API Reference](http://localhost:3000/api-reference): REST API documentation
+- [OpenAPI Spec](http://localhost:3000/openapi.json): Machine-readable API specification
+- [MCP Server](http://localhost:3000/sdks/mcp): Model Context Protocol integration
+- [GitHub](https://github.com/CalmBuilder/MemoraNexus): Source code and issues
+
+## Core Operations
+
+- **Retain**: Store memories (extracts facts, entities, relationships automatically)
+- **Recall**: Retrieve memories (semantic, keyword, graph, temporal search)
+- **Reflect**: Deep analysis to form opinions and insights
+
+## Quick Start
+
+Fact extraction and Reflect require a configured language model. The default no-LLM mode stores and recalls text chunks.
+
+```bash
+pip install ./memoranexus-clients/python
+```
+
+```python
+from memoranexus_client import MemoraNexus
+
+client = MemoraNexus(base_url="http://localhost:8888")
+
+# Store
+client.retain(bank_id="my-agent", content="Alice works at Google as a software engineer")
+
+# Query
+results = client.recall(bank_id="my-agent", query="What does Alice do?")
+
+# Reflect
+response = client.reflect(bank_id="my-agent", query="Tell me about Alice")
+```
+
+## Key Concepts
+
+### Memory Banks
+Each bank is an isolated memory store. One bank per user/agent. Banks contain facts, entities, documents, and their relationships.
+
+### Memory Types
+- World facts: General knowledge
+- Experience facts: Personal experiences
+- Opinion facts: Beliefs with confidence scores
+
+### Document ID for Evolving Conversations
+Use `document_id` to group messages in a conversation. Retaining with the same `document_id` replaces the previous version (upsert), keeping memory consistent as conversations evolve.
+
+```python
+client.retain(
+    bank_id="user-123",
+    content=messages,
+    document_id="session_abc"  # Same ID = replace old version
+)
+```
+
+## API Endpoints
+
+Base URL: `http://localhost:8888`
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/v1/default/banks/{bank_id}/memories` | Store memories |
+| POST | `/v1/default/banks/{bank_id}/memories/recall` | Retrieve memories |
+| POST | `/v1/default/banks/{bank_id}/reflect` | Analyze and form opinions |
+| GET | `/v1/default/banks/{bank_id}/profile` | Get bank profile |
+| PUT | `/v1/default/banks/{bank_id}/profile` | Update bank profile |
+| GET | `/v1/default/banks` | List all banks |
+| POST | `/v1/default/banks` | Create a bank |
+
+## Architecture Patterns
+
+### Per-User Memory
+One bank per user. Simplest pattern for chatbots and assistants.
+[Guide](http://localhost:3000/cookbook/per-user-memory)
+
+### Support Agent + Shared Knowledge
+User bank + shared docs bank. Client orchestrates queries to both banks and merges results.
+[Guide](http://localhost:3000/cookbook/support-agent-with-shared-knowledge)
+
+## Installation
+
+### Local checkout
+
+No public MemoraNexus package or container registry has been configured. From a local checkout:
+
+```bash
+./app.sh start
+pip install ./memoranexus-clients/python  # Python SDK, from the repository root
+```
+
+See the repository README for prerequisites, local vector model download, and model configuration. The default no-LLM mode supports chunk storage and recall; fact extraction and reflect require a configured language model.
+
+## MCP Integration
+
+MemoraNexus provides a Model Context Protocol server for direct AI agent integration:
+
+```bash
+Configure your MCP client for the endpoint exposed by your MemoraNexus server.
+```
+
+Tools exposed: `retain`, `recall`, `reflect`, `list_banks`, `create_bank`

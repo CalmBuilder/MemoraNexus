@@ -1,0 +1,20 @@
+[
+  {"file":"memoranexus-docs/static/img/blog/guide-hermes-shared-memory-across-agents-brand.svg","kind":"HISTORICAL GUIDE","lines":["Hermes shared memory","across agents"],"tag":"MULTI-AGENT MEMORY"},
+  {"file":"memoranexus-docs/static/img/blog/guide-openclaw-and-claude-code-shared-memory-brand.svg","kind":"HISTORICAL GUIDE","lines":["OpenClaw and Claude Code","shared memory"],"tag":"AGENT WORKFLOWS"},
+  {"file":"memoranexus-docs/static/img/blog/crewai-memory-brand.svg","kind":"HISTORICAL INTEGRATION","lines":["CrewAI","persistent memory"],"tag":"AGENT FRAMEWORKS"},
+  {"file":"memoranexus-docs/static/img/blog/adding-memory-to-openclaw-with-memoranexus-brand.svg","kind":"HISTORICAL INTEGRATION","lines":["Adding memory","to OpenClaw"],"tag":"AGENT WORKFLOWS"},
+  {"file":"memoranexus-docs/static/img/blog/guide-hermes-multi-user-memory-with-memoranexus-brand.svg","kind":"HISTORICAL GUIDE","lines":["Hermes memory","for multiple users"],"tag":"MEMORY ORGANIZATION"},
+  {"file":"memoranexus-docs/static/img/blog/litellm-memory-brand.svg","kind":"HISTORICAL INTEGRATION","lines":["LiteLLM","persistent memory"],"tag":"MODEL INTEGRATION"},
+  {"file":"memoranexus-docs/static/img/blog/guide-openclaw-shared-memory-across-agents-brand.svg","kind":"HISTORICAL GUIDE","lines":["OpenClaw shared memory","across agents"],"tag":"MULTI-AGENT MEMORY"},
+  {"file":"memoranexus-docs/static/img/blog/add-memory-to-openai-application-brand.svg","kind":"HISTORICAL GUIDE","lines":["Add memory to an","OpenAI application"],"tag":"APPLICATION MEMORY"},
+  {"file":"memoranexus-docs/static/img/blog/guide-hermes-memory-bank-strategy-for-production-brand.svg","kind":"HISTORICAL GUIDE","lines":["Hermes memory banks","production strategy"],"tag":"MEMORY ORGANIZATION"},
+  {"file":"memoranexus-docs/static/img/blog/mcp-agent-memory-brand.svg","kind":"HISTORICAL GUIDE","lines":["MCP and","agent memory"],"tag":"OPEN PROTOCOLS"},
+  {"file":"memoranexus-docs/static/img/blog/guide-openclaw-project-scoped-memory-setup-brand.svg","kind":"HISTORICAL GUIDE","lines":["OpenClaw","project-scoped memory"],"tag":"MEMORY ORGANIZATION"},
+  {"file":"memoranexus-docs/static/img/blog/guide-move-hermes-memory-from-local-files-to-memoranexus-cloud-brand.svg","kind":"HISTORICAL GUIDE","lines":["Moving Hermes memory","from local files"],"tag":"CLOUD SERVICE NOT CONFIGURED"},
+  {"file":"memoranexus-docs/static/img/blog/pydantic-ai-persistent-memory-brand.svg","kind":"HISTORICAL INTEGRATION","lines":["Pydantic AI","persistent memory"],"tag":"AGENT FRAMEWORKS"},
+  {"file":"memoranexus-docs/static/img/blog/memoranexus-0-9-0-brand.svg","kind":"HISTORICAL UPSTREAM RELEASE","lines":["Agent memory","release 0.9.0"],"tag":"RELEASE ARCHIVE"},
+  {"file":"memoranexus-docs/static/img/blog/guide-openclaw-memory-bank-strategy-for-teams-brand.svg","kind":"HISTORICAL GUIDE","lines":["OpenClaw memory banks","for teams"],"tag":"MEMORY ORGANIZATION"},
+  {"file":"memoranexus-docs/static/img/blog/memoranexus-wrapped-2026/cover-brand.svg","kind":"HISTORICAL RETROSPECTIVE","lines":["A year in memory","2026"],"tag":"UPSTREAM ARCHIVE"},
+  {"file":"memoranexus-docs/static/img/blog/hs-decide-1-flash-1127/cover-brand.svg","kind":"HISTORICAL UPSTREAM RELEASE","lines":["Multimodal","decision models"],"tag":"MODEL RESEARCH"},
+  {"file":"memoranexus-docs/static/img/blog/run-memoranexus-with-ollama-brand.svg","kind":"HISTORICAL GUIDE","lines":["Running memory","with Ollama"],"tag":"LOCAL MODELS"}
+]

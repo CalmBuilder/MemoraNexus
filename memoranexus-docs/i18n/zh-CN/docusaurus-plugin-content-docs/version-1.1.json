@@ -1,0 +1,266 @@
+{
+  "version.label": {
+    "message": "1.1（上游历史）",
+    "description": "The label for version 1.1"
+  },
+  "sidebar.developerSidebar.category.Architecture": {
+    "message": "架构",
+    "description": "The label for category 'Architecture' in sidebar 'developerSidebar'"
+  },
+  "sidebar.developerSidebar.category.API": {
+    "message": "API",
+    "description": "The label for category 'API' in sidebar 'developerSidebar'"
+  },
+  "sidebar.developerSidebar.category.Security": {
+    "message": "安全",
+    "description": "The label for category 'Security' in sidebar 'developerSidebar'"
+  },
+  "sidebar.developerSidebar.category.Clients": {
+    "message": "客户端",
+    "description": "The label for category 'Clients' in sidebar 'developerSidebar'"
+  },
+  "sidebar.developerSidebar.category.Integrations": {
+    "message": "集成",
+    "description": "The label for category 'Integrations' in sidebar 'developerSidebar'"
+  },
+  "sidebar.developerSidebar.category.Cloud & Enterprise": {
+    "message": "云与企业版",
+    "description": "The label for category 'Cloud & Enterprise' in sidebar 'developerSidebar'"
+  },
+  "sidebar.developerSidebar.category.Hosting": {
+    "message": "部署",
+    "description": "The label for category 'Hosting' in sidebar 'developerSidebar'"
+  },
+  "sidebar.developerSidebar.category.Installation": {
+    "message": "安装",
+    "description": "The label for category 'Installation' in sidebar 'developerSidebar'"
+  },
+  "sidebar.developerSidebar.category.Resources": {
+    "message": "资源",
+    "description": "The label for category 'Resources' in sidebar 'developerSidebar'"
+  },
+  "sidebar.developerSidebar.category.More": {
+    "message": "更多",
+    "description": "The label for category 'More' in sidebar 'developerSidebar'"
+  },
+  "sidebar.developerSidebar.link.API Reference": {
+    "message": "API 参考",
+    "description": "The label for link 'API Reference' in sidebar 'developerSidebar', linking to '/api-reference'"
+  },
+  "sidebar.developerSidebar.link.Browse all integrations": {
+    "message": "浏览所有集成",
+    "description": "The label for link 'Browse all integrations' in sidebar 'developerSidebar', linking to '/integrations'"
+  },
+  "sidebar.developerSidebar.link.Docker": {
+    "message": "Docker",
+    "description": "The label for link 'Docker' in sidebar 'developerSidebar', linking to '/developer/installation#docker'"
+  },
+  "sidebar.developerSidebar.link.Kubernetes": {
+    "message": "Kubernetes",
+    "description": "The label for link 'Kubernetes' in sidebar 'developerSidebar', linking to '/developer/installation#helm--kubernetes'"
+  },
+  "sidebar.developerSidebar.link.Bare Metal": {
+    "message": "独立部署",
+    "description": "The label for link 'Bare Metal' in sidebar 'developerSidebar', linking to '/developer/installation#bare-metal-pip'"
+  },
+  "sidebar.developerSidebar.link.Bank Templates Hub": {
+    "message": "记忆库模板",
+    "description": "The label for link 'Bank Templates Hub' in sidebar 'developerSidebar', linking to '/templates'"
+  },
+  "sidebar.developerSidebar.link.Best Practices": {
+    "message": "最佳实践",
+    "description": "The label for link 'Best Practices' in sidebar 'developerSidebar', linking to '/best-practices'"
+  },
+  "sidebar.developerSidebar.link.FAQ": {
+    "message": "常见问题",
+    "description": "The label for link 'FAQ' in sidebar 'developerSidebar', linking to '/faq'"
+  },
+  "sidebar.developerSidebar.link.Cookbook": {
+    "message": "实践示例",
+    "description": "The label for link 'Cookbook' in sidebar 'developerSidebar', linking to '/cookbook'"
+  },
+  "sidebar.developerSidebar.link.Blog": {
+    "message": "博客",
+    "description": "The label for link 'Blog' in sidebar 'developerSidebar', linking to '/blog'"
+  },
+  "sidebar.developerSidebar.link.GitHub": {
+    "message": "GitHub",
+    "description": "The label for link 'GitHub' in sidebar 'developerSidebar', linking to 'https://github.com/CalmBuilder/MemoraNexus'"
+  },
+  "sidebar.developerSidebar.link.Paper": {
+    "message": "论文",
+    "description": "The label for link 'Paper' in sidebar 'developerSidebar', linking to 'https://arxiv.org/abs/2512.12818'"
+  },
+  "sidebar.developerSidebar.doc.developer/index": {
+    "message": "概览",
+    "description": "The label for the doc item 'Overview' in sidebar 'developerSidebar', linking to the doc developer/index"
+  },
+  "sidebar.developerSidebar.doc.developer/retain": {
+    "message": "记忆写入",
+    "description": "The label for the doc item 'Retain' in sidebar 'developerSidebar', linking to the doc developer/retain"
+  },
+  "sidebar.developerSidebar.doc.developer/retrieval": {
+    "message": "记忆召回",
+    "description": "The label for the doc item 'Recall' in sidebar 'developerSidebar', linking to the doc developer/retrieval"
+  },
+  "sidebar.developerSidebar.doc.developer/reflect": {
+    "message": "认知反思",
+    "description": "The label for the doc item 'Reflect' in sidebar 'developerSidebar', linking to the doc developer/reflect"
+  },
+  "sidebar.developerSidebar.doc.developer/observations": {
+    "message": "观察结果",
+    "description": "The label for the doc item 'Observations' in sidebar 'developerSidebar', linking to the doc developer/observations"
+  },
+  "sidebar.developerSidebar.doc.developer/mental-models": {
+    "message": "心智模型",
+    "description": "The label for the doc item 'Mental Models' in sidebar 'developerSidebar', linking to the doc developer/mental-models"
+  },
+  "sidebar.developerSidebar.doc.developer/knowledge-pages": {
+    "message": "知识页面",
+    "description": "The label for the doc item 'Knowledge Pages' in sidebar 'developerSidebar', linking to the doc developer/knowledge-pages"
+  },
+  "sidebar.developerSidebar.doc.developer/multilingual": {
+    "message": "多语言",
+    "description": "The label for the doc item 'Multilingual' in sidebar 'developerSidebar', linking to the doc developer/multilingual"
+  },
+  "sidebar.developerSidebar.doc.developer/performance": {
+    "message": "性能",
+    "description": "The label for the doc item 'Performance' in sidebar 'developerSidebar', linking to the doc developer/performance"
+  },
+  "sidebar.developerSidebar.doc.developer/storage": {
+    "message": "存储",
+    "description": "The label for the doc item 'Storage' in sidebar 'developerSidebar', linking to the doc developer/storage"
+  },
+  "sidebar.developerSidebar.doc.developer/rag-vs-memoranexus": {
+    "message": "RAG 与记忆",
+    "description": "The label for the doc item 'RAG vs Memory' in sidebar 'developerSidebar', linking to the doc developer/rag-vs-memoranexus"
+  },
+  "sidebar.developerSidebar.doc.developer/api/quickstart": {
+    "message": "快速入门",
+    "description": "The label for the doc item 'Quick Start' in sidebar 'developerSidebar', linking to the doc developer/api/quickstart"
+  },
+  "sidebar.developerSidebar.doc.developer/api/retain": {
+    "message": "记忆写入",
+    "description": "The label for the doc item 'Retain' in sidebar 'developerSidebar', linking to the doc developer/api/retain"
+  },
+  "sidebar.developerSidebar.doc.developer/api/recall": {
+    "message": "记忆召回",
+    "description": "The label for the doc item 'Recall' in sidebar 'developerSidebar', linking to the doc developer/api/recall"
+  },
+  "sidebar.developerSidebar.doc.developer/api/reflect": {
+    "message": "认知反思",
+    "description": "The label for the doc item 'Reflect' in sidebar 'developerSidebar', linking to the doc developer/api/reflect"
+  },
+  "sidebar.developerSidebar.doc.developer/api/mental-models": {
+    "message": "心智模型",
+    "description": "The label for the doc item 'Mental Models' in sidebar 'developerSidebar', linking to the doc developer/api/mental-models"
+  },
+  "sidebar.developerSidebar.doc.developer/api/knowledge-pages": {
+    "message": "知识页面",
+    "description": "The label for the doc item 'Knowledge Pages' in sidebar 'developerSidebar', linking to the doc developer/api/knowledge-pages"
+  },
+  "sidebar.developerSidebar.doc.developer/api/memories": {
+    "message": "记忆",
+    "description": "The label for the doc item 'Memories' in sidebar 'developerSidebar', linking to the doc developer/api/memories"
+  },
+  "sidebar.developerSidebar.doc.developer/api/memory-banks": {
+    "message": "记忆库",
+    "description": "The label for the doc item 'Memory Banks' in sidebar 'developerSidebar', linking to the doc developer/api/memory-banks"
+  },
+  "sidebar.developerSidebar.doc.developer/api/documents": {
+    "message": "文档",
+    "description": "The label for the doc item 'Documents' in sidebar 'developerSidebar', linking to the doc developer/api/documents"
+  },
+  "sidebar.developerSidebar.doc.developer/api/operations": {
+    "message": "操作任务",
+    "description": "The label for the doc item 'Operations' in sidebar 'developerSidebar', linking to the doc developer/api/operations"
+  },
+  "sidebar.developerSidebar.doc.developer/api/webhooks": {
+    "message": "Webhooks",
+    "description": "The label for the doc item 'Webhooks' in sidebar 'developerSidebar', linking to the doc developer/api/webhooks"
+  },
+  "sidebar.developerSidebar.doc.developer/api/bank-templates": {
+    "message": "记忆库模板",
+    "description": "The label for the doc item 'Bank Templates' in sidebar 'developerSidebar', linking to the doc developer/api/bank-templates"
+  },
+  "sidebar.developerSidebar.doc.developer/memory-defense/index": {
+    "message": "记忆防护",
+    "description": "The label for the doc item 'Memory Defense' in sidebar 'developerSidebar', linking to the doc developer/memory-defense/index"
+  },
+  "sidebar.developerSidebar.doc.sdks/python": {
+    "message": "Python",
+    "description": "The label for the doc item 'Python' in sidebar 'developerSidebar', linking to the doc sdks/python"
+  },
+  "sidebar.developerSidebar.doc.sdks/nodejs": {
+    "message": "TypeScript",
+    "description": "The label for the doc item 'TypeScript' in sidebar 'developerSidebar', linking to the doc sdks/nodejs"
+  },
+  "sidebar.developerSidebar.doc.sdks/go": {
+    "message": "Go",
+    "description": "The label for the doc item 'Go' in sidebar 'developerSidebar', linking to the doc sdks/go"
+  },
+  "sidebar.developerSidebar.doc.sdks/cli": {
+    "message": "CLI",
+    "description": "The label for the doc item 'CLI' in sidebar 'developerSidebar', linking to the doc sdks/cli"
+  },
+  "sidebar.developerSidebar.doc.cloud-enterprise/overview": {
+    "message": "概览",
+    "description": "The label for the doc item 'Overview' in sidebar 'developerSidebar', linking to the doc cloud-enterprise/overview"
+  },
+  "sidebar.developerSidebar.doc.cloud-enterprise/memoranexus-cloud": {
+    "message": "MemoraNexus Cloud",
+    "description": "The label for the doc item 'MemoraNexus Cloud' in sidebar 'developerSidebar', linking to the doc cloud-enterprise/memoranexus-cloud"
+  },
+  "sidebar.developerSidebar.doc.cloud-enterprise/enterprise": {
+    "message": "Enterprise",
+    "description": "The label for the doc item 'Enterprise' in sidebar 'developerSidebar', linking to the doc cloud-enterprise/enterprise"
+  },
+  "sidebar.developerSidebar.doc.developer/installation": {
+    "message": "安装",
+    "description": "The label for the doc item 'Installation' in sidebar 'developerSidebar', linking to the doc developer/installation"
+  },
+  "sidebar.developerSidebar.doc.developer/services": {
+    "message": "服务",
+    "description": "The label for the doc item 'Services' in sidebar 'developerSidebar', linking to the doc developer/services"
+  },
+  "sidebar.developerSidebar.doc.developer/configuration": {
+    "message": "配置",
+    "description": "The label for the doc item 'Configuration' in sidebar 'developerSidebar', linking to the doc developer/configuration"
+  },
+  "sidebar.developerSidebar.doc.developer/admin-cli": {
+    "message": "Admin CLI",
+    "description": "The label for the doc item 'Admin CLI' in sidebar 'developerSidebar', linking to the doc developer/admin-cli"
+  },
+  "sidebar.developerSidebar.doc.developer/oracle": {
+    "message": "Oracle Database",
+    "description": "The label for the doc item 'Oracle Database' in sidebar 'developerSidebar', linking to the doc developer/oracle"
+  },
+  "sidebar.developerSidebar.doc.developer/extensions": {
+    "message": "扩展",
+    "description": "The label for the doc item 'Extensions' in sidebar 'developerSidebar', linking to the doc developer/extensions"
+  },
+  "sidebar.developerSidebar.doc.developer/models": {
+    "message": "模型",
+    "description": "The label for the doc item 'Models' in sidebar 'developerSidebar', linking to the doc developer/models"
+  },
+  "sidebar.developerSidebar.doc.developer/monitoring": {
+    "message": "监控",
+    "description": "The label for the doc item 'Monitoring' in sidebar 'developerSidebar', linking to the doc developer/monitoring"
+  },
+  "sidebar.developerSidebar.doc.developer/mcp-server": {
+    "message": "MCP Server",
+    "description": "The label for the doc item 'MCP Server' in sidebar 'developerSidebar', linking to the doc developer/mcp-server"
+  },
+  "sidebar.developerSidebar.doc.sdks/memoranexus-all": {
+    "message": "程序接口（Python）",
+    "description": "The label for the doc item 'Programmatic API (Python)' in sidebar 'developerSidebar', linking to the doc sdks/memoranexus-all"
+  },
+  "sidebar.developerSidebar.doc.sdks/memoranexus-all-npm": {
+    "message": "程序接口（Node.js）",
+    "description": "The label for the doc item 'Programmatic API (Node.js)' in sidebar 'developerSidebar', linking to the doc sdks/memoranexus-all-npm"
+  },
+  "sidebar.developerSidebar.doc.sdks/embed": {
+    "message": "Daemon CLI",
+    "description": "The label for the doc item 'Daemon CLI' in sidebar 'developerSidebar', linking to the doc sdks/embed"
+  }
+}

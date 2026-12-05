@@ -1,0 +1,315 @@
+---
+sidebar_position: 4
+---
+
+import Figure from '@site/src/components/Figure';
+import reflectLoop from '@site/figures/reflect.json';
+import CodeSnippet from '@site/src/components/CodeSnippet';
+import memoryBanksPy from '!!raw-loader!@site/examples/api/memory-banks.py';
+
+# Reflect：结合思维倾向的智能体推理
+
+调用 `reflect()` 时，MemoraNexus 会运行一个**智能体循环**，自主收集证据，并结合记忆库的思维倾向进行推理，生成符合上下文的回答。
+
+<Figure doc={reflectLoop} />
+
+---
+
+## 工作原理 {#how-it-works}
+
+与简单检索不同，Reflect 是一个能够执行以下操作的**智能体系统**：
+
+1. **自主收集证据**——智能体判断需要哪些信息，并调用相应工具。
+2. **使用分层检索**——先查心智模型，再查观察结果，最后查原始事实。
+3. **应用思维倾向**——根据记忆库的人格特征调整推理方式。
+4. **应用适用的指令**——包括全局规则和与本次 Reflect 标签范围匹配的规则。
+5. **引用来源**——返回使用过的记忆和观察结果。
+
+### 智能体循环 {#the-agentic-loop}
+
+Reflect 智能体在循环中可使用以下工具：
+
+| 工具 | 用途 | 优先级 |
+|------|------|--------|
+| `search_mental_models` | 用户整理的摘要：在 token 预算内完整返回最匹配的内容，其余返回片段 | 最高（首先检查） |
+| `read_mental_models` | 读取以片段形式返回的页面全文 | 片段看起来相关时 |
+| `search_observations` | 查询归纳后的知识 | 高 |
+| `recall` | 查询原始事实（用于核实的事实依据） | 兜底 |
+| `expand` | 获取某条记忆的更多上下文 | 按需 |
+| `done` | 完成并给出最终回答 | 准备好时 |
+
+智能体会：
+
+- **先收集证据再回答**，防护机制会阻止没有证据的空回答。
+- **最多执行 10 轮迭代**，查找相关信息。
+- **验证引用**：只能引用实际检索到的 ID。
+
+### 分层检索策略 {#hierarchical-retrieval-strategy}
+
+智能体按以下层次检索：
+
+1. **[心智模型](/developer/api/mental-models)**——用户针对常见问题预先生成并整理的摘要。
+2. **[观察结果](/developer/observations)**——归纳后的知识，考虑其是否仍然新鲜。
+3. **原始事实**——当观察结果已过时时，用来核实情况的事实依据。
+
+**心智模型**是你为高频问题创建并保存的 Reflect 回答。系统首先检查它们，因为它们代表经过明确整理的知识。创建和管理方法见[心智模型 API](/developer/api/mental-models)。
+
+如果某条观察结果被标记为**已过时**，智能体会自动用当前事实进行核实。
+
+### 决策模型编排 {#decision-model-orchestration}
+
+为 Reflect 配置[决策模型](./decision-models)后，上述循环会调整，以减少大语言模型调用次数：
+
+1. 一次大语言模型调用将请求改写为检索查询。
+2. 心智模型、观察结果和原始事实这几个检索层使用该查询**并行**执行。
+3. 决策模型筛选相关证据，并判断这些证据是否已经足以回答请求。
+4. 如果足够，下一次大语言模型调用生成回答；否则，大语言模型生成下一条查询，再进行一轮并行检索，并按相同方式判断。
+
+在智能体模式下，每一层各需要一次大语言模型轮次；在这里，一轮可以覆盖全部检索层。
+
+如果决策模型失败，大语言模型会像智能体模式一样决定何时停止，因此 Reflect 仍可给出回答。目前只有 `memoranexus` 和 `typesafe` 提供方支持此模式；使用其他提供方时，Reflect 会继续采用智能体轮次并记录警告。可在单个记忆库中设置 [`reflect_use_decision_model: false`](/developer/configuration#reflect) 将其关闭。
+
+这里的 `memoranexus` 是代码中的提供方标识，不表示已经发布云服务或配置了默认云端地址；实际可用性取决于部署配置。
+
+---
+
+## 为什么使用 Reflect？ {#why-reflect}
+
+多数 AI 系统可以检索事实，但不一定能以一致的方式对事实进行**推理**。
+
+### 问题 {#the-problem}
+
+不使用 Reflect 时：
+
+- **缺少一致的风格**：同一个问题每次可能得到不同风格的回答。
+- **缺少知识综合**：系统不会主动关联相关事实。
+- **缺少推理上下文**：回答不能体现已经积累的知识。
+- **回答趋于通用**：不同 AI 的表达方式可能很相似。
+
+### 价值 {#the-value}
+
+使用 Reflect 时：
+
+- **风格更一致**：“注重细节、谨慎”的记忆库会更强调风险和周密规划。
+- **知识可以演进**：随着证据积累，观察结果可以得到强化和调整。
+- **结合上下文推理**：例如“根据我对你们团队远程工作成效的了解……”。
+- **表现有所区别**：客服机器人可以更委婉，代码审查助手可以更直接。
+
+### 何时使用 Reflect {#when-to-use-reflect}
+
+| 适合使用 `recall()` 的情况 | 适合使用 `reflect()` 的情况 |
+|-----------------------------|-------------------------------|
+| 需要原始事实 | 需要经过推理的解释 |
+| 自己构建推理流程 | 希望回答符合记忆库的思维倾向 |
+| 需要最大的控制权 | 希望记忆库自行开展推理 |
+| 简单查询事实 | 形成建议 |
+
+**示例：**
+
+- `recall("Alice")` → 返回与 Alice 相关的事实和心智模型。
+- `reflect("Should we hire Alice?")` → 智能体收集与 Alice 相关的证据，推理其是否合适，并返回带引用的回答。
+
+---
+
+## 思维倾向特征 {#disposition-traits}
+
+创建记忆库时，可以通过三个特征配置其思维倾向。这些特征会影响记忆库在 `reflect()` 期间如何解释信息和进行推理：
+
+| 特征 | 范围 | 低值（1） | 高值（5） |
+|------|------|-----------|-----------|
+| **怀疑程度（Skepticism）** | 1–5 | 较信任他人，倾向于按表面接受信息 | 较谨慎，会质疑并核实说法 |
+| **字面程度（Literalism）** | 1–5 | 解释灵活，能够理解言外之意 | 偏向字面解释，按字面理解信息 |
+| **共情程度（Empathy）** | 1–5 | 较为客观抽离，侧重事实 | 更有同理心，会考虑情感背景 |
+
+### 任务说明：用自然语言定义身份 {#mission-natural-language-identity}
+
+除了数值特征，还可以提供自然语言**任务说明（mission）**，描述记忆库的身份及推理背景：
+
+<CodeSnippet code={memoryBanksPy} section="bank-with-disposition" language="python" />
+
+Reflect 任务说明用于界定智能体如何推理和回答：
+
+- 提供身份背景：智能体是谁、关注什么。
+- 影响思维倾向特征在实际任务中的应用方式。
+- 帮助跨多轮对话保持一致的推理方式。
+
+:::info 各操作独立的任务说明
+Reflect 的任务说明只影响 `reflect()`。要控制 `retain()` 提取什么，请使用 [`retain_mission`](/developer/api/memory-banks#retain-configuration)；要控制观察结果综合什么内容，请使用 [`observations_mission`](/developer/api/memory-banks#observations-configuration)。
+:::
+
+---
+
+## 思维倾向如何影响推理 {#disposition-shapes-reasoning}
+
+两个思维倾向不同的记忆库，收到完全相同的远程工作事实：
+
+**记忆库 A**（怀疑程度低、共情程度高）：
+
+> “远程工作带来灵活性和工作与生活的平衡。团队可以选择工作环境时，似乎更快乐、效率也更高。”
+
+**记忆库 B**（怀疑程度高、共情程度低）：
+
+> “有关远程工作的说法需要核实。实际生产力指标是什么？个别经验中的好处未必能转化为可衡量的结果。”
+
+**相同事实 → 不同结论**，因为思维倾向会影响解释方式。
+
+---
+
+## 按使用场景配置思维倾向 {#disposition-presets-by-use-case}
+
+不同场景适合不同的思维倾向配置：
+
+| 场景 | 推荐特征 | 原因 |
+|------|----------|------|
+| **客户支持** | skepticism: 2、literalism: 2、empathy: 5 | 更信任他人、灵活并善于理解 |
+| **代码审查** | skepticism: 4、literalism: 5、empathy: 2 | 质疑假设，表达准确直接 |
+| **法律分析** | skepticism: 5、literalism: 5、empathy: 2 | 更注重核实，解释精确 |
+| **心理咨询师／教练** | skepticism: 2、literalism: 2、empathy: 5 | 支持性强，能够理解言外之意 |
+| **研究助理** | skepticism: 4、literalism: 3、empathy: 3 | 质疑说法，解释较为平衡 |
+
+---
+
+## 指令：需要遵循的规则 {#directives-hard-rules}
+
+思维倾向特征用于*影响*推理风格；**指令（directives）**则是适用于本次 Reflect 范围时，要求智能体遵循的规则。没有标签的指令全局适用；带标签的指令需要与 Reflect 请求的标签匹配。完整的匹配规则和默认行为见[记忆库：指令](/developer/api/memory-banks#directives)。
+
+### 何时使用指令 {#when-to-use-directives}
+
+可用指令表达不应违反的约束，例如：
+
+- **合规规则**：“不要推荐具体股票或金融产品。”
+- **隐私约束**：“不要向第三方分享个人数据。”
+- **风格要求**：“始终使用正式英语回答。”
+- **领域约束**：“陈述事实时始终引用来源。”
+
+### 指令范围与标签 {#directive-scope-and-tags}
+
+指令的 `tags` 用来限定指令何时适用，类似于记忆的标签范围。没有标签的指令始终适用；带标签的指令只有在 `reflect` 请求包含匹配标签时才适用。因此，不带标签的 `reflect` 只应用无标签指令。在请求中设置 `apply_all_directives: true`，可以忽略标签并应用**全部**已启用的指令。详见[记忆库：指令范围与标签](/developer/api/memory-banks#directive-scope-and-tags)。
+
+:::caution 标签和指令不能替代访问权限
+标签用于筛选记忆和决定指令的适用范围，本身不是身份认证或访问授权。指令用于约束模型行为，也不能保证模型在所有情况下都严格遵守；需要强制执行的权限、合规和隐私要求应由应用或服务端另外校验。
+:::
+
+### 指令与思维倾向的区别 {#directives-vs-disposition}
+
+| 方面 | 思维倾向 | 指令 |
+|------|----------|------|
+| **性质** | 软性影响 | 需要遵循的规则 |
+| **作用** | 影响解释方式和语气 | 要求按规则执行 |
+| **偏离** | 可以接受，因为它是一种倾向 | 不应接受 |
+| **示例** | 高怀疑程度 → 会质疑说法 | “不要做出医疗诊断” |
+
+:::tip
+使用思维倾向配置人格和表达风格；使用指令表达合规要求和行为边界。
+:::
+
+创建和管理指令的方法见[记忆库：指令](/developer/api/memory-banks#directives)。
+
+---
+
+## Reflect 返回什么 {#what-you-get-from-reflect}
+
+调用 `reflect()` 时：
+
+**返回内容：**
+
+- **回答文本**——受到思维倾向影响的智能体回答。
+- **based_on**——回答所依据的证据，包括记忆、心智模型和指令。
+- **trace**——工具调用、大语言模型调用和访问过的观察结果（当 `include.tool_calls=True` 时）。
+- **structured_output**——提供 `response_schema` 时解析出的结构化回答。
+- **usage**——token 用量指标。
+
+**示例：**
+
+```json
+{
+  "text": "Based on Alice's ML expertise and her work at Google, she'd be an excellent fit for the research team lead position...",
+  "based_on": {
+    "memories": [
+      {"id": "mem-123", "text": "Alice has 5 years of ML experience", "type": "world"},
+      {"id": "mem-456", "text": "Alice worked at Google on search ranking", "type": "experience"}
+    ],
+    "mental_models": [],
+    "directives": [
+      {"id": "dir-001", "name": "Formal Language", "rules": ["Always respond in formal English"]}
+    ]
+  },
+  "usage": {"input_tokens": 1500, "output_tokens": 500, "total_tokens": 2000}
+}
+```
+
+智能体会自动收集证据、验证引用并生成有依据的回答。
+
+---
+
+## 结构化输出 {#structured-output}
+
+Reflect 默认返回自然语言文本。传入 `response_schema`（一个带有 `properties` 映射的 JSON Schema **对象**），还可以获得同一回答的机器可读版本：
+
+```json
+{
+  "query": "How does Alice fit the research lead role?",
+  "response_schema": {
+    "type": "object",
+    "properties": {
+      "recommendation": { "type": "string" },
+      "strengths": { "type": "array", "items": { "type": "string" } },
+      "confidence": { "type": "number" }
+    },
+    "required": ["recommendation"]
+  }
+}
+```
+
+随后响应会**同时**包含自然语言文本和结构化视图：
+
+```json
+{
+  "text": "Based on Alice's ML expertise and her work at Google, she'd be an excellent fit...",
+  "structured_output": {
+    "recommendation": "Strong fit for research lead",
+    "strengths": ["5 years of ML experience", "Search ranking at Google"],
+    "confidence": 0.9
+  }
+}
+```
+
+**工作方式。** 智能体首先推理出自然语言回答，然后第二次处理将该回答提取为符合 schema 的 JSON。因此，`structured_output` 始终是对 `text` 的忠实结构化映射：你同时获得可读回答和可供程序使用的类型化对象，而不是只能二选一。
+
+:::note 内容校验
+结构化提取仍依赖模型输出；对重要业务数据，应在应用端验证字段及其与原始证据的一致性。
+:::
+
+**提取失败时。** Reflect 仍会以 `200` 返回自然语言回答，不包含 `structured_output`，并通过 `structured_output_error` 说明原因，例如提供方错误、超时或输出无法解析。如果没有 `structured_output`，但也没有该错误字段，则表示回答中没有与 schema 匹配的内容。因此，你可以只重试发生故障的情况，无需重试正常的空结果。
+
+**Schema 规则。** schema 必须是至少包含一个属性的对象。每个属性的 `type` 必须是 `string`、`number`、`integer`、`boolean`、`array` 或 `object`，`required` 列出必填属性名称。无效 schema 会在调用执行前被拒绝，从而尽早报错，而不是悄悄返回空结果。
+
+### 心智模型的结构化输出 {#structured-output-for-mental-models}
+
+固定的心智模型可以在触发器配置中携带自己的 `response_schema`。之后每次刷新都会在 Markdown 内容旁保存 `structured_output`，并从**最终保存的文档**中提取。这对增量模式（精细修改）的刷新很重要：结构化视图反映完整的合并文档，而不只是本轮变化的事实。
+
+### 无需编写代码即可构建 schema {#building-a-schema-no-code}
+
+管理界面的 Reflect 页面和心智模型对话框提供**构建 schema**编辑器，包含**可视化**模式（添加字段名称、类型、是否必填及说明）和**代码**模式（原始 JSON）。页面本身只显示是否已设置 schema；所有编辑都在构建器中完成，因此除非你愿意，否则不需要手写 JSON。
+
+---
+
+## 为什么思维倾向很重要 {#why-disposition-matters}
+
+没有思维倾向时，不同 AI 助手的表达可能很相似。设置思维倾向后：
+
+- **客户支持机器人**可以更加委婉并富有同理心。
+- **代码审查助手**可以更加直接、细致。
+- **创意助手**可以更愿意接纳不寻常的想法。
+- **风险分析助手**可以保持适当的谨慎。
+
+思维倾向帮助跨对话保持**一致的风格**，而观察结果会**随着证据积累而演进**。
+
+---
+
+## 下一步 {#next-steps}
+
+- [**观察结果**](./observations)——了解知识如何归纳。
+- [**Retain**](./retain)——了解丰富事实如何保存。
+- [**Recall**](./retrieval)——了解多策略检索如何工作。
+- [**Reflect API**](./api/reflect)——查看代码示例和参数。

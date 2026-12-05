@@ -1,0 +1,166 @@
+---
+sidebar_position: 5
+---
+
+import CodeSnippet from '@site/src/components/CodeSnippet';
+import multilingualPy from '!!raw-loader!@site/examples/api/multilingual.py';
+import Figure from '@site/src/components/Figure';
+import multilingualFigure from '@site/figures/multilingual.json';
+
+# 多语言记忆支持
+
+MemoraNexus 会通过提示词引导大模型识别输入语言，并尽量用相同语言提取事实、保留实体及生成反思回答。实际结果取决于所选模型及配置，不能保证模型每次都遵循语言指令。
+
+## 工作方式 {#how-it-works}
+
+<Figure doc={multilingualFigure} />
+
+写入或反思时，系统会要求模型：
+
+1. 判断输入内容的语言。
+2. 尽量用原语言提取事实，保留语义和细节。
+3. 保留实体原有文字，例如“张伟”仍写作“张伟”。
+4. 根据查询语言生成回答，例如用中文回答中文问题。
+
+## 写入非英文内容 {#retain-with-non-english-content}
+
+对于不同语言的输入，写入流程会引导模型使用输入语言提取并保存事实。
+
+### 示例：中文内容 {#example-chinese-content}
+
+<CodeSnippet code={multilingualPy} section="retain-chinese" language="python" />
+
+### 示例：日文内容 {#example-japanese-content}
+
+<CodeSnippet code={multilingualPy} section="retain-japanese" language="python" />
+
+## 使用非英文问题反思 {#reflect-with-non-english-queries}
+
+`reflect` 会引导模型使用问题所用的语言回答。
+
+### 示例：中文反思 {#example-chinese-reflection}
+
+<CodeSnippet code={multilingualPy} section="reflect-chinese" language="python" />
+
+## 混合语言内容 {#mixed-language-content}
+
+输入同时包含多种语言时，系统会尽量保留适当的原始用语。模型的实际处理结果可能有所不同。
+
+### 示例：中文文本与英文公司名称 {#example-chinese-text-with-english-company-names}
+
+<CodeSnippet code={multilingualPy} section="mixed-language" language="python" />
+
+## 支持哪些语言？ {#supported-languages}
+
+多语言效果首先取决于大模型是否能够理解和生成目标语言。许多模型支持中文、日文、韩文、欧洲语言、中东语言、南亚语言和东南亚语言，但覆盖范围随模型变化。
+
+正式使用前，应以实际模型和目标语言测试事实提取、召回和回答质量；能够生成某种语言本身不保证记忆处理准确。
+
+## 多语言配置 {#configuring-for-multilingual-use}
+
+大模型、向量模型、重排序模型和全文检索后端都会影响不同语言的效果。
+
+### 1. 大模型（必需） {#1-llm-required}
+
+事实提取和反思需要能处理目标语言的大模型。请按自己的准确性、延迟和费用要求验证模型。
+
+### 2. 向量模型（建议） {#2-embedding-model-recommended}
+
+处理多语言内容时，应选择覆盖目标语言的向量模型。上游文档中的 `BAAI/bge-small-en-v1.5` 是英文模型；本仓库 `app.sh` 的实际默认配置应以生成的配置文件为准。
+
+```bash
+# 在配置文件中选择一个多语言向量模型
+MEMORANEXUS_API_EMBEDDINGS_LOCAL_MODEL=BAAI/bge-m3
+```
+
+可评估的多语言向量模型包括 `BAAI/bge-m3`、`intfloat/multilingual-e5-large` 和较轻量的 `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`。模型体积、语言覆盖和效果不同，首次使用本地模型可能需要下载。
+
+### 3. 重排序模型 {#3-reranker-model-only-for-other-languages}
+
+上游列出的 `BAAI/bge-reranker-v2-m3` 支持多种语言；如果需要其他语言，请确认所选模型的覆盖范围：
+
+```bash
+# 在配置文件中指定重排序模型
+MEMORANEXUS_API_RERANKER_LOCAL_MODEL=BAAI/bge-reranker-v2-m3
+```
+
+上游也列出较轻量的 `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`。请以目标语言实际评测结果选择，不要仅依据模型名称。
+
+### 4. BM25 / 全文检索后端 {#4-bm25--full-text-search-backend}
+
+语义检索可以依据含义匹配不同语言；并行的 BM25 关键词检索则依赖分词结果。默认 `native` 后端使用 PostgreSQL 英文字典，对没有空格分词的中文、日文和韩文效果有限。
+
+两个相关配置项：
+
+- `MEMORANEXUS_API_TEXT_SEARCH_EXTENSION`：选择 `native`、`vchord`、`pg_textsearch`、`pgroonga` 或 `pg_search`。
+- `MEMORANEXUS_API_TEXT_SEARCH_EXTENSION_NATIVE_LANGUAGE`：选择 `native` 后端的 PostgreSQL 字典，默认 `english`。
+
+| 后端 | 多语言与中日韩支持 | 说明 |
+| --- | --- | --- |
+| `native` | 提供多种 PostgreSQL 字典；中日韩通常需要额外字典或分词器 | PostgreSQL 自带；通过 `MEMORANEXUS_API_TEXT_SEARCH_EXTENSION_NATIVE_LANGUAGE` 指定字典 |
+| `vchord` | 使用 `llmlingua2` 分词器支持多语言 | 适合已经使用 vchord 的部署 |
+| `pg_textsearch` | 上游说明为英文 | BM25 排序与 Block-Max WAND |
+| `pgroonga` | 支持英文、中日韩及混合文字 | 需要安装 `pgroonga` 扩展；可参考仓库 `docker/docker-compose/pgroonga/` |
+| `pg_search` | 可配置 `chinese_compatible`、`jieba`、`chinese_lindera`、`japanese_lindera`、`korean_lindera`、`ngram` 等分词器 | 需要 ParadeDB `pg_search` 扩展；可通过 `MEMORANEXUS_API_TEXT_SEARCH_EXTENSION_PG_SEARCH_TOKENIZER` 配置 |
+
+例如，单一西班牙语记忆库可以配置：
+
+```bash
+MEMORANEXUS_API_TEXT_SEARCH_EXTENSION=native
+MEMORANEXUS_API_TEXT_SEARCH_EXTENSION_NATIVE_LANGUAGE=spanish
+```
+
+中日韩或混合语言记忆库可评估：
+
+```bash
+MEMORANEXUS_API_TEXT_SEARCH_EXTENSION=pgroonga
+```
+
+:::note 额外数据库扩展
+`pgroonga` 和 `pg_search` 不包含在默认的 pg0 内嵌数据库中，需要通过 `MEMORANEXUS_API_DATABASE_URL` 连接已安装相应扩展的 PostgreSQL。项目的 pgvector 镜像也不应被假定已经包含这些额外扩展。
+:::
+
+`native` 与 `pgroonga` 的字典配置互不通用：`pgroonga` 使用建索引时确定的分词器，不读取 `MEMORANEXUS_API_TEXT_SEARCH_EXTENSION_NATIVE_LANGUAGE`。
+
+#### 指定大模型输出语言 {#forcing-the-llm-output-language}
+
+`MEMORANEXUS_API_LLM_OUTPUT_LANGUAGE` 与全文检索后端相互独立，用于引导模型对写入事实、后台归纳结果和反思回答统一使用指定语言：
+
+```bash
+# 引导写入、整理和反思使用西班牙语
+MEMORANEXUS_API_LLM_OUTPUT_LANGUAGE=Spanish
+```
+
+常见组合包括：
+
+- **单一语言记忆库**：将 `MEMORANEXUS_API_TEXT_SEARCH_EXTENSION_NATIVE_LANGUAGE` 设为 `spanish`，并将 `MEMORANEXUS_API_LLM_OUTPUT_LANGUAGE` 设为 `Spanish`。
+- **多语言混合库**：选择支持混合语言的后端，例如 `pgroonga`，并留空输出语言，让模型尽量保留原语言。
+- **统一为英文**：将 `MEMORANEXUS_API_LLM_OUTPUT_LANGUAGE` 设为 `English`，引导事实、观察和反思使用英文。
+
+留空该变量时，默认引导模型保留输入或查询所用的语言。
+
+#### 未指定输出语言时 {#default-behaviour-when-no-output-language-is-set}
+
+写入和整理流程会被要求沿用源内容语言。观察结果按构成该观察的事实判断语言；一个批次中的中英文事实可以分别形成不同语言的观察。若同一观察合并多种语言的事实，模型会参考占多数的语言。
+
+当新事实更新已有观察时，观察可能随新事实的语言重写。人名、产品名、地名、标识符、代码和单位应尽量按事实原文保留。
+
+这些都是提示词层面的要求，并非强制保证。即使指定输出语言，仍应对重要业务结果进行核验。
+
+## 最佳实践 {#best-practices}
+
+### 1. 为非英文内容使用多语言模型 {#1-use-multilingual-models-for-non-english-content}
+
+向量模型和重排序模型应覆盖目标语言。英文模型可能仍能保存原始内容，但语义检索质量可能下降。
+
+### 2. 尽量在一次写入中使用同一种语言 {#2-keep-content-in-one-language-per-retain-call}
+
+可以写入混合语言内容，但每次 `retain` 尽量使用同一种主要语言通常更容易获得一致结果。
+
+### 3. 优先使用与内容相同的语言查询 {#3-query-in-the-same-language-as-your-content}
+
+跨语言查询可能可用，实际效果取决于向量模型和数据，应使用自己的样本验证。
+
+## 技术细节 {#technical-details}
+
+此能力主要通过大模型提示词实现，不依赖额外语言检测库。模型会被要求识别输入语言、使用该语言提取事实和实体，并避免无故将其他语言翻译成英文；混合语言与专有名词的处理仍需结合具体模型验证。

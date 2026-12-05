@@ -1,0 +1,20 @@
+{
+  "max": 4,
+  "posts": [
+    {
+      "href": "/blog/2026/11/24/knowledge-banks",
+      "label": "Introducing Knowledge Banks",
+      "cover": "/img/blog/knowledge-banks/cover-brand.svg"
+    },
+    {
+      "href": "/blog/2026/11/03/memoranexus-models",
+      "label": "Introducing MemoraNexus Models",
+      "cover": "/img/blog/memoranexus-models/cover.png"
+    },
+    {
+      "href": "/blog/2026/10/13/memlake",
+      "label": "Introducing MemoraNexus Memlake",
+      "cover": "/img/blog/memlake/cover-brand.svg"
+    }
+  ]
+}

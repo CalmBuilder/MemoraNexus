@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${MEMORANEXUS_DB_USER:?Set MEMORANEXUS_DB_USER}
+      POSTGRES_PASSWORD: ${MEMORANEXUS_DB_PASSWORD:?Set MEMORANEXUS_DB_PASSWORD}
+      POSTGRES_DB: ${MEMORANEXUS_DB_NAME:?Set MEMORANEXUS_DB_NAME}
+    ports:
+      - "127.0.0.1:${MEMORANEXUS_DB_PORT:-55434}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres_data:

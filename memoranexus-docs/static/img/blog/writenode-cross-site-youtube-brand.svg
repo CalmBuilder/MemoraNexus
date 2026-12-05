@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+<title id="title">Historical cross-site memory example</title><desc id="desc">writenode and a video page · illustration, not a screenshot</desc>
+<rect width="1200" height="760" fill="#0a2035"/>
+<text x="54" y="49" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#f4fbff" text-anchor="start">MemoraNexus</text>
+<path d="M54 66 H1146" stroke="#33516c"/>
+<text x="600" y="112" font-family="system-ui,sans-serif" font-size="36" font-weight="700" fill="#f4fbff" text-anchor="middle">Historical cross-site memory example</text>
+<text x="600" y="144" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#b5d4e6" text-anchor="middle">writenode and a video page · illustration, not a screenshot</text>
+<text x="600" y="186" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#ffd997" text-anchor="middle">Historical third-party behavior; current integration is not verified.</text>
+<rect x="55" y="222" width="330" height="400" rx="14" fill="#102d43" stroke="#345875"/>
+<text x="80" y="267" font-family="system-ui,sans-serif" font-size="20" font-weight="700" fill="#65d4cb" text-anchor="start">Page context</text>
+<text x="80" y="308" font-family="system-ui,sans-serif" font-size="18" font-weight="400" fill="#d8e9f7" text-anchor="start">YouTube home page</text>
+<text x="80" y="345" font-family="system-ui,sans-serif" font-size="16" font-weight="400" fill="#a9c8dd" text-anchor="start">Example visible video:</text>
+<text x="80" y="373" font-family="system-ui,sans-serif" font-size="16" font-weight="400" fill="#d8e9f7" text-anchor="start">Jon Bellion — GUILLOTINE</text>
+<text x="80" y="400" font-family="system-ui,sans-serif" font-size="16" font-weight="400" fill="#d8e9f7" text-anchor="start">(Live from Forest Hills)</text>
+<path d="M395 420 H445 M430 407 L445 420 L430 433" fill="none" stroke="#65cfc8" stroke-width="4"/>
+<rect x="465" y="222" width="675" height="112" rx="12" fill="#102d43" stroke="#345875"/>
+<text x="490" y="254" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#65d4cb" text-anchor="start">Referenced video</text>
+<text x="490" y="284" font-family="system-ui,sans-serif" font-size="16" font-weight="400" fill="#d8e9f7" text-anchor="start">Jon Bellion — WASH</text>
+<text x="490" y="310" font-family="system-ui,sans-serif" font-size="16" font-weight="400" fill="#d8e9f7" text-anchor="start">(Live from Forest Hills)</text>
+<rect x="465" y="358" width="675" height="112" rx="12" fill="#102d43" stroke="#345875"/>
+<text x="490" y="390" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#65d4cb" text-anchor="start">Saved interest</text>
+<text x="490" y="420" font-family="system-ui,sans-serif" font-size="16" font-weight="400" fill="#d8e9f7" text-anchor="start">Interest in musician Jon Bellion;</text>
+<text x="490" y="446" font-family="system-ui,sans-serif" font-size="16" font-weight="400" fill="#d8e9f7" text-anchor="start">multiple saved links are referenced.</text>
+<rect x="465" y="494" width="675" height="112" rx="12" fill="#102d43" stroke="#345875"/>
+<text x="490" y="526" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#65d4cb" text-anchor="start">Browsing context</text>
+<text x="490" y="556" font-family="system-ui,sans-serif" font-size="16" font-weight="400" fill="#d8e9f7" text-anchor="start">The YouTube TV home page</text>
+<text x="490" y="582" font-family="system-ui,sans-serif" font-size="16" font-weight="400" fill="#d8e9f7" text-anchor="start">was accessed in the example.</text>
+<path d="M54 705 H1146" stroke="#33516c"/>
+<text x="54" y="736" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#b5d4e6" text-anchor="start">Historical sample text; this is not a live YouTube or writenode screenshot</text>
+<text x="1146" y="736" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#b5d4e6" text-anchor="end">Remember. Reflect. Evolve.</text>
+</svg>

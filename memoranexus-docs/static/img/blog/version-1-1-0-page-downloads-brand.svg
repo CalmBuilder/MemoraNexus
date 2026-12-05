@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+<title id="title">Knowledge-page download</title><desc id="desc">Historical example · reconstructed illustration, not a screenshot</desc>
+<rect width="1200" height="900" fill="#0a2035"/>
+<text x="54" y="49" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#f4fbff" text-anchor="start">MemoraNexus</text>
+<path d="M54 66 H1146" stroke="#33516c"/>
+<text x="600" y="112" font-family="system-ui,sans-serif" font-size="36" font-weight="700" fill="#f4fbff" text-anchor="middle">Knowledge-page download</text>
+<text x="600" y="144" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#b5d4e6" text-anchor="middle">Historical example · reconstructed illustration, not a screenshot</text>
+<rect x="55" y="178" width="1090" height="620" rx="16" fill="#102d43" stroke="#345875"/>
+<text x="88" y="225" font-family="system-ui,sans-serif" font-size="19" font-weight="600" fill="#b6d4e9" text-anchor="start">Fictional bank: acme-support</text>
+<text x="88" y="271" font-family="system-ui,sans-serif" font-size="29" font-weight="700" fill="#f4fbff" text-anchor="start">Billing &amp; refunds</text>
+<rect x="887" y="236" width="220" height="52" rx="10" fill="#194c69" stroke="#65cfc8"/>
+<text x="997" y="269" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#edfbff" text-anchor="middle">Download PDF / Markdown</text>
+<text x="88" y="307" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#a9c8dd" text-anchor="start">Historical example: 12 memories · in sync · refreshed 7 minutes ago</text>
+<text x="88" y="351" font-family="system-ui,sans-serif" font-size="18" font-weight="400" fill="#d8e9f7" text-anchor="start">This fictional page summarizes example billing and refund terms.</text>
+<text x="88" y="393" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#65d4cb" text-anchor="start">INVOICING AND BILLING</text>
+<text x="88" y="428" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d8e9f7" text-anchor="start">• Invoices are issued on the first day of every month.</text>
+<text x="88" y="460" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d8e9f7" text-anchor="start">• VAT applies to EU customers unless a valid VAT ID is provided.</text>
+<text x="88" y="492" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d8e9f7" text-anchor="start">• Customers may switch from monthly to annual billing; remaining credit is retained.</text>
+<text x="88" y="552" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#65d4cb" text-anchor="start">REFUND POLICIES</text>
+<text x="88" y="587" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d8e9f7" text-anchor="start">• Monthly plans: full refund if requested within 30 days of purchase.</text>
+<text x="88" y="619" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d8e9f7" text-anchor="start">  The example policy was updated in October 2026, from 14 days.</text>
+<text x="88" y="651" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d8e9f7" text-anchor="start">• Annual plans: prorated refund based on unused months.</text>
+<text x="88" y="683" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d8e9f7" text-anchor="start">• Approved refunds return to the original payment method within 5–7 business days.</text>
+<text x="88" y="756" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#ffd997" text-anchor="start">ACME and these terms are fictional examples, not customer or product policy.</text>
+<path d="M54 845 H1146" stroke="#33516c"/>
+<text x="54" y="876" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#b5d4e6" text-anchor="start">Historical material · availability and behavior must be verified separately</text>
+<text x="1146" y="876" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#b5d4e6" text-anchor="end">Remember. Reflect. Evolve.</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+<title id="title">Upstream GitHub stars over time</title><desc id="desc">Historical article: May 29, 2026. Historical upstream figures, not statistics for the MemoraNexus repository or packages.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071729"/><stop offset="1" stop-color="#123956"/></linearGradient>
+ <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#65cfc8"/></marker>
+ <marker id="arrow-start" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto"><path d="M10 0 L0 5 L10 10Z" fill="#65cfc8"/></marker>
+ <style>
+ .brand { font: 700 22px system-ui,sans-serif; fill:#f4fbff; }
+ .title { font: 700 42px system-ui,sans-serif; fill:#f4fbff; letter-spacing:-.5px; }
+ .subtitle { font: 400 19px system-ui,sans-serif; fill:#b3c8d8; }
+ .label { font: 700 21px system-ui,sans-serif; fill:#f4fbff; }
+ .small { font: 400 15px system-ui,sans-serif; fill:#b5c9db; }
+ .footer { font: 400 14px system-ui,sans-serif; fill:#a8c0d4; }
+ .arrow { stroke:#65cfc8; stroke-width:3; fill:none; }
+ </style>
+</defs>
+<rect width="1200" height="675" fill="url(#bg)"/>
+<text x="58" y="56" class="brand">MemoraNexus</text>
+<path d="M58 79H1142" stroke="#cce8ff" opacity=".16"/>
+<text x="600" y="132" text-anchor="middle" class="title">Upstream GitHub stars over time</text>
+<text x="600" y="166" text-anchor="middle" class="subtitle">Historical article: May 29, 2026</text>
+<path d="M110 222V424H800" fill="none" stroke="#9fb9cd" stroke-width="2"/><line x1="110" y1="424.0" x2="800" y2="424.0" stroke="#aac5da" opacity=".2"/><text x="94" y="429" class="small" text-anchor="end">0</text><line x1="110" y1="360.9" x2="800" y2="360.9" stroke="#aac5da" opacity=".2"/><text x="94" y="366" class="small" text-anchor="end">5,000</text><line x1="110" y1="297.8" x2="800" y2="297.8" stroke="#aac5da" opacity=".2"/><text x="94" y="303" class="small" text-anchor="end">10,000</text><line x1="110" y1="234.6" x2="800" y2="234.6" stroke="#aac5da" opacity=".2"/><text x="94" y="240" class="small" text-anchor="end">15,000</text><text x="209" y="450" class="small" text-anchor="middle">30</text><text x="307" y="450" class="small" text-anchor="middle">60</text><text x="406" y="450" class="small" text-anchor="middle">90</text><text x="504" y="450" class="small" text-anchor="middle">120</text><text x="603" y="450" class="small" text-anchor="middle">150</text><text x="701" y="450" class="small" text-anchor="middle">180</text><text x="800" y="450" class="small" text-anchor="middle">210</text><polyline points="208.6,424.0 307.1,413.4 405.7,409.0 504.3,399.7 602.9,342.9 678.4,297.8 701.4,282.9 800.0,234.1" fill="none" stroke="#62d9cc" stroke-width="4"/><circle cx="208.6" cy="424.0" r="5" fill="#7bead9"/><circle cx="307.1" cy="413.4" r="5" fill="#7bead9"/><circle cx="405.7" cy="409.0" r="5" fill="#7bead9"/><circle cx="504.3" cy="399.7" r="5" fill="#7bead9"/><circle cx="602.9" cy="342.9" r="5" fill="#7bead9"/><circle cx="678.4" cy="297.8" r="5" fill="#7bead9"/><circle cx="701.4" cy="282.9" r="5" fill="#7bead9"/><circle cx="800.0" cy="234.1" r="5" fill="#7bead9"/><text x="455" y="475" class="small" text-anchor="middle">Days since upstream repository creation</text><text x="978" y="290" class="title" text-anchor="middle">15,000</text><text x="978" y="322" class="label" text-anchor="middle">GitHub stars</text><text x="978" y="352" class="small" text-anchor="middle">upstream, historical</text><text x="86" y="514" class="small" text-anchor="start">Nov 24 · project public</text><text x="432" y="514" class="small" text-anchor="start">Mar 03 · integrations</text><text x="800" y="514" class="small" text-anchor="start">Mar 27 · MCP OAuth</text><text x="86" y="544" class="small" text-anchor="start">Apr 02 · BEAM + Hermes</text><text x="432" y="544" class="small" text-anchor="start">Apr 21 · 10,000 stars</text><text x="800" y="544" class="small" text-anchor="start">May 04 · manifesto</text><text x="86" y="577" class="small" text-anchor="start">Historical releases: v0.1–v0.7. Lines connect published sample points.</text>
+<path d="M58 608H1142" stroke="#cce8ff" opacity=".16"/>
+<text x="58" y="640" class="footer">Historical upstream figures, not statistics for the MemoraNexus repository or packages.</text>
+<text x="1142" y="640" class="footer" text-anchor="end">Remember. Reflect. Evolve.</text>
+</svg>

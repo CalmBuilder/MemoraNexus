@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="664" viewBox="0 0 2400 664" role="img" aria-labelledby="title desc">
+<title id="title">Historical decision model comparison</title><desc id="desc">Upstream hs-decide-1-flash: 0.8B parameters · 8 languages · 65,536 token context · vLLM. Historical upstream data, not a current project measurement.</desc>
+<rect width="2400" height="664" fill="#f8fbfd"/>
+<text x="48" y="58" font-family="system-ui,sans-serif" font-size="31" font-weight="700" fill="#152b40">MemoraNexus</text>
+<text x="48" y="122" font-family="system-ui,sans-serif" font-size="46" font-weight="700" fill="#152b40">Historical decision model comparison</text>
+<text x="48" y="163" font-family="system-ui,sans-serif" font-size="25" fill="#50687b">Upstream hs-decide-1-flash: 0.8B parameters · 8 languages · 65,536 token context · vLLM</text>
+<text x="66.0" y="220" text-anchor="start" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#50687b">Model</text>
+<text x="714.3" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#50687b">Overall</text>
+<text x="714.3" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#50687b">mean</text>
+<text x="907.0" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#50687b">LoCoMo</text>
+<text x="1099.7" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#50687b">LongMem</text>
+<text x="1099.7" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#50687b">Eval</text>
+<text x="1292.3" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#50687b">Wikipedia</text>
+<text x="1292.3" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#50687b">revisions</text>
+<text x="1485.0" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#50687b">Refreshes</text>
+<text x="1485.0" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#50687b">skipped</text>
+<text x="1677.7" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#50687b">New facts</text>
+<text x="1677.7" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#50687b">caught</text>
+<text x="1870.3" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#50687b">Dialogue</text>
+<text x="1870.3" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#50687b">NLI</text>
+<text x="2063.0" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#50687b">SQuAD /</text>
+<text x="2063.0" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#50687b">HotpotQA</text>
+<text x="2255.7" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#50687b">Decision</text>
+<text x="2255.7" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#50687b">Index</text>
+<rect x="48" y="276" width="2304" height="72" fill="#e5f4f3" opacity=".6"/>
+<line x1="48" y1="350" x2="2352" y2="350" stroke="#c9d8e1"/>
+<text x="66.0" y="321" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#152b40">hs-decide-1-flash</text>
+<text x="714.3" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">75.6</text>
+<text x="907.0" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">93.0</text>
+<text x="1099.7" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">97.5</text>
+<text x="1292.3" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">79.5</text>
+<text x="1485.0" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">89.4</text>
+<text x="1677.7" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">71.4</text>
+<text x="1870.3" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">75.8</text>
+<text x="2063.0" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">61.8</text>
+<text x="2255.7" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">36.1</text>
+<line x1="48" y1="426" x2="2352" y2="426" stroke="#c9d8e1"/>
+<text x="66.0" y="397" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#152b40">StartLux-Decision 0.8B Instant</text>
+<text x="714.3" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">74.5</text>
+<text x="907.0" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">91.5</text>
+<text x="1099.7" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">100.0</text>
+<text x="1292.3" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">68.5</text>
+<text x="1485.0" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">45.0</text>
+<text x="1677.7" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">87.7</text>
+<text x="1870.3" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">83.0</text>
+<text x="2063.0" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">66.8</text>
+<text x="2255.7" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">53.8</text>
+<rect x="48" y="428" width="2304" height="72" fill="#e5f4f3" opacity=".6"/>
+<line x1="48" y1="502" x2="2352" y2="502" stroke="#c9d8e1"/>
+<text x="66.0" y="473" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#152b40">d3-lite</text>
+<text x="714.3" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">73.4</text>
+<text x="907.0" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">83.0</text>
+<text x="1099.7" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">100.0</text>
+<text x="1292.3" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">72.0</text>
+<text x="1485.0" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">47.2</text>
+<text x="1677.7" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">92.3</text>
+<text x="1870.3" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">88.0</text>
+<text x="2063.0" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">67.8</text>
+<text x="2255.7" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">36.9</text>
+<line x1="48" y1="578" x2="2352" y2="578" stroke="#c9d8e1"/>
+<text x="66.0" y="549" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#152b40">decider-0.8b (7 of 8 measured)</text>
+<text x="714.3" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">66.6</text>
+<text x="907.0" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">94.0</text>
+<text x="1099.7" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">97.5</text>
+<text x="1292.3" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">56.0</text>
+<text x="1485.0" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">78.3</text>
+<text x="1677.7" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">37.7</text>
+<text x="1870.3" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">51.7</text>
+<text x="2063.0" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">50.7</text>
+<text x="2255.7" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#152b40">—</text>
+<text x="48" y="642" font-family="system-ui,sans-serif" font-size="22" fill="#50687b">Historical upstream results and prices; not a measurement or ranking of the current MemoraNexus project.</text>
+</svg>

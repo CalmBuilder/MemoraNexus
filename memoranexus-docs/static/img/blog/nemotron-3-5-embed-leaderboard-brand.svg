@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="968" viewBox="0 0 2400 968" role="img" aria-labelledby="title desc">
+<title id="title">Historical embedding leaderboard</title><desc id="desc">Upstream screenshot · retrieval, speed and cost score · original speed score column was cropped. Historical upstream data, not a current project measurement.</desc>
+<rect width="2400" height="968" fill="#0b1d2d"/>
+<text x="48" y="58" font-family="system-ui,sans-serif" font-size="31" font-weight="700" fill="#edf8ff">MemoraNexus</text>
+<text x="48" y="122" font-family="system-ui,sans-serif" font-size="46" font-weight="700" fill="#edf8ff">Historical embedding leaderboard</text>
+<text x="48" y="163" font-family="system-ui,sans-serif" font-size="25" fill="#b2c9da">Upstream screenshot · retrieval, speed and cost score · original speed score column was cropped</text>
+<text x="66.0" y="220" text-anchor="start" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">Model</text>
+<text x="762.5" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">Total</text>
+<text x="762.5" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">score</text>
+<text x="1051.5" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">MRR</text>
+<text x="1340.5" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">R@1</text>
+<text x="1629.5" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">R@3</text>
+<text x="1918.5" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">R@5</text>
+<text x="2207.5" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">Visible time</text>
+<text x="2207.5" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">s / recall</text>
+<rect x="48" y="276" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="350" x2="2352" y2="350" stroke="#35546b"/>
+<text x="66.0" y="321" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">Nemotron 3.5 Embed 1B</text>
+<text x="762.5" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">81.0</text>
+<text x="1051.5" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">0.852</text>
+<text x="1340.5" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">77.6%</text>
+<text x="1629.5" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">92.0%</text>
+<text x="1918.5" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">94.8%</text>
+<text x="2207.5" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">1.36</text>
+<line x1="48" y1="426" x2="2352" y2="426" stroke="#35546b"/>
+<text x="66.0" y="397" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">all-MiniLM-L6-v2</text>
+<text x="762.5" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">81.0</text>
+<text x="1051.5" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">0.850</text>
+<text x="1340.5" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">78.6%</text>
+<text x="1629.5" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">90.2%</text>
+<text x="1918.5" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">93.1%</text>
+<text x="2207.5" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">1.30</text>
+<rect x="48" y="428" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="502" x2="2352" y2="502" stroke="#35546b"/>
+<text x="66.0" y="473" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">BGE Small EN v1.5</text>
+<text x="762.5" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">80.8</text>
+<text x="1051.5" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">0.850</text>
+<text x="1340.5" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">77.9%</text>
+<text x="1629.5" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">90.7%</text>
+<text x="1918.5" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">92.4%</text>
+<text x="2207.5" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">1.38</text>
+<line x1="48" y1="578" x2="2352" y2="578" stroke="#35546b"/>
+<text x="66.0" y="549" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">BGE Base EN v1.5</text>
+<text x="762.5" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">80.8</text>
+<text x="1051.5" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">0.849</text>
+<text x="1340.5" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">77.9%</text>
+<text x="1629.5" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">91.9%</text>
+<text x="1918.5" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">93.6%</text>
+<text x="2207.5" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">1.35</text>
+<rect x="48" y="580" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="654" x2="2352" y2="654" stroke="#35546b"/>
+<text x="66.0" y="625" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">BGE Large EN v1.5</text>
+<text x="762.5" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">79.1</text>
+<text x="1051.5" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">0.831</text>
+<text x="1340.5" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">76.0%</text>
+<text x="1629.5" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">88.6%</text>
+<text x="1918.5" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">92.0%</text>
+<text x="2207.5" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">1.50</text>
+<line x1="48" y1="730" x2="2352" y2="730" stroke="#35546b"/>
+<text x="66.0" y="701" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">text-embedding-3-small</text>
+<text x="762.5" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">77.9</text>
+<text x="1051.5" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">0.850</text>
+<text x="1340.5" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">79.3%</text>
+<text x="1629.5" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">89.7%</text>
+<text x="1918.5" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">92.0%</text>
+<text x="2207.5" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">1.55</text>
+<rect x="48" y="732" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="806" x2="2352" y2="806" stroke="#35546b"/>
+<text x="66.0" y="777" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">embed-english-light-v3.0</text>
+<text x="762.5" y="777" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">67.9</text>
+<text x="1051.5" y="777" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">0.790</text>
+<text x="1340.5" y="777" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">69.5%</text>
+<text x="1629.5" y="777" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">88.0%</text>
+<text x="1918.5" y="777" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">92.2%</text>
+<text x="2207.5" y="777" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">1.99</text>
+<line x1="48" y1="882" x2="2352" y2="882" stroke="#35546b"/>
+<text x="66.0" y="853" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">embed-english-v3.0</text>
+<text x="762.5" y="853" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">66.1</text>
+<text x="1051.5" y="853" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">0.764</text>
+<text x="1340.5" y="853" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">64.5%</text>
+<text x="1629.5" y="853" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">86.1%</text>
+<text x="1918.5" y="853" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">91.6%</text>
+<text x="2207.5" y="853" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">1.95</text>
+<text x="48" y="946" font-family="system-ui,sans-serif" font-size="22" fill="#b2c9da">Historical upstream results and prices; not a measurement or ranking of the current MemoraNexus project.</text>
+</svg>

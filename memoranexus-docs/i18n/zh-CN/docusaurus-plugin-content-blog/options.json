@@ -1,0 +1,14 @@
+{
+  "title": {
+    "message": "MemoraNexus 博客",
+    "description": "The title for the blog used in SEO"
+  },
+  "description": {
+    "message": "关于智能记忆的更新、经验和技术解析",
+    "description": "The description for the blog used in SEO"
+  },
+  "sidebar.title": {
+    "message": "近期文章",
+    "description": "The label for the left sidebar"
+  }
+}

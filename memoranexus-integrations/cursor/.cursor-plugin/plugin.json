@@ -1,0 +1,27 @@
+{
+  "name": "memoranexus-memory",
+  "displayName": "MemoraNexus Memory",
+  "version": "0.2.0",
+  "description": "Automatic long-term memory for Cursor via MemoraNexus. Recalls relevant memories before each prompt and retains conversation transcripts after each response.",
+  "author": {
+    "name": "MemoraNexus contributors"
+  },
+  "repository": "https://github.com/CalmBuilder/MemoraNexus",
+  "license": "MIT",
+  "keywords": [
+    "memory",
+    "memoranexus",
+    "recall",
+    "retain",
+    "long-term-memory"
+  ],
+  "category": "developer-tools",
+  "tags": [
+    "automation",
+    "memory",
+    "transcripts"
+  ],
+  "hooks": "./hooks/hooks.json",
+  "skills": "./skills/",
+  "rules": "./rules/"
+}

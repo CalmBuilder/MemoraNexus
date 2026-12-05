@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">Agent Memory Consolidation</title>
+<desc id="desc">MemoraNexus branded cover for historical upstream material. Check the article for current availability.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071527"/><stop offset="1" stop-color="#113454"/></linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#65c6fc"/><stop offset="1" stop-color="#8f8bff"/></linearGradient>
+  <style>
+    .brand { font: 700 27px system-ui, sans-serif; fill: #f4faff; }
+    .eyebrow { font: 700 15px system-ui, sans-serif; letter-spacing: 2px; fill: #65c6fc; }
+    .heading { font: 700 53px system-ui, sans-serif; letter-spacing: -1px; fill: #f5f9ff; }
+    .foot { font: 500 16px system-ui, sans-serif; fill: #b5c9dc; }
+  </style>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<path d="M0 470 C250 382 430 585 700 470 S1000 270 1200 335 V630 H0Z" fill="#65c6fc" opacity=".055"/>
+<circle cx="1018" cy="314" r="211" fill="none" stroke="#65c6fc" opacity=".12"/>
+<circle cx="1018" cy="314" r="154" fill="none" stroke="#8f8bff" opacity=".17"/>
+<g transform="translate(78 57)" fill="none" stroke="url(#accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2 22 C2 2 26 1 38 22 C50 43 74 42 74 22 C74 2 50 1 38 22 C26 43 2 42 2 22Z"/>
+  <circle cx="38" cy="3" r="4" fill="#65c6fc" stroke="none"/><circle cx="38" cy="41" r="4" fill="#8f8bff" stroke="none"/>
+</g>
+<text x="173" y="88" class="brand">MemoraNexus</text>
+<text x="76" y="177" class="eyebrow">HISTORICAL ARTICLE</text>
+<text x="76" y="260" class="heading">Agent Memory</text>
+<text x="76" y="332" class="heading">Consolidation</text>
+<rect x="76" y="444" width="5" height="52" rx="2" fill="url(#accent)"/>
+<text x="96" y="465" class="eyebrow">HISTORICAL DEEP DIVE</text>
+<text x="96" y="493" class="foot">Historical source · availability depends on your deployment</text>
+<path d="M76 540 H1124" stroke="#cce8ff" opacity=".15"/>
+<text x="76" y="581" class="foot">Remember. Reflect. Evolve.</text>
+<text x="1124" y="581" text-anchor="end" class="foot">UNIFIED MEMORY ENGINE</text>
+<g transform="translate(908 230)" fill="none" stroke="url(#accent)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-18 75 C-18 8 52 3 95 75 C138 147 208 142 208 75 C208 8 138 3 95 75 C52 147 -18 142 -18 75Z"/>
+  <path d="M95 0 V150 M35 18 L155 132 M35 132 L155 18" stroke-width="3" opacity=".38"/>
+  <circle cx="95" cy="0" r="8" fill="#65c6fc" stroke="none"/><circle cx="95" cy="150" r="8" fill="#8f8bff" stroke="none"/>
+  <circle cx="35" cy="18" r="7" fill="#8f8bff" stroke="none"/><circle cx="155" cy="18" r="7" fill="#65c6fc" stroke="none"/>
+  <circle cx="35" cy="132" r="7" fill="#65c6fc" stroke="none"/><circle cx="155" cy="132" r="7" fill="#8f8bff" stroke="none"/>
+</g>
+</svg>

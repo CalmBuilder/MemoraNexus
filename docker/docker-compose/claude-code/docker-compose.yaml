@@ -1,0 +1,45 @@
+name: memoranexus-claude-code
+# Run MemoraNexus with the claude-code LLM provider, using your host machine's
+# Claude Pro/Max subscription credentials.  Linux/amd64 only for now.
+#
+# Quick start:
+#   docker compose -f docker/docker-compose/claude-code/docker-compose.yaml up -d
+#
+# See README.md for prerequisites, post-setup steps, and important caveats.
+
+services:
+  memoranexus:
+    image: "${MEMORANEXUS_IMAGE:?Set MEMORANEXUS_IMAGE to a local or published image}"
+    stop_grace_period: 75s  # outlasts start-all.sh's 60s shutdown wait
+    container_name: memoranexus-claude-code
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    ports:
+      - "${MEMORANEXUS_BIND_ADDRESS:-0.0.0.0}:8888:8888"
+      - "${MEMORANEXUS_BIND_ADDRESS:-0.0.0.0}:9999:9999"
+    environment:
+      HOME: /home/memoranexus
+      USER: memoranexus
+      LOGNAME: memoranexus
+      PATH: /usr/local/bin:/usr/bin:/bin:/app/api/.venv/bin
+      MEMORANEXUS_API_LLM_PROVIDER: claude-code
+    volumes:
+      # ── Persistent data ────────────────────────────────────────────
+      # Writable pg0 data directory.  Must be writable by HOST_UID.
+      - ${HOME:-.}/.memoranexus-docker:/home/memoranexus/.pg0
+
+      # ── Claude credentials (read-only, single-file mounts) ────────
+      # A whole-directory :ro mount of ~/.claude silently breaks the
+      # CLI, which writes session/project state at runtime — so we
+      # mount only the two credential files.
+      - ${HOME}/.claude/.credentials.json:/home/memoranexus/.claude/.credentials.json:ro
+      - ${HOME}/.claude.json:/home/memoranexus/.claude.json:ro
+
+      # ── Claude CLI install (read-only) ─────────────────────────────
+      - ${HOME}/.local/share/claude:/home/memoranexus/.local/share/claude:ro
+
+      # ── SDK bundled-binary override ────────────────────────────────
+      # The claude-agent-sdk 0.5.x image bundles v2.1.121 which has a
+      # protocol incompatibility in containers.  Override it with the
+      # host's v2.1.128+ binary.  Drop this mount once claude-agent-sdk
+      # ships with v2.1.128+.
+      - ${HOME}/.local/share/claude/versions/${CLAUDE_CLI_VERSION:-2.1.128}:/app/api/.venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude:ro

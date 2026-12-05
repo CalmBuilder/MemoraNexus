@@ -1,0 +1,24 @@
+{
+  "file": "memoranexus-docs/static/img/blog/nemotron-3-5-embed-results-table-brand.svg",
+  "title": "Historical embedding model comparison",
+  "columns": [
+    ["Nemotron 3.5", "Embed 1B", "NVIDIA"],
+    ["text-embedding-", "3-small", "OpenAI"],
+    ["BGE-M3", "", "BAAI"],
+    ["Qwen3 Embed", "0.6B", "Qwen"],
+    ["e5-small", "v2", "Microsoft"],
+    ["Arctic", "Embed S", "Snowflake"],
+    ["all-MiniLM", "L6-v2", "SBERT"],
+    ["BGE-small", "en v1.5", "BAAI"]
+  ],
+  "rows": [
+    {"group": "MEMORY RETRIEVAL", "name": "LoCoMo", "metric": "Evidence in top 10 (%)", "values": ["93.8", "92.2", "91.5", "88.3", "92.4", "92.1", "85.9", "90.6"]},
+    {"group": "MEMORY RETRIEVAL", "name": "BEAM 100K", "metric": "Evidence in top 10 (%)", "values": ["65.9", "63.7", "64.2", "64.5", "61.4", "65.4", "58.6", "59.2"]},
+    {"group": "LONG INPUTS", "name": "LoCoMo", "metric": "Recall@10 (%)", "values": ["81.9", "76.7", "79.8", "75.4", "65.1", "63.9", "50.7", "60.3"]},
+    {"group": "LONG INPUTS", "name": "BEAM 100K", "metric": "Recall@10 (%)", "values": ["50.8", "48.7", "41.2", "45.8", "35.2", "32.1", "26.9", "31.7"]},
+    {"group": "LONG CONVERSATIONS", "name": "BEAM 1M", "metric": "Recall@10 (%)", "values": ["44.2", "40.5", "35.4", "43.4", "35.0", "32.8", "37.6", "36.5"]},
+    {"group": "LONG CONVERSATIONS", "name": "BEAM 10M", "metric": "Recall@10 (%)", "values": ["38.0", "35.0", "28.9", "36.2", "29.9", "25.2", "25.9", "28.5"]},
+    {"group": "SERVING", "name": "Query latency p50", "metric": "ms on one L4", "values": ["29.6", "n/a", "20.6", "47.6", "10.8", "10.9", "6.4", "11.2"]},
+    {"group": "MULTILINGUAL", "name": "Mean over 8 languages", "metric": "nDCG@10", "values": ["55.1", "49.8", "54.4", "52.5", "n/a", "n/a", "n/a", "28.2"]}
+  ]
+}

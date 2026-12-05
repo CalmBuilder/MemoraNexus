@@ -1,0 +1,47 @@
+{
+  "name": "@memoranexus/flowise-nodes-memoranexus",
+  "version": "0.1.1",
+  "description": "Flowise tool nodes for MemoraNexus - persistent memory for any Flowise chatflow or agent",
+  "license": "MIT",
+  "author": {
+    "name": "MemoraNexus contributors"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CalmBuilder/MemoraNexus.git",
+    "directory": "memoranexus-integrations/flowise"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "tsc --noEmit"
+  },
+  "keywords": [
+    "flowise",
+    "flowise-component",
+    "memoranexus",
+    "memory",
+    "ai",
+    "agents",
+    "llm",
+    "long-term-memory",
+    "langchain"
+  ],
+  "dependencies": {
+    "@langchain/core": "^1.1.48",
+    "memoranexus-sdk": "file:../../memoranexus-clients/typescript",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=20.15"
+  },
+  "overrides": {
+    "postcss": ">=8.5.23 <9.0.0"
+  }
+}

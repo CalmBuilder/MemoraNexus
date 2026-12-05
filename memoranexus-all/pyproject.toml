@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "memoranexus-all"
+version = "1.0.0"
+description = "MemoraNexus: Agent Memory That Learns - All-in-One Bundle"
+license = "MIT"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "memoranexus-core[all]==1.0.0",
+    "memoranexus-sdk>=0.0.7",
+    "memoranexus-embed==1.0.0",
+]
+
+[tool.uv.sources]
+memoranexus-core = { workspace = true }
+memoranexus-sdk = { workspace = true }
+memoranexus-embed = { workspace = true }
+
+[project.optional-dependencies]
+local-llm = [
+    "memoranexus-core[local-llm]==1.0.0",
+]
+test = [
+    "pytest>=7.0.0",
+    "pytest-asyncio>=0.21.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["memoranexus"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

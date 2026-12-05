@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="850" viewBox="0 0 1200 850" role="img" aria-labelledby="title desc">
+<title id="title">Comparing historical mental models</title><desc id="desc">architxt and a remote memory bank · illustration, not a screenshot</desc>
+<rect width="1200" height="850" fill="#0a2035"/>
+<text x="54" y="49" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#f4fbff" text-anchor="start">MemoraNexus</text>
+<path d="M54 66 H1146" stroke="#33516c"/>
+<text x="600" y="112" font-family="system-ui,sans-serif" font-size="36" font-weight="700" fill="#f4fbff" text-anchor="middle">Comparing historical mental models</text>
+<text x="600" y="144" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#b5d4e6" text-anchor="middle">architxt and a remote memory bank · illustration, not a screenshot</text>
+<text x="600" y="182" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#ffd997" text-anchor="middle">Historical example: 108 mental models · current integration not verified</text>
+<rect x="55" y="220" width="340" height="405" rx="14" fill="#102d43" stroke="#345875"/>
+<text x="75" y="258" font-family="system-ui,sans-serif" font-size="20" font-weight="700" fill="#75d8d4" text-anchor="start">Only on architxt</text>
+<text x="370" y="258" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#effcff" text-anchor="end">0</text>
+<rect x="430" y="220" width="340" height="405" rx="14" fill="#102d43" stroke="#345875"/>
+<text x="450" y="258" font-family="system-ui,sans-serif" font-size="20" font-weight="700" fill="#75d8d4" text-anchor="start">On both</text>
+<text x="745" y="258" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#effcff" text-anchor="end">108</text>
+<rect x="805" y="220" width="340" height="405" rx="14" fill="#102d43" stroke="#345875"/>
+<text x="825" y="258" font-family="system-ui,sans-serif" font-size="20" font-weight="700" fill="#75d8d4" text-anchor="start">Only on bank</text>
+<text x="1120" y="258" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#effcff" text-anchor="end">0</text>
+<text x="75" y="301" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#d8e9f7" text-anchor="start">No local-only models shown.</text>
+<text x="825" y="301" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#d8e9f7" text-anchor="start">No bank-only models shown.</text>
+<text x="450" y="298" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">CAP-SEC-001 · identity and access</text>
+<text x="450" y="325" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">CAP-INT-003 · data transformation</text>
+<text x="450" y="352" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">CAP-INT-002 · message routing</text>
+<text x="450" y="379" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">CAP-INT-001 · interoperability</text>
+<text x="450" y="406" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">CAP-DAT-001 · document storage</text>
+<text x="450" y="433" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">CAP-DOC-002 · normalize content</text>
+<text x="450" y="460" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">CAP-DOC-001 · document ingestion</text>
+<text x="450" y="487" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EXT-SIE-001 · SIEM</text>
+<text x="450" y="514" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EXT-MEM-001 · memory engine</text>
+<text x="450" y="541" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EXT-IDP-001 · identity provider</text>
+<text x="55" y="670" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#65d4cb" text-anchor="start">Compared fields in the historical view</text>
+<text x="55" y="705" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#d8e9f7" text-anchor="start">Name · query · tags · tokens · refresh mode · refresh after · exclude models</text>
+<text x="55" y="732" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#d8e9f7" text-anchor="start">Exclude models list · tag match · push/pull between architxt and the bank</text>
+<path d="M54 795 H1146" stroke="#33516c"/>
+<text x="54" y="826" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#b5d4e6" text-anchor="start">Model IDs are abbreviated; the memory-engine ID is adapted for the new brand</text>
+<text x="1146" y="826" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#b5d4e6" text-anchor="end">Remember. Reflect. Evolve.</text>
+</svg>

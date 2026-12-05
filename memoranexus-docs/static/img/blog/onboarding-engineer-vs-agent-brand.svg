@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+<title id="title">Onboarding an engineer and an agent</title><desc id="desc">Experience can accumulate when information is carried forward. Illustrative comparison only; the curves are not measured data.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071729"/><stop offset="1" stop-color="#123956"/></linearGradient>
+ <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#65cfc8"/></marker>
+ <marker id="arrow-start" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto"><path d="M10 0 L0 5 L10 10Z" fill="#65cfc8"/></marker>
+ <style>
+ .brand { font: 700 22px system-ui,sans-serif; fill:#f4fbff; }
+ .title { font: 700 42px system-ui,sans-serif; fill:#f4fbff; letter-spacing:-.5px; }
+ .subtitle { font: 400 19px system-ui,sans-serif; fill:#b3c8d8; }
+ .label { font: 700 21px system-ui,sans-serif; fill:#f4fbff; }
+ .small { font: 400 15px system-ui,sans-serif; fill:#b5c9db; }
+ .footer { font: 400 14px system-ui,sans-serif; fill:#a8c0d4; }
+ .arrow { stroke:#65cfc8; stroke-width:3; fill:none; }
+ </style>
+</defs>
+<rect width="1200" height="675" fill="url(#bg)"/>
+<text x="58" y="56" class="brand">MemoraNexus</text>
+<path d="M58 79H1142" stroke="#cce8ff" opacity=".16"/>
+<text x="600" y="132" text-anchor="middle" class="title">Onboarding an engineer and an agent</text>
+<text x="600" y="166" text-anchor="middle" class="subtitle">Experience can accumulate when information is carried forward</text>
+<path d="M230 495H900 M230 495V242" fill="none" stroke="#aac3d5" stroke-width="2"/><path d="M232 490 C385 380 615 310 900 258" fill="none" stroke="#65d6c7" stroke-width="5"/><path d="M232 470 H900" fill="none" stroke="#8ea9ff" stroke-width="5" stroke-dasharray="10 8"/><text x="920" y="263" class="label" text-anchor="start">Engineer</text><text x="920" y="468" class="label" text-anchor="start">Agent</text><text x="920" y="492" class="small" text-anchor="start">without saved memory</text><text x="620" y="542" class="small" text-anchor="middle">time on the project</text>
+<path d="M58 608H1142" stroke="#cce8ff" opacity=".16"/>
+<text x="58" y="640" class="footer">Illustrative comparison only; the curves are not measured data.</text>
+<text x="1142" y="640" class="footer" text-anchor="end">Remember. Reflect. Evolve.</text>
+</svg>

@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1425" viewBox="0 0 1200 1425" role="img" aria-labelledby="title desc">
+<title id="title">architxt entity namespace</title><desc id="desc">Historical third-party example · illustration, not a screenshot</desc>
+<rect width="1200" height="1425" fill="#0a2035"/>
+<text x="54" y="49" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#f4fbff" text-anchor="start">MemoraNexus</text>
+<path d="M54 66 H1146" stroke="#33516c"/>
+<text x="600" y="112" font-family="system-ui,sans-serif" font-size="36" font-weight="700" fill="#f4fbff" text-anchor="middle">architxt entity namespace</text>
+<text x="600" y="144" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#b5d4e6" text-anchor="middle">Historical third-party example · illustration, not a screenshot</text>
+<text x="60" y="183" font-family="system-ui,sans-serif" font-size="15" font-weight="400" fill="#ffd997" text-anchor="start">Visible example rows from a historical 27-entity view; third-party integration is not verified.</text>
+<text x="60" y="224" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#65d4cb" text-anchor="start">ENTITY ID</text>
+<text x="235" y="224" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#65d4cb" text-anchor="start">NAME</text>
+<text x="580" y="224" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#65d4cb" text-anchor="start">TYPE</text>
+<text x="655" y="224" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#65d4cb" text-anchor="start">DOCS</text>
+<text x="730" y="224" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#65d4cb" text-anchor="start">ALIASES</text>
+<rect x="50" y="226" width="1100" height="44" rx="5" fill="#102d43"/>
+<text x="60" y="254" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">CAP-SEC-001</text>
+<text x="235" y="254" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Identity and Access Management</text>
+<text x="580" y="254" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">B-C</text>
+<text x="655" y="254" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">1</text>
+<text x="730" y="254" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">IAM, Access Control</text>
+<rect x="50" y="272" width="1100" height="44" rx="5" fill="#123349"/>
+<text x="60" y="300" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">CAP-INT-003</text>
+<text x="235" y="300" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Data Format Transformation</text>
+<text x="580" y="300" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">B-C</text>
+<text x="655" y="300" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">1</text>
+<text x="730" y="300" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Data Conversion, Format Xform</text>
+<rect x="50" y="318" width="1100" height="44" rx="5" fill="#102d43"/>
+<text x="60" y="346" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">CAP-INT-002</text>
+<text x="235" y="346" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Reliable Message Routing</text>
+<text x="580" y="346" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">B-C</text>
+<text x="655" y="346" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">1</text>
+<text x="730" y="346" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Message Routing, Async Routing</text>
+<rect x="50" y="364" width="1100" height="44" rx="5" fill="#123349"/>
+<text x="60" y="392" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">CAP-INT-001</text>
+<text x="235" y="392" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Enterprise System Interoperability</text>
+<text x="580" y="392" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">B-C</text>
+<text x="655" y="392" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">1</text>
+<text x="730" y="392" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">System Integration, Interop</text>
+<rect x="50" y="410" width="1100" height="44" rx="5" fill="#102d43"/>
+<text x="60" y="438" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">CAP-DAT-001</text>
+<text x="235" y="438" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Secure Document Storage</text>
+<text x="580" y="438" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">B-C</text>
+<text x="655" y="438" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">—</text>
+<text x="730" y="438" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Doc Storage, File Vault</text>
+<rect x="50" y="456" width="1100" height="44" rx="5" fill="#123349"/>
+<text x="60" y="484" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">CAP-DOC-002</text>
+<text x="235" y="484" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Normalize Unstructured Content</text>
+<text x="580" y="484" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">B-C</text>
+<text x="655" y="484" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">1</text>
+<text x="730" y="484" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Content Normalization, Text Cleanup</text>
+<rect x="50" y="502" width="1100" height="44" rx="5" fill="#102d43"/>
+<text x="60" y="530" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">CAP-DOC-001</text>
+<text x="235" y="530" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Ingest and Classify Documentation</text>
+<text x="580" y="530" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">B-C</text>
+<text x="655" y="530" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">—</text>
+<text x="730" y="530" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Doc Ingestion, Document Classification</text>
+<rect x="50" y="548" width="1100" height="44" rx="5" fill="#123349"/>
+<text x="60" y="576" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EXT-SIE-001</text>
+<text x="235" y="576" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">SIEM</text>
+<text x="580" y="576" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EXT</text>
+<text x="655" y="576" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">1</text>
+<text x="730" y="576" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Security Monitor, SIEM</text>
+<rect x="50" y="594" width="1100" height="44" rx="5" fill="#102d43"/>
+<text x="60" y="622" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EXT-MEM-001</text>
+<text x="235" y="622" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">MemoraNexus</text>
+<text x="580" y="622" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EXT</text>
+<text x="655" y="622" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">1</text>
+<text x="730" y="622" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">MN</text>
+<rect x="50" y="640" width="1100" height="44" rx="5" fill="#123349"/>
+<text x="60" y="668" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EXT-IDP-001</text>
+<text x="235" y="668" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Identity Provider</text>
+<text x="580" y="668" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EXT</text>
+<text x="655" y="668" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">1</text>
+<text x="730" y="668" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">IDP, OAuth Server, SSO</text>
+<rect x="50" y="686" width="1100" height="44" rx="5" fill="#102d43"/>
+<text x="60" y="714" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EXT-PAY-001</text>
+<text x="235" y="714" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Payment Provider</text>
+<text x="580" y="714" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EXT</text>
+<text x="655" y="714" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">1</text>
+<text x="730" y="714" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Stripe, PayPal, Payment Gateway</text>
+<rect x="50" y="732" width="1100" height="44" rx="5" fill="#123349"/>
+<text x="60" y="760" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EXT-ERP-001</text>
+<text x="235" y="760" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Legacy ERP</text>
+<text x="580" y="760" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EXT</text>
+<text x="655" y="760" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">1</text>
+<text x="730" y="760" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">SAP, ERP</text>
+<rect x="50" y="778" width="1100" height="44" rx="5" fill="#102d43"/>
+<text x="60" y="806" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EXT-TES-001</text>
+<text x="235" y="806" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Tesseract OCR</text>
+<text x="580" y="806" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EXT</text>
+<text x="655" y="806" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">1</text>
+<text x="730" y="806" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Tesseract, OCR</text>
+<rect x="50" y="824" width="1100" height="44" rx="5" fill="#123349"/>
+<text x="60" y="852" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EXT-DOC-001</text>
+<text x="235" y="852" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Docling Service</text>
+<text x="580" y="852" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EXT</text>
+<text x="655" y="852" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">1</text>
+<text x="730" y="852" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Docling</text>
+<rect x="50" y="870" width="1100" height="44" rx="5" fill="#102d43"/>
+<text x="60" y="898" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">SVC-AUD-001</text>
+<text x="235" y="898" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Audit Logger</text>
+<text x="580" y="898" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">A-S</text>
+<text x="655" y="898" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">1</text>
+<text x="730" y="898" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">AL, Audit Log</text>
+<rect x="50" y="916" width="1100" height="44" rx="5" fill="#123349"/>
+<text x="60" y="944" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">SVC-XFR-001</text>
+<text x="235" y="944" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Data Transformation Service</text>
+<text x="580" y="944" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">A-S</text>
+<text x="655" y="944" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">—</text>
+<text x="730" y="944" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">DTS, Data Xform Service</text>
+<rect x="50" y="962" width="1100" height="44" rx="5" fill="#102d43"/>
+<text x="60" y="990" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">SVC-DOC-001</text>
+<text x="235" y="990" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Document Ingestion Service</text>
+<text x="580" y="990" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">A-S</text>
+<text x="655" y="990" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">—</text>
+<text x="730" y="990" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">DIS, Doc Ingest Service</text>
+<rect x="50" y="1008" width="1100" height="44" rx="5" fill="#123349"/>
+<text x="60" y="1036" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">SEC-LAY-001</text>
+<text x="235" y="1036" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Security Layer</text>
+<text x="580" y="1036" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">A-C</text>
+<text x="655" y="1036" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">1</text>
+<text x="730" y="1036" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">SL, Auth Layer, SecLayer</text>
+<rect x="50" y="1054" width="1100" height="44" rx="5" fill="#102d43"/>
+<text x="60" y="1082" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">XFR-ENG-001</text>
+<text x="235" y="1082" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Transform Engine</text>
+<text x="580" y="1082" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">A-C</text>
+<text x="655" y="1082" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">2</text>
+<text x="730" y="1082" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">TE, Transformer</text>
+<rect x="50" y="1100" width="1100" height="44" rx="5" fill="#123349"/>
+<text x="60" y="1128" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">MSG-RTR-001</text>
+<text x="235" y="1128" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Message Router</text>
+<text x="580" y="1128" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">A-C</text>
+<text x="655" y="1128" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">1</text>
+<text x="730" y="1128" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">MR, Router</text>
+<rect x="50" y="1146" width="1100" height="44" rx="5" fill="#102d43"/>
+<text x="60" y="1174" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EIG-001</text>
+<text x="235" y="1174" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Enterprise Integration Gateway</text>
+<text x="580" y="1174" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">A-C</text>
+<text x="655" y="1174" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">1</text>
+<text x="730" y="1174" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EIG, Integration GW</text>
+<rect x="50" y="1192" width="1100" height="44" rx="5" fill="#123349"/>
+<text x="60" y="1220" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">EXT-DAE-001</text>
+<text x="235" y="1220" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">Extract Daemon</text>
+<text x="580" y="1220" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">A-C</text>
+<text x="655" y="1220" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">1</text>
+<text x="730" y="1220" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">ED, Pipeline Driver</text>
+<rect x="50" y="1238" width="1100" height="44" rx="5" fill="#102d43"/>
+<text x="60" y="1266" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">FIL-STR-001</text>
+<text x="235" y="1266" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">File Store</text>
+<text x="580" y="1266" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">A-C</text>
+<text x="655" y="1266" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">1</text>
+<text x="730" y="1266" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="start">FS</text>
+<text x="60" y="1351" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#b5d4e6" text-anchor="start">The memory-engine entity ID, name and alias were adapted for the new brand.</text>
+<path d="M54 1370 H1146" stroke="#33516c"/>
+<text x="54" y="1401" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#b5d4e6" text-anchor="start">Historical data · row labels do not verify a current integration</text>
+<text x="1146" y="1401" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#b5d4e6" text-anchor="end">Remember. Reflect. Evolve.</text>
+</svg>

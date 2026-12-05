@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="830" viewBox="0 0 1200 830" role="img" aria-labelledby="title desc">
+<title id="title">Mental model history: Alice&#x27;s career</title><desc id="desc">Fictional upstream example · reconstructed illustration, not a screenshot</desc>
+<rect width="1200" height="830" fill="#0a2035"/>
+<text x="54" y="49" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#f4fbff" text-anchor="start">MemoraNexus</text>
+<path d="M54 66 H1146" stroke="#33516c"/>
+<text x="600" y="112" font-family="system-ui,sans-serif" font-size="36" font-weight="700" fill="#f4fbff" text-anchor="middle">Mental model history: Alice&#x27;s career</text>
+<text x="600" y="144" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#b5d4e6" text-anchor="middle">Fictional upstream example · reconstructed illustration, not a screenshot</text>
+<text x="600" y="187" font-family="system-ui,sans-serif" font-size="16" font-weight="400" fill="#a9c8dd" text-anchor="middle">History: change 2 of 2 · 2026-03-10 17:32:09</text>
+<rect x="55" y="213" width="525" height="520" rx="14" fill="#102d43" stroke="#345875"/>
+<text x="80" y="250" font-family="system-ui,sans-serif" font-size="21" font-weight="700" fill="#ff9b9b" text-anchor="start">BEFORE</text>
+<rect x="620" y="213" width="525" height="520" rx="14" fill="#102d43" stroke="#345875"/>
+<text x="645" y="250" font-family="system-ui,sans-serif" font-size="21" font-weight="700" fill="#8de1ad" text-anchor="start">AFTER</text>
+<text x="80" y="291" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#ffd4d4" text-anchor="start">Summary of Alice&#x27;s career</text>
+<text x="80" y="326" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#ffd4d4" text-anchor="start">Prior to March 10, 2026:</text>
+<text x="80" y="361" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#ffd4d4" text-anchor="start">Records show Alice works at Google.</text>
+<text x="80" y="396" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#ffd4d4" text-anchor="start">March 10, 2026 — same-day events:</text>
+<text x="80" y="431" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#ffd4d4" text-anchor="start">Alice started working at Anthropic</text>
+<text x="80" y="466" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#ffd4d4" text-anchor="start">to work on Claude Code.</text>
+<text x="80" y="501" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#ffd4d4" text-anchor="start">Another entry states Alice was fired</text>
+<text x="80" y="536" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#ffd4d4" text-anchor="start">from Anthropic, with the recorded phrase:</text>
+<text x="80" y="571" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#ffd4d4" text-anchor="start">&quot;because it broke Claude Code.&quot;</text>
+<text x="80" y="606" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#ffd4d4" text-anchor="start">Following those events, a record shows</text>
+<text x="80" y="641" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#ffd4d4" text-anchor="start">Alice was re-hired at Google.</text>
+<text x="645" y="291" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d3f9dd" text-anchor="start">Alice — Career summary</text>
+<text x="645" y="326" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d3f9dd" text-anchor="start">A timeline from stored memories:</text>
+<text x="645" y="361" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d3f9dd" text-anchor="start">&quot;Alice works at Google.&quot; (recorded as</text>
+<text x="645" y="396" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d3f9dd" text-anchor="start">current/previous employment)</text>
+<text x="645" y="431" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d3f9dd" text-anchor="start">2026-03-10: Alice started working at</text>
+<text x="645" y="466" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d3f9dd" text-anchor="start">Anthropic to work on Claude Code.</text>
+<text x="645" y="501" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d3f9dd" text-anchor="start">2026-03-10: Alice was fired from</text>
+<text x="645" y="536" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d3f9dd" text-anchor="start">Anthropic; the memory connects this</text>
+<text x="645" y="571" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d3f9dd" text-anchor="start">to &quot;it broke Claude Code.&quot;</text>
+<text x="645" y="606" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d3f9dd" text-anchor="start">2026-03-10: Alice was re-hired</text>
+<text x="645" y="641" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d3f9dd" text-anchor="start">at Google.</text>
+<path d="M54 775 H1146" stroke="#33516c"/>
+<text x="54" y="806" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#b5d4e6" text-anchor="start">Fictional names and events · historical example, not current product behavior</text>
+<text x="1146" y="806" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#b5d4e6" text-anchor="end">Remember. Reflect. Evolve.</text>
+</svg>

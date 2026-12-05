@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+<title id="title">Recall with attachment provenance</title><desc id="desc">Historical support example · reconstructed as a diagram. Historical upstream examples; diagrams are not current screenshots or measurements.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071729"/><stop offset="1" stop-color="#123956"/></linearGradient>
+ <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#65cfc8"/></marker>
+ <marker id="arrow-start" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto"><path d="M10 0 L0 5 L10 10Z" fill="#65cfc8"/></marker>
+ <style>
+ .brand { font: 700 22px system-ui,sans-serif; fill:#f4fbff; }
+ .title { font: 700 42px system-ui,sans-serif; fill:#f4fbff; letter-spacing:-.5px; }
+ .subtitle { font: 400 19px system-ui,sans-serif; fill:#b3c8d8; }
+ .label { font: 700 21px system-ui,sans-serif; fill:#f4fbff; }
+ .small { font: 400 15px system-ui,sans-serif; fill:#b5c9db; }
+ .footer { font: 400 14px system-ui,sans-serif; fill:#a8c0d4; }
+ .arrow { stroke:#65cfc8; stroke-width:3; fill:none; }
+ </style>
+</defs>
+<rect width="1200" height="675" fill="url(#bg)"/>
+<text x="58" y="56" class="brand">MemoraNexus</text>
+<path d="M58 79H1142" stroke="#cce8ff" opacity=".16"/>
+<text x="600" y="132" text-anchor="middle" class="title">Recall with attachment provenance</text>
+<text x="600" y="166" text-anchor="middle" class="subtitle">Historical support example · reconstructed as a diagram</text>
+<rect x="65" y="245" width="290" height="108" rx="18" fill="#102a43" stroke="#58cfc2" stroke-opacity=".65"/><text x="210" y="296" class="label" text-anchor="middle">Recall query: &quot;error&quot;</text><text x="210" y="323" class="small" text-anchor="middle">Historical example · world facts</text><line x1="360" y1="299" x2="410" y2="299" class="arrow" marker-end="url(#arrow)"/><rect x="418" y="210" width="712" height="210" rx="18" fill="#102a43" stroke="#69aef4" stroke-opacity=".65"/><text x="774" y="242" class="label" text-anchor="middle">A matching fact · historical example</text><text x="445" y="274" class="small" text-anchor="start">Error: ATTACHMENT_DIMENSION_MISMATCH</text><text x="445" y="302" class="small" text-anchor="start">Request: req_8f41c2ad9e6b47f0</text><text x="445" y="330" class="small" text-anchor="start">Bank: acme-prod-eu-west-1</text><text x="445" y="358" class="small" text-anchor="start">Operation: op_2f9c1b77-4d3a-4c81-9e52-7ab0c4d61f88</text><text x="445" y="386" class="small" text-anchor="start">Occurred Sep 11, 2026 14:31 · mentioned 15:23</text><rect x="70" y="466" width="510" height="90" rx="18" fill="#102a43" stroke="#58cfc2" stroke-opacity=".65"/><text x="325" y="508" class="label" text-anchor="middle">Source attachment</text><text x="325" y="535" class="small" text-anchor="middle">The error screenshot attached to that fact</text><rect x="620" y="466" width="490" height="90" rx="18" fill="#102a43" stroke="#69aef4" stroke-opacity=".65"/><text x="865" y="508" class="label" text-anchor="middle">Historical result metadata</text><text x="865" y="535" class="small" text-anchor="middle">8 results · 0.07 s · score 0.9627</text>
+<path d="M58 608H1142" stroke="#cce8ff" opacity=".16"/>
+<text x="58" y="640" class="footer">Historical upstream examples; diagrams are not current screenshots or measurements.</text>
+<text x="1142" y="640" class="footer" text-anchor="end">Remember. Reflect. Evolve.</text>
+</svg>

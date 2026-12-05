@@ -1,0 +1,114 @@
+---
+sidebar_position: 2
+---
+
+# 核心方法 {#main-methods}
+
+MemoraNexus 提供三种核心操作：**写入（retain）**、**召回（recall）**和**反思（reflect）**。
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import CodeSnippet from '@site/src/components/CodeSnippet';
+import mainMethodsPy from '!!raw-loader!@site/examples/api/main-methods.py';
+import mainMethodsMjs from '!!raw-loader!@site/examples/api/main-methods.mjs';
+import mainMethodsSh from '!!raw-loader!@site/examples/api/main-methods.sh';
+import mainMethodsGo from '!!raw-loader!@site/examples/api/main-methods.go';
+
+:::tip 前提条件
+请先[安装 MemoraNexus](../installation)，并完成[快速入门](./quickstart)。
+:::
+
+## Retain：保存信息 {#retain-store-information}
+
+将对话、文档和事实写入记忆库：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={mainMethodsPy} section="main-retain" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={mainMethodsMjs} section="main-retain" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={mainMethodsSh} section="main-retain" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={mainMethodsGo} section="main-retain" language="go" />
+</TabItem>
+</Tabs>
+
+**处理过程：**配置大模型提取模式时，系统会从内容中提取事实、识别实体，并在知识图谱中建立联系。若使用 `chunks` 模式，则原样保存文本分块，不调用大模型提取。
+
+高级选项和参数见 [Retain 详情](./retain)。
+
+---
+
+## Recall：搜索记忆 {#recall-search-memories}
+
+使用多策略检索查找相关记忆：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={mainMethodsPy} section="main-recall" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={mainMethodsMjs} section="main-recall" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={mainMethodsSh} section="main-recall" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={mainMethodsGo} section="main-recall" language="go" />
+</TabItem>
+</Tabs>
+
+**处理过程：**系统可以并行使用语义、关键词、图关系和时间四种检索策略，再融合结果并按配置重排序。
+
+检索质量与延迟的调整方法见 [Recall 详情](./recall)。
+
+---
+
+## Reflect：根据记忆推理 {#reflect-reason-with-disposition}
+
+结合记忆、观察结果和记忆库的设定生成回答：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={mainMethodsPy} section="main-reflect" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={mainMethodsMjs} section="main-reflect" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={mainMethodsSh} section="main-reflect" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={mainMethodsGo} section="main-reflect" language="go" />
+</TabItem>
+</Tabs>
+
+**处理过程：**系统召回记忆和观察结果，应用记忆库的设定，并由大模型根据证据生成回答。
+
+设定方法见 [Reflect 详情](./reflect)。
+
+---
+
+## 三种操作的区别 {#comparison}
+
+| 项目 | Retain | Recall | Reflect |
+| --- | --- | --- | --- |
+| **目的** | 保存信息 | 查找信息 | 基于信息推理 |
+| **输入** | 原始文本或文档 | 搜索查询 | 问题或提示 |
+| **输出** | 记忆 ID | 排序后的事实和观察结果 | 推理后的回答 |
+| **使用大模型** | 提取模式需要；chunks 模式不需要 | 标准检索不需要生成式大模型，可选排序模型依配置而定 | 需要 |
+| **直接使用观察结果** | 否；后台可继续归纳 | 是 | 是 |
+| **应用记忆库设定** | 否 | 否 | 是 |
+
+---
+
+## 下一步 {#next-steps}
+
+- [**Retain**](./retain)：写入的高级选项。
+- [**Recall**](./recall)：调整检索质量和性能。
+- [**Reflect**](./reflect)：配置反思设定。
+- [**记忆库**](./memory-banks)：管理记忆库配置。

@@ -1,0 +1,248 @@
+> **Package availability:** MemoraNexus-branded packages are not currently published. Package-manager installation commands on this page are historical examples and should not be run until a trusted release is configured. Use the source in this repository; on supported Linux systems, start the server from the repository root with `./app.sh start`. Individual integrations require separate validation.
+
+> **Deployment notice:** No MemoraNexus managed cloud, signup page, public package registry, or hosted inference endpoint is configured. Any cloud signup, pricing, hosted API key or catalog-publication instructions below describe an unverified historical workflow. Use a server and credentials you operate.
+
+# MemoraNexus Memory Plugin for Cursor
+
+Biomimetic long-term memory for [Cursor](https://cursor.com) using [MemoraNexus](https://github.com/CalmBuilder/MemoraNexus). Automatically recalls relevant context at session start and retains conversation transcripts for future use.
+
+## Quick Start
+
+### Option A — Connect to your server
+
+Connect to a server you operate and obtain credentials from its operator if authentication is enabled. No managed cloud is configured.
+
+```bash
+cd /path/to/your-project
+pip install memoranexus-cursor
+memoranexus-cursor init --api-url http://localhost:8888 --api-token YOUR_MEMORANEXUS_API_TOKEN
+```
+
+> If Cursor is already open, **fully quit and reopen it** after installing. Plugins load at startup.
+
+### Option B — Local MemoraNexus server
+
+Start MemoraNexus locally with Docker:
+
+```bash
+export OPENAI_API_KEY=your-key
+# Requires a locally built memoranexus:local image; no public image is configured.
+docker run --rm -it --pull never -p 8888:8888 \
+  -e MEMORANEXUS_API_LLM_API_KEY=$OPENAI_API_KEY \
+  -e MEMORANEXUS_API_LLM_MODEL=gpt-4o-mini \
+  -v $HOME/.memoranexus-docker:/home/memoranexus/.pg0 \
+  memoranexus:local
+```
+
+Then install the plugin:
+
+```bash
+cd /path/to/your-project
+pip install memoranexus-cursor
+memoranexus-cursor init --api-url http://localhost:8888
+```
+
+> You can also use `uvx memoranexus-cursor init` instead of `pip install` + `memoranexus-cursor init` if you prefer not to install the package permanently.
+
+### What `init` does
+
+- Copies plugin files into `.cursor-plugin/memoranexus-memory/`
+- Writes/merges project `.cursor/hooks.json` so Cursor registers `sessionStart` / `stop` / `sessionEnd` (workspace-relative commands — plugin-dir hooks alone are not loaded by the IDE). Hooks you already had are preserved, and re-running `init` replaces only MemoraNexus's own entries.
+- Creates `~/.memoranexus/cursor.json` with your connection settings (if the file does not already exist)
+- Writes `.cursor/mcp.json` with the MemoraNexus MCP endpoint for on-demand recall/retain/reflect tools
+- Use `--force` to overwrite an existing installation
+- Use `--no-mcp` to skip the MCP configuration
+
+`memoranexus-cursor uninstall` reverses all of it: the plugin directory, MemoraNexus's `.cursor/hooks.json` entries, the MCP server entry, the generated session rules file, and its `.gitignore` line.
+
+After installing, **fully quit and reopen Cursor**. The plugin activates automatically.
+
+## Features
+
+- **Session recall** — at the start of each session, queries MemoraNexus for relevant project memories and injects them as context via `additionalContext`
+- **Auto-retain** — after every task, extracts and retains conversation content to MemoraNexus for long-term storage
+- **On-demand MCP tools** — use `recall`, `retain`, and `reflect` tools from the MemoraNexus MCP server for explicit memory operations during a session
+- **On-demand recall skill** — use the `memoranexus-recall` skill for explicit memory lookups
+- **Daemon management** — can auto-start/stop `memoranexus-embed` locally or connect to an external MemoraNexus server
+- **Dynamic bank IDs** — supports per-agent, per-project, or per-session memory isolation
+- **Zero runtime dependencies** — plugin scripts use pure Python stdlib only
+
+## Architecture
+
+The plugin uses two complementary mechanisms:
+
+### 1. Plugin Hooks (automatic)
+
+| Hook | Event | Purpose |
+|------|-------|---------|
+| `session_start.py` | `sessionStart` | **Session recall** — query memories, write `<workspace>/.cursor/rules/memoranexus-session.mdc` so the agent gets memory in its system context, *and* emit `additionalContext` JSON (forward-compat). |
+| `retain.py` | `stop` | **Auto-retain** — extract transcript, POST to MemoraNexus |
+| `retain.py` | `sessionEnd` | **Final flush** — retain whatever the turn window never got to |
+
+The `sessionStart` hook fires when the agent processes the first prompt of each new chat. It performs a broad project-level recall and surfaces the result two ways — see ["How session memory reaches the agent"](#how-session-memory-reaches-the-agent) below for why both.
+
+The `stop` hook fires when the agent completes a task. It reads the conversation transcript and retains it to MemoraNexus for future recall.
+
+`retain.py` is also registered on `sessionEnd`, which fires once when the conversation ends and acts as a **final flush**.
+
+Without it, every conversation shorter than `retainEveryNTurns` is lost outright. At the default of 10, a seven-turn chat fires `stop` seven times, the turn gate rejects all seven, and the session is never stored. `sessionEnd` bypasses the turn window so the tail of a session is always retained.
+
+The two events overlap at the end of a conversation. The plugin records how many transcript messages it has already retained per session, so a run with nothing new is a no-op — the overlap cannot double-store.
+
+### How session memory reaches the agent
+
+Cursor's native injection channel for session-start hooks is the `additionalContext` JSON field — the hook returns memory text on stdout and Cursor places it in the agent's system prompt. **That channel has been broken in Cursor 3.x** (acknowledged by Cursor staff in [forum thread 158452](https://forum.cursor.com/t/sessionstart-hook-additional-context-is-never-injected-into-agents-initial-system-context/158452); reconfirmed still-open against Cursor 3.6.31). When `additionalContext` is the only delivery path, recalled memories never reach the model — the agent answers as if MemoraNexus isn't installed.
+
+This plugin works around the bug by **also** writing the recalled memories to `<workspace>/.cursor/rules/memoranexus-session.mdc` with `alwaysApply: true` in the frontmatter. Workspace rules files *are* reliably injected by Cursor's rules engine, so the agent sees the memories on the very first prompt of each new chat.
+
+What this means in practice:
+
+- **Every new agent's first prompt has memories.** Cursor blocks prompt submission until the `sessionStart` hook returns — verified empirically. The only delay is the recall latency itself (typically <1s).
+- **The rules file is regenerated at the top of every `sessionStart`.** Stale memories from a previous session never linger.
+- **The rules file is auto-`.gitignore`'d** in git workspaces. It's safe to delete by hand; it'll be regenerated.
+- **`additionalContext` is still emitted to stdout** for forward-compat. If Cursor restores the native channel, the same plugin keeps working without code changes.
+
+You can disable the rules-file write entirely (`useRulesFileFallback: false`) — then the plugin relies on `additionalContext`, which means no memory delivery until Cursor fixes the upstream bug. Useful only if you'd rather see the bug bite than have the plugin touch your workspace.
+
+### 2. MCP Server (on-demand)
+
+The `init` command also configures Cursor's native MCP support (`.cursor/mcp.json`) to connect directly to MemoraNexus's MCP endpoint. This gives the agent access to explicit tools:
+
+- **recall** — search for specific memories by query
+- **retain** — store specific content to memory
+- **reflect** — reason over accumulated memories with a question
+
+The agent can use these tools mid-session when it needs memory beyond what was injected at session start.
+
+### Library Modules
+
+| Module | Purpose |
+|--------|---------|
+| `lib/client.py` | MemoraNexus REST API client (stdlib `urllib`) |
+| `lib/config.py` | Configuration loader (settings.json + env overrides) |
+| `lib/daemon.py` | `memoranexus-embed` daemon lifecycle (start/stop/health) |
+| `lib/bank.py` | Bank ID derivation + mission management |
+| `lib/content.py` | Content processing (transcript parsing, memory formatting, tag stripping) |
+| `lib/state.py` | File-based state persistence with `fcntl` locking |
+| `lib/rules_file.py` | Writes `.cursor/rules/memoranexus-session.mdc` (sessionStart additionalContext workaround) |
+| `lib/llm.py` | LLM provider auto-detection for daemon mode |
+
+## Connection Modes
+
+### 1. External API (recommended for production)
+
+Connect to a running MemoraNexus server (cloud or self-hosted).
+
+```json
+{
+  "memoranexusApiUrl": "https://your-memoranexus-server.com",
+  "memoranexusApiToken": "your-token"
+}
+```
+
+### 2. Local Daemon (auto-managed)
+
+The plugin automatically starts and stops `memoranexus-embed` via `uvx`. Requires an LLM provider API key.
+
+```json
+{
+  "memoranexusApiUrl": "",
+  "apiPort": 9077
+}
+```
+
+### 3. Existing Local Server
+
+If you already have `memoranexus-embed` running, leave `memoranexusApiUrl` empty and set `apiPort` to match your server's port.
+
+## Configuration
+
+All settings live in `~/.memoranexus/cursor.json`. Every setting can also be overridden via environment variables. The plugin ships with sensible defaults.
+
+**Loading order** (later entries win):
+1. Built-in defaults (hardcoded in the plugin)
+2. Plugin `settings.json` (ships with the plugin)
+3. User config (`~/.memoranexus/cursor.json`)
+4. Environment variables
+
+### Connection & Daemon
+
+| Setting | Env Var | Default | Description |
+|---------|---------|---------|-------------|
+| `memoranexusApiUrl` | `MEMORANEXUS_API_URL` | `""` | URL of an external MemoraNexus API server |
+| `memoranexusApiToken` | `MEMORANEXUS_API_TOKEN` | `null` | Authentication token for the external API |
+| `apiPort` | `MEMORANEXUS_API_PORT` | `9077` | Port for the local `memoranexus-embed` daemon |
+| `embedVersion` | `MEMORANEXUS_EMBED_VERSION` | `"latest"` | Version used only when package downloads are explicitly enabled |
+| `embedPackagePath` | `MEMORANEXUS_EMBED_PACKAGE_PATH` | `null` | Local path to `memoranexus-embed` package (dev override) |
+| `allowPackageDownload` | `MEMORANEXUS_EMBED_ALLOW_PACKAGE_DOWNLOAD` | `false` | Permit versioned package downloads only after configuring a trusted package source |
+
+### Memory Bank
+
+| Setting | Env Var | Default | Description |
+|---------|---------|---------|-------------|
+| `bankId` | `MEMORANEXUS_BANK_ID` | `"cursor"` | Bank ID when `dynamicBankId` is false |
+| `dynamicBankId` | `MEMORANEXUS_DYNAMIC_BANK_ID` | `false` | Derive bank ID from context fields |
+| `dynamicBankGranularity` | — | `["agent", "project"]` | Fields used to derive dynamic bank ID (agent, project, session) |
+| `bankIdPrefix` | — | `""` | Prefix prepended to all bank IDs |
+| `agentName` | `MEMORANEXUS_AGENT_NAME` | `"cursor"` | Agent name for dynamic bank ID |
+| `bankMission` | `MEMORANEXUS_BANK_MISSION` | `""` | Mission statement set on the bank (first use only) |
+| `retainMission` | — | `null` | Custom retain mission for the bank |
+
+### Session Recall
+
+| Setting | Env Var | Default | Description |
+|---------|---------|---------|-------------|
+| `autoRecall` | `MEMORANEXUS_AUTO_RECALL` | `true` | Enable/disable session-start recall |
+| `recallBudget` | `MEMORANEXUS_RECALL_BUDGET` | `"mid"` | Search thoroughness: low, mid, high |
+| `recallMaxTokens` | `MEMORANEXUS_RECALL_MAX_TOKENS` | `1024` | Max tokens in recalled memory block |
+| `recallTypes` | — | `["world", "experience"]` | Memory types to recall |
+| `recallMaxQueryChars` | `MEMORANEXUS_RECALL_MAX_QUERY_CHARS` | `800` | Max characters in the recall query |
+| `recallPromptPreamble` | — | *(see settings.json)* | Text prepended to recalled memories |
+| `useRulesFileFallback` | `MEMORANEXUS_USE_RULES_FILE_FALLBACK` | `true` | Write recalled memories to `<workspace>/.cursor/rules/memoranexus-session.mdc` so Cursor's rules engine injects them. Workaround for [the broken native `additionalContext` channel](#how-session-memory-reaches-the-agent). |
+| `appendToGitignore` | `MEMORANEXUS_APPEND_TO_GITIGNORE` | `true` | When writing the rules-file fallback, idempotently append its path to the workspace `.gitignore` (no-op for non-git workspaces). |
+
+### Auto-Retain
+
+| Setting | Env Var | Default | Description |
+|---------|---------|---------|-------------|
+| `autoRetain` | `MEMORANEXUS_AUTO_RETAIN` | `true` | Enable/disable auto-retain |
+| `retainMode` | `MEMORANEXUS_RETAIN_MODE` | `"full-session"` | Retention strategy: `full-session` or `chunked` |
+| `retainEveryNTurns` | `MEMORANEXUS_RETAIN_EVERY_N_TURNS` | `10` | Retain every N turns (1 = every turn) |
+| `retainOverlapTurns` | — | `2` | Overlap turns between chunks (chunked mode only) |
+| `retainToolCalls` | — | `false` | Include tool call messages in retained transcript |
+| `retainContext` | `MEMORANEXUS_RETAIN_CONTEXT` | `"cursor"` | Source label for retained memories |
+| `retainTags` | — | `[]` | Tags applied to retained documents (supports `{session_id}` template) |
+| `retainMetadata` | — | `{}` | Extra metadata on retained documents |
+
+### LLM (Daemon Mode)
+
+| Setting | Env Var | Default | Description |
+|---------|---------|---------|-------------|
+| `llmProvider` | `MEMORANEXUS_LLM_PROVIDER` | `null` | LLM provider override for daemon mode |
+| `llmModel` | `MEMORANEXUS_LLM_MODEL` | `null` | LLM model override for daemon mode |
+| `llmApiKeyEnv` | — | `null` | Environment variable name containing the LLM API key |
+
+### Debug
+
+| Setting | Env Var | Default | Description |
+|---------|---------|---------|-------------|
+| `debug` | `MEMORANEXUS_DEBUG` | `false` | Enable verbose logging to stderr |
+
+## Development
+
+```bash
+# Run tests
+pip install pytest
+python -m pytest tests/ -v
+```
+
+## Links
+
+- [MemoraNexus repository](https://github.com/CalmBuilder/MemoraNexus)
+- [Cursor Documentation](https://docs.cursor.com)
+- [GitHub Repository](https://github.com/CalmBuilder/MemoraNexus)
+
+## License
+
+MIT
+

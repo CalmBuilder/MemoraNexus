@@ -1,0 +1,91 @@
+name: memoranexus
+# Docker Compose file for MemoraNexus with AlloyDB Omni and ScaNN
+# Uses Google's free AlloyDB Omni container image: https://hub.docker.com/r/google/alloydbomni
+#
+# Usage:
+# docker compose -f docker/docker-compose/alloydb/docker-compose.yaml up -d
+#
+# Make sure to set the required environment variables before running:
+# - MEMORANEXUS_DB_PASSWORD: password for the AlloyDB Omni/PostgreSQL user
+# - Configure LLM provider variables as needed (see the memoranexus service below)
+#
+# Optional environment variables with defaults:
+# - MEMORANEXUS_VERSION: MemoraNexus application version (default: latest)
+# - MEMORANEXUS_DB_VERSION: AlloyDB Omni image tag (default: 17)
+# - MEMORANEXUS_DB_USER: database user (default: memoranexus_user)
+# - MEMORANEXUS_DB_NAME: database name (default: memoranexus_db)
+
+services:
+  db:
+    image: google/alloydbomni:${MEMORANEXUS_DB_VERSION:-17}
+    container_name: memoranexus-db-alloydb
+    restart: always
+    ports:
+      - "5438:5432"
+    environment:
+      POSTGRES_USER: ${MEMORANEXUS_DB_USER:-memoranexus_user}
+      POSTGRES_PASSWORD: ${MEMORANEXUS_DB_PASSWORD:-memoranexus_password}
+      POSTGRES_DB: ${MEMORANEXUS_DB_NAME:-memoranexus_db}
+    volumes:
+      - alloydb_data:/var/lib/postgresql/data
+    networks:
+      - memoranexus-net
+
+  alloydb-init:
+    image: google/alloydbomni:${MEMORANEXUS_DB_VERSION:-17}
+    depends_on:
+      - db
+    environment:
+      - PGPASSWORD=${MEMORANEXUS_DB_PASSWORD:-memoranexus_password}
+    command:
+      - bash
+      - -c
+      - |
+        echo 'Waiting for AlloyDB Omni to be ready...'
+        until pg_isready -h memoranexus-db-alloydb -p 5432 -U ${MEMORANEXUS_DB_USER:-memoranexus_user}; do
+          echo 'AlloyDB Omni is unavailable - sleeping'
+          sleep 2
+        done
+        echo 'AlloyDB Omni is ready - creating ${MEMORANEXUS_DB_NAME:-memoranexus_db} database'
+        psql -h memoranexus-db-alloydb -p 5432 -U ${MEMORANEXUS_DB_USER:-memoranexus_user} -c 'CREATE DATABASE ${MEMORANEXUS_DB_NAME:-memoranexus_db};' 2>/dev/null || echo 'Database already exists'
+        echo 'Creating vector and alloydb_scann extensions'
+        psql -h memoranexus-db-alloydb -p 5432 -U ${MEMORANEXUS_DB_USER:-memoranexus_user} -d ${MEMORANEXUS_DB_NAME:-memoranexus_db} -c 'CREATE EXTENSION IF NOT EXISTS vector;'
+        psql -h memoranexus-db-alloydb -p 5432 -U ${MEMORANEXUS_DB_USER:-memoranexus_user} -d ${MEMORANEXUS_DB_NAME:-memoranexus_db} -c 'CREATE EXTENSION IF NOT EXISTS alloydb_scann CASCADE;'
+        echo 'Database and extensions created successfully'
+    restart: "no"
+    networks:
+      - memoranexus-net
+
+  memoranexus:
+    image: "${MEMORANEXUS_IMAGE:?Set MEMORANEXUS_IMAGE to a local or published image}"
+    stop_grace_period: 75s  # outlasts start-all.sh's 60s shutdown wait
+    container_name: memoranexus-app
+    ports:
+      - "8888:8888"
+      - "9999:9999"
+    environment:
+      # LLM Configuration
+      MEMORANEXUS_API_LLM_PROVIDER: ${MEMORANEXUS_API_LLM_PROVIDER:-openai}
+      MEMORANEXUS_API_LLM_API_KEY: ${MEMORANEXUS_API_LLM_API_KEY:-}
+
+      # Database Configuration
+      MEMORANEXUS_API_DATABASE_URL: postgresql://${MEMORANEXUS_DB_USER:-memoranexus_user}:${MEMORANEXUS_DB_PASSWORD:-memoranexus_password}@db:5432/${MEMORANEXUS_DB_NAME:-memoranexus_db}
+
+      # Vector and Text Search Extensions
+      MEMORANEXUS_API_VECTOR_EXTENSION: scann
+      MEMORANEXUS_API_TEXT_SEARCH_EXTENSION: native
+
+    depends_on:
+      db:
+        condition: service_started
+      alloydb-init:
+        condition: service_completed_successfully
+    networks:
+      - memoranexus-net
+
+networks:
+  memoranexus-net:
+    driver: bridge
+
+volumes:
+  alloydb_data:

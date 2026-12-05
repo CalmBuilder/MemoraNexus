@@ -1,0 +1,17 @@
+[
+  {"old":"release0415.png","source":"2026-03-03-version-0-4-15.md","lines":["Upstream Release","Version 0.4.15"],"tag":"HISTORICAL RELEASE","topic":"release 0.4.15","version":"0.4.15"},
+  {"old":"release0416.png","source":"2026-03-05-version-0-4-16.md","lines":["Upstream Release","Version 0.4.16"],"tag":"HISTORICAL RELEASE","topic":"release 0.4.16","version":"0.4.16"},
+  {"old":"release0417.png","source":"2026-03-10-version-0-4-17.md","lines":["Upstream Release","Version 0.4.17"],"tag":"HISTORICAL RELEASE","topic":"release 0.4.17","version":"0.4.17"},
+  {"old":"release0418.png","source":"2026-03-13-version-0-4-18.md","lines":["Upstream Release","Version 0.4.18"],"tag":"HISTORICAL RELEASE","topic":"release 0.4.18","version":"0.4.18"},
+  {"old":"release0419.jpg","source":"2026-03-18-version-0-4-19.md","lines":["Upstream Release","Version 0.4.19"],"tag":"HISTORICAL RELEASE","topic":"release 0.4.19","version":"0.4.19"},
+  {"old":"eve-memory-provider.png","source":"2026-10-16-eve-memory-provider.md","lines":["Eve Memory","Provider"],"tag":"INTEGRATION NOT VERIFIED","topic":"Eve memory provider"},
+  {"old":"hermes-agent-memory.png","source":"2026-03-17-hermes-agent-memory.md","lines":["Memory for","Hermes Agent"],"tag":"INTEGRATION NOT VERIFIED","topic":"Hermes Agent memory"},
+  {"old":"langgraph-longterm-memory.png","source":"2026-03-24-langgraph-longterm-memory.md","lines":["LangGraph","Long-Term Memory"],"tag":"INTEGRATION NOT VERIFIED","topic":"LangGraph long-term memory"},
+  {"old":"llamaindex-agent-memory.png","source":"2026-03-30-llamaindex-agent-memory.md","lines":["LlamaIndex","Agent Memory"],"tag":"INTEGRATION NOT VERIFIED","topic":"LlamaIndex agent memory"},
+  {"old":"obsidian-persistent-memory.png","source":"2026-06-16-obsidian-persistent-memory.md","lines":["Obsidian","Persistent Memory"],"tag":"INTEGRATION NOT VERIFIED","topic":"Obsidian persistent memory"},
+  {"old":"openai-agents-persistent-memory.png","source":"2026-04-17-openai-agents-persistent-memory.md","lines":["OpenAI Agents","Persistent Memory"],"tag":"INTEGRATION NOT VERIFIED","topic":"OpenAI Agents memory"},
+  {"old":"opencode-persistent-memory.png","source":"2026-04-20-opencode-persistent-memory.md","lines":["OpenCode","Persistent Memory"],"tag":"INTEGRATION NOT VERIFIED","topic":"OpenCode persistent memory"},
+  {"old":"paperclip-persistent-memory.png","source":"2026-05-26-paperclip-persistent-memory.md","lines":["Paperclip","Persistent Memory"],"tag":"INTEGRATION NOT VERIFIED","topic":"Paperclip persistent memory"},
+  {"old":"smolagents-memory-tools.png","source":"2026-04-29-smolagents-memory-tools.md","lines":["smolagents","Memory Tools"],"tag":"INTEGRATION NOT VERIFIED","topic":"smolagents memory tools"},
+  {"old":"strands-persistent-memory.png","source":"2026-03-25-strands-persistent-memory.md","lines":["Strands","Persistent Memory"],"tag":"INTEGRATION NOT VERIFIED","topic":"Strands persistent memory"}
+]

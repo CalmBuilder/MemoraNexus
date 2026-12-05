@@ -1,0 +1,465 @@
+[
+  {
+    "file": "memoranexus-docs/static/img/blog/guide-hermes-memory-modes-with-memoranexus-hybrid-context-tools-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-14-guide-hermes-memory-modes-with-memoranexus-hybrid-context-tools.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Hermes Memory Modes",
+      "Context, Hybrid & Tools"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/guide-hermes-memory-modes-with-memoranexus-hybrid-context-tools.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/guide-openclaw-per-user-memory-across-channels-setup-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-15-guide-openclaw-per-user-memory-across-channels-setup.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Per-User Memory",
+      "Across OpenClaw Channels"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/guide-openclaw-per-user-memory-across-channels-setup.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/zapier-persistent-memory-brand.svg",
+    "source": "memoranexus-docs/blog/2026-06-25-zapier-persistent-memory.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Persistent Memory",
+      "for Zapier"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/zapier-persistent-memory.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/guide-migrate-memoranexus-hermes-to-native-hermes-memory-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-14-guide-migrate-memoranexus-hermes-to-native-hermes-memory.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Migrate to Native",
+      "Hermes Memory"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/guide-migrate-memoranexus-hermes-to-native-hermes-memory.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/guide-run-memoranexus-as-a-local-mcp-server-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-16-guide-run-memoranexus-as-a-local-mcp-server.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Run a Local",
+      "MCP Memory Server"
+    ],
+    "tag": "HISTORICAL GUIDE",
+    "ledger_original": "memoranexus-docs/static/img/blog/guide-run-memoranexus-as-a-local-mcp-server.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/guide-control-recall-injection-in-openclaw-with-memoranexus-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-15-guide-control-recall-injection-in-openclaw-with-memoranexus.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Control Recall",
+      "in OpenClaw"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/guide-control-recall-injection-in-openclaw-with-memoranexus.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/comparison-openclaw-local-vs-cloud-memory-setup-with-memoranexus-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-15-comparison-openclaw-local-vs-cloud-memory-setup-with-memoranexus.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "OpenClaw Memory",
+      "Local vs Cloud"
+    ],
+    "tag": "CLOUD NOT CONFIGURED",
+    "ledger_original": "memoranexus-docs/static/img/blog/comparison-openclaw-local-vs-cloud-memory-setup-with-memoranexus.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/openclaw-plugin-06-brand.svg",
+    "source": "memoranexus-docs/blog/2026-04-13-openclaw-plugin-06.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "OpenClaw Plugin",
+      "Release 0.6"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/openclaw-plugin-06.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/mental-models-deep-dive-brand.svg",
+    "source": "memoranexus-docs/blog/2026-06-05-mental-models-deep-dive.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Mental Models",
+      "in Agent Memory"
+    ],
+    "tag": "HISTORICAL DEEP DIVE",
+    "ledger_original": "memoranexus-docs/static/img/blog/mental-models-deep-dive.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/openhands-persistent-memory-brand.svg",
+    "source": "memoranexus-docs/blog/2026-06-19-openhands-persistent-memory.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Persistent Memory",
+      "for OpenHands"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/openhands-persistent-memory.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/flowise-persistent-memory-brand.svg",
+    "source": "memoranexus-docs/blog/2026-06-10-flowise-persistent-memory.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Persistent Memory",
+      "for Flowise"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/flowise-persistent-memory.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/evaluate-agent-memory-system-brand.svg",
+    "source": "memoranexus-docs/blog/2026-07-31-evaluate-agent-memory-system.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Evaluating",
+      "Agent Memory"
+    ],
+    "tag": "RETRIEVAL · FRESHNESS · SECURITY",
+    "ledger_original": "memoranexus-docs/static/img/blog/evaluate-agent-memory-system.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/pipecat-voice-ai-persistent-memory-brand.svg",
+    "source": "memoranexus-docs/blog/2026-04-28-pipecat-voice-ai-persistent-memory.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Persistent Memory",
+      "for Pipecat Voice"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/pipecat-voice-ai-persistent-memory.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/hermes-memoranexus-windows-setup-brand.svg",
+    "source": "memoranexus-docs/blog/2026-06-01-hermes-memoranexus-windows-setup.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Hermes Agent Memory",
+      "on Windows"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/hermes-memoranexus-windows-setup.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/guide-opencode-memory-with-memoranexus-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-16-guide-opencode-memory-with-memoranexus.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Memory for OpenCode",
+      "Setup Guide"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/guide-opencode-memory-with-memoranexus.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/hermes-bot-mode-memory-brand.svg",
+    "source": "memoranexus-docs/blog/2026-08-18-hermes-bot-mode-memory.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Separate Memory",
+      "for Hermes Bots"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/hermes-bot-mode-memory.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/spreading-activation-memory-graphs-brand.svg",
+    "source": "memoranexus-docs/blog/2026-03-12-spreading-activation-memory-graphs.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Memory Graphs",
+      "Stories, Not Rows"
+    ],
+    "tag": "HISTORICAL DEEP DIVE",
+    "ledger_original": "memoranexus-docs/static/img/blog/spreading-activation-memory-graphs.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/guide-debug-hermes-memory-not-recalling-context-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-14-guide-debug-hermes-memory-not-recalling-context.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Debugging Hermes",
+      "Memory Recall"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/guide-debug-hermes-memory-not-recalling-context.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/hermes-native-memory-provider-brand.svg",
+    "source": "memoranexus-docs/blog/2026-04-06-hermes-native-memory-provider.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Hermes Native",
+      "Memory Provider"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/hermes-native-memory-provider.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/guide-paperclip-memory-with-memoranexus-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-16-guide-paperclip-memory-with-memoranexus.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Memory for Paperclip",
+      "Setup Guide"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/guide-paperclip-memory-with-memoranexus.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/roo-code-persistent-memory-brand.svg",
+    "source": "memoranexus-docs/blog/2026-07-23-roo-code-persistent-memory.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Roo Code Memory",
+      "Across Tasks"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/roo-code-persistent-memory.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/opencode-onboarding-memory-brand.svg",
+    "source": "memoranexus-docs/blog/2026-05-14-onboarding-new-engineer-opencode-memory.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Onboarding with",
+      "OpenCode Memory"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/opencode-onboarding-memory.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/guide-contextforge-memory-with-memoranexus-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-16-guide-contextforge-memory-with-memoranexus.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Memory for ContextForge",
+      "Setup Guide"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/guide-contextforge-memory-with-memoranexus.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/comparison-mcp-vs-sdk-memory-with-memoranexus-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-16-comparison-mcp-vs-sdk-memory-with-memoranexus.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Memory Integration",
+      "MCP vs SDK"
+    ],
+    "tag": "HISTORICAL COMPARISON",
+    "ledger_original": "memoranexus-docs/static/img/blog/comparison-mcp-vs-sdk-memory-with-memoranexus.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/memoranexus-hermes-agi-brand.svg",
+    "source": "memoranexus-docs/blog/2026-09-25-memoranexus-hermes-plugin-catalog.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "MemoraNexus + Hermes",
+      "What About AGI?"
+    ],
+    "tag": "HISTORICAL DISCUSSION",
+    "ledger_original": "memoranexus-docs/static/img/blog/memoranexus-hermes-agi.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/zed-persistent-memory-brand.svg",
+    "source": "memoranexus-docs/blog/2026-07-07-zed-persistent-memory.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Persistent Memory",
+      "for Zed"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/zed-persistent-memory.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/disposition-aware-agents-brand.svg",
+    "source": "memoranexus-docs/blog/2026-03-13-disposition-aware-agents.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Disposition-Aware",
+      "Agent Memory"
+    ],
+    "tag": "THREE PARAMETERS · REASONING STYLES",
+    "ledger_original": "memoranexus-docs/static/img/blog/disposition-aware-agents.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/guide-share-one-memoranexus-memory-across-ai-tools-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-16-guide-share-one-memoranexus-memory-across-ai-tools.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "One Memory Across",
+      "AI Tools"
+    ],
+    "tag": "HISTORICAL GUIDE",
+    "ledger_original": "memoranexus-docs/static/img/blog/guide-share-one-memoranexus-memory-across-ai-tools.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/claude-code-subagents-memory-brand.svg",
+    "source": "memoranexus-docs/blog/2026-05-06-claude-code-subagents-shared-memory.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Shared Memory for",
+      "Claude Code Subagents"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/claude-code-subagents-memory.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/microsoft-agent-framework-memory-brand.svg",
+    "source": "memoranexus-docs/blog/2026-06-18-microsoft-agent-framework-memory.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Persistent Memory for",
+      "Microsoft Agent",
+      "Framework"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/microsoft-agent-framework-memory.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/zcode-persistent-memory-brand.svg",
+    "source": "memoranexus-docs/blog/2026-07-20-zcode-persistent-memory.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Persistent Memory",
+      "for ZCode"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/zcode-persistent-memory.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/google-adk-persistent-memory-brand.svg",
+    "source": "memoranexus-docs/blog/2026-06-04-google-adk-persistent-memory.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Persistent Memory",
+      "for Google ADK Agents"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/google-adk-persistent-memory.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/openai-perplexity-mcp-memory-brand.svg",
+    "source": "memoranexus-docs/blog/2026-04-24-openai-perplexity-mcp-memory.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Memory for ChatGPT",
+      "and Perplexity"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/openai-perplexity-mcp-memory.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/agent-memory-consolidation-brand.svg",
+    "source": "memoranexus-docs/blog/2026-05-21-agent-memory-consolidation.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Agent Memory",
+      "Consolidation"
+    ],
+    "tag": "HISTORICAL DEEP DIVE",
+    "ledger_original": "memoranexus-docs/static/img/blog/agent-memory-consolidation.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/n8n-persistent-memory-brand.svg",
+    "source": "memoranexus-docs/blog/2026-05-07-n8n-persistent-memory.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Persistent Memory",
+      "for n8n Workflows"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/n8n-persistent-memory.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/comparison-single-bank-vs-multi-bank-memoranexus-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-16-comparison-single-bank-vs-multi-bank-memoranexus.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Single Bank vs",
+      "Multiple Banks"
+    ],
+    "tag": "HISTORICAL COMPARISON",
+    "ledger_original": "memoranexus-docs/static/img/blog/comparison-single-bank-vs-multi-bank-memoranexus.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/guide-memoranexus-skills-for-persistent-memory-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-16-guide-memoranexus-skills-for-persistent-memory.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Persistent Memory",
+      "with Skills"
+    ],
+    "tag": "HISTORICAL GUIDE",
+    "ledger_original": "memoranexus-docs/static/img/blog/guide-memoranexus-skills-for-persistent-memory.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/gemini-spark-persistent-memory-brand.svg",
+    "source": "memoranexus-docs/blog/2026-06-15-gemini-spark-persistent-memory.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Persistent Memory",
+      "for Gemini Spark"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/gemini-spark-persistent-memory.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/2026-03-19/nemoclaw-memory-brand.svg",
+    "source": "memoranexus-docs/blog/2026-03-19-nemoclaw-memory.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Persistent Memory",
+      "for NemoClaw"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/2026-03-19/nemoclaw-memory.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/memoranexus-models/video-poster-brand.svg",
+    "source": "memoranexus-docs/blog/2026-11-03-memoranexus-models.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Model Demo",
+      "Awaiting Re-Recording"
+    ],
+    "tag": "HISTORICAL VIDEO",
+    "ledger_original": "memoranexus-docs/static/img/blog/memoranexus-models/video-poster.jpg"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/hermes-memoranexus-windows-brand.svg",
+    "source": "memoranexus-docs/blog/2026-06-01-hermes-memoranexus-windows.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Hermes Agent Memory",
+      "on Windows"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/hermes-memoranexus-windows.png"
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/openbot-persistent-memory-brand.svg",
+    "source": "memoranexus-docs/blog/2026-10-29-openbot-persistent-memory.md",
+    "kind": "HISTORICAL ARTICLE",
+    "lines": [
+      "Shared Memory Across",
+      "OpenBot Threads"
+    ],
+    "tag": "HISTORICAL INTEGRATION",
+    "ledger_original": "memoranexus-docs/static/img/blog/openbot-persistent-memory.png"
+  }
+]

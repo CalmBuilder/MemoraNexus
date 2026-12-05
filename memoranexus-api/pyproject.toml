@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "memoranexus-api"
+version = "1.0.0"
+description = "MemoraNexus: Enterprise Unified Memory Engine"
+license = "MIT"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "memoranexus-core[all]==1.0.0",
+]
+
+[tool.uv.sources]
+memoranexus-core = { workspace = true }
+
+[project.scripts]
+memoranexus-api = "memoranexus_api.main:main"
+memoranexus-worker = "memoranexus_api.worker.main:main"
+memoranexus-mcp = "memoranexus_api.mcp_local:main"
+memoranexus-admin = "memoranexus_api.admin.cli:main"
+memoranexus-local-mcp = "memoranexus_api.mcp_local:main"
+
+[tool.setuptools]
+packages = []

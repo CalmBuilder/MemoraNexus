@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1180" viewBox="0 0 1920 1180" role="img" aria-labelledby="chart-title chart-desc">
+<title id="chart-title">Historical embedding model comparison</title>
+<desc id="chart-desc">Historical upstream results · not a measurement of MemoraNexus</desc>
+<rect width="1920" height="1180" fill="#101d32"/>
+<style>.brand{font:700 19px sans-serif;letter-spacing:2px;fill:#39cbbd}.title{font:700 40px sans-serif;fill:#f1f6fd}.head{font:700 19px sans-serif;fill:#e5eef8}.sub{font:16px sans-serif;fill:#b3c6d9}.group{font:700 14px sans-serif;letter-spacing:1.2px;fill:#64c9c3}.name{font:600 21px sans-serif;fill:#e8f0f9}.num{font:600 21px sans-serif;fill:#dce8f5}.hi{fill:#4dc9c1}.foot{font:18px sans-serif;fill:#b3c6d9}</style>
+<text x="42" y="54" class="brand">MEMORANEXUS / HISTORICAL BENCHMARKS</text>
+<text x="42" y="115" class="title">Historical embedding model comparison</text>
+<text x="42" y="150" class="sub">Historical values from the source figure; see the article for benchmark details</text>
+<rect x="342" y="185" width="176" height="845" fill="#122b46" opacity=".85"/>
+<text x="42" y="275" class="head">Benchmark</text>
+<text x="430" y="222" class="head" text-anchor="middle">Nemotron 3.5</text>
+<text x="430" y="251" class="head" text-anchor="middle">Embed 1B</text>
+<text x="430" y="280" class="sub" text-anchor="middle">NVIDIA</text>
+<text x="614" y="222" class="head" text-anchor="middle">text-embedding-</text>
+<text x="614" y="251" class="head" text-anchor="middle">3-small</text>
+<text x="614" y="280" class="sub" text-anchor="middle">OpenAI</text>
+<text x="798" y="222" class="head" text-anchor="middle">BGE-M3</text>
+<text x="798" y="280" class="sub" text-anchor="middle">BAAI</text>
+<text x="982" y="222" class="head" text-anchor="middle">Qwen3 Embed</text>
+<text x="982" y="251" class="head" text-anchor="middle">0.6B</text>
+<text x="982" y="280" class="sub" text-anchor="middle">Qwen</text>
+<text x="1166" y="222" class="head" text-anchor="middle">e5-small</text>
+<text x="1166" y="251" class="head" text-anchor="middle">v2</text>
+<text x="1166" y="280" class="sub" text-anchor="middle">Microsoft</text>
+<text x="1350" y="222" class="head" text-anchor="middle">Arctic</text>
+<text x="1350" y="251" class="head" text-anchor="middle">Embed S</text>
+<text x="1350" y="280" class="sub" text-anchor="middle">Snowflake</text>
+<text x="1534" y="222" class="head" text-anchor="middle">all-MiniLM</text>
+<text x="1534" y="251" class="head" text-anchor="middle">L6-v2</text>
+<text x="1534" y="280" class="sub" text-anchor="middle">SBERT</text>
+<text x="1718" y="222" class="head" text-anchor="middle">BGE-small</text>
+<text x="1718" y="251" class="head" text-anchor="middle">en v1.5</text>
+<text x="1718" y="280" class="sub" text-anchor="middle">BAAI</text>
+<path d="M32 297 H1888" stroke="#3a4d62" stroke-width="1"/>
+<text x="42" y="322" class="group">MEMORY RETRIEVAL</text>
+<text x="42" y="347" class="name">LoCoMo</text>
+<text x="42" y="370" class="sub">Evidence in top 10 (%)</text>
+<text x="430" y="349" class="num hi" text-anchor="middle">93.8</text>
+<text x="614" y="349" class="num" text-anchor="middle">92.2</text>
+<text x="798" y="349" class="num" text-anchor="middle">91.5</text>
+<text x="982" y="349" class="num" text-anchor="middle">88.3</text>
+<text x="1166" y="349" class="num" text-anchor="middle">92.4</text>
+<text x="1350" y="349" class="num" text-anchor="middle">92.1</text>
+<text x="1534" y="349" class="num" text-anchor="middle">85.9</text>
+<text x="1718" y="349" class="num" text-anchor="middle">90.6</text>
+<path d="M32 389 H1888" stroke="#3a4d62" stroke-width="1"/>
+<text x="42" y="414" class="group">MEMORY RETRIEVAL</text>
+<text x="42" y="439" class="name">BEAM 100K</text>
+<text x="42" y="462" class="sub">Evidence in top 10 (%)</text>
+<text x="430" y="441" class="num hi" text-anchor="middle">65.9</text>
+<text x="614" y="441" class="num" text-anchor="middle">63.7</text>
+<text x="798" y="441" class="num" text-anchor="middle">64.2</text>
+<text x="982" y="441" class="num" text-anchor="middle">64.5</text>
+<text x="1166" y="441" class="num" text-anchor="middle">61.4</text>
+<text x="1350" y="441" class="num" text-anchor="middle">65.4</text>
+<text x="1534" y="441" class="num" text-anchor="middle">58.6</text>
+<text x="1718" y="441" class="num" text-anchor="middle">59.2</text>
+<path d="M32 481 H1888" stroke="#3a4d62" stroke-width="1"/>
+<text x="42" y="506" class="group">LONG INPUTS</text>
+<text x="42" y="531" class="name">LoCoMo</text>
+<text x="42" y="554" class="sub">Recall@10 (%)</text>
+<text x="430" y="533" class="num hi" text-anchor="middle">81.9</text>
+<text x="614" y="533" class="num" text-anchor="middle">76.7</text>
+<text x="798" y="533" class="num" text-anchor="middle">79.8</text>
+<text x="982" y="533" class="num" text-anchor="middle">75.4</text>
+<text x="1166" y="533" class="num" text-anchor="middle">65.1</text>
+<text x="1350" y="533" class="num" text-anchor="middle">63.9</text>
+<text x="1534" y="533" class="num" text-anchor="middle">50.7</text>
+<text x="1718" y="533" class="num" text-anchor="middle">60.3</text>
+<path d="M32 573 H1888" stroke="#3a4d62" stroke-width="1"/>
+<text x="42" y="598" class="group">LONG INPUTS</text>
+<text x="42" y="623" class="name">BEAM 100K</text>
+<text x="42" y="646" class="sub">Recall@10 (%)</text>
+<text x="430" y="625" class="num hi" text-anchor="middle">50.8</text>
+<text x="614" y="625" class="num" text-anchor="middle">48.7</text>
+<text x="798" y="625" class="num" text-anchor="middle">41.2</text>
+<text x="982" y="625" class="num" text-anchor="middle">45.8</text>
+<text x="1166" y="625" class="num" text-anchor="middle">35.2</text>
+<text x="1350" y="625" class="num" text-anchor="middle">32.1</text>
+<text x="1534" y="625" class="num" text-anchor="middle">26.9</text>
+<text x="1718" y="625" class="num" text-anchor="middle">31.7</text>
+<path d="M32 665 H1888" stroke="#3a4d62" stroke-width="1"/>
+<text x="42" y="690" class="group">LONG CONVERSATIONS</text>
+<text x="42" y="715" class="name">BEAM 1M</text>
+<text x="42" y="738" class="sub">Recall@10 (%)</text>
+<text x="430" y="717" class="num hi" text-anchor="middle">44.2</text>
+<text x="614" y="717" class="num" text-anchor="middle">40.5</text>
+<text x="798" y="717" class="num" text-anchor="middle">35.4</text>
+<text x="982" y="717" class="num" text-anchor="middle">43.4</text>
+<text x="1166" y="717" class="num" text-anchor="middle">35.0</text>
+<text x="1350" y="717" class="num" text-anchor="middle">32.8</text>
+<text x="1534" y="717" class="num" text-anchor="middle">37.6</text>
+<text x="1718" y="717" class="num" text-anchor="middle">36.5</text>
+<path d="M32 757 H1888" stroke="#3a4d62" stroke-width="1"/>
+<text x="42" y="782" class="group">LONG CONVERSATIONS</text>
+<text x="42" y="807" class="name">BEAM 10M</text>
+<text x="42" y="830" class="sub">Recall@10 (%)</text>
+<text x="430" y="809" class="num hi" text-anchor="middle">38.0</text>
+<text x="614" y="809" class="num" text-anchor="middle">35.0</text>
+<text x="798" y="809" class="num" text-anchor="middle">28.9</text>
+<text x="982" y="809" class="num" text-anchor="middle">36.2</text>
+<text x="1166" y="809" class="num" text-anchor="middle">29.9</text>
+<text x="1350" y="809" class="num" text-anchor="middle">25.2</text>
+<text x="1534" y="809" class="num" text-anchor="middle">25.9</text>
+<text x="1718" y="809" class="num" text-anchor="middle">28.5</text>
+<path d="M32 849 H1888" stroke="#3a4d62" stroke-width="1"/>
+<text x="42" y="874" class="group">SERVING</text>
+<text x="42" y="899" class="name">Query latency p50</text>
+<text x="42" y="922" class="sub">ms on one L4</text>
+<text x="430" y="901" class="num hi" text-anchor="middle">29.6</text>
+<text x="614" y="901" class="num" text-anchor="middle">n/a</text>
+<text x="798" y="901" class="num" text-anchor="middle">20.6</text>
+<text x="982" y="901" class="num" text-anchor="middle">47.6</text>
+<text x="1166" y="901" class="num" text-anchor="middle">10.8</text>
+<text x="1350" y="901" class="num" text-anchor="middle">10.9</text>
+<text x="1534" y="901" class="num" text-anchor="middle">6.4</text>
+<text x="1718" y="901" class="num" text-anchor="middle">11.2</text>
+<path d="M32 941 H1888" stroke="#3a4d62" stroke-width="1"/>
+<text x="42" y="966" class="group">MULTILINGUAL</text>
+<text x="42" y="991" class="name">Mean over 8 languages</text>
+<text x="42" y="1014" class="sub">nDCG@10</text>
+<text x="430" y="993" class="num hi" text-anchor="middle">55.1</text>
+<text x="614" y="993" class="num" text-anchor="middle">49.8</text>
+<text x="798" y="993" class="num" text-anchor="middle">54.4</text>
+<text x="982" y="993" class="num" text-anchor="middle">52.5</text>
+<text x="1166" y="993" class="num" text-anchor="middle">n/a</text>
+<text x="1350" y="993" class="num" text-anchor="middle">n/a</text>
+<text x="1534" y="993" class="num" text-anchor="middle">n/a</text>
+<text x="1718" y="993" class="num" text-anchor="middle">28.2</text>
+<path d="M32 1035 H1888" stroke="#3a4d62" stroke-width="1"/>
+<text x="42" y="1105" class="foot">Historical upstream results · not a measurement of MemoraNexus</text>
+</svg>

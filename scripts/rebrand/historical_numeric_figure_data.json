@@ -1,0 +1,179 @@
+{
+  "growth": {
+    "source": "memoranexus-docs/blog/2026-06-09-fastest-growing-oss-ai-memory.md",
+    "observed_date": "2026-06-09",
+    "days": [
+      30,
+      60,
+      90,
+      120,
+      150,
+      180,
+      210,
+      222
+    ],
+    "series": [
+      {
+        "name": "Upstream (historical)",
+        "source_label": "the upstream project",
+        "values": [
+          2,
+          842,
+          1191,
+          1921,
+          6426,
+          11175,
+          15042,
+          16035
+        ]
+      },
+      {
+        "name": "Letta / MemGPT",
+        "source_label": "Letta / MemGPT",
+        "values": [
+          5618,
+          6344,
+          6814,
+          7350,
+          7652,
+          8051,
+          9277,
+          9696
+        ]
+      },
+      {
+        "name": "Mem0",
+        "source_label": "Mem0",
+        "values": [
+          3382,
+          3662,
+          4761,
+          5293,
+          5591,
+          5779,
+          6723,
+          6942
+        ]
+      },
+      {
+        "name": "Supermemory",
+        "source_label": "Supermemory",
+        "values": [
+          0,
+          2296,
+          2738,
+          2949,
+          3853,
+          5218,
+          6181,
+          6389
+        ]
+      }
+    ],
+    "day_222": [
+      {
+        "name": "Upstream (historical)",
+        "source_label": "the upstream project",
+        "stars": 16035
+      },
+      {
+        "name": "Letta / MemGPT",
+        "source_label": "Letta / MemGPT",
+        "stars": 9696
+      },
+      {
+        "name": "Mem0",
+        "source_label": "Mem0",
+        "stars": 6942
+      },
+      {
+        "name": "Supermemory",
+        "source_label": "Supermemory",
+        "stars": 6389
+      },
+      {
+        "name": "Graphiti",
+        "source_label": "Graphiti",
+        "stars": 2383
+      },
+      {
+        "name": "Zep",
+        "source_label": "Zep",
+        "stars": 1505
+      },
+      {
+        "name": "Cognee",
+        "source_label": "Cognee",
+        "stars": 344
+      }
+    ]
+  },
+  "memory": {
+    "source": "memoranexus-docs/blog/2026-08-27-retain-memory-budget.md",
+    "body_sizes_mb": [
+      16,
+      45,
+      90
+    ],
+    "split_before_mb": [
+      55.6,
+      113.9,
+      204.4
+    ],
+    "split_after_mb": [
+      25.5,
+      25.5,
+      25.6
+    ],
+    "stages_45mb": [
+      {
+        "name": "Token sizing",
+        "before_mb": 384.7,
+        "after_mb": 9.6
+      },
+      {
+        "name": "Chunking",
+        "before_mb": 200.8,
+        "after_mb": 0.0
+      },
+      {
+        "name": "Split + screen",
+        "before_mb": 113.9,
+        "after_mb": 25.5
+      }
+    ]
+  },
+  "beam": {
+    "source": "memoranexus-docs/blog/2026-04-02-beam-sota.md",
+    "tiers": [
+      {
+        "tier": "100K",
+        "upstream": 73.4,
+        "honcho": 63.0,
+        "light": 35.8,
+        "rag": 32.3
+      },
+      {
+        "tier": "500K",
+        "upstream": 71.1,
+        "honcho": 64.9,
+        "light": 35.9,
+        "rag": 33.0
+      },
+      {
+        "tier": "1M",
+        "upstream": 73.9,
+        "honcho": 63.1,
+        "light": 33.6,
+        "rag": 30.7
+      },
+      {
+        "tier": "10M",
+        "upstream": 64.1,
+        "honcho": 40.6,
+        "light": 26.6,
+        "rag": 24.9
+      }
+    ]
+  }
+}

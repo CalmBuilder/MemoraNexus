@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="864pt" height="504pt" viewBox="0 0 864 504" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<title>Historical benchmark comparison</title>
+<desc>Historical upstream results · not a measurement of MemoraNexus</desc>
+ <title>Historical benchmark comparison</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>Historical benchmark comparison</dc:title>
+    <dc:description>Historical upstream results · not a measurement of MemoraNexus</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 504 
+L 864 504 
+L 864 0 
+L 0 0 
+z
+" style="fill: #101d32"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 216 423.36 
+L 786.24 423.36 
+L 786.24 126 
+L 216 126 
+z
+" style="fill: #101d32"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 216 423.36 
+L 216 126 
+" clip-path="url(#p12ace61dab)" style="fill: none; stroke: #33465c; stroke-opacity: 0.7; stroke-width: 0.65; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9bcd1" x="216" y="438.958438" transform="rotate(-0 216 438.958438)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 317.828571 423.36 
+L 317.828571 126 
+" clip-path="url(#p12ace61dab)" style="fill: none; stroke: #33465c; stroke-opacity: 0.7; stroke-width: 0.65; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9bcd1" x="317.828571" y="438.958438" transform="rotate(-0 317.828571 438.958438)">20</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 419.657143 423.36 
+L 419.657143 126 
+" clip-path="url(#p12ace61dab)" style="fill: none; stroke: #33465c; stroke-opacity: 0.7; stroke-width: 0.65; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9bcd1" x="419.657143" y="438.958438" transform="rotate(-0 419.657143 438.958438)">40</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 521.485714 423.36 
+L 521.485714 126 
+" clip-path="url(#p12ace61dab)" style="fill: none; stroke: #33465c; stroke-opacity: 0.7; stroke-width: 0.65; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9bcd1" x="521.485714" y="438.958438" transform="rotate(-0 521.485714 438.958438)">60</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 623.314286 423.36 
+L 623.314286 126 
+" clip-path="url(#p12ace61dab)" style="fill: none; stroke: #33465c; stroke-opacity: 0.7; stroke-width: 0.65; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9bcd1" x="623.314286" y="438.958438" transform="rotate(-0 623.314286 438.958438)">80</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 725.142857 423.36 
+L 725.142857 126 
+" clip-path="url(#p12ace61dab)" style="fill: none; stroke: #33465c; stroke-opacity: 0.7; stroke-width: 0.65; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9bcd1" x="725.142857" y="438.958438" transform="rotate(-0 725.142857 438.958438)">100</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a9bcd1" x="501.12" y="460.636563" transform="rotate(-0 501.12 460.636563)">Score (%)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_13"/>
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9bcd1" x="208" y="164.896331" transform="rotate(-0 208 164.896331)">GPT-4o</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_14"/>
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9bcd1" x="208" y="240.618256" transform="rotate(-0 208 240.618256)">Zep</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_15"/>
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9bcd1" x="208" y="316.340181" transform="rotate(-0 208 316.340181)">Supermemory</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_16"/>
+     <g id="text_11">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a9bcd1" x="208" y="392.062106" transform="rotate(-0 208 392.062106)">Upstream reference</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 216 139.516364 
+L 522.504 139.516364 
+L 522.504 182.677861 
+L 216 182.677861 
+z
+" clip-path="url(#p12ace61dab)" style="fill: #6b819a"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 216 215.238289 
+L 578.509714 215.238289 
+L 578.509714 258.399786 
+L 216 258.399786 
+z
+" clip-path="url(#p12ace61dab)" style="fill: #6b819a"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 216 290.960214 
+L 649.789714 290.960214 
+L 649.789714 334.121711 
+L 216 334.121711 
+z
+" clip-path="url(#p12ace61dab)" style="fill: #6b819a"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 216 366.682139 
+L 681.356571 366.682139 
+L 681.356571 409.843636 
+L 216 409.843636 
+z
+" clip-path="url(#p12ace61dab)" style="fill: #31c1b7"/>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #eaf1fa" x="528.613714" y="163.856487" transform="rotate(-0 528.613714 163.856487)">60.2</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #eaf1fa" x="584.619429" y="239.578412" transform="rotate(-0 584.619429 239.578412)">71.2</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #eaf1fa" x="655.899429" y="315.300338" transform="rotate(-0 655.899429 315.300338)">85.2</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #eaf1fa" x="687.466286" y="391.022263" transform="rotate(-0 687.466286 391.022263)">91.4</text>
+   </g>
+  </g>
+  <g id="text_16">
+   <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #31c1b7" x="51.84" y="35.28" transform="rotate(-0 51.84 35.28)">MEMORANEXUS  /  HISTORICAL BENCHMARKS</text>
+  </g>
+  <g id="text_17">
+   <text style="font-weight: 700; font-size: 20px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #eaf1fa" x="51.84" y="68.04" transform="rotate(-0 51.84 68.04)">Historical benchmark comparison</text>
+  </g>
+  <g id="text_18">
+   <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #a9bcd1" x="51.84" y="91.728" transform="rotate(-0 51.84 91.728)">Score (%)</text>
+  </g>
+  <g id="text_19">
+   <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #a9bcd1" x="51.84" y="476.28" transform="rotate(-0 51.84 476.28)">Historical upstream results · not a measurement of MemoraNexus</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p12ace61dab">
+   <rect x="216" y="126" width="570.24" height="297.36"/>
+  </clipPath>
+ </defs>
+</svg>

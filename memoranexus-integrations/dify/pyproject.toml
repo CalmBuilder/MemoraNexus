@@ -1,0 +1,38 @@
+[project]
+name = "memoranexus-dify"
+version = "0.1.2"
+description = "Persistent long-term memory for Dify workflows via MemoraNexus."
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [
+    { name = "MemoraNexus contributors" },
+]
+dependencies = [
+    "dify_plugin>=0.6.0",
+    "memoranexus-sdk>=0.4.0",
+    "requests>=2.31.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/CalmBuilder/MemoraNexus"
+Repository = "https://github.com/CalmBuilder/MemoraNexus"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-mock>=3.12",
+    "ruff>=0.8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.uv.sources]
+memoranexus-sdk = { path = "../../memoranexus-clients/python", editable = true }
