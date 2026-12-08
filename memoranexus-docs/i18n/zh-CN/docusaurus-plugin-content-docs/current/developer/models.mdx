@@ -1,0 +1,1627 @@
+> **软件包可用性：**[GitHub v1.0.0 Release](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.0.0) 已提供 Python wheel 和源码包。本项目尚未配置可信的公开 PyPI 或 npm 仓库；使用包管理器可能需要自行准备可信软件源或本地构建产物及依赖。在受支持的 Linux 系统上，可在源码目录运行 `./app.sh start`。各项集成需要分别验证。
+
+> **可用性：**本项目尚未配置官网、托管云、托管模型服务、可信的公开 PyPI/npm 仓库或镜像仓库；GitHub Release 工件如上所述可用，其他示例需要自行准备服务和依赖。
+
+> **历史服务：**历史基准和排行榜服务尚未配置；请以自行运营的服务和实际测量结果为准。
+
+import {ModelProviderSearch} from '@site/src/components/ModelProviderSearch';
+import ThemedImage from '@theme/ThemedImage';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import {ProviderSetup} from '@site/src/components/ProviderSetup';
+
+# 模型 {#models}
+
+MemoraNexus 使用四类模型：大语言模型、向量嵌入模型、重排序模型和可选的决策模型。核心默认值与 `./app.sh` 首次生成的配置不同；本地模型可能需要额外依赖和模型文件，请以实际生效配置为准。
+
+| 模型 | 作用 | 核心默认值 |
+|---|---|---|
+| [**大语言模型**](#llm) | 在 Retain 时提取事实、整理观察结果，为 Reflect 和页面生成内容。 | `openai` 服务商，`gpt-5-nano` |
+| [**向量嵌入模型**](/) | 将文本转换为向量，供语义搜索使用。 | `BAAI/bge-small-en-v1.5`，`local` |
+| [**重排序模型**](/) | 按相关性重排 Recall 候选结果。 | `BAAI/bge-reranker-v2-m3`，`local` |
+| [**决策模型**](/) | 对简短问题作类型化判断，在适用环节减少 LLM 调用。 | 默认关闭。参见[决策模型](./decision-models)。 |
+
+首次运行本地模型可能需要从 Hugging Face 下载文件；也可以配置已有本地文件。首次由 `./app.sh` 生成配置时，LLM 为 `none`、向量提供方为 `onnx`、重排序使用 `rrf`；要启用事实提取和 Reflect，还需配置可用的 LLM。所有设置见[配置参考](./configuration#llm-provider)。
+
+远程 LLM、向量嵌入、重排序和决策模型调用均可能计费；Recall、启动探测及重试也可能产生请求。具体费用和额度取决于所选服务、模型与部署配置，建议先检查账单规则并用少量数据验证。
+
+本文命令中的尖括号内容是占位符；执行前须替换成自己的值并移除尖括号。请先检查命令、软件来源及目标环境，尤其不要将示例密钥当成真实凭据。
+
+## 大语言模型 {#llm}
+
+LLM 用于事实提取、实体消解、观察结果整理和回答生成。各服务商卡片展示其默认模型；实际支持和可用性应向服务商核实。
+
+<ModelProviderSearch only="llm" />
+
+大多数服务商通过 `MEMORANEXUS_API_LLM_PROVIDER` 和 `MEMORANEXUS_API_LLM_API_KEY` 配置，部分本地或订阅登录服务使用其他凭据。也可按操作覆盖：例如 `MEMORANEXUS_API_RETAIN_LLM_PROVIDER=anthropic` 为 Retain 单独选择服务商及其默认模型。参见[按操作配置 LLM](./configuration#per-operation-llm-configuration)。
+
+:::tip[如何选择模型？]
+
+历史模型排行榜服务当前不可用；图示仅作历史参考，不代表当前项目的实测结果。选型时请在自己的数据上比较质量、延迟和费用。
+
+<ThemedImage alt="历史模型排行榜示意，当前服务不可用" sources={{light: useBaseUrl('/img/leaderboard-light.png'), dark: useBaseUrl('/img/leaderboard-dark.png')}} />
+
+:::
+
+### 服务商能力 {#provider-capabilities}
+
+部分服务商支持批处理或提示词缓存。是否可用取决于服务商、模型和本项目配置；实际价格及延迟以所选服务为准。
+
+- **Batch API：**启用 `MEMORANEXUS_API_RETAIN_BATCH_ENABLED=true` 后，可让支持该能力的服务商通过异步批接口处理 Retain；服务端要求此时使用异步 Retain。折扣和完成时间取决于服务商，不能假定固定比例。
+- **提示词缓存：**复用 Retain 和整理操作发送的固定提示词前缀；计费取决于服务商的缓存规则。Gemini 和 Vertex AI 使用 `CachedContent` API。默认启用，可用 `MEMORANEXUS_API_LLM_PROMPT_CACHE_ENABLED=false` 关闭；缓存创建失败时回退到不使用缓存的调用。
+
+:::note
+卡片未显示“提示词缓存”不代表服务商没有缓存：例如 OpenAI 可能由服务端自动缓存稳定前缀。该标记仅表示本项目显式实现的缓存接口。
+:::
+
+### 模型要求 {#model-requirements}
+
+- **能够遵循 JSON schema。**事实提取和 Reflect 工具调用等使用结构化输出；实际兼容性取决于服务商与模型，应检查输出质量。
+- **输出预算。**Retain 默认 `MEMORANEXUS_API_RETAIN_MAX_COMPLETION_TOKENS=64000`；若模型上限较小，可调整该值，例如 `32000` 或 `16000`，并满足服务端对 `MEMORANEXUS_API_RETAIN_CHUNK_SIZE`（默认 `3000`）的校验。请同时验证输出完整性，不能只按最大 token 数选型。
+- **推理模型可能共用输出预算。**部分服务商将推理 token 与可见回答计入同一输出上限；设置过小时，推理可能耗尽预算。Reflect 综合回答默认不设单独上限；如设置 `MEMORANEXUS_API_REFLECT_MAX_COMPLETION_TOKENS`，需给推理和回答都留足空间。Gemini 达到上限时可能记录 `truncated at max_output_tokens` 警告。
+
+LLM 可能成为 Retain 的主要瓶颈，具体取决于部署。性能调优参见[性能](./performance)。
+
+### 低成本记忆模型与故障切换 {#cheap-memory-model-with-failover}
+
+MemoraNexus 可使用单独配置的 LLM 处理记忆，包括 Retain 提取、观察结果整理、心智模型刷新和 Reflect 回答；应用自身的智能体仍可使用其他模型。请结合准确率、吞吐、隐私和成本选型。
+
+可以将较低成本的模型设为主模型，并在失败时切换到其他模型。相关配置见[多 LLM 策略](./configuration#multi-llm-strategies-failover--round-robin)和[按操作配置 LLM](./configuration#per-operation-llm-configuration)。以下尖括号内容是占位符，运行前需用真实值替换，不要保留尖括号；调用可能产生费用：
+
+```bash
+# Member 0 (primary): cheap workhorse, serves almost every call
+export MEMORANEXUS_API_LLM_PROVIDER=groq
+# 占位符需替换为实际值；此处加引号以避免 shell 重定向。
+export MEMORANEXUS_API_LLM_API_KEY='<groq-key>'
+export MEMORANEXUS_API_LLM_MODEL='<cheap-model>'
+
+# Member 1: mid-tier fallback
+export MEMORANEXUS_API_LLM_1_PROVIDER=openai
+export MEMORANEXUS_API_LLM_1_API_KEY='<openai-key>'
+export MEMORANEXUS_API_LLM_1_MODEL='<mid-model>'
+
+# Member 2: top-tier last resort, with its own retry budget
+export MEMORANEXUS_API_LLM_2_PROVIDER=anthropic
+export MEMORANEXUS_API_LLM_2_API_KEY='<anthropic-key>'
+export MEMORANEXUS_API_LLM_2_MODEL='<top-model>'
+export MEMORANEXUS_API_LLM_2_MAX_RETRIES=3
+
+export MEMORANEXUS_API_LLM_MAX_RETRIES=0   # fail over at once instead of retrying the same member
+export MEMORANEXUS_API_LLM_STRATEGY='{"mode": "failover"}'
+# Or spread load instead: '{"mode": "round-robin", "weights": [4, 1, 1]}'
+```
+
+需要为某项操作选择不同模型时，可只覆盖该操作的主模型；其调用链仍可回退到上面的全局成员：
+
+```bash
+# Consolidation starts on the mid-tier model; retain and reflect stay on the cheap one
+export MEMORANEXUS_API_CONSOLIDATION_LLM_PROVIDER=openai
+# 占位符需替换为实际值；此处加引号以避免 shell 重定向。
+export MEMORANEXUS_API_CONSOLIDATION_LLM_API_KEY='<openai-key>'
+export MEMORANEXUS_API_CONSOLIDATION_LLM_MODEL='<mid-model>'
+```
+
+还可以通过该操作自己的编号成员和策略建立独立调用链，例如 `MEMORANEXUS_API_RETAIN_LLM_1_PROVIDER` 和 `MEMORANEXUS_API_RETAIN_LLM_STRATEGY`。
+
+使用时注意：
+
+- **成员从 1 连续编号。**遇到第一个缺失的 `MEMORANEXUS_API_LLM_<n>_PROVIDER` 即停止读取；只配置 `_1_` 和 `_3_` 时，成员 3 不会被读取。
+- **未设置独立成员或策略的操作会回退到全局配置。**心智模型刷新优先使用 Reflect 调用链，再回退到全局调用链。
+- **批处理 Retain 不进行故障切换。**设置 `MEMORANEXUS_API_RETAIN_BATCH_ENABLED=true` 时，整批交给第一个支持 Batch API 的成员；请事先确认其可靠性和费用。
+- **启动检查可能产生费用。**默认会对不同的提供方、模型和端点组合去重后分别探测；探测失败时记录警告，服务仍可启动，依赖 LLM 的操作可能失败。可设置 `MEMORANEXUS_API_SKIP_LLM_VERIFICATION=true` 跳过该检查。
+
+### OpenAI 与兼容端点 {#openai-and-compatible-endpoints}
+
+使用 OpenAI Chat Completions API，或提供兼容接口的服务，例如 Together AI、自建 vLLM 和网关。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=openai
+export MEMORANEXUS_API_LLM_API_KEY=sk-xxxxxxxxxxxx
+export MEMORANEXUS_API_LLM_MODEL=gpt-5.6-luna   # default: gpt-5-nano
+```
+
+`openai` 提供方调用 Chat Completions API（`/v1/chat/completions`）。使用兼容服务时，将 `MEMORANEXUS_API_LLM_BASE_URL` 设置为提供 `/chat/completions` 的基础 URL；多数服务使用以 `/v1` 结尾的地址，而不是账号或资源根地址。Azure OpenAI 的 `https://<resource>.openai.azure.com` 根地址不能直接作为该接口地址，可能返回 `404 Resource not found`；详见 [Azure OpenAI 配置](/)。
+
+</ProviderSetup>
+
+### OpenAI Responses API {#openai-responses-api}
+
+设置 `MEMORANEXUS_API_LLM_PROVIDER=openai-responses` 可调用 OpenAI Responses API（`/v1/responses`），而不是 Chat Completions。服务可返回推理相关条目，其具体内容取决于服务商和模型。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=openai-responses
+export MEMORANEXUS_API_LLM_API_KEY=sk-xxxxxxxxxxxx
+export MEMORANEXUS_API_LLM_MODEL=gpt-5.6           # reasoning model; e.g. gpt-5.6-terra
+export MEMORANEXUS_API_LLM_REASONING_EFFORT=high
+# export MEMORANEXUS_API_LLM_BASE_URL=https://your-gateway.example.com/v1   # any endpoint exposing /v1/responses
+```
+
+</ProviderSetup>
+
+### Anthropic {#llm-anthropic}
+
+通过 Anthropic API 使用 Claude 模型。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=anthropic
+export MEMORANEXUS_API_LLM_API_KEY=your-api-key
+# export MEMORANEXUS_API_LLM_MODEL=claude-haiku-5-5   # the default
+```
+
+</ProviderSetup>
+
+### Google Gemini {#llm-gemini}
+
+通过 Gemini API 使用 Gemini 模型；支持情况取决于所选模型和服务。Google Cloud 可使用 [Vertex AI](/)。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=gemini
+export MEMORANEXUS_API_LLM_API_KEY=your-api-key
+# export MEMORANEXUS_API_LLM_MODEL=gemini-3.8-flash   # the default
+```
+
+</ProviderSetup>
+
+### Groq {#llm-groq}
+
+通过 Groq 使用开放模型。套餐额度与价格可能变化；请核对服务商当前限制，确认足以处理实际 Retain 请求。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=groq
+export MEMORANEXUS_API_LLM_API_KEY=your-api-key
+# export MEMORANEXUS_API_LLM_MODEL=openai/gpt-oss-120b   # the default
+```
+
+</ProviderSetup>
+
+### DeepSeek {#llm-deepseek}
+
+通过 DeepSeek API 使用模型。除默认模型外，也可按服务商当前提供情况选择 `deepseek-v4-pro`、`deepseek-chat` 或 `deepseek-reasoner`。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=deepseek
+export MEMORANEXUS_API_LLM_API_KEY=your-api-key
+# export MEMORANEXUS_API_LLM_MODEL=deepseek-v4-flash   # the default
+```
+
+</ProviderSetup>
+
+### MiniMax {#llm-minimax}
+
+通过 MiniMax 使用模型（例如 `MiniMax-M3.1-*`）；上下文长度和推理强度以实际模型支持情况为准。可使用 `MEMORANEXUS_API_LLM_REASONING_EFFORT=low` 请求较低推理强度，但是否生效取决于模型。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=minimax
+export MEMORANEXUS_API_LLM_API_KEY=your-api-key
+# export MEMORANEXUS_API_LLM_MODEL=MiniMax-M3   # the default
+```
+
+</ProviderSetup>
+
+### z.ai (GLM) {#llm-zai}
+
+通过 z.ai 使用 GLM 模型。默认模型为 `glm-5.3-flash`；`glm-4.5-flash` 的可用性和计费请以服务商当前信息为准。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=zai
+export MEMORANEXUS_API_LLM_API_KEY=your-api-key
+# export MEMORANEXUS_API_LLM_MODEL=glm-5.3-flash   # the default
+```
+
+</ProviderSetup>
+
+### opencode-go {#llm-opencode-go}
+
+使用 opencode-go 提供的模型。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=opencode-go
+export MEMORANEXUS_API_LLM_API_KEY=your-api-key
+# export MEMORANEXUS_API_LLM_MODEL=deepseek-v4-flash   # the default
+```
+
+</ProviderSetup>
+
+### Atlas Cloud {#llm-atlas}
+
+通过 Atlas Cloud 使用其提供的 Qwen、GLM、Kimi、MiniMax 等模型，具体可用性以服务商为准。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=atlas
+export MEMORANEXUS_API_LLM_API_KEY=your-api-key
+# export MEMORANEXUS_API_LLM_MODEL=deepseek-ai/deepseek-v4-pro   # the default
+```
+
+</ProviderSetup>
+
+### Volcano Engine {#llm-volcano}
+
+通过火山引擎使用豆包模型。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=volcano
+export MEMORANEXUS_API_LLM_API_KEY=your-api-key
+# export MEMORANEXUS_API_LLM_MODEL=doubao-pro-32k   # the default
+```
+
+</ProviderSetup>
+
+### OpenRouter {#llm-openrouter}
+
+使用 OpenRouter 当前支持的模型标识。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=openrouter
+export MEMORANEXUS_API_LLM_API_KEY=your-api-key
+# export MEMORANEXUS_API_LLM_MODEL=qwen/qwen3.5-9b   # the default
+```
+
+</ProviderSetup>
+
+OpenRouter 可将同一模型路由到不同托管方。像 `z-ai/glm-5.3-flash` 这样的标识表示模型来源，不代表实际托管方。需要 JSON 响应的调用（事实提取、整理和 Reflect 工具调用）会设置 `provider.require_parameters=true`，要求路由到支持所发参数的托管方。
+
+如需自行选择托管方，可配置 OpenRouter 的 [provider routing](https://openrouter.ai/docs/features/provider-routing) 参数。你提供的 `provider` 设置会保留，并优先于 MemoraNexus 默认值：
+
+```bash
+export MEMORANEXUS_API_LLM_EXTRA_BODY='{"provider":{"only":["deepinfra","novita"],"allow_fallbacks":false}}'
+```
+
+如果出现 “No endpoints found that can handle the requested parameters”，表示没有托管端点支持全部所发参数。模型不接受 `temperature` 是常见原因之一；可设置 `MEMORANEXUS_API_LLM_TEMPERATURE=none` 停止发送该参数。
+
+### Requesty {#llm-requesty}
+
+通过 Requesty 路由器使用带服务商前缀的模型名，例如 `openai/gpt-5-nano`。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=requesty
+export MEMORANEXUS_API_LLM_API_KEY=your-api-key
+# export MEMORANEXUS_API_LLM_MODEL=openai/gpt-5-nano   # the default
+```
+
+</ProviderSetup>
+
+### Fireworks AI {#llm-fireworks}
+
+通过 Fireworks AI 使用完整模型路径，例如 `accounts/fireworks/models/...`。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=fireworks
+export MEMORANEXUS_API_LLM_API_KEY=your-api-key
+# export MEMORANEXUS_API_LLM_MODEL=accounts/fireworks/models/deepseek-v4-flash   # the default
+```
+
+</ProviderSetup>
+
+### Ollama {#llm-ollama}
+
+通过本地 Ollama 使用模型，通常不需要 API 密钥。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=ollama
+export MEMORANEXUS_API_LLM_BASE_URL=http://localhost:11434/v1
+# export MEMORANEXUS_API_LLM_MODEL=gemma3:12b   # the default
+```
+
+</ProviderSetup>
+
+### Ollama Cloud {#llm-ollama-cloud}
+
+使用托管的 Ollama 服务。Ollama Cloud 不强制执行响应 schema（见 [Ollama 文档](https://docs.ollama.com/capabilities/structured-outputs)），输出依靠提示词约束并在之后检查；应选择能稳定遵循 JSON schema 的模型。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=ollama-cloud
+export MEMORANEXUS_API_LLM_API_KEY=your-api-key
+# export MEMORANEXUS_API_LLM_MODEL=gemma3:12b   # the default
+```
+
+</ProviderSetup>
+
+### LM Studio {#llm-lmstudio}
+
+通过本地 LM Studio 使用模型，通常不需要 API 密钥；模型名应与 LM Studio 中加载的模型一致。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=lmstudio
+export MEMORANEXUS_API_LLM_BASE_URL=http://localhost:1234/v1
+# export MEMORANEXUS_API_LLM_MODEL=local-model   # the default
+```
+
+</ProviderSetup>
+
+### AWS Bedrock {#aws-bedrock}
+
+通过 AWS Bedrock 使用模型，认证使用 AWS 凭据或 IAM 角色。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=bedrock
+export MEMORANEXUS_API_LLM_MODEL=us.amazon.nova-2-lite-v1:0   # a Bedrock model ID
+```
+
+不使用 MemoraNexus 模型 API 密钥时，可通过 AWS 凭据（`AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY`、`AWS_REGION_NAME`）或 IAM 角色认证。`MEMORANEXUS_API_LLM_BEDROCK_SERVICE_TIER=flex` 的价格与可用性以 AWS 当前规则为准。详见[配置](./configuration#llm-provider)。
+
+</ProviderSetup>
+
+### 内置 llama.cpp {#built-in-llamacpp}
+
+设置 `MEMORANEXUS_API_LLM_PROVIDER=llamacpp` 可在本机运行 llama.cpp 服务，不需要 API 密钥。默认模型文件首次使用时可能下载；需要安装 `local-llm` 可选依赖，例如 `pip install 'memoranexus-core[local-llm]'`，并自行准备可信软件源。
+
+<ProviderSetup>
+
+当前项目尚未配置公开镜像仓库，本地镜像如需使用该功能，还需准备 `llama-cpp-python` 等依赖。可参考 [`docker/docker-compose/local-llm/`](https://github.com/CalmBuilder/MemoraNexus/tree/main/docker/docker-compose/local-llm) 中的源码构建示例，并在自己的环境验证；所有选项见[配置](./configuration#built-in-llamacpp)。
+
+</ProviderSetup>
+
+### LiteLLM 与 LiteLLM Router {#litellm-and-litellm-router}
+
+使用 LiteLLM 支持的模型，或使用 LiteLLM Router 实现备用路由、负载均衡与限流。
+
+<ProviderSetup>
+
+- **`litellm`：**访问 [LiteLLM 支持的模型](https://docs.litellm.ai/docs/providers)，模型名包含服务商前缀，例如 `azure/gpt-4o` 或 `together_ai/...`。详见[配置](./configuration#llm-provider)。
+- **`litellmrouter`：**通过 [LiteLLM Router](https://docs.litellm.ai/docs/routing) 提供顺序回退、负载均衡、加权选择、按部署设置的 `rpm`/`tpm` 限制和冷却。MemoraNexus 原样传递 JSON [`Router` 配置](https://docs.litellm.ai/docs/routing#fallbacks)。详见[配置](./configuration#llm-router-litellm-router)。
+
+</ProviderSetup>
+
+### GitHub Copilot 配置 {#github-copilot-setup}
+
+通过 GitHub Copilot SDK，使用有权限的 Copilot 订阅处理 MemoraNexus 的提取、整理和反思调用。
+
+<ProviderSetup>
+
+**前提条件：**
+- 有效的 GitHub Copilot 使用权限。
+- 运行 MemoraNexus 的操作系统用户已登录 Copilot CLI。
+
+**配置 MemoraNexus：**
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=github-copilot
+export MEMORANEXUS_API_LLM_MODEL=gpt-5.6-terra
+# No MEMORANEXUS_API_LLM_API_KEY is needed.
+```
+
+该提供方为所有 MemoraNexus LLM 调用共用一个 Copilot 运行时。运行时使用不加载钩子的临时 `COPILOT_HOME`，其中只保存所选登录账号；凭据从系统密钥链或现有 `gh` 登录中读取。每次调用使用隔离的临时会话，禁用仓库指令、skills、Copilot 记忆、内置工具及跨会话存储，避免递归记录自身提取请求。
+
+自动化场景也可使用 `COPILOT_GITHUB_TOKEN`、`GH_TOKEN` 或 `GITHUB_TOKEN`。设置其中之一后，容器和 CI 不一定需要预先运行 Copilot CLI 或准备 `~/.copilot`；GitHub Actions 和服务间调用仍需相应组织策略与令牌权限。
+
+**注意：**
+- 用量计入已认证账号或组织的 Copilot 配额与 AI Credits。
+- `MEMORANEXUS_API_LLM_BASE_URL` 可指向已有的无界面 Copilot 运行时，例如 `http://127.0.0.1:4321`；它不是该提供方的模型 API 地址。
+- GitHub 托管的 Copilot 会话不通过 SDK 提供温度或最大输出 token 控制，因此这些 MemoraNexus 设置不会生效。
+- 向量化和重排序仍使用各自配置的提供方；本地提供方通常无需 API 密钥，但可能需要模型文件和依赖。
+
+</ProviderSetup>
+
+### ChatGPT 配置（使用 ChatGPT 登录） {#chatgpt-setup-sign-in-with-chatgpt}
+
+`chatgpt` 提供方通过 OpenAI 面向开源应用的 [Sign in with ChatGPT 流程](https://developers.openai.com/siwc/token-sharing-open-source)，使用账户计划处理 MemoraNexus 的 LLM 调用。首次登录时注册独立 OAuth 客户端，调用公开的 `https://api.openai.com/v1/responses` 并使用 OAuth 令牌，不使用 API 密钥；可用性与额度以 OpenAI 当期政策为准。
+
+<ProviderSetup>
+
+`openai-codex` 使用 Codex CLI 的登录信息和 `chatgpt.com/backend-api/codex`；`chatgpt` 使用其独立 OAuth 凭据，不与 Codex CLI 共用或轮换令牌。
+
+**前提条件：**
+- ChatGPT 计划允许在第三方应用中使用。
+- 登录所用的机器具备浏览器。
+
+**在有浏览器的机器上配置：**
+
+1. **登录：**
+   ```bash
+   memoranexus-admin chatgpt login
+   ```
+   命令打开浏览器并等待 `http://127.0.0.1:1455/auth/callback` 回调；`--port` 可改端口，`--no-browser` 只输出登录地址。批准计划使用后，命令验证 ID token 和授权范围，并将凭据写入 `~/.memoranexus/chatgpt/credentials.json`（权限 `0600`）及本机的 `host_id` 位置。若拒绝计划使用，可运行 `login --enable-plan-usage` 再次授权。
+
+2. **配置 MemoraNexus：**
+   ```bash
+   export MEMORANEXUS_API_LLM_PROVIDER=chatgpt
+   # export MEMORANEXUS_API_LLM_MODEL=gpt-6-luna       # the default
+   # export MEMORANEXUS_API_LLM_REASONING_EFFORT=medium  # sent as reasoning.effort
+   ```
+
+3. **检查已保存的会话：**显示账号、客户端 ID、授权范围和有效期，不输出令牌值。
+   ```bash
+   memoranexus-admin chatgpt status
+   ```
+
+**自托管服务器或无浏览器虚拟机：**`127.0.0.1` 回调指向运行浏览器的机器，因此需先在本机登录，再安全地将凭据文件转交服务器。
+
+1. 在本机按上述步骤运行 `login`。
+2. 将 `server` 替换为自己的 SSH 主机或别名，并核对主机密钥。通过 SSH 传输凭据，以运行 MemoraNexus 的用户执行 `login --from-file`。需要时可在 `login` 前加 `--home <dir>`。远程命令会创建权限为 `0700` 的临时目录和 `0600` 的传输文件，在正常结束、命令失败以及收到 HUP、INT、TERM 信号时清理；无法捕获的终止或宿主机故障可能留下临时目录，连接异常中断后请检查。`--from-file` 保留服务器自己的 `host_id`，不存在时会创建：
+   ```bash
+   ssh server 'umask 077
+     mn_credential_dir=$(mktemp -d "$HOME/.memoranexus-chatgpt-import.XXXXXXXX") || exit 1
+     cleanup() { rm -rf -- "$mn_credential_dir"; }
+     trap cleanup 0
+     trap "exit 1" HUP INT TERM
+     cat > "$mn_credential_dir/credentials.json" || exit 1
+     chmod 600 "$mn_credential_dir/credentials.json" || exit 1
+     memoranexus-admin chatgpt login --from-file "$mn_credential_dir/credentials.json"
+   ' < ~/.memoranexus/chatgpt/credentials.json
+   ```
+3. 确认服务器导入成功后，在本机停止使用该凭据副本，但不撤销它：
+   ```bash
+   memoranexus-admin chatgpt logout --local-only
+   ```
+   刷新令牌会轮换；复制后应只让服务器使用和刷新该会话。普通 `logout` 会撤销会话并使服务器失效；`--local-only` 只清除本机令牌，保留客户端注册。服务器已有其他账号注册时，`--from-file` 默认拒绝替换，除非使用 `--force`。
+
+之后由服务器负责刷新；若本机也需要使用 MemoraNexus，请重新登录。
+
+**注意：**
+- 访问令牌有效期和刷新行为以服务商实际响应为准；实现会在到期前及收到 401 时尝试刷新。刷新使用文件锁并重新读取文件，以协调共用凭据目录的多个进程。
+- 刷新令牌失效时，调用会失败并提示重新执行 `login`。
+- ChatGPT 计划额度可能与其他应用共享，并会随服务商政策变化。遇到限流时，后台 Retain 和整理任务可能延后重试；可在 [ChatGPT 设置 → 用量](https://chatgpt.com/settings/usage) 核对额度。
+- 此接口处于预览阶段：MemoraNexus 发送 `store: false` 和 `stream: true`，省略该接口不接受的字段（包括 `temperature`、`max_output_tokens`、`user`），并将系统提示词作为 developer 消息发送。
+- `logout` 会撤销会话并清除本地令牌，保留客户端注册和 host id；`logout --local-only` 只清除本地令牌，不撤销会话。
+- `MEMORANEXUS_API_LLM_CHATGPT_HOME` 可更改凭据目录；每个账号应使用独立目录。刷新需要写回轮换令牌，容器中应挂载可写卷。如果写入失败，当前进程暂存的新令牌无法被其他进程或重启后的进程读取。
+
+</ProviderSetup>
+
+### OpenAI Codex 配置（ChatGPT Plus/Pro） {#openai-codex-setup-chatgpt-pluspro}
+
+可使用具备相应权限的 ChatGPT Plus 或 Pro 订阅；实际可用性、配额和费用以服务商当前规则为准。
+
+<ProviderSetup>
+
+**前提条件：**
+- 有效且具备相应权限的 ChatGPT Plus 或 Pro 订阅。
+- 已安装 Node.js 和 npm，供 Codex CLI 使用。
+
+**配置步骤：**
+
+1. **安装 Codex CLI：**
+   ```bash
+   npm install -g @openai/codex
+   ```
+
+2. **使用 ChatGPT 账号登录：**
+   ```bash
+   codex auth login
+   ```
+   命令打开浏览器完成认证，并将 OAuth 凭据保存到 `~/.codex/auth.json`。
+
+3. **检查认证文件：**
+   ```bash
+   ls ~/.codex/auth.json  # Should show the auth file exists
+   ```
+
+4. **配置 MemoraNexus：**
+   ```bash
+   export MEMORANEXUS_API_LLM_PROVIDER=openai-codex
+   # export MEMORANEXUS_API_LLM_MODEL=gpt-5.6-luna  # the default
+   # No API key needed - reads from ~/.codex/auth.json automatically
+   ```
+
+5. **启动 MemoraNexus：**
+   ```bash
+   memoranexus-api
+   ```
+
+可选择当前 Codex CLI 和账号实际支持的模型。
+
+**注意：**
+- OAuth 凭据保存在 `~/.codex/auth.json`。
+- 令牌在需要时自动刷新。
+- 用量计入相应订阅或额度；以服务商当前计费规则为准。
+- 使用前请核对 ChatGPT 当前服务条款及账号权限。
+
+#### 为长期运行的服务隔离 Codex 凭据 {#isolating-codex-auth-for-long-running-services}
+
+默认情况下，MemoraNexus 从 `~/.codex/auth.json` 读取 Codex 凭据；Codex CLI、编辑器插件和其他运行时也可能使用该文件。在 systemd、容器或后台 daemon 等长期运行服务中，与其他 Codex 进程共用该文件可能造成：
+
+- Codex 刷新令牌一次性使用，并在刷新时轮换。
+- 如果其他进程刷新了共享令牌，长期运行的 MemoraNexus 进程可能仍持有已经失效的刷新令牌。
+- Recall 和 `/health` 仍可能正常，但 `/reflect` 可能出现类似错误：
+  ```text
+  Codex refresh_token is permanently invalid (error.code=refresh_token_reused).
+  Run 'codex auth login' to re-authenticate.
+  ```
+
+可通过 `CODEX_HOME` 给 MemoraNexus 服务单独的 Codex 凭据目录。设置后，它会像 `@openai/codex` CLI 一样读取 `$CODEX_HOME/auth.json`，而不是 `~/.codex/auth.json`。
+
+```bash
+# Dedicated credentials directory for the MemoraNexus service
+export CODEX_HOME=/var/lib/memoranexus/codex
+
+# One-time login into that isolated home (opens a browser / device-code flow)
+codex auth login   # writes $CODEX_HOME/auth.json
+
+export MEMORANEXUS_API_LLM_PROVIDER=openai-codex
+memoranexus-api
+```
+
+使用 systemd 时，可在服务配置中设置该目录，避免与交互式 Codex 会话共用：
+
+```ini
+[Service]
+Environment=CODEX_HOME=/var/lib/memoranexus/codex
+```
+
+在独立目录重新登录并只重启 MemoraNexus 服务后，`/reflect` 使用该服务自己的令牌，减少被其他进程轮换的风险。
+
+`openai-codex` 向量提供方也使用 `CODEX_HOME`。
+
+#### 在同一进程使用两个 Codex 配置 {#two-codex-profiles-in-one-process}
+
+`CODEX_HOME` 是进程级设置，默认所有 Codex 提供方读取同一份 `auth.json`。要使用多个独立授权账号，可分别设置 `MEMORANEXUS_API_LLM_CODEX_HOME`（主成员）和 `MEMORANEXUS_API_LLM_<n>_CODEX_HOME`（[多 LLM 调用链](./configuration#multi-llm-strategies-failover--round-robin)成员）；未设置时依次回退到 `CODEX_HOME` 和 `~/.codex`。
+
+```bash
+# Two profiles, logged in separately
+CODEX_HOME=/var/lib/memoranexus/codex-a codex auth login
+CODEX_HOME=/var/lib/memoranexus/codex-b codex auth login
+
+export MEMORANEXUS_API_LLM_PROVIDER=openai-codex
+export MEMORANEXUS_API_LLM_CODEX_HOME=/var/lib/memoranexus/codex-a
+export MEMORANEXUS_API_LLM_1_PROVIDER=openai-codex
+export MEMORANEXUS_API_LLM_1_CODEX_HOME=/var/lib/memoranexus/codex-b
+export MEMORANEXUS_API_LLM_STRATEGY='{"mode": "failover"}'
+```
+
+令牌刷新按凭据文件路径协调，不同目录分别刷新。故障切换遵循通用多 LLM 规则：可切换的错误在成员耗尽自身重试后进入下一成员；输出过长等错误会直接抛出。失败成员按策略进入冷却并暂时排到队尾，默认 60 秒，再次失败可延长，成功后清除；`cooldown_seconds=0` 可关闭冷却。冷却仅降低优先级，不会把成员从调用链移除，也不是按服务商配额重置时间调度。
+
+</ProviderSetup>
+
+### Meta Model API 配置 {#meta-model-api-setup}
+
+[Meta Model API](https://ai.developer.meta.com) 通过兼容 OpenAI 的端点提供 Muse Spark 模型。
+
+<ProviderSetup>
+
+从 Model API 管理页面取得密钥后配置：
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=meta
+export MEMORANEXUS_API_LLM_API_KEY=your-meta-model-api-key
+export MEMORANEXUS_API_LLM_MODEL=muse-spark-1.3
+```
+
+默认基础 URL 为 `https://api.meta.ai/v1`。文中示例模型包括 `muse-spark-1.3`、`muse-spark-1.2`、`muse-spark-1.1` 及部分 `-contributor` 变体；变体的数据使用、上下文长度、可用性与价格请以 Meta 当前说明为准。
+
+#### 建议核对的配置 {#required-knobs}
+
+Muse Spark 的推理过程可能增加延迟和输出 token 用量。以下数值是配置示例，需结合模型限制及自身工作负载验证：
+
+| 变量 | 示例设置 | 说明 |
+|----------|-----------|-----|
+| `MEMORANEXUS_API_REFLECT_LLM_TIMEOUT` | `300` | 两个超时均未显式设置时，Reflect 默认 30 秒；较慢模型可能需要提高。显式设置 Reflect 超时优先，否则使用显式设置的全局超时。 |
+| `MEMORANEXUS_API_LLM_TIMEOUT` | `300` | 全局默认超时为 120 秒，覆盖 Retain 和整理等操作；请按实际耗时调整。 |
+| `MEMORANEXUS_API_LLM_REASONING_EFFORT` | 未设置，或 `minimal`/`low`/`medium`/`high`/`xhigh` | `none` 是否被接受取决于端点；未设置时使用模型默认值。 |
+| `MEMORANEXUS_API_RETAIN_MAX_COMPLETION_TOKENS` | 使用默认 `64000` | 推理 token 可能占用输出预算；预算过低可能导致回答不完整。 |
+
+#### 其他说明 {#good-to-know}
+
+- **提示词缓存：**服务商可能自动复用匹配的提示词前缀；本项目的能力标记只描述显式缓存接口，实际计费请核对服务商规则。
+- **批处理和向量：**此提供方不提供本项目使用的批处理或向量端点；向量仍由 `MEMORANEXUS_API_EMBEDDINGS_PROVIDER` 指定。
+- **递归 JSON schema：**端点可能返回 `HTTP 400`；自定义包含自引用的响应模型时需特别验证。
+- **调用延迟：**即使提示词很短，推理过程也可能消耗较多 token 和时间。
+
+</ProviderSetup>
+
+### Nous Portal 配置（Hermes） {#nous-portal-setup-hermes}
+
+通过 Hermes CLI 登录，使用 [Nous Portal](https://portal.nousresearch.com) 订阅；不需要在 MemoraNexus 中设置静态 API 密钥。
+
+<ProviderSetup>
+
+**前提条件：**
+- Nous Portal 账号。
+- 已安装 [Hermes](https://hermes-agent.nousresearch.com) CLI。
+
+**配置步骤：**
+
+1. **登录 Nous Portal：**
+   ```bash
+   hermes portal
+   ```
+   命令打开浏览器完成认证，并将 OAuth 凭据保存在 `~/.hermes/auth.json`。
+
+2. **验证认证状态：**
+   ```bash
+   hermes portal status  # should show "Auth: ✓ logged in"
+   ```
+
+3. **配置 MemoraNexus：**
+   ```bash
+   export MEMORANEXUS_API_LLM_PROVIDER=nous
+   # export MEMORANEXUS_API_LLM_MODEL=deepseek/deepseek-v4-flash  # defaults to deepseek/deepseek-v4-flash
+   # No API key needed — reads from ~/.hermes/auth.json automatically
+   ```
+
+4. **启动 MemoraNexus：**
+   ```bash
+   memoranexus-api
+   ```
+
+可选择 Nous Portal 推理 API 当前提供且账号有权使用的模型。
+
+**注意：**
+- 凭据从 `~/.hermes/auth.json` 读取，与 Hermes 智能体共用；无需在 MemoraNexus 中设置静态 API 密钥。
+- 短期推理 JWT 会在到期前或收到 401 后尝试刷新。
+- 刷新通过共享认证存储与运行中的 Hermes 智能体协调。
+- 默认基础 URL 为 `https://inference-api.nousresearch.com/v1`，可通过 `MEMORANEXUS_API_LLM_BASE_URL` 覆盖。
+
+</ProviderSetup>
+
+### Claude Code 配置（Claude Pro/Max） {#claude-code-setup-claude-promax}
+
+可使用具备相应权限的 Claude Pro 或 Max 订阅；可用性、费用和限制以 Anthropic 当前条款为准。
+
+<ProviderSetup>
+
+:::warning 服务条款提示
+
+此集成使用 Claude Agent SDK 和个人订阅凭据；使用前需在自己的机器上登录 Claude Code。
+
+**使用前请注意：**
+
+- Anthropic 的 [Agent SDK 文档](https://docs.claude.com/en/api/agent-sdk/overview)说明了第三方产品使用 claude.ai 登录和额度的限制。MemoraNexus 不代替你登录，而是使用已通过 `claude auth login` 获得的凭据；请核对当前服务条款。
+- 历史上 Anthropic 曾对第三方使用订阅 OAuth 令牌实施[限制](https://paddo.dev/blog/anthropic-walled-garden-crackdown/)；该集成使用官方 Claude Agent SDK，但不能因此保证任意部署都符合当前政策。
+- 该提供方文档定位为本地个人开发；生产或共享环境请使用经服务商授权的方式。
+- 条款可能变化。团队和生产环境可评估使用 `anthropic` API 提供方，并核对其费用和授权。
+- 用量计入相应 Claude 订阅额度，实际计费以服务商规则为准。
+
+团队或生产环境可通过 [Anthropic Console](https://console.anthropic.com/) 获取 API 密钥，并配置 `MEMORANEXUS_API_LLM_PROVIDER=anthropic`。
+
+:::
+
+
+**前提条件：**
+- 有效且具备所需权限的 Claude Pro 或 Max 订阅。
+- 已安装 Claude Code CLI。
+
+**配置步骤：**
+
+1. **安装 Claude Code CLI：**
+   ```bash
+   npm install -g @anthropics/claude-code
+   # Or via Homebrew
+   brew install anthropics/claude-code/claude-code
+   ```
+
+2. **使用 Claude 账号登录：**
+   ```bash
+   claude auth login
+   ```
+   命令打开浏览器完成认证，由 Claude Agent SDK 管理认证会话。
+
+3. **检查 CLI：**
+   ```bash
+   claude --version
+   # Should show version without errors
+   ```
+
+4. **配置 MemoraNexus：**
+   ```bash
+   export MEMORANEXUS_API_LLM_PROVIDER=claude-code
+   # No API key needed - uses claude auth login credentials
+   ```
+
+   **服务端保存令牌（可选）：**个人设备上可生成长期令牌并交给 MemoraNexus，而不依赖本机 `claude auth login` 会话。这仍是订阅访问，需遵守相同条款；服务器、容器或共享环境应评估使用带 API 密钥的 `anthropic` 提供方。
+   ```bash
+   claude setup-token            # prints sk-ant-oat01-...
+   export MEMORANEXUS_API_LLM_API_KEY=sk-ant-oat01-...
+   ```
+   MemoraNexus 通过 `CLAUDE_CODE_OAUTH_TOKEN` 将令牌传给启动的 CLI；可像其他 LLM 密钥一样按操作或记忆库配置。未设置时使用 CLI 自身登录。
+
+   **`apiKeyHelper` 登录（可选）：**MemoraNexus 启动的 CLI 与 `~/.claude/settings.json` 隔离，不会读取其中的 helper。需要 helper 时，将它及其 `env` 放进单独设置文件并指向该文件；其他钩子或插件也可能在 MemoraNexus 的 LLM 调用中运行。
+   ```bash
+   cat > /etc/memoranexus/claude-settings.json <<'JSON'
+   { "apiKeyHelper": "/usr/local/bin/get-claude-key" }
+   JSON
+   export MEMORANEXUS_API_LLM_CLAUDE_CODE_SETTINGS=/etc/memoranexus/claude-settings.json
+   ```
+
+   **推理强度：**`MEMORANEXUS_API_LLM_REASONING_EFFORT` 和按操作设置的 `MEMORANEXUS_API_<OP>_LLM_REASONING_EFFORT` 支持 `low`、`medium`、`high`、`xhigh`、`max`；可分别为整理和心智模型刷新设置不同值。
+
+5. **启动 MemoraNexus：**
+   ```bash
+   memoranexus-api
+   ```
+
+可选择当前 Claude Code CLI 和账号实际支持的模型。
+
+**注意：**
+- 认证由 Claude Agent SDK 及其 CLI 处理。
+- 凭据由 Claude Code 管理，仍需按本机安全要求保护。
+- 用量计入相应订阅或额度，具体以服务商规则为准。
+- 使用场景应符合 Claude 当前服务条款。
+
+</ProviderSetup>
+
+### Cursor 配置（Cursor 订阅） {#cursor-setup-cursor-subscription}
+
+通过 `cursor-agent` CLI 的无界面打印模式，使用具备权限的 Cursor 订阅处理 MemoraNexus 的提取、整理和反思调用。是否可用、配额及费用以 Cursor 当前规则为准。
+
+<ProviderSetup>
+
+这与 [Cursor 集成](/sdks/integrations/cursor)的方向相反：后者将 Cursor 作为 MemoraNexus 客户端；此处 Cursor 是 MemoraNexus 调用的模型后端。
+
+**前提条件：**
+- 有效且具备相应权限的 Cursor 订阅或计划。
+- `cursor-agent` 已安装，且运行 MemoraNexus 的操作系统用户已登录。
+
+**配置步骤：**
+
+1. **安装 CLI：**
+   ```bash
+   curl https://cursor.com/install -fsS | bash
+   ```
+
+2. **登录：**
+   ```bash
+   cursor-agent login
+   ```
+
+3. **检查：**
+   ```bash
+   cursor-agent --version
+   cursor-agent --list-models
+   ```
+
+4. **配置 MemoraNexus：**
+   ```bash
+   export MEMORANEXUS_API_LLM_PROVIDER=cursor
+   export MEMORANEXUS_API_LLM_MODEL=auto
+   # An agent CLI turn takes 15-30s, well past the 30s reflect default.
+   export MEMORANEXUS_API_LLM_TIMEOUT=300
+   export MEMORANEXUS_API_REFLECT_LLM_TIMEOUT=180
+   # No API key needed. To authenticate with a key instead:
+   # export MEMORANEXUS_API_LLM_API_KEY=...   # or CURSOR_API_KEY
+   ```
+
+**注意：**
+
+- **调整超时：**每次调用都会启动一个 `cursor-agent` 轮次。当 Reflect 和全局超时均未显式设置时，Reflect 默认 30 秒，耗时可能超过该值；请根据实际环境测量并调整。Reflect 专用设置优先于显式设置的全局超时。
+- **结构化输出由提示词模拟。**CLI 的 `--output-format text|json|stream-json` 控制响应外层格式，并不提供 `response_format`、原生 JSON schema 或温度参数。MemoraNexus 将 schema 写入提示词并解析返回 JSON；解析失败会重试，实际稳定性需针对模型验证。
+- **模型可用性和额度：**免费或付费计划的可选模型可能不同；历史上免费计划指定 `--model` 可能返回 `Named models unavailable Free plans can only use Auto`。请用 `cursor-agent --list-models` 并结合 Cursor 当前规则核对。
+- **隔离智能体工具。**`cursor-agent` 能访问 shell、文件和网络，`--mode ask` 本身不会禁用工具。MemoraNexus 使用空临时目录和独立 `CURSOR_CONFIG_DIR`，并写入 `cli-config.json` 拒绝各工具，避免读取 `~/.cursor` 中的用户配置、钩子或会话历史；`claude-code` 提供方则向其 SDK 传递 `tools=[]`。请根据实际 CLI 版本验证隔离效果。
+- 用量计入 Cursor 订阅或额度。
+- 不支持推理强度参数；若设置 `MEMORANEXUS_API_LLM_REASONING_EFFORT`，启动时会记录警告。
+- 向量化和重排序仍由各自配置的提供方处理。
+
+</ProviderSetup>
+
+### Google Antigravity 配置（Google AI 订阅） {#google-antigravity-setup-google-ai-subscription}
+
+通过 Google 官方 `agy` CLI 的无界面模式，使用有 Antigravity 权限的 Google AI 订阅处理 MemoraNexus 调用。MemoraNexus 启动 `agy`，不直接读取或保存 Google 凭据；具体可用性、配额和费用以服务商规则为准。
+
+<ProviderSetup>
+
+这与将 Antigravity 作为 MemoraNexus 客户端的编码智能体集成方向相反；此处 Antigravity 是模型后端。
+
+**前提条件：**
+- 有 Antigravity 权限的 Google AI 订阅。
+- `agy` CLI 已安装，且运行 MemoraNexus 的操作系统用户已登录。
+
+**配置步骤：**
+
+1. 从 [antigravity.google](https://antigravity.google) 安装 CLI，运行一次 `agy` 并登录 Google 账号。
+
+2. **检查：**
+   ```bash
+   agy models
+   ```
+
+3. **配置 MemoraNexus：**
+   ```bash
+   export MEMORANEXUS_API_LLM_PROVIDER=antigravity
+   export MEMORANEXUS_API_LLM_MODEL=gemini-3.8-flash-low   # any id from `agy models`
+   export MEMORANEXUS_API_LLM_TIMEOUT=300
+   export MEMORANEXUS_API_REFLECT_LLM_TIMEOUT=180
+   ```
+
+**注意：**
+
+- **服务条款：**在个人订阅下长期无人值守运行 `agy` 的适用规则可能变化，使用前请核对自己的计划条款。
+- **结构化输出：**由 CLI 的 `--json-schema` 参数约束，不仅依靠提示词。
+- **每次调用都是完整智能体轮次。**CLI 自带系统提示词，会消耗订阅额度；历史示例中的 token 数和耗时不代表当前实测，请自行评估。
+- **工具隔离：**每次运行使用独立会话设置，拒绝文件读写、shell、网络和 MCP 等权限，并在空临时目录运行；不会修改用户的 `settings.json`。请针对所用 CLI 版本验证。
+- **现有 `agy` 钩子仍可能加载。**无界面模式也可能读取 `hooks.json`。MemoraNexus 设置 `MEMORANEXUS_DISABLE_HOOKS=1`，使本项目自己的编码智能体钩子跳过；用户安装的其他钩子仍可能运行。
+- 每次调用会保存在 `agy` 自身的会话历史中。
+- **未登录时：**`agy` 可能在运行 MemoraNexus 的机器上打开 Google 登录并等待 60 秒；超时后调用失败且不重试，需重新登录。
+- 不支持单独的推理强度设置，可通过模型 ID 后缀选择，例如 `-low`、`-medium`、`-high`。
+- 向量化和重排序仍由各自配置的提供方处理。
+
+</ProviderSetup>
+
+### SuperGrok 订阅配置（设备码 OAuth） {#supergrok-subscription-setup-device-code-oauth}
+
+可通过设备码 OAuth 使用有权限的 SuperGrok 订阅处理 LLM 调用，不需要静态 API 密钥。若使用 `api.x.ai` 的 API 密钥，请选择 `provider: openai` 并设置 `MEMORANEXUS_API_LLM_BASE_URL=https://api.x.ai/v1`。两种方式的权限、额度和费用以 xAI 当前规则为准。
+
+<ProviderSetup>
+
+认证使用 `https://auth.x.ai` 的 OIDC 和 RFC 8628 设备码流程，以及 xAI Grok CLI 公开的 OAuth 客户端 ID。MemoraNexus 使用自己的凭据文件，不读写 Grok CLI 的 `~/.grok/auth.json`。
+
+:::note 订阅权限
+
+xAI 可能按订阅等级限制 `api.x.ai` 访问：即使 OAuth 授权有效，也可能返回 HTTP 403。此时 MemoraNexus 报告权限错误，不重试也不丢弃令牌；请核对账号权限，或考虑 API 密钥方式。
+
+用量计入相应 SuperGrok 额度。达到消费上限时，MemoraNexus 报告配额错误并保留凭据；具体额度和计费以服务商规则为准。
+
+:::
+
+**前提条件：**
+- 有效且具备所需权限的 SuperGrok 订阅。
+- 登录所用机器有浏览器；设备码需要交互批准，运行中的服务不会自行发起该流程。
+
+**配置步骤：**
+
+1. **在保存凭据的机器上登录：**
+   ```bash
+   python -m memoranexus_api.engine.providers.xai_oauth_auth login
+   ```
+   命令输出验证地址和用户码，等待批准后以仅所有者可读写的权限写入 `~/.memoranexus/xai_oauth.json`。
+
+2. **配置 MemoraNexus：**
+   ```bash
+   export MEMORANEXUS_API_LLM_PROVIDER=xai-oauth
+   # export MEMORANEXUS_API_LLM_MODEL=grok-4.5   # defaults to grok-4.5
+   # No API key needed
+   ```
+
+3. **启动 MemoraNexus：**
+   ```bash
+   memoranexus-api
+   ```
+
+**注意：**
+- 访问令牌在到期前自动刷新；默认提前 60 秒或至少一个请求超时周期，并在收到 401 时再尝试一次。多个配置成员可共享凭据文件；刷新期间使用文件锁并重新读取。
+- 运行中的服务不会自行发起设备码登录；必须重新登录时，调用失败并提示应执行的命令。
+- 与通过 `provider: openai` 访问 `api.x.ai` 不同，此提供方发送配置的 `reasoning_effort`。`none` 不会被转发，而是通过省略该字段表达。
+- 当前只实现非流式调用；流式响应缺少 `prompt_tokens_details`，会影响缓存 token 统计。
+
+**可选环境变量：**
+
+| 变量 | 作用 | 默认值 |
+|---|---|---|
+| `MEMORANEXUS_API_XAI_OAUTH_BASE_URL` | 覆盖服务地址，优先于 `MEMORANEXUS_API_LLM_BASE_URL`。 | `https://api.x.ai/v1` |
+| `MEMORANEXUS_API_XAI_OAUTH_TOKEN_PATH` | 更改凭据存储路径，读取和写入都使用此路径。 | `~/.memoranexus/xai_oauth.json` |
+| `MEMORANEXUS_API_XAI_OAUTH_CLIENT_ID` | 覆盖登录和刷新所用 OAuth 客户端 ID。 | xAI 公布的公开客户端 ID |
+| `MEMORANEXUS_API_XAI_OAUTH_SCOPE` | 覆盖登录请求的授权范围。 | `openid profile email offline_access grok-cli:access api:access` |
+| `MEMORANEXUS_API_XAI_OAUTH_REFRESH_SKEW_SECONDS` | 在到期前提前刷新的秒数；低频调用环境可适当增加。 | `60` |
+| `MEMORANEXUS_API_XAI_OAUTH_REFRESH_TIMEOUT_SECONDS` | 发现、登录和刷新各请求的超时秒数。 | `20` |
+
+#### 部署说明 {#deployment-note}
+
+凭据保存在本机文件中，只能通过交互登录创建。容器化部署需挂载已登录的凭据文件，或在容器中交互登录，并通过 `MEMORANEXUS_API_XAI_OAUTH_TOKEN_PATH` 指向该文件。挂载必须**可写**，因为每次刷新都要保存轮换后的令牌；只读挂载会在当前令牌失效后导致调用失败。
+
+xAI 刷新时会签发新令牌并废弃旧令牌，因此多个副本不能各自使用同一次登录生成的独立文件副本。可使用一个共享可写卷；无法共享时，可只让一个副本使用此提供方，其他副本改用 API 密钥方式。
+
+</ProviderSetup>
+
+### Azure OpenAI 配置 {#azure-openai-setup}
+
+Azure OpenAI 使用 **`openai`** 提供方；没有单独的 `azure` 提供方。设置为 `azure` 会在启动时返回 `Invalid LLM provider: azure`。
+
+<ProviderSetup>
+
+Azure 资源根地址不直接提供 OpenAI API。下表是 URL 形式示例；网关配置和可用性需要在自己的部署中验证：
+
+| `MEMORANEXUS_API_LLM_BASE_URL` | 说明 |
+|---|---|
+| `https://<resource>.openai.azure.com` | 资源根路径可能返回 `404 Resource not found`。 |
+| `https://<resource>.openai.azure.com/openai/deployments/<deployment>` | 缺少 `api-version`，可能返回 `404 Resource not found`。 |
+| `https://<resource>.openai.azure.com/openai/v1` | v1 URL 形式；需验证服务端支持。 |
+| `https://<resource>.openai.azure.com/openai/deployments/<deployment>?api-version=<version>` | 指定部署和 API 版本；需验证服务端支持。 |
+
+**v1 接口示例：**执行前请把尖括号占位符替换成真实值，并移除尖括号。
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=openai
+# 占位符需替换为实际值；此处加引号以避免 shell 重定向。
+export MEMORANEXUS_API_LLM_API_KEY='<azure-openai-resource-key>'
+export MEMORANEXUS_API_LLM_MODEL='<deployment-name>'
+export MEMORANEXUS_API_LLM_BASE_URL='https://<resource>.openai.azure.com/openai/v1'
+```
+
+**或使用部署专属路径。**保留 `api-version` 查询参数；MemoraNexus 会从基础 URL 提取并传给 SDK：
+
+```bash
+# 占位符需替换为实际值；此处加引号以避免 shell 重定向。
+export MEMORANEXUS_API_LLM_BASE_URL='https://<resource>.openai.azure.com/openai/deployments/<deployment>?api-version=2025-01-01-preview'
+```
+
+**注意：**
+- `MEMORANEXUS_API_LLM_MODEL` 填写 Azure **部署名称**；例如将 `gpt-4o` 部署为 `my-gpt4o` 时填 `my-gpt4o`。
+- 使用 Azure OpenAI **资源密钥**（`az cognitiveservices account keys list -n <resource> -g <group>`）。API Management 的订阅密钥是另一种凭据；通过 APIM 时需使用其路由并转发 `api-key`。可先直接测试 Azure 端点以定位故障。
+- 网关与代理需正确转发对应路径形式（`/openai/v1` 或 `/openai/deployments/...?api-version=`）。
+- `*.openai.azure.com` 上的不同 Azure 部署可能对 `prompt_cache_key` 支持不同；不支持时可能出现 `unrecognized_request_argument`。`MEMORANEXUS_API_LLM_CACHE_AFFINITY` 的 `auto` 对 Azure 主机解析为 `none`；确认所用 OpenAI 模型支持时，可显式设置为 `openai_prompt_cache_key`。详见[配置](./configuration#llm-provider)。
+
+</ProviderSetup>
+
+### Vertex AI 配置（Google Cloud） {#vertex-ai-setup-google-cloud}
+
+通过 Google GenAI SDK 访问 Vertex AI 上的 Gemini 模型。
+
+<ProviderSetup>
+
+**前提条件：**
+- 已启用 Vertex AI API 的 GCP 项目。
+- 凭据具有 `roles/aiplatform.user` 等所需 IAM 权限。
+
+**环境变量：**
+
+| 变量 | 说明 | 必填 |
+|----------|-------------|----------|
+| `MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID` | GCP 项目 ID。 | 是 |
+| `MEMORANEXUS_API_LLM_VERTEXAI_REGION` | GCP 区域，例如 `us-central1`。 | 否，默认 `us-central1` |
+| `MEMORANEXUS_API_LLM_VERTEXAI_SERVICE_ACCOUNT_KEY` | 服务账号 JSON 密钥文件路径。 | 否，未设置时使用 ADC |
+
+**认证方式：**
+
+1. **应用默认凭据（ADC）：**适用于已配置 ADC 的环境。
+   ```bash
+   # Setup ADC
+   gcloud auth application-default login
+
+   # Configure MemoraNexus
+   export MEMORANEXUS_API_LLM_PROVIDER=vertexai
+   export MEMORANEXUS_API_LLM_MODEL=gemini-3.1-flash-lite
+   export MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=your-project-id
+   ```
+
+2. **服务账号密钥：**以下命令会在指定项目创建账号和密钥并更改 IAM 权限，请仅在获授权的环境执行。使用时需妥善保护并管理密钥文件，也可评估适用的无密钥身份方式。
+   ```bash
+   # Create service account and download key
+   gcloud iam service-accounts create memoranexus-api
+   gcloud projects add-iam-policy-binding your-project-id \
+     --member="serviceAccount:memoranexus-api@your-project-id.iam.gserviceaccount.com" \
+     --role="roles/aiplatform.user"
+   gcloud iam service-accounts keys create key.json \
+     --iam-account=memoranexus-api@your-project-id.iam.gserviceaccount.com
+
+   # Configure MemoraNexus
+   export MEMORANEXUS_API_LLM_PROVIDER=vertexai
+   export MEMORANEXUS_API_LLM_MODEL=gemini-3.1-flash-lite
+   export MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=your-project-id
+   export MEMORANEXUS_API_LLM_VERTEXAI_SERVICE_ACCOUNT_KEY=/path/to/key.json
+   ```
+
+**说明：**
+- 模型名可带 `google/` 前缀，例如 `google/gemini-3.1-flash-lite`；调用时会移除该前缀。
+- 原生 SDK 负责令牌刷新。
+- 提供服务账号凭据时优先使用；否则回退到 ADC。
+
+</ProviderSetup>
+
+---
+
+## 向量嵌入模型 {#embedding-model}
+
+向量嵌入模型把文本转换成向量，供语义搜索使用。核心配置的 `local` 默认模型是 `BAAI/bge-small-en-v1.5`（384 维，约 130 MB）；`app.sh` 首次生成的配置默认使用 ONNX，实际以部署配置为准。本地模型可能需要安装依赖并提前下载。使用 `MEMORANEXUS_API_EMBEDDINGS_PROVIDER` 选择提供方，完整选项见[配置 › 向量嵌入](./configuration#embeddings)。
+
+<ModelProviderSearch only="embeddings" />
+
+:::warning 切换模型前先备份
+切换模型即使维度相同，也可能使新旧向量无法正确比较。修改前请先备份并验证恢复，再在隔离环境制定并测试涵盖记忆、心智模型和独立知识库的完整迁移与重建方案。启动迁移、已有数据及后端类型都会影响维度调整；[`memoranexus-admin reembed`](/developer/admin-cli#reembed) 的适用范围以其专题为准，不能将它等同于整个知识库的完整迁移。
+:::
+
+### MemoraNexus Inference {#embeddings-memoranexus}
+
+当前未配置 MemoraNexus 托管推理服务；`hs-embed-1` 属于历史提供方示例，请选择自行部署或明确配置的嵌入模型。
+
+<ProviderSetup>
+
+以下是历史配置示例。[`memoranexus-admin cloud login`](./admin-cli#cloud) 需要明确配置可用的服务地址；当前项目没有配置托管云服务，不应假定下面的登录与推理可以使用：
+
+```bash
+export MEMORANEXUS_API_EMBEDDINGS_PROVIDER=memoranexus
+```
+
+历史配置也支持在服务器上设置 `MEMORANEXUS_API_EMBEDDINGS_MEMORANEXUS_API_KEY`，它优先于保存的登录信息；设置密钥本身不会创建或启用托管服务。
+
+历史文案曾关联 [`intfloat/multilingual-e5-small`](https://huggingface.co/intfloat/multilingual-e5-small)；这是独立模型，不能据此认定它与托管模型相同。也可在自己的机器上使用，参见[本地模型](#embeddings-local)。
+
+</ProviderSetup>
+
+### 本地模型 {#embeddings-local}
+
+在 API 进程内使用 SentenceTransformers：模型下载完成后，本地推理不需要 API 密钥。[`intfloat/multilingual-e5-small`](https://huggingface.co/intfloat/multilingual-e5-small) 是可选的第三方多语言模型，并非 MemoraNexus 自有模型。`local` 将查询和文档分别交给 SentenceTransformers 对应接口，依赖模型自带的提示配置；它不使用普通文本端点的通用前缀变量。选择需要不同查询和正文前缀的模型时，请核实模型是否自带相应提示，不能假定一定会自动添加。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_EMBEDDINGS_PROVIDER=local
+export MEMORANEXUS_API_EMBEDDINGS_LOCAL_MODEL=intfloat/multilingual-e5-small
+```
+
+原文对 `hs-embed-1` 的参数和输入限制不能直接套用到 `intfloat/multilingual-e5-small`；请以所选模型的模型卡及实际配置为准。首次使用可能需要下载模型。切换时请先备份并在隔离环境验证完整迁移；[`memoranexus-admin reembed`](/developer/admin-cli#reembed) 的具体适用范围见其专题。
+
+也可以按模型兼容性选择其他 Sentence Transformers 模型，例如：
+
+| 模型 | 维度 | 用途 |
+|---|---|---|
+| `intfloat/multilingual-e5-small` | 384 | 第三方多语言模型示例 |
+| `BAAI/bge-small-en-v1.5` | 384 | `local` 的默认模型；侧重英文 |
+| `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` | 384 | 多语言模型示例 |
+
+如果模型要求 `trust_remote_code`，还需设置 `MEMORANEXUS_API_EMBEDDINGS_LOCAL_TRUST_REMOTE_CODE=true`；只对信任的模型启用。如需在独立机器或 GPU 上提供模型，参见 [Text Embeddings Inference](#embeddings-tei)。
+
+</ProviderSetup>
+
+### ONNX Runtime {#embeddings-onnx}
+
+在 API 进程内通过 CPU 运行 ONNX 嵌入模型，无需 PyTorch 或独立服务。下面的安装命令要求包能从你配置的来源取得；项目尚未配置公开 PyPI 仓库，可根据源码安装所需依赖。
+
+<ProviderSetup>
+
+```bash
+pip install 'memoranexus-core[local-onnx]'
+export MEMORANEXUS_API_EMBEDDINGS_PROVIDER=onnx
+export MEMORANEXUS_API_EMBEDDINGS_ONNX_MODEL_ID=intfloat/multilingual-e5-small
+export MEMORANEXUS_API_EMBEDDINGS_ONNX_DIMENSIONS=384
+```
+
+查询与正文的默认前缀分别是 E5 使用的 `query: ` 和 `passage: `；对不使用前缀的模型应清空。预下载模型、CUDA 和 Docker 示例参见[配置 › 本地 ONNX 嵌入](./configuration#local-onnx-embeddings)。
+
+</ProviderSetup>
+
+### OpenAI {#embeddings-openai}
+
+可使用 OpenAI 嵌入接口，也可通过基础 URL 配置 Azure OpenAI 或兼容接口；可用性和费用取决于所选服务。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_EMBEDDINGS_PROVIDER=openai
+export MEMORANEXUS_API_EMBEDDINGS_OPENAI_API_KEY=sk-xxxxxxxxxxxx
+# export MEMORANEXUS_API_EMBEDDINGS_OPENAI_MODEL=text-embedding-3-small   # the default
+# export MEMORANEXUS_API_EMBEDDINGS_OPENAI_BASE_URL=https://your-endpoint/v1
+```
+
+可使用 `MEMORANEXUS_API_EMBEDDINGS_OPENAI_DIMENSIONS` 缩短 `text-embedding-3` 向量维度，实际支持情况以服务提供方为准。
+
+</ProviderSetup>
+
+### OpenAI Codex {#embeddings-openai-codex}
+
+使用 ChatGPT 登录访问 OpenAI 嵌入接口的配置示例；账号资格、模型可用性和费用以 OpenAI 实际服务为准。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_EMBEDDINGS_PROVIDER=openai-codex
+```
+
+它与 LLM 使用相同登录信息，参见 [OpenAI Codex 设置](/)。配置中的默认模型是 `text-embedding-3-small`。
+
+</ProviderSetup>
+
+### OpenRouter {#embeddings-openrouter}
+
+通过 OpenRouter 使用其提供的嵌入模型；可用性及费用以提供方为准。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_EMBEDDINGS_PROVIDER=openrouter
+export MEMORANEXUS_API_EMBEDDINGS_OPENROUTER_API_KEY=your-api-key   # else MEMORANEXUS_API_LLM_API_KEY
+# default model: perplexity/pplx-embed-v1-0.6b
+```
+
+</ProviderSetup>
+
+### Requesty {#embeddings-requesty}
+
+通过 Requesty 的路由服务使用嵌入模型；可用性及费用以提供方为准。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_EMBEDDINGS_PROVIDER=requesty
+export MEMORANEXUS_API_EMBEDDINGS_REQUESTY_API_KEY=your-api-key   # else MEMORANEXUS_API_LLM_API_KEY
+# default model: openai/text-embedding-3-small
+```
+
+</ProviderSetup>
+
+### Cohere {#embeddings-cohere}
+
+Cohere 嵌入模型示例：`embed-multilingual-v3.0` 为 1024 维，实际语言支持、可用性及费用以提供方为准。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_EMBEDDINGS_PROVIDER=cohere
+export MEMORANEXUS_API_COHERE_API_KEY=your-api-key
+# default model: embed-english-v3.0
+```
+
+</ProviderSetup>
+
+### Google {#embeddings-google}
+
+通过带密钥的 Gemini API 使用 Gemini 嵌入模型；设置项目后可使用 Vertex AI。可用性和费用取决于实际服务配置。
+
+<ProviderSetup>
+
+```bash
+# Gemini API
+export MEMORANEXUS_API_EMBEDDINGS_PROVIDER=google
+export MEMORANEXUS_API_EMBEDDINGS_GEMINI_API_KEY=xxxxxxxxxxxx
+
+# Vertex AI: picked automatically when the project ID is set
+export MEMORANEXUS_API_EMBEDDINGS_PROVIDER=google
+export MEMORANEXUS_API_EMBEDDINGS_VERTEXAI_PROJECT_ID=your-gcp-project-id
+```
+
+`gemini-embedding-001` 默认输出 768 维；可使用 `MEMORANEXUS_API_EMBEDDINGS_GEMINI_OUTPUT_DIMENSIONALITY` 设置 Google 推荐的 768、1536 或 3072 维。`gemini-embedding-2` 系列（包括 `gemini-embedding-2-preview`）的可用性取决于 Gemini API 或 Vertex AI 当前服务；为每条事实得到独立向量，MemoraNexus 对这类模型每次发送一个输入。
+
+</ProviderSetup>
+
+### ZeroEntropy {#embeddings-zeroentropy}
+
+`zembed-1` 对查询和文档使用不同的嵌入方式。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_EMBEDDINGS_PROVIDER=zeroentropy
+export MEMORANEXUS_API_EMBEDDINGS_ZEROENTROPY_API_KEY=your-api-key
+export MEMORANEXUS_API_EMBEDDINGS_ZEROENTROPY_DIMENSIONS=1280
+```
+
+MemoraNexus 将写入的记忆作为 `document` 输入，将 Recall 文本作为 `query` 输入。该 API 默认 2560 维；本项目默认请求 1280 维，以适配 pgvector 的 HNSW 索引。也可按服务支持情况选择 640、320、160、80 或 40 维。
+
+</ProviderSetup>
+
+### NVIDIA NIM {#embeddings-nvidia}
+
+使用 NVIDIA 嵌入 API。MemoraNexus 按查询或正文设置 `input_type`；可用性和费用以提供方为准。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_EMBEDDINGS_PROVIDER=nvidia
+export MEMORANEXUS_API_EMBEDDINGS_NVIDIA_API_KEY=your-api-key
+# default model: nvidia/llama-nemotron-embed-vl-1b-v2
+```
+
+</ProviderSetup>
+
+### Text Embeddings Inference {#embeddings-tei}
+
+在独立机器或 GPU 上自托管 [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) 服务。示例只绑定本机地址并占用前台终端；可给 `docker run` 加 `-d` 后台运行，使用完移除容器。并行运行多个 TEI 实例须使用不同宿主机端口，并分别修改客户端地址。跨机器访问时，请自行配置认证及网络访问限制，例如认证代理与防火墙。
+
+<ProviderSetup>
+
+```bash
+docker run -p 127.0.0.1:8080:80 ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.3 \
+  --model-id intfloat/multilingual-e5-small --auto-truncate
+
+export MEMORANEXUS_API_EMBEDDINGS_PROVIDER=tei
+export MEMORANEXUS_API_EMBEDDINGS_TEI_URL=http://localhost:8080
+```
+
+实际模型由该服务决定。TEI 这类纯文本端点的通用查询和正文前缀默认均为空；如果所选模型要求不同前缀，而服务本身没有添加，可分别配置 `MEMORANEXUS_API_EMBEDDINGS_QUERY_PREFIX` 和 `MEMORANEXUS_API_EMBEDDINGS_PASSAGE_PREFIX`，并验证避免重复添加。ONNX 使用其独立前缀配置，`local` 则使用模型自带提示。Docker Compose 示例：[`docker/docker-compose/tei/`](https://github.com/CalmBuilder/MemoraNexus/tree/main/docker/docker-compose/tei)。
+
+</ProviderSetup>
+
+### LiteLLM 与 AWS Bedrock {#embeddings-litellm}
+
+可通过 LiteLLM 代理或 LiteLLM SDK 使用其支持的嵌入模型，包括 AWS Bedrock；具体兼容性及费用以所选服务为准。
+
+<ProviderSetup>
+
+```bash
+# LiteLLM proxy
+export MEMORANEXUS_API_EMBEDDINGS_PROVIDER=litellm
+export MEMORANEXUS_API_LITELLM_API_BASE=http://localhost:4000
+export MEMORANEXUS_API_EMBEDDINGS_LITELLM_MODEL=text-embedding-3-small
+
+# LiteLLM SDK, no proxy
+export MEMORANEXUS_API_EMBEDDINGS_PROVIDER=litellm-sdk
+export MEMORANEXUS_API_EMBEDDINGS_LITELLM_SDK_API_KEY=sk-xxxxxxxxxxxx
+export MEMORANEXUS_API_EMBEDDINGS_LITELLM_SDK_MODEL=openai/text-embedding-3-small
+
+# AWS Bedrock, through the LiteLLM SDK (credentials from the environment or an IAM role)
+export MEMORANEXUS_API_EMBEDDINGS_PROVIDER=litellm-sdk
+export MEMORANEXUS_API_EMBEDDINGS_LITELLM_SDK_MODEL=bedrock/amazon.titan-embed-text-v2:0
+```
+
+:::tip AWS Bedrock 应用推理配置文件
+
+如果组织的服务控制策略在创建[应用推理配置文件](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-support.html)后禁止对裸模型 ID 执行 `bedrock:InvokeModel`，请保留 `..._MODEL` 的模型 ID，并另外设置配置文件 ARN：
+
+```bash
+export MEMORANEXUS_API_EMBEDDINGS_PROVIDER=litellm-sdk
+# Stays a recognizable model id: this is what picks the request format
+export MEMORANEXUS_API_EMBEDDINGS_LITELLM_SDK_MODEL=bedrock/amazon.titan-embed-text-v2:0
+# The profile actually invoked
+export MEMORANEXUS_API_EMBEDDINGS_LITELLM_SDK_MODEL_ID=arn:aws:bedrock:eu-west-1:123456789012:application-inference-profile/abc123
+```
+
+两者需要分开：Bedrock 的嵌入请求和响应格式因模型系列（Titan、Cohere、TwelveLabs、Nova）而异，模型 ID 用于识别系列；配置文件 ARN 与账号相关，不能承担这个用途。
+
+聊天模型不需要采用此方式：可设置 `MEMORANEXUS_API_LLM_MODEL=bedrock/converse/<arn>`，因为 Converse API 使用统一格式。
+
+:::
+
+</ProviderSetup>
+
+---
+
+## 交叉编码器（重排序模型） {#cross-encoder-reranker}
+
+重排序模型按查询相关性重新排列 Recall 的候选结果。核心配置中 `local` 的默认模型是 [`BAAI/bge-reranker-v2-m3`](https://huggingface.co/BAAI/bge-reranker-v2-m3)；`app.sh` 首次生成的配置使用 `rrf`，不加载此模型。实际生效值以部署配置为准，本地模型可能需要依赖与模型文件。通过 `MEMORANEXUS_API_RERANKER_PROVIDER` 选择提供方，完整选项见[配置 › 重排序](./configuration#reranker)。Recall 配置了可用的[决策模型](/)时，可由决策模型替代重排序；`memoranexus` 还需要为 Recall 单独启用。
+
+<ModelProviderSearch only="reranker" />
+
+### MemoraNexus Inference {#reranker-memoranexus}
+
+当前未配置 MemoraNexus 托管推理服务；`hs-rerank-1` 是历史提供方示例，请选择自行部署或明确配置的重排序服务。
+
+<ProviderSetup>
+
+以下是历史配置示例。[`memoranexus-admin cloud login`](./admin-cli#cloud) 需要明确配置可用的服务地址；当前没有配置托管云服务，不应假定下面的登录与推理可以使用：
+
+```bash
+export MEMORANEXUS_API_RERANKER_PROVIDER=memoranexus
+```
+
+历史配置也支持在服务器上设置 `MEMORANEXUS_API_RERANKER_MEMORANEXUS_API_KEY`，它优先于保存的登录信息；设置密钥本身不会创建或启用托管服务。
+
+历史文案曾关联 [`BAAI/bge-reranker-v2-m3`](https://huggingface.co/BAAI/bge-reranker-v2-m3)；这是独立模型，不能据此认定它与托管模型相同。也可在自己的机器上使用，参见[本地模型](#reranker-local)。
+
+</ProviderSetup>
+
+### 本地模型 {#reranker-local}
+
+在 API 进程内使用 SentenceTransformers CrossEncoder。模型下载完成后，本地推理不需要 API 密钥。`local` 的默认模型 [`BAAI/bge-reranker-v2-m3`](https://huggingface.co/BAAI/bge-reranker-v2-m3) 是第三方模型，并非 MemoraNexus 自有模型。
+
+<ProviderSetup>
+
+原文对 `hs-rerank-1` 的参数、语言、性能和上下文长度不能直接套用到 `BAAI/bge-reranker-v2-m3`；请以所选模型的模型卡和实际测试为准。
+
+```bash
+export MEMORANEXUS_API_RERANKER_PROVIDER=local
+export MEMORANEXUS_API_RERANKER_LOCAL_MODEL=BAAI/bge-reranker-v2-m3
+```
+
+首次使用可能需要从 Hugging Face 下载模型。也可根据兼容性选择其他交叉编码器，例如：
+
+| 模型 | 用途 |
+|---|---|
+| `BAAI/bge-reranker-v2-m3` | `local` 的默认模型，多语言 |
+| `cross-encoder/ms-marco-MiniLM-L-6-v2` | 英文模型示例 |
+| `cross-encoder/ms-marco-MiniLM-L-12-v2` | 英文模型示例 |
+| `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` | 多语言模型示例 |
+
+如需在独立机器或 GPU 上提供模型，可运行 [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference)，再把 `tei` 提供方指向该服务。下面的 CPU 镜像示例只绑定本机地址并占用前台终端；可给 `docker run` 加 `-d` 后台运行，使用完移除容器。并行运行多个 TEI 实例须使用不同宿主机端口，并分别修改客户端地址。跨机器访问时请自行配置认证及网络访问限制：
+
+```bash
+docker run -p 127.0.0.1:8080:80 ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.3 \
+  --model-id BAAI/bge-reranker-v2-m3 --auto-truncate
+
+export MEMORANEXUS_API_RERANKER_PROVIDER=tei
+export MEMORANEXUS_API_RERANKER_TEI_URL=http://localhost:8080
+```
+
+GPU 示例镜像：L4 等 Ada GPU 可尝试 `89-1.9.3`，A100 和 H100 可尝试 `1.9.3`，并设置 `--gpus all`；具体兼容性以镜像及硬件为准。
+
+</ProviderSetup>
+
+### Cohere 与兼容端点 {#reranker-cohere}
+
+可使用 Cohere 重排序 API 或兼容端点，例如 Azure AI Foundry、Jina、Voyage 和自托管 BGE；兼容性及费用需按实际部署确认。
+
+<ProviderSetup>
+
+```bash
+# Cohere
+export MEMORANEXUS_API_RERANKER_PROVIDER=cohere
+export MEMORANEXUS_API_COHERE_API_KEY=your-api-key
+export MEMORANEXUS_API_RERANKER_COHERE_MODEL=rerank-english-v3.0   # or rerank-multilingual-v3.0
+
+# A Cohere-compatible endpoint (Azure AI Foundry, Jina, Voyage, self-hosted BGE, ...)
+export MEMORANEXUS_API_RERANKER_PROVIDER=cohere
+export MEMORANEXUS_API_RERANKER_COHERE_API_KEY=your-api-key
+export MEMORANEXUS_API_RERANKER_COHERE_MODEL=rerank-v3.5   # whatever the endpoint serves
+export MEMORANEXUS_API_RERANKER_COHERE_BASE_URL=https://your-endpoint.example/rerank
+```
+
+配置基础 URL 后，MemoraNexus 使用普通 HTTP 客户端发送重排序请求：`POST {base_url}`，使用 `Authorization: Bearer <key>`，请求字段为 `{"model", "query", "documents", "return_documents": false}`，期望返回 `{"results": [{"index", "relevance_score"}, ...]}`。
+
+</ProviderSetup>
+
+### OpenRouter {#reranker-openrouter}
+
+通过 OpenRouter 使用其提供的重排序模型；可用性与费用以提供方为准。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_RERANKER_PROVIDER=openrouter
+export MEMORANEXUS_API_RERANKER_OPENROUTER_API_KEY=your-api-key   # else MEMORANEXUS_API_LLM_API_KEY
+# default model: cohere/rerank-v3.5
+```
+
+</ProviderSetup>
+
+### ZeroEntropy {#reranker-zeroentropy}
+
+ZeroEntropy 模型示例：`zerank-2` 或 `zerank-2-small`；速度和效果请在实际场景中验证。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_RERANKER_PROVIDER=zeroentropy
+export MEMORANEXUS_API_RERANKER_ZEROENTROPY_API_KEY=your-api-key
+# default model: zerank-2
+```
+
+</ProviderSetup>
+
+### SiliconFlow {#reranker-siliconflow}
+
+通过 SiliconFlow 使用重排序模型，例如 `Qwen/Qwen3-Reranker-8B`；可用性与费用以提供方为准。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_RERANKER_PROVIDER=siliconflow
+export MEMORANEXUS_API_RERANKER_SILICONFLOW_API_KEY=your-api-key
+# default model: BAAI/bge-reranker-v2-m3
+```
+
+</ProviderSetup>
+
+### NVIDIA NIM {#reranker-nvidia}
+
+使用 NVIDIA 自有重排序 API；该接口不兼容 Cohere 格式，可用性与费用以提供方为准。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_RERANKER_PROVIDER=nvidia
+export MEMORANEXUS_API_RERANKER_NVIDIA_API_KEY=your-api-key
+# default model: nvidia/llama-nemotron-rerank-vl-1b-v2
+```
+
+</ProviderSetup>
+
+### 阿里云（DashScope） {#reranker-alibaba}
+
+使用阿里云 DashScope 重排序 API；支持语言、可用性和费用以实际服务为准。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_RERANKER_PROVIDER=alibaba
+export MEMORANEXUS_API_RERANKER_ALIBABA_API_KEY=your-api-key
+# default model: qwen3-rerank
+```
+
+</ProviderSetup>
+
+### Google {#reranker-google}
+
+使用 Google Cloud Discovery Engine 排序 API 和 Google Cloud 凭据；可用性与费用以提供方为准。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_RERANKER_PROVIDER=google
+export MEMORANEXUS_API_RERANKER_GOOGLE_PROJECT_ID=your-gcp-project-id   # falls back to MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID
+# export MEMORANEXUS_API_RERANKER_GOOGLE_SERVICE_ACCOUNT_KEY=/path/to/key.json   # else Application Default Credentials
+```
+
+</ProviderSetup>
+
+### Text Embeddings Inference {#reranker-tei}
+
+在独立机器或 GPU 上自托管 [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) 服务。示例只绑定本机地址并占用前台终端；可给 `docker run` 加 `-d` 后台运行，使用完移除容器。并行运行多个 TEI 实例须使用不同宿主机端口，并分别修改客户端地址。跨机器访问时，请自行配置认证及网络访问限制，例如认证代理与防火墙。
+
+<ProviderSetup>
+
+```bash
+docker run -p 127.0.0.1:8080:80 ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.3 \
+  --model-id BAAI/bge-reranker-v2-m3 --auto-truncate
+
+export MEMORANEXUS_API_RERANKER_PROVIDER=tei
+export MEMORANEXUS_API_RERANKER_TEI_URL=http://localhost:8080
+```
+
+实际模型由该服务决定。GPU 示例镜像：L4 等 Ada GPU 可尝试 `89-1.9.3`，A100 和 H100 可尝试 `1.9.3`，并设置 `--gpus all`；兼容性以镜像和硬件为准。
+
+</ProviderSetup>
+
+### FlashRank {#reranker-flashrank}
+
+在 API 进程内通过 CPU 运行轻量交叉编码器，具体性能请按实际环境验证。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_RERANKER_PROVIDER=flashrank
+# default model: ms-marco-MiniLM-L-12-v2
+```
+
+</ProviderSetup>
+
+### ONNX Runtime {#reranker-onnx}
+
+在 API 进程内运行兼容的 ONNX 交叉编码器，无需 PyTorch。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_RERANKER_PROVIDER=onnx
+export MEMORANEXUS_API_RERANKER_ONNX_MODEL_ID=BAAI/bge-reranker-v2-m3   # the default
+```
+
+在 Apple Silicon 上，`local` 的速度可能更快，建议实测。完整选项见[配置 › 重排序](./configuration#reranker)。
+
+</ProviderSetup>
+
+### Jina (Apple Silicon MLX) {#reranker-jina-mlx}
+
+通过 MLX 在 M1 或更新的 Apple Silicon 机器上本地运行 `jinaai/jina-reranker-v3-mlx`。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_RERANKER_PROVIDER=jina-mlx
+```
+
+首次使用可能从 Hugging Face 下载约 1.2 GB 的模型。
+
+</ProviderSetup>
+
+### LiteLLM {#reranker-litellm}
+
+可通过 LiteLLM 代理或 LiteLLM SDK 使用其支持的重排序模型，例如 Cohere、Together AI、Voyage、Jina 和 Bedrock；实际兼容性及费用以所选服务为准。
+
+<ProviderSetup>
+
+```bash
+# LiteLLM proxy
+export MEMORANEXUS_API_RERANKER_PROVIDER=litellm
+export MEMORANEXUS_API_RERANKER_LITELLM_API_BASE=http://localhost:4000
+export MEMORANEXUS_API_RERANKER_LITELLM_MODEL=cohere/rerank-english-v3.0
+
+# LiteLLM SDK, no proxy
+export MEMORANEXUS_API_RERANKER_PROVIDER=litellm-sdk
+export MEMORANEXUS_API_RERANKER_LITELLM_SDK_API_KEY=your-api-key
+export MEMORANEXUS_API_RERANKER_LITELLM_SDK_MODEL=cohere/rerank-english-v3.0
+```
+
+</ProviderSetup>
+
+### 仅使用 RRF（无模型） {#reranker-rrf}
+
+不加载重排序模型，Recall 保留融合后的搜索顺序。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_RERANKER_PROVIDER=rrf
+```
+
+</ProviderSetup>
+
+### TypeSafe（已弃用） {#reranker-typesafe}
+
+此重排序配置已弃用；请改为使用 `typesafe` 提供方配置[决策模型](/)。按操作启用后，Recall 可使用它代替重排序，整理、Reflect 和心智模型刷新也可使用它。
+
+<ProviderSetup>
+
+TypeSafe 不是 `/rerank` 端点，而是对状态回答结构化问题。MemoraNexus 将候选项作为单选问题的选项，并根据返回概率排序。符合 250 个选项及 token 预算的候选池可一次排序；更大的候选池分组后再对靠前结果进行最终排序。`MEMORANEXUS_API_RERANKER_TYPESAFE_PRUNE_CANDIDATES=true` 会增加一个问题，以截断不相关的结果（参见[配置](./configuration#typesafe)）。此时分数代表排名位置而非相关度，因此 Recall 不返回 `scores.reranker`，且 `min_scores.reranker` 会返回 HTTP 400。
+
+</ProviderSetup>
+
+---
+
+## 决策模型 {#decision-model}
+
+决策模型回答简短的结构化问题，例如是或否、多选一或概率判断，可在部分不需要生成长文本的判断中减少 LLM 调用。它是可选功能：默认 `MEMORANEXUS_API_DECISION_MODEL_PROVIDER=none`，未启用时各操作沿用原有处理路径。延迟、准确性和费用取决于具体提供方与部署。各操作的用途见[决策模型](./decision-models)，完整配置及分操作覆盖项见[配置](./configuration)。
+
+Recall 使用决策模型重排序时，决策调用失败默认不会回退到普通重排序，可能导致 Recall 失败；可按部署需要设置 `MEMORANEXUS_API_RECALL_DECISION_MODEL_FALLBACK=true`，并验证备用重排序模型可用。备用服务自身也可能失败或产生费用。
+
+<ModelProviderSearch only="decision" />
+
+当前 Reflect 和心智模型刷新只支持 `memoranexus` 与 `typesafe` 作为决策模型提供方。选用其他提供方时，这两项沿用原有 LLM 路径并记录警告；Recall 和整理仍可按其配置使用。可以为 Reflect 单独指定 `memoranexus` 或 `typesafe`（见 [OpenAI Decisions](#decision-openai)）。
+
+如果端点实际提供的模型不同于提供方默认模型，应设置 `MEMORANEXUS_API_DECISION_MODEL_MODEL`、`MEMORANEXUS_API_DECISION_MODEL_TOKENIZER`，并将 `MEMORANEXUS_API_DECISION_MODEL_MAX_REQUEST_TOKENS` 设为模型上下文窗口减去安全余量。历史 MemoraNexus Inference 默认端点有服务端适配请求窗口的约定，但该托管服务目前未配置，不应据此推断其他端点也有这一能力。
+
+### MemoraNexus Inference {#decision-memoranexus}
+
+`hs-decide-1-flash` 是可以通过 System One 兼容接口私有化部署的决策模型；项目默认不配置托管推理地址。
+
+<ProviderSetup>
+
+配置服务地址和密钥。模型下载与 CPU 部署步骤见项目 README：
+
+```bash
+export MEMORANEXUS_API_DECISION_MODEL_PROVIDER=memoranexus
+export MEMORANEXUS_API_DECISION_MODEL_BASE_URL=http://127.0.0.1:18000
+export MEMORANEXUS_API_DECISION_MODEL_API_KEY=your-service-key
+```
+
+请改用自行运行或明确配置且可用的决策模型服务，并验证费用、权限和实际结果。
+
+</ProviderSetup>
+
+### TypeSafe (Jev) {#decision-typesafe}
+
+通过 [TypeSafe](https://typesafe.ai) 的 System One API 使用 `jev-latest`。按操作配置后可供 Recall、整理、Reflect 和心智模型刷新使用；服务可用性、资格及费用以提供方为准。
+
+<ProviderSetup>
+
+```bash
+export MEMORANEXUS_API_DECISION_MODEL_PROVIDER=typesafe
+export MEMORANEXUS_API_DECISION_MODEL_API_KEY=your-typesafe-key
+```
+
+使用 302.AI 网关时，将 `MEMORANEXUS_API_DECISION_MODEL_BASE_URL` 设置为 `https://api.302ai.cn/typesafeai`。
+
+</ProviderSetup>
+
+### Cloudflare Clef {#decision-cloudflare}
+
+通过 Workers AI 使用 [Clef](https://blog.cloudflare.com/clef-decision-models)，模型可选 `clef` 或 `clef-flash`。按配置可供 Recall 和整理使用；服务可用性和费用以提供方为准。
+
+<ProviderSetup>
+
+必须设置基础 URL，并在执行命令前将 `<account_id>` 替换为自己的实际账号标识：
+
+```bash
+export MEMORANEXUS_API_DECISION_MODEL_PROVIDER=cloudflare
+export MEMORANEXUS_API_DECISION_MODEL_API_KEY=your-cloudflare-api-token
+# 占位符需替换为实际值；此处加引号以避免 shell 重定向。
+export MEMORANEXUS_API_DECISION_MODEL_BASE_URL='https://api.cloudflare.com/client/v4/accounts/<account_id>/ai/run'
+```
+
+</ProviderSetup>
+
+### OpenAI Decisions {#decision-openai}
+
+[OpenAI Decisions API](https://developers.openai.com/api/docs/guides/decisions) 的配置示例；代码中的默认模型标识为 `gpt-6-luna`。按配置可供 Recall 和整理使用，实际模型可用性、资格与费用以 OpenAI 提供的服务为准。
+
+<ProviderSetup>
+
+下面将 Reflect 单独配置为使用 TypeSafe，因为 Reflect 目前不支持 OpenAI 决策提供方：
+
+```bash
+export MEMORANEXUS_API_DECISION_MODEL_PROVIDER=openai
+export MEMORANEXUS_API_DECISION_MODEL_API_KEY=your-openai-key
+export MEMORANEXUS_API_REFLECT_DECISION_MODEL_PROVIDER=typesafe
+export MEMORANEXUS_API_REFLECT_DECISION_MODEL_API_KEY=your-typesafe-key
+```
+
+</ProviderSetup>

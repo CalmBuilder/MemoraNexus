@@ -1,0 +1,260 @@
+---
+sidebar_position: 9
+---
+
+# 异步操作 {#operations}
+
+MemoraNexus 将部分维护和写入任务放到后台执行，避免触发它们的 API 请求一直等待。这些任务共用 `async_operations` 队列、worker 资源池和一组 REST 接口，可以列出、查看、取消或重试。
+
+本页介绍各类操作何时触发，以及如何检查和管理它们。
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import CodeSnippet from '@site/src/components/CodeSnippet';
+
+{/* Import raw source files */}
+import operationsPy from '!!raw-loader!@site/examples/api/operations.py';
+import operationsMjs from '!!raw-loader!@site/examples/api/operations.mjs';
+import operationsSh from '!!raw-loader!@site/examples/api/operations.sh';
+import operationsGo from '!!raw-loader!@site/examples/api/operations.go';
+
+:::tip 准备工作
+请先完成[快速开始](./quickstart)，并了解 [Retain 如何工作](./retain)。
+:::
+
+:::warning 安全运行示例
+以下片段取自当前源码，使用固定库名 `my-bank`；部分代码使用占位操作 ID，或依赖未展示的初始化步骤。脚本级确认开关不会随片段复制。请在隔离的测试部署中使用唯一测试库，按需初始化客户端和凭据，并替换成由你创建且有权管理的真实操作 ID。取消和重试会改变任务状态；取消不会撤销已提交的数据，重试可能消耗模型资源。不要对已有用户任务运行这些片段。
+:::
+
+## 操作如何运行 {#how-operations-work}
+
+当 API 调用需要后台工作时，请求处理器在 `async_operations` 表中写入 `pending` 记录并返回。worker 默认在 API 进程内运行，也可以部署为独立服务；它轮询并领取待处理记录，执行相应处理器，然后将记录标为 `completed` 或 `failed`。详见[服务：Worker](../services#worker-service)。
+
+默认进程内模式不需要外部队列或单独的 worker 进程；需要更高吞吐量时可使用相同任务机制部署独立 worker。
+
+### 生命周期 {#lifecycle}
+
+| 状态 | 含义 |
+| --- | --- |
+| `pending` | 任务在队列中：尚未被领取，或通过未来的 `next_retry_at` 延后，例如遇到背压或等待服务商报告的配额重置。对延后任务调用重试接口会清除该时间，让它尽快运行。 |
+| `processing` | worker 已领取任务，正在执行。 |
+| `completed` | 处理器成功返回。 |
+| `failed` | 处理器出错，原因见 `error_message`；修复原因后可以重新入队。 |
+| `cancelled` | 通过 `DELETE /…/operations/{id}` 取消；`pending` 和 `processing` 都可取消。整理任务遇到临时错误时，如果同库已有另一个整理任务在等待，当前任务也会结束为此状态，由等待中的任务继续相同工作；`result_metadata.superseded_by` 指向替代任务，`error_message` 保留原错误。 |
+
+worker 最多按 `MEMORANEXUS_API_WORKER_MAX_RETRIES` 配置自动重试。不会因重试而改善的确定性错误会跳过自动重试，例如向量维度不正确、完整性约束失败、服务商内容策略拒绝，或配置密钥被 LLM 服务以 HTTP 401／403 拒绝。应先修复原因，再手动重试。
+
+默认情况下，`completed`、`failed`、`cancelled` 记录长期保留。将 `MEMORANEXUS_API_OPERATION_RETENTION_DAYS` 设为正整数后，后台维护循环会按自己的调度、分批清理超过该天数的终态记录，而不是在每次任务执行时顺带清理。该维护循环目前只支持 PostgreSQL；Oracle 上操作历史不会因此自动清理。整条记录及其 payload 使用同一保留期：保留期间失败或取消的操作可重试，也可用 `include_payload=true` 查看已完成操作的提交数据。`pending` 和 `processing` 不受该清理影响。
+
+## 操作类型 {#operation-types}
+
+数据库中的 `operation_type` 和 payload 中的 `task_type` 通常相同。
+
+### `retain` {#retain}
+
+由 `POST /v1/default/banks/{bank_id}/memories` 的 `async=true` 请求或多项 `retain_batch` 提交。处理方式与同步 Retain 使用相同的配置：根据配置，可能由 LLM 提取事实，也可能保存文本分块，并可能执行向量化、实体消歧和链接创建。当前实现中，LLM 提供方为 `none` 时使用文本分块，不调用 LLM 提取事实。
+
+大量写入时可使用异步方式，避免 HTTP 请求等待数分钟。响应中的操作 ID 可用于轮询状态；多个策略分组时应查看 `operation_ids` 中的全部 ID。
+
+#### 父操作：`batch_retain` {#parent-op-retain_batch}
+
+大型提交会自动拆成子批次，并创建一个 `batch_retain` 父操作汇总子操作状态；注意它的数据库类型名是 `batch_retain`，与客户端的 `retain_batch` 方法名不同。子任务执行期间父项可能仍显示 `pending`；请查看父任务状态响应中 `child_operations` 的各项状态与错误，不要仅凭父项状态判断进度。每个子项本身是关联到父项的 `retain` 操作。所有子项进入终态且父项没有预先取消时，如果状态汇总成功，只要有子项失败，父项为 `failed`；否则有子项取消时为 `cancelled`，全部完成时为 `completed`。汇总也可能失败，仍需检查子项。
+
+列表默认同时显示父项和子项；设置 `exclude_parents=true` 可隐藏汇总父项，只看单独的 Retain 作业。
+
+### `file_convert_retain` {#file_convert_retain}
+
+由文件上传接口提交。处理器按 MIME 类型转换文件，例如 PDF 或 DOCX 转文本，再将文本交给 Retain。此类失败默认不自动重试：例如损坏的 PDF 或缺少 OCR，单纯重复运行通常不会改善，因此任务直接进入 `failed`。
+
+部署通过 `MEMORANEXUS_API_FILE_PARSER` 选择 `markitdown`、`remote_extraction` 或 `llama_parse`，客户端也可针对请求覆盖，详见[文件处理配置](../configuration#file-processing)。
+
+默认使用 `markitdown`。可选的 `remote_extraction` 解析器需要明确配置 `MEMORANEXUS_API_FILE_PARSER_REMOTE_EXTRACTION_BASE_URL`、`MEMORANEXUS_API_FILE_PARSER_REMOTE_EXTRACTION_TOKEN` 和 `MEMORANEXUS_API_FILE_PARSER_REMOTE_EXTRACTION_ORG_ID`。项目不默认指定外部服务地址。文件内容会上传到服务返回的预签名地址，该地址可能属于另一台主机；请先确认服务和存储位置可信。
+
+若 remote extraction 尚未配置，解析器链中还有其他已注册且允许使用的解析器时，会跳过 remote extraction、记录警告并保持其余顺序；没有可用备选时返回 HTTP 400。管理员显式设置的允许列表若禁止 remote extraction，包含 remote extraction 的原始请求也会返回 HTTP 400。
+
+### `consolidation` {#consolidation}
+
+从新的 `world`／`experience` 记忆生成或更新**观察结果**，概念说明见[观察结果](../observations)。触发方式包括：
+
+- Retain 新增 `world`／`experience` 事实后，自动触发；受库级 `enable_auto_consolidation` 和 `enable_observations` 控制。
+- 删除来源记忆使现有观察结果过时后，使用仍然存在的共同来源重新整理。
+- 手动调用 `POST /v1/default/banks/{bank_id}/consolidate`；可传 `observation_scopes`，仅整理匹配指定标签组合的记忆。
+
+**按记忆库合并排队：**同一库已有一个 `pending` 整理任务时，再次提交会返回已有 `operation_id`，不会无限堆积；该任务进入 `processing` 后，新提交可占据下一个等待位置。
+
+### `refresh_mental_model` {#refresh_mental_model}
+
+心智模型使用 `source_query` 描述需要总结的问题。处理器重新执行查询、综合结果，并更新现有模型内容。
+
+可通过 `POST /v1/default/banks/{bank_id}/mental-models/{id}/refresh` 手动触发，也可由已配置的自动刷新计划触发。
+
+### `graph_maintenance` {#graph_maintenance}
+
+删除后修复受影响的派生图状态。每次任务处理删除操作留下的两类队列，只关注受该次删除影响的对象：
+
+1. **补充链接。** 检查因邻居删除而失去时间／语义出向链接的记忆单元；若低于上限（时间链接 20、语义链接 50），重新执行与 Retain 相同的探测并补充链接，避免持续删除后可用于图扩展的链接不断减少。
+2. **清理实体。** 检查可能失去引用的实体，删除不再有 `unit_entities` 引用的实体；数据库外键会一并清理其 `entity_cooccurrences`。对于仍存在的实体，如果再没有现存记忆同时引用某两个实体，也会清理它们之间的过期共现关系。
+
+同一库并发触发的维护请求会合并。单次任务按已提交的批次和时间预算处理；积压超出一次可处理量不是错误，后续任务会继续。
+
+**触发条件：**删除文档、删除记忆，或使用已有 `document_id` 重新 Retain（upsert）导致 `memory_units` 被移除。删除整个记忆库时无需再维护该库。
+
+### `webhook_delivery` {#webhook_delivery}
+
+某些操作完成后，如果库配置了对应 Webhook，系统会尝试排队 `webhook_delivery` 任务。处理器默认使用 POST，也可配置为 GET；临时投递失败会重试。GET 不发送正文，但签名仍按内部载荷计算，因此按实际请求正文验签的接收端应使用 POST。排队或投递也可能失败。
+
+## 接口 {#endpoints}
+
+下面的路径都属于指定的 `bank_id`。
+
+### 列出操作 {#list-operations}
+
+```bash
+GET /v1/default/banks/{bank_id}/operations
+```
+
+查询参数：
+
+| 参数 | 说明 |
+| --- | --- |
+| `status` | 按 `pending`、`processing`、`completed`、`failed`、`cancelled` 筛选。 |
+| `type` | 按 `retain`、`file_convert_retain`、`consolidation`、`refresh_mental_model`、`graph_maintenance`、`webhook_delivery` 筛选。 |
+| `limit` | 1–100，默认 20。 |
+| `offset` | 分页偏移量。 |
+| `exclude_parents` | 排除批量操作的父汇总项。 |
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={operationsPy} section="operations-list" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={operationsMjs} section="operations-list" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={operationsSh} section="operations-list" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={operationsGo} section="operations-list" language="go" />
+</TabItem>
+</Tabs>
+
+`items_count` 的含义由操作类型决定；只有 Retain 类操作可能为非零，用于统计提交的内容项。
+
+### 查看操作状态 {#get-operation-status}
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={operationsPy} section="operations-get" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={operationsMjs} section="operations-get" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={operationsSh} section="operations-get" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={operationsGo} section="operations-get" language="go" />
+</TabItem>
+</Tabs>
+
+查询参数：
+
+| 参数 | 说明 |
+| --- | --- |
+| `include_payload` | 是否将原始任务提交参数作为 `task_payload` 返回，默认 `false`；内容可能较大。 |
+
+部分响应字段：
+
+| 字段 | 说明 |
+| --- | --- |
+| `updated_at` | 记录最近一次变化的时间，例如领取、进度心跳或完成。 |
+| `progress` | 运行中操作最近一次保存的进度快照；没有记录时为 `null`，例如立即完成的任务或旧记录。 |
+| `task_payload` | 原始提交参数，仅在 `include_payload=true` 时填充。 |
+
+`progress` 在整理、批量 Retain 等较粗的阶段或批次边界写入。连续轮询时，如果 `processed` 持续增加，可说明任务仍在推进；数值及 `at` 长时间不变时应进一步检查日志和 worker 状态，不能只凭一次快照判断。结构如下：
+
+| 字段 | 说明 |
+| --- | --- |
+| `stage` | 最近报告的阶段，例如 `processing_batch`。 |
+| `at` | 快照写入时间，ISO 8601 格式。 |
+| `processed` | 已处理的工作量，例如子批次或记忆数量；已知时提供。 |
+| `total` | 预计总工作量；已知时提供。 |
+| `detail` | 操作特有的计数，例如 `observations_created`、`round`、`items_in_sub_batch`。 |
+
+### 取消操作 {#cancel-an-operation}
+
+可以取消 `pending` 或 `processing` 操作；已经处于 `completed`、`failed`、`cancelled` 等终态时返回 `409`。
+
+记录会立即标为 `cancelled`，但运行中的任务采用**协作式取消，不一定立即停止**。worker 在下一个检查点发现取消后退出：Retain 的检查点位于子批次或文档之间，整理的检查点位于 LLM 批次之间。已经提交的工作会保留，当前批次也可能继续完成；没有检查点的操作会运行到结束，但记录仍保持 `cancelled`，worker 不能将其覆盖。
+
+如果 worker 被杀死而任务一直卡在 `processing`，可通过取消清理该状态；没有任务在运行时取消会立即生效。之后可以调用重试接口重新入队。
+
+:::caution 取消批量父操作
+当前实现中，取消 `batch_retain` 父操作只改变该父操作的状态，不会自动级联取消子任务；子任务仍可能被领取并执行。请列出并分别管理有权操作的子任务。取消不会回滚已经提交的数据。
+:::
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={operationsPy} section="operations-cancel" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={operationsMjs} section="operations-cancel" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={operationsSh} section="operations-cancel" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={operationsGo} section="operations-cancel" language="go" />
+</TabItem>
+</Tabs>
+
+### 重试失败或延后的操作 {#retry-a-failed-operation}
+
+`failed`、`cancelled` 任务可重置为 `pending` 后由 worker 再次处理；带未来 `next_retry_at` 的 `pending` 任务也可以重试以清除等待时间。其他不可重试状态返回 `409`。批量父任务的重试会重新排队尚未完成且允许重试的子任务，不会重置正在运行的子任务。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={operationsPy} section="operations-retry" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={operationsMjs} section="operations-retry" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={operationsSh} section="operations-retry" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={operationsGo} section="operations-retry" language="go" />
+</TabItem>
+</Tabs>
+
+## 异步 Retain 示例 {#async-retain-example}
+
+异步提交批次并轮询直到操作完成：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={operationsPy} section="operations-async-retain" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={operationsMjs} section="operations-async-retain" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={operationsSh} section="operations-async-retain" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={operationsGo} section="operations-async-retain" language="go" />
+</TabItem>
+</Tabs>
+
+## Worker 调优 {#worker-tuning}
+
+每个 worker 的总并发预算由 `MEMORANEXUS_API_WORKER_MAX_SLOTS` 控制，默认 10，所有操作类型共享。按类型的 `MEMORANEXUS_API_WORKER_<TYPE>_MAX_SLOTS` 可在总预算内预留容量；其余槽位供各类型共享。完整选项见 [Worker 配置](../configuration)。
+
+多数部署可先使用默认值。如果某类任务确实被其他类型的大量任务长期挤占，例如文件转换任务过多导致删除密集场景中的图维护迟迟无法执行，再为相应类型预留槽位。
+
+槽位也会在记忆库之间轮转：领取时先轮到下一个库的一项操作，剩余空位再从所有库按最早等待顺序填充。这样大量写入的库不会一直挡住其他库的一次写入；没有其他库等待时，它仍可使用全部空位。
+
+## 下一步 {#next-steps}
+
+- [**文档**](./documents)：追踪文档来源。
+- [**记忆库**](./memory-banks)：配置记忆库设置。

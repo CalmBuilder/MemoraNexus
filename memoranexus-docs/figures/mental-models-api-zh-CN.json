@@ -1,0 +1,762 @@
+{
+  "title": "心智模型（API）",
+  "speed": 2200,
+  "elements": [
+    {
+      "id": "app",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "你的应用"
+        }
+      ],
+      "minCardHeight": 178,
+      "width": 200
+    },
+    {
+      "id": "mmapi",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "心智模型 API"
+        },
+        {
+          "type": "subtitle",
+          "text": "创建 · 获取 · 刷新"
+        }
+      ],
+      "minCardHeight": 43
+    },
+    {
+      "id": "reflect",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "Reflect"
+        },
+        {
+          "type": "subtitle",
+          "text": "智能体循环"
+        }
+      ],
+      "minCardHeight": 58,
+      "width": 196
+    },
+    {
+      "id": "g1",
+      "type": "group",
+      "label": {
+        "title": "MemoraNexus API"
+      },
+      "children": [
+        "mmapi",
+        "reflect"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 60,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "consolidate",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "记忆整理"
+        },
+        {
+          "type": "subtitle",
+          "text": "事实 → 观察结果"
+        }
+      ],
+      "minCardHeight": 43
+    },
+    {
+      "id": "refresh",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "刷新"
+        },
+        {
+          "type": "subtitle",
+          "text": "针对来源问题执行 Reflect"
+        }
+      ],
+      "minCardHeight": 103,
+      "width": 196
+    },
+    {
+      "id": "g2",
+      "type": "group",
+      "label": {
+        "title": "MemoraNexus 后台任务"
+      },
+      "children": [
+        "consolidate",
+        "refresh"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 40,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "facts",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "事实"
+        },
+        {
+          "type": "subtitle",
+          "text": "世界事实 · 个人经历"
+        }
+      ],
+      "minCardHeight": 103,
+      "width": 196
+    },
+    {
+      "id": "obs",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "观察结果"
+        }
+      ],
+      "minCardHeight": 103,
+      "width": 196
+    },
+    {
+      "id": "mm",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "心智模型"
+        }
+      ],
+      "minCardHeight": 178,
+      "width": 210
+    },
+    {
+      "id": "bank",
+      "type": "group",
+      "label": {
+        "title": "记忆库"
+      },
+      "children": [
+        "facts",
+        "obs",
+        "mm"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 28,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "g0",
+      "type": "group",
+      "children": [
+        "app",
+        "g1",
+        "g2",
+        "bank"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 40,
+        "align": "center"
+      }
+    },
+    {
+      "id": "create",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "app"
+      },
+      "end": {
+        "id": "mmapi"
+      },
+      "label": {
+        "text": "创建"
+      }
+    },
+    {
+      "id": "ask",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "app"
+      },
+      "end": {
+        "id": "reflect"
+      },
+      "label": {
+        "text": "反思"
+      }
+    },
+    {
+      "id": "queue",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "mmapi"
+      },
+      "end": {
+        "id": "refresh"
+      },
+      "label": {
+        "text": "提交刷新"
+      }
+    },
+    {
+      "id": "new-facts",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "facts"
+      },
+      "end": {
+        "id": "consolidate"
+      },
+      "label": {
+        "text": "新事实"
+      }
+    },
+    {
+      "id": "write-obs",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "consolidate"
+      },
+      "end": {
+        "id": "obs"
+      }
+    },
+    {
+      "id": "trigger",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "consolidate"
+      },
+      "end": {
+        "id": "refresh"
+      },
+      "label": {
+        "text": "触发"
+      }
+    },
+    {
+      "id": "read-obs",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "refresh"
+      },
+      "end": {
+        "id": "obs"
+      }
+    },
+    {
+      "id": "read-facts",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "refresh"
+      },
+      "end": {
+        "id": "facts"
+      }
+    },
+    {
+      "id": "write",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "refresh"
+      },
+      "end": {
+        "id": "mm"
+      },
+      "label": {
+        "text": "写入"
+      }
+    },
+    {
+      "id": "search-mm",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "reflect"
+      },
+      "end": {
+        "id": "mm"
+      },
+      "label": {
+        "text": "search_mental_models"
+      },
+      "quiet": true
+    }
+  ],
+  "scenes": [
+    {
+      "label": "create()",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "create",
+            "data": "POST /mental-models"
+          },
+          "show": {
+            "app": [
+              {
+                "tag": "创建",
+                "tone": "gray",
+                "text": "团队概览"
+              },
+              {
+                "tag": "来源问题",
+                "tone": "gray",
+                "text": "“团队成员与分工？”"
+              },
+              {
+                "tag": "触发",
+                "tone": "gray",
+                "text": "整理后刷新",
+                "meta": "delta"
+              }
+            ]
+          },
+          "say": "创建心智模型：指定名称、要回答的问题和刷新方式。"
+        },
+        {
+          "show": {
+            "mmapi": [
+              {
+                "text": "已保存团队概览"
+              },
+              {
+                "text": "内容：尚未生成",
+                "meta": "异步"
+              }
+            ]
+          },
+          "say": "API 保存模型配置；此时模型内容尚未生成。"
+        },
+        {
+          "edges": [
+            {
+              "edge": "queue",
+              "data": "刷新任务"
+            },
+            {
+              "edge": "create",
+              "back": true,
+              "data": "operation_id"
+            }
+          ],
+          "show": {
+            "app": [
+              {
+                "tag": "创建",
+                "tone": "gray",
+                "text": "团队概览"
+              },
+              {
+                "tag": "来源问题",
+                "tone": "gray",
+                "text": "“团队成员与分工？”"
+              },
+              {
+                "tag": "触发",
+                "tone": "gray",
+                "text": "整理后刷新",
+                "meta": "delta"
+              },
+              {
+                "tag": "响应",
+                "tone": "green",
+                "text": "任务已排队",
+                "mark": "…"
+              }
+            ]
+          },
+          "say": "刷新任务会在后台尝试生成内容；可使用返回的操作 ID 查询状态。"
+        },
+        {
+          "edges": {
+            "edge": "read-obs",
+            "data": "search_observations"
+          },
+          "show": {
+            "refresh": [
+              {
+                "text": "针对来源问题执行 Reflect"
+              },
+              {
+                "text": "1. search_observations",
+                "mono": true,
+                "mark": "✓"
+              }
+            ],
+            "obs": [
+              {
+                "text": "Alice：Google 研究",
+                "meta": "3 条来源",
+                "mark": "✓"
+              },
+              {
+                "text": "Bob：负责 ML",
+                "meta": "2 条来源",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "本例刷新通过 Reflect 检索；实际刷新可能跳过这一步。",
+          "ms": 2800
+        },
+        {
+          "edges": {
+            "edge": "read-facts",
+            "data": "recall"
+          },
+          "show": {
+            "refresh": [
+              {
+                "text": "针对来源问题执行 Reflect"
+              },
+              {
+                "text": "1. search_observations",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "2. recall",
+                "mono": true,
+                "mark": "✓"
+              }
+            ],
+            "facts": [
+              {
+                "tag": "世界事实",
+                "tone": "blue",
+                "text": "Alice 加入了 Google",
+                "meta": "2026 年 3 月",
+                "mark": "✓"
+              },
+              {
+                "tag": "世界事实",
+                "tone": "blue",
+                "text": "Bob：负责 ML",
+                "meta": "2026 年 2 月",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "它也可以检索原始事实，以核对细节。"
+        },
+        {
+          "edges": {
+            "edge": "write",
+            "data": "content"
+          },
+          "show": {
+            "refresh": [
+              {
+                "text": "针对来源问题执行 Reflect"
+              },
+              {
+                "text": "1. search_observations",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "2. recall",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "3. 写入文档",
+                "mono": true,
+                "mark": "✓"
+              }
+            ],
+            "mm": [
+              {
+                "tag": "团队概览",
+                "tone": "orange",
+                "text": "刚刚刷新",
+                "mark": "新"
+              },
+              {
+                "text": "• Alice：Google 研究"
+              },
+              {
+                "text": "• Bob：负责 ML"
+              }
+            ]
+          },
+          "say": "本例刷新后更新了内容；实际成功结果也可能不变，请检查结果。",
+          "ms": 3000
+        }
+      ]
+    },
+    {
+      "label": "自动刷新",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "new-facts",
+            "data": "新事实"
+          },
+          "show": {
+            "app": [
+              {
+                "tag": "写入",
+                "tone": "gray",
+                "text": "“Carol 本周加入 ML。”"
+              }
+            ],
+            "facts": [
+              {
+                "tag": "世界事实",
+                "tone": "blue",
+                "text": "Carol 加入 ML",
+                "meta": "2026 年 9 月",
+                "mark": "新"
+              }
+            ],
+            "consolidate": [
+              {
+                "text": "1 条新事实"
+              },
+              {
+                "text": "合并到观察结果"
+              }
+            ]
+          },
+          "say": "之后智能体写入新事实，整理任务可能处理这条事实。",
+          "ms": 2800
+        },
+        {
+          "edges": "write-obs",
+          "show": {
+            "obs": [
+              {
+                "text": "Alice：Google 研究",
+                "meta": "3 条来源"
+              },
+              {
+                "text": "Bob：负责 ML",
+                "meta": "2 条来源"
+              },
+              {
+                "text": "Carol 参与 ML",
+                "meta": "1 条来源",
+                "mark": "新"
+              }
+            ]
+          },
+          "say": "整理可能生成一条关于 Carol 的观察结果。"
+        },
+        {
+          "edges": {
+            "edge": "trigger",
+            "data": "refresh_after_consolidation"
+          },
+          "show": {
+            "refresh": [
+              {
+                "text": "范围已变",
+                "mark": "旧"
+              },
+              {
+                "text": "增量：水位后"
+              }
+            ]
+          },
+          "say": "自动整理可能因没有更新记忆而不安排本次自动刷新；整理或其他刷新仍可能调用模型。",
+          "ms": 3200
+        },
+        {
+          "edges": {
+            "edge": "read-obs",
+            "data": "上次水位之后"
+          },
+          "show": {
+            "refresh": [
+              {
+                "text": "范围已变",
+                "mark": "旧"
+              },
+              {
+                "text": "增量：水位后"
+              },
+              {
+                "text": "append_block",
+                "mono": true,
+                "meta": "Carol",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "增量模式适用时通常读取水位后新增或更新的记忆，并尝试小范围编辑。",
+          "ms": 2800
+        },
+        {
+          "edges": {
+            "edge": "write",
+            "data": "append_block"
+          },
+          "show": {
+            "mm": [
+              {
+                "tag": "团队概览",
+                "tone": "orange",
+                "text": "刚刚刷新",
+                "mark": "↻"
+              },
+              {
+                "text": "• Alice：Google 研究",
+                "mark": "="
+              },
+              {
+                "text": "• Bob：负责 ML",
+                "mark": "="
+              },
+              {
+                "text": "• Carol：加入 ML",
+                "mark": "新"
+              }
+            ]
+          },
+          "say": "未被编辑的部分按原文保留；此例只新增 Carol 的内容。",
+          "ms": 3000
+        }
+      ]
+    },
+    {
+      "label": "reflect()",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "ask",
+            "data": "“谁参与 ML？”"
+          },
+          "show": {
+            "app": [
+              {
+                "tag": "问题",
+                "tone": "gray",
+                "text": "“谁参与 ML？”"
+              }
+            ]
+          },
+          "say": "现在，智能体收到一个问题。"
+        },
+        {
+          "edges": {
+            "edge": "search-mm",
+            "data": "search_mental_models"
+          },
+          "show": {
+            "reflect": [
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "团队概览",
+                "meta": "已刷新"
+              }
+            ],
+            "mm": [
+              {
+                "tag": "团队概览",
+                "tone": "orange",
+                "text": "语义匹配",
+                "mark": "新"
+              },
+              {
+                "text": "• Alice：Google 研究"
+              },
+              {
+                "text": "• Bob：负责 ML"
+              },
+              {
+                "text": "• Carol：加入 ML"
+              }
+            ]
+          },
+          "say": "Reflect 可以按语义检索心智模型；本例中团队概览与问题相关且内容较新。",
+          "ms": 3000
+        },
+        {
+          "show": {
+            "reflect": [
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "团队概览",
+                "meta": "已刷新"
+              },
+              {
+                "text": "2. 完成",
+                "mono": true,
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "智能体可结合该模型作答，也可能根据配置和模型决策检索观察结果或原始事实。",
+          "ms": 3200
+        },
+        {
+          "edges": {
+            "edge": "ask",
+            "back": true,
+            "data": "回答"
+          },
+          "show": {
+            "app": [
+              {
+                "tag": "问题",
+                "tone": "gray",
+                "text": "“谁参与 ML？”"
+              },
+              {
+                "tag": "回答",
+                "tone": "green",
+                "text": "“Bob 负责，Carol 刚加入。”",
+                "meta": "来自团队概览"
+              }
+            ]
+          },
+          "say": "示例回答使用了相关内容；是否返回引用取决于实际响应。",
+          "ms": 3000
+        }
+      ]
+    }
+  ]
+}

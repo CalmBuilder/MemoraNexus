@@ -1,0 +1,14 @@
+[
+  {"old":"agent-swarm-memory.png","source":"2026-10-20-agent-swarm-memory.md","lines":["Thirty Agents,","One Memory"],"tag":"SHARED MEMORY CONCEPT","diagram":"swarm"},
+  {"old":"hermes-coding-assistant-codebase-memory.png","source":"2026-05-25-hermes-coding-assistant-codebase-memory.md","lines":["Hermes Coding Assistant","Codebase Memory"],"tag":"INTEGRATION NOT VERIFIED","diagram":"code"},
+  {"old":"how-memoranexus-scales.png","source":"2026-05-08-how-memoranexus-scales.md","lines":["How Memory","Operations Scale"],"tag":"ARCHITECTURE CONCEPT","diagram":"gears"},
+  {"old":"memoranexus-financial-ai-memory.png","source":"2026-04-13-memoranexus-financial-ai-memory-customer-story.md","lines":["Multi-User Memory","for Financial AI"],"tag":"ACCESS CONTROL REQUIRED","diagram":"clients"},
+  {"old":"one-memory-for-every-ai-tool.png","source":"2026-04-07-one-memory-for-every-ai-tool.md","lines":["One Memory for","Multiple AI Tools"],"tag":"INTEGRATIONS NOT VERIFIED","diagram":"tools"},
+  {"old":"openclaw-coding-agent-codebase-memory.png","source":"2026-05-27-openclaw-codebase-memory.md","lines":["OpenClaw Coding Agent","Codebase Memory"],"tag":"INTEGRATION NOT VERIFIED","diagram":"code"},
+  {"old":"openclaw-shared-memory.png","source":"2026-04-01-openclaw-shared-memory.md","lines":["Shared Memory for","OpenClaw Agents"],"tag":"INTEGRATION NOT VERIFIED","diagram":"swarm"},
+  {"old":"structuring-chat-logs.png","source":"2026-06-23-structuring-chat-logs-for-memory.md","lines":["Chat Logs to","Structured Memory"],"tag":"CONVERSATION STRUCTURE","diagram":"chat"},
+  {"old":"freshness-aware-memory.png","source":"2026-06-17-freshness-aware-memory.md","lines":["Staleness-Aware","Memory"],"tag":"EXAMPLE STATES","diagram":"freshness"},
+  {"old":"architxt-memoranexus.png","source":"2026-07-03-architxt-memoranexus-temporal-mosaic.md","lines":["From Documents","to Decisions"],"tag":"INTEGRATION NOT VERIFIED","diagram":"architxt"},
+  {"old":"parallel-hybrid-search.png","source":"2026-03-27-parallel-hybrid-search.md","lines":["Parallel Hybrid","Search"],"tag":"HISTORICAL DESIGN","diagram":"parallel"},
+  {"old":"writenode-continuity.png","source":"2026-08-10-writenode-continuity-memoranexus.md","lines":["Writenode:","Continuity & Memory"],"tag":"INTEGRATION NOT VERIFIED","diagram":"continuity"}
+]

@@ -1,0 +1,496 @@
+---
+sidebar_position: 12
+toc_max_heading_level: 4
+---
+
+import CodeSnippet from '@site/src/components/CodeSnippet';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import kbSh from '!!raw-loader!@site/examples/api/knowledge-banks.sh';
+import kbPy from '!!raw-loader!@site/examples/api/knowledge-banks.py';
+import kbMjs from '!!raw-loader!@site/examples/api/knowledge-banks.mjs';
+import kbGo from '!!raw-loader!@site/examples/api/knowledge-banks.go';
+import kbHttpSh from '!!raw-loader!@site/examples/api/knowledge-banks-http.sh';
+
+# 知识库 {#knowledge-banks}
+
+创建知识库，导入文件或文本，并搜索其中的片段。知识库的作用及导入、搜索的原理见[知识库介绍](../knowledge-banks)。
+
+所有接口位于 `/v1/default/knowledge-banks` 下。示例分别展示 Python、Node.js、Go 客户端、[CLI](../../sdks/cli#knowledge-banks)（`memoranexus kb`）和 `curl`。示例使用固定的库 ID 和文档 ID，执行前请在隔离测试库中换成唯一 ID：再次导入同一文档 ID 会替换原文档，删除操作会移除数据。
+
+---
+
+## 创建知识库 {#create-a-knowledge-bank}
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={kbPy} section="create-knowledge-bank" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={kbMjs} section="create-knowledge-bank" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={kbSh} section="create-knowledge-bank" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={kbGo} section="create-knowledge-bank" language="go" />
+</TabItem>
+<TabItem value="http" label="HTTP">
+<CodeSnippet code={kbHttpSh} section="create-knowledge-bank" language="bash" />
+</TabItem>
+</Tabs>
+
+知识库 ID 与记忆库 ID、记忆库别名共用命名空间；如果 ID 已被其中之一占用，创建会返回 `409`。
+
+响应与 `GET /v1/default/knowledge-banks/{bank_id}` 一样，描述该知识库：
+
+```json
+{
+  "bank_id": "product-manuals",
+  "created_at": "2026-11-16T09:12:04Z",
+  "document_count": 0,
+  "passage_count": 0,
+  "ready_count": 0,
+  "pending_count": 0,
+  "failed_count": 0,
+  "documents_by_media_type": {},
+  "last_document_at": null
+}
+```
+
+通过 `GET /v1/default/knowledge-banks` 列出知识库，可使用 `limit`（默认 100）、`offset` 和 `q`（知识库 ID 的一部分）筛选。
+
+---
+
+## 导入文件 {#ingest-files}
+
+通过 `multipart/form-data` 上传一个或多个文件，可包含 PDF、Office 文档、图片、音频、视频、文本、Markdown、JSON、CSV 和 HTML。每个文件成为一个文档；调用立即返回 `202`，文件在后台处理。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={kbPy} section="ingest-files" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={kbMjs} section="ingest-files" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={kbSh} section="ingest-files" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={kbGo} section="ingest-files" language="go" />
+</TabItem>
+<TabItem value="http" label="HTTP">
+<CodeSnippet code={kbHttpSh} section="ingest-files" language="bash" />
+</TabItem>
+</Tabs>
+
+可选的 `request` 字段是 JSON，其中每个文件对应一个条目，顺序与上传文件一致：
+
+| 字段 | 说明 |
+|---|---|
+| `document_id` | 稳定 ID；再次导入相同 ID 会替换该文档。省略时生成随机 ID。 |
+| `tags` | 可在搜索时用于过滤的标签。 |
+| `strategy` | 文件使用的[导入策略](../knowledge-banks#ingestion-strategies)，默认使用服务端设置。 |
+
+```json
+{
+  "document_ids": ["x200-manual", "x200-quickstart"],
+  "operation_ids": ["6f1c...", "6f1c..."],
+  "unchanged_document_ids": []
+}
+```
+
+- 对需要排队的文档，`operation_ids` 中是同一个操作 ID：整次上传由一个后台操作负责。
+- `unchanged_document_ids` 列出与已有内容完全相同的文档，它们不会重新排队。
+
+**如何知道处理完成？** `memoranexus kb ingest --wait` 可以等待完成。否则，可用 `GET /{bank_id}/operations/{operation_id}` 轮询[操作](#operations)，或查看每个文档的 `status`。文档通常从 `pending` 进入 `processing`，最终变为 `ready`，或者变为 `failed` 并提供 `error`。
+
+---
+
+## 导入文本 {#ingest-text}
+
+以 JSON 发送文本，每次最多 100 项。默认情况下，接口会等待本次直接导入的文档可搜索后返回。保存前，服务会先验证整批内容：空文本等前置校验错误会拒绝整个请求，不保存这批数据。进入处理阶段后，如果某个文档发生永久性处理错误，其他文档仍可能已经提交，接口随后报告失败；重试前应检查各文档状态。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={kbPy} section="ingest-text" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={kbMjs} section="ingest-text" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={kbSh} section="ingest-text" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={kbGo} section="ingest-text" language="go" />
+</TabItem>
+<TabItem value="http" label="HTTP">
+<CodeSnippet code={kbHttpSh} section="ingest-text" language="bash" />
+</TabItem>
+</Tabs>
+
+| 字段 | 说明 |
+|---|---|
+| `items[].text` | 文本内容，按 Markdown 读取。 |
+| `items[].document_id` | 稳定 ID；再次导入相同 ID 会替换该文档。 |
+| `items[].filename` | 默认为 `<document_id>.md`。 |
+| `items[].tags` | 搜索可用于过滤的标签。 |
+| `items[].strategy` | 该条内容的导入策略。 |
+| `async` | 设为 `true` 时，像文件导入一样排队并立即返回 `202`；默认 `false`。 |
+
+响应格式与文件导入相同。同步处理并在返回前完成时，`operation_ids` 为空。如果使用[导入策略](../knowledge-banks#ingestion-strategies)从文档中拆分出其他文档，这些拆分结果仍会在接口返回后由后台处理。
+
+---
+
+## 搜索 {#search}
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={kbPy} section="search" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={kbMjs} section="search" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={kbSh} section="search" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={kbGo} section="search" language="go" />
+</TabItem>
+<TabItem value="http" label="HTTP">
+<CodeSnippet code={kbHttpSh} section="search" language="bash" />
+</TabItem>
+</Tabs>
+
+### 参数 {#parameters}
+
+#### query {#query}
+
+搜索文本，同时用于语义搜索（向量化）和关键词搜索（按原词匹配较少见的词，支持不同语言）。`query`、`query_image`、`query_video` 可以单独使用或组合，但至少需要提供一项。
+
+#### query_image {#query_image}
+
+使用 base64 图片搜索，例如部件照片、截图或页面图片。单独使用时，可以查找视觉上相近的页面、图片和片段；与 `query` 一起使用时，两者合成一次向量查询。需要支持图片的向量模型，否则返回 `415`。
+
+#### query_video {#query_video}
+
+使用 base64 MP4 片段搜索，可单独使用，也可与文本、图片组合为一次向量查询。需要支持视频的向量模型，否则返回 `415`。
+
+#### budget {#budget}
+
+在 `max_tokens` 选择结果之前，决定搜索排序的深度：`low`、`mid`（默认）、`high` 分别保留前 50、200、500 个已评分候选。预算越高，可能覆盖更靠后的候选，也可能耗时更长。
+
+#### max_tokens {#max_tokens}
+
+搜索结果允许使用的总文本 token 数，范围 1–1,000,000，默认为 `4096`。排名靠前的结果先进入结果集，文本命中会尽量包含周围片段，以保留上下文；剩余预算会继续扩展较好的命中。图片、页面或视频片段有少量固定开销，并计入其附带文本。可根据模型上下文窗口设置。
+
+#### tags {#tags}
+
+按标签过滤文档，匹配模式与记忆 Recall 相同。默认 `any` 也会包含无标签文档。标签只是过滤条件，不能代替访问授权；各模式如何处理无标签文档，见 [Recall 的 `tags`](./recall#tags)。
+
+#### tags_match {#tags_match}
+
+`tags` 的匹配方式：`any`（默认，匹配任一标签并包含无标签文档）、`all`（匹配全部标签并包含无标签文档）、`any_strict` 和 `all_strict`（分别采用上述条件，但排除无标签文档），或 `exact`（标签集合完全一致）。`exact` 且不传标签时，只匹配无标签文档。
+
+#### tag_groups {#tag_groups}
+
+与记忆 Recall 一样，支持 and/or/not 标签过滤组，见 [Recall 的 `tag_groups`](./recall#tag_groups)。列表中的各组必须全部匹配。设置 `resolve: "fuzzy"` 的叶节点会按相似度匹配知识库自身的标签，因此可以容忍部分拼写差异。
+
+#### document_ids {#document_ids}
+
+只搜索指定文档，适合限定在一份手册或用户选中的文件内。
+
+#### media_types {#media_types}
+
+只搜索指定类型的片段：`document`（PDF 页面）、`image`、`audio`、`video` 或 `text`。省略时搜索全部类型。
+
+#### enable_reranking {#enable_reranking}
+
+`false` 保留搜索原有顺序并跳过重排；`true` 在服务端配置了[知识库重排器](../knowledge-banks#searching)时请求重排，否则不生效。省略该字段时使用服务端 `MEMORANEXUS_API_KB_ENABLE_RERANKING` 设置（默认 `true`）。
+
+#### trace {#trace}
+
+设为 `true` 时，响应还会返回逐步的搜索排序信息，包括候选及分数、使用的关键词、预算保留的内容和各步骤耗时。见下方[追踪](#trace-1)。
+
+### 响应 {#response}
+
+```json
+{
+  "results": [
+    {
+      "document_id": "x200-manual",
+      "filename": "x200-manual.pdf",
+      "tags": ["x200"],
+      "index": 30,
+      "media_type": "document",
+      "page": 31,
+      "start_ms": null,
+      "end_ms": null,
+      "text": "Troubleshooting: pressure drop. If the pressure falls below...",
+      "passage_url": "/v1/default/knowledge-banks/product-manuals/documents/x200-manual/passages/30/media",
+      "document_url": "/v1/default/knowledge-banks/product-manuals/documents/x200-manual/file"
+    },
+    {
+      "document_id": "x200-install",
+      "filename": "install-walkthrough.mp4",
+      "tags": ["x200", "video"],
+      "index": 6,
+      "media_type": "video",
+      "page": null,
+      "start_ms": 150000,
+      "end_ms": 180000,
+      "text": null,
+      "passage_url": "/v1/default/knowledge-banks/product-manuals/documents/x200-install/passages/6/media",
+      "document_url": "/v1/default/knowledge-banks/product-manuals/documents/x200-install/file"
+    }
+  ],
+  "trace": null
+}
+```
+
+- 结果按**最佳匹配优先**排序，结果本身不携带分数，因为分数只适合在同一次搜索内比较。如果配置了知识库重排器，且未设置 `enable_reranking: false`，顺序可能是[重排](../knowledge-banks#searching)后的顺序，实际还受服务端默认设置影响。
+- 文本命中的 `text` 包含命中片段及预算允许的周围片段，`index` 表示命中的片段。
+- PDF 页面和图片会设置 `page`；音频和视频会设置 `start_ms`、`end_ms`。
+- `passage_url` 用于读取页面图片或音视频片段；`document_url` 用于读取原始文件。
+
+### 追踪 {#trace-1}
+
+设置 `"trace": true` 后，响应还包含 `trace`：
+
+| 字段 | 内容 |
+|---|---|
+| `candidate_searches` | 各候选搜索及其结果，按最佳匹配优先排列，包括语义、额外向量、关键词和 `document`（最佳三个文档的文本片段）搜索。 |
+| `hits` | 每个已评分候选的最终 `score`、`similarity`、`keyword` 分数、来源 `found_by` 和 `outcome`：`returned`、`merged`（合并到更好命中的文本中）、`over_budget` 或 `below_depth`（超出 `budget` 保留的深度）。 |
+| `budget_steps` | `max_tokens` 如何逐步分配。 |
+| `keyword_terms` | 关键词搜索使用的词及权重；如果一个词比查询中最少见的词常见得多，通常会被省略，除非它在当前知识库中仍然少见（出现在不到约八分之一的片段中）。 |
+| `keyword_weight` | 关键词分数在最终分数中的权重。 |
+| `depth`、`candidates`、`tokens_used` | 保留的候选数、找到的候选数和返回的 token 数。 |
+| `timings_ms` | 打开库、查询向量化、各数据库查询、评分、重排和构建文本分别耗费的毫秒数。 |
+
+---
+
+## 标签 {#tags-1}
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={kbPy} section="list-tags" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={kbMjs} section="list-tags" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={kbSh} section="list-tags" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={kbGo} section="list-tags" language="go" />
+</TabItem>
+<TabItem value="http" label="HTTP">
+<CodeSnippet code={kbHttpSh} section="list-tags" language="bash" />
+</TabItem>
+</Tabs>
+
+列出知识库文档上的标签及每个标签所对应的文档数。`q` 支持不区分大小写的通配模式 `*`；分页参数为 `limit`（默认 100，最大 1000）和 `offset`。
+
+---
+
+## 文档 {#documents}
+
+| 调用 | 作用 |
+|---|---|
+| `GET /{bank_id}/documents` | 列出文档。可按 `q`（ID 或文件名的一部分）、`status`、`media_type`、`tags` 过滤；分页为 `limit`（默认 50，最大 500）和 `offset`。 |
+| `GET /{bank_id}/documents/{document_id}` | 获取文档及其全部片段。 |
+| `GET /{bank_id}/documents/{document_id}/file` | 下载原文件。最终失败的文档不再保留原文件，返回 `404`。 |
+| `GET /{bank_id}/documents/{document_id}/passages/{index}/media` | 读取片段对应的页面图像、图片或音视频时间窗口。 |
+| `DELETE /{bank_id}/documents/{document_id}` | 删除文档、片段、原文件及从它拆分出的文档。 |
+
+文档响应示例：
+
+```json
+{
+  "document_id": "x200-manual",
+  "filename": "x200-manual.pdf",
+  "content_type": "application/pdf",
+  "media_type": "document",
+  "size_bytes": 4821337,
+  "status": "ready",
+  "error": null,
+  "passage_count": 40,
+  "tags": ["x200"],
+  "created_at": "2026-11-16T09:14:20Z",
+  "updated_at": "2026-11-16T09:15:02Z",
+  "document_url": "/v1/default/knowledge-banks/product-manuals/documents/x200-manual/file",
+  "source_document_id": null
+}
+```
+
+如果[导入策略](../knowledge-banks#ingestion-strategies)从另一个文档中拆出该文档，`source_document_id` 会记录来源文档 ID。
+
+列出并读取文档：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={kbPy} section="documents" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={kbMjs} section="documents" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={kbSh} section="documents" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={kbGo} section="documents" language="go" />
+</TabItem>
+<TabItem value="http" label="HTTP">
+<CodeSnippet code={kbHttpSh} section="documents" language="bash" />
+</TabItem>
+</Tabs>
+
+删除一个文档：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={kbPy} section="delete-document" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={kbMjs} section="delete-document" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={kbSh} section="delete-document" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={kbGo} section="delete-document" language="go" />
+</TabItem>
+<TabItem value="http" label="HTTP">
+<CodeSnippet code={kbHttpSh} section="delete-document" language="bash" />
+</TabItem>
+</Tabs>
+
+---
+
+## 操作 {#operations}
+
+异步导入任务在知识库自己的路径下运行；文本导入默认为同步。操作响应结构与[记忆库操作](./operations)相同。
+
+| 调用 | 作用 |
+|---|---|
+| `GET /{bank_id}/operations` | 列出操作；可按 `status`、`type` 过滤，分页参数为 `limit`、`offset`。 |
+| `GET /{bank_id}/operations/{operation_id}` | 查看单个操作状态。 |
+| `DELETE /{bank_id}/operations/{operation_id}` | 取消等待中或运行中的操作。 |
+| `POST /{bank_id}/operations/{operation_id}/retry` | 重试失败的操作。 |
+| `DELETE /{bank_id}/operations/{operation_id}/delete` | 删除已结束的操作记录。 |
+
+CLI 中，`cancel`、`retry` 和 `delete` 使用与 `get` 相同的参数：
+
+<CodeSnippet code={kbSh} section="operations" language="bash" />
+
+---
+
+## 设置 {#settings}
+
+知识库只能覆盖文件拆分方式；向量模型、密钥、搜索设置及服务端限制仍由服务端决定。更改适用于之后导入的文件；设置变化后重新导入同一文件，也会按新设置重新拆分。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={kbPy} section="bank-config" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={kbMjs} section="bank-config" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={kbSh} section="bank-config" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={kbGo} section="bank-config" language="go" />
+</TabItem>
+<TabItem value="http" label="HTTP">
+<CodeSnippet code={kbHttpSh} section="bank-config" language="bash" />
+</TabItem>
+</Tabs>
+
+| 设置 | 影响 | 取值范围 |
+|---|---|---|
+| `text_passage_tokens` | 文本片段大小。 | 16–8192 |
+| `pdf_page_pixels` | 渲染后的 PDF 页面最长边。 | 256–8192 |
+| `pdf_bands` | 额外为每个 PDF 页面嵌入三条横向区域；可能改善检索，但会增加导入工作量。 | `true` / `false` |
+| `image_tokens` | 向量模型从每张图片读取的细节量。 | 70–1120 |
+| `audio_window_seconds` | 音频窗口长度。 | 1–3600 |
+| `video_window_seconds` | 视频窗口长度。 | 1–3600 |
+| `media_overlap_seconds` | 窗口重叠时长。 | 0 至较短窗口长度的一半 |
+| `max_media_seconds` | 允许的最长音频或视频时长。 | 不超过服务端限制 |
+| `max_pdf_pages` | 允许的 PDF 最大页数。 | 不超过服务端限制 |
+| `disabled_media_types` | 此知识库拒绝的文件类型。 | `document`、`image`、`audio`、`video`、`text` |
+
+| 调用 | 作用 |
+|---|---|
+| `GET /{bank_id}/config` | `config` 是记忆库实际使用的全部设置，`overrides` 仅包含库级覆盖项。 |
+| `PATCH /{bank_id}/config` | 修改设置，例如 `{"updates": {"text_passage_tokens": 256}}`；字段值为 `null` 时恢复服务端设置。 |
+| `DELETE /{bank_id}/config` | 恢复服务端设置。 |
+
+使用 `PATCH` 和 `DELETE` 需要启用 `MEMORANEXUS_API_ENABLE_BANK_CONFIG_API`。
+
+查看设置或撤销修改：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={kbPy} section="settings" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={kbMjs} section="settings" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={kbSh} section="settings" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={kbGo} section="settings" language="go" />
+</TabItem>
+<TabItem value="http" label="HTTP">
+<CodeSnippet code={kbHttpSh} section="settings" language="bash" />
+</TabItem>
+</Tabs>
+
+---
+
+## 统计 {#stats}
+
+`GET /{bank_id}/stats/timeseries` 返回随时间增加的文档和片段数量。`period` 可选 `1d`（按小时）、`7d`、`30d`、`90d`（按天），默认 `7d`；`media_type` 限定文件类型。
+
+该接口为管理界面图表提供数据，没有对应的 CLI 命令；`memoranexus kb get` 可以查看知识库当前计数。
+
+---
+
+## 删除知识库 {#delete-a-knowledge-bank}
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={kbPy} section="delete-knowledge-bank" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={kbMjs} section="delete-knowledge-bank" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={kbSh} section="delete-knowledge-bank" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={kbGo} section="delete-knowledge-bank" language="go" />
+</TabItem>
+<TabItem value="http" label="HTTP">
+<CodeSnippet code={kbHttpSh} section="delete-knowledge-bank" language="bash" />
+</TabItem>
+</Tabs>
+
+操作会取消该库的导入任务，然后删除其中全部文档、片段和文件。请只对确认可以删除的库执行。
+
+---
+
+## 错误 {#errors}
+
+| 状态码 | 情况 |
+|---|---|
+| `400` | 请求无效：没有查询内容、查询图片不是 base64、文件为空、导入策略未知、`request` 不是有效 JSON 或未按文件逐一提供条目、同一批次存在重复 `document_id`，或文本导入在处理阶段出现失败。 |
+| `404` | 知识库或文档不存在、文件已被删除，或知识库功能已关闭。 |
+| `409` | 该知识库 ID 已被记忆库或记忆库别名占用。 |
+| `413` | 文件超过 `MEMORANEXUS_API_KB_MAX_FILE_MB` 或 `MEMORANEXUS_API_KB_MAX_FILE_MB_BY_MEDIA_TYPE` 中该类型的限制。 |
+| `415` | 服务端、知识库或向量模型不接受该文件类型，或者模型无法向量化查询内容，例如不支持视频的模型收到视频查询。 |
+| `422` | 使用 `resolve: "fuzzy"` 的 `tag_groups` 叶节点无法解析，或知识库标签太多，无法执行模糊匹配。 |
+| `500` | 无法加载导入策略的扩展。 |
+| `503` | 向量模型或数据库不可达，或发生超时；可稍后重试。 |

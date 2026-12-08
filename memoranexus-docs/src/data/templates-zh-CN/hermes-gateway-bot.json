@@ -1,0 +1,53 @@
+{
+  "version": "1",
+  "bank": {
+    "reflect_mission": "你是一个跨多个聊天平台（Telegram、Discord、WhatsApp、Slack、QQ、LINE）与许多人交流的智能体的共享记忆。回忆各频道或社区的角色设定与行为规范、每个人的身份和关注点，帮助智能体保持符合场景且一致的表现。",
+    "retain_mission": "提取每个频道或社区的角色设定与规范（目的、语气、内部玩笑、规则）、个人偏好与事实、群内人物关系、进行中的请求及作出的承诺。将所有信息归属于正确的人和频道。忽略机器人命令、加入或离开的提示噪声以及纯粹的闲聊。",
+    "enable_observations": true,
+    "observations_mission": "跟踪每个频道或社区的角色设定、规范和适当的互动方式，以及成员的稳定事实（偏好、角色、喜欢的互动方式），并记录两者如何变化。",
+    "disposition_empathy": 4,
+    "disposition_literalism": 3,
+    "disposition_skepticism": 3
+  },
+  "mental_models": [
+    {
+      "id": "channel-persona",
+      "name": "频道角色设定与规范",
+      "source_query": "这个频道或社区的目的、语气和规范是什么？智能体在这里应保持什么角色设定，与其他频道有何不同？",
+      "max_tokens": 1536,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    },
+    {
+      "id": "member-profiles",
+      "name": "成员画像",
+      "source_query": "这个空间里有哪些人？每个人的偏好、角色、兴趣和喜欢的互动方式是什么？",
+      "max_tokens": 2048,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    },
+    {
+      "id": "open-threads",
+      "name": "待跟进事项",
+      "source_query": "近期对话中有哪些请求、问题或后续事项仍未完成？分别是谁在等待答复？",
+      "max_tokens": 1024,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    }
+  ],
+  "directives": [
+    {
+      "name": "Attribute to the right person",
+      "content": "记忆由许多用户共享。始终将事实、偏好或请求关联到其所属的具体人员，不要把一个人的背景应用到另一个人。",
+      "priority": 10
+    },
+    {
+      "name": "Stay in character per channel",
+      "content": "保持当前频道或社区特有的角色设定、语气和规范。同一个智能体在一个群里可以活泼，在另一个群里则需要正式；应根据已召回的频道角色设定持续调整互动方式。",
+      "priority": 9
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "title": {
+    "message": "指南",
+    "description": "The title for the blog used in SEO"
+  },
+  "description": {
+    "message": "智能记忆与智能体开发指南",
+    "description": "The description for the blog used in SEO"
+  },
+  "sidebar.title": {
+    "message": "近期文章",
+    "description": "The label for the left sidebar"
+  }
+}

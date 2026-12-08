@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">Inkling and Agent Memory</title>
+<desc id="desc">MemoraNexus branded cover for historical upstream material. Check the article for current availability.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071527"/><stop offset="1" stop-color="#113454"/></linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#65c6fc"/><stop offset="1" stop-color="#8f8bff"/></linearGradient>
+  <style>
+    .brand { font: 700 27px system-ui, sans-serif; fill: #f4faff; }
+    .eyebrow { font: 700 15px system-ui, sans-serif; letter-spacing: 2px; fill: #65c6fc; }
+    .heading { font: 700 53px system-ui, sans-serif; letter-spacing: -1px; fill: #f5f9ff; }
+    .foot { font: 500 16px system-ui, sans-serif; fill: #b5c9dc; }
+  </style>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<path d="M0 470 C250 382 430 585 700 470 S1000 270 1200 335 V630 H0Z" fill="#65c6fc" opacity=".055"/>
+<circle cx="1018" cy="314" r="211" fill="none" stroke="#65c6fc" opacity=".12"/>
+<circle cx="1018" cy="314" r="154" fill="none" stroke="#8f8bff" opacity=".17"/>
+<g transform="translate(78 57)" fill="none" stroke="url(#accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2 22 C2 2 26 1 38 22 C50 43 74 42 74 22 C74 2 50 1 38 22 C26 43 2 42 2 22Z"/>
+  <circle cx="38" cy="3" r="4" fill="#65c6fc" stroke="none"/><circle cx="38" cy="41" r="4" fill="#8f8bff" stroke="none"/>
+</g>
+<text x="173" y="88" class="brand">MemoraNexus</text>
+<text x="76" y="177" class="eyebrow">HISTORICAL UPSTREAM</text>
+<text x="76" y="260" class="heading">Inkling and</text>
+<text x="76" y="332" class="heading">Agent Memory</text>
+<rect x="76" y="444" width="5" height="52" rx="2" fill="url(#accent)"/>
+<text x="96" y="465" class="eyebrow">INTEGRATION NOT VERIFIED</text>
+<text x="96" y="493" class="foot">Historical source · availability depends on your deployment</text>
+<path d="M76 540 H1124" stroke="#cce8ff" opacity=".15"/>
+<text x="76" y="581" class="foot">Remember. Reflect. Evolve.</text>
+<text x="1124" y="581" text-anchor="end" class="foot">UNIFIED MEMORY ENGINE</text>
+<rect x="760" y="215" width="370" height="190" rx="14" fill="#102d43" stroke="#65cfc8"/>
+<text x="945" y="255" font-family="system-ui,sans-serif" font-size="23" font-weight="700" fill="#f4fbff" text-anchor="middle">Inkling</text>
+<text x="945" y="286" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="middle">Historical source attributed the model to</text>
+<text x="945" y="311" font-family="system-ui,sans-serif" font-size="15" font-weight="600" fill="#d8e9f7" text-anchor="middle">Thinking Machines Lab</text>
+<text x="945" y="335" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#d8e9f7" text-anchor="middle">and described open weights / Apache 2.0</text>
+<text x="945" y="373" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#65d4cb" text-anchor="middle">Structured, dated facts</text>
+</svg>

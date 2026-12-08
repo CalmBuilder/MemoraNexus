@@ -1,0 +1,800 @@
+{
+  "title": "Retain 的处理流程",
+  "speed": 2200,
+  "elements": [
+    {
+      "id": "input",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "retain()"
+        },
+        {
+          "type": "subtitle",
+          "text": "content + context"
+        }
+      ],
+      "minCardHeight": 163,
+      "width": 210
+    },
+    {
+      "id": "chunk",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "文本分块"
+        },
+        {
+          "type": "subtitle",
+          "text": "拆分长文本"
+        }
+      ],
+      "minCardHeight": 43,
+      "width": 210
+    },
+    {
+      "id": "extract",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "大模型提取"
+        },
+        {
+          "type": "subtitle",
+          "text": "事件 · 时间 · 地点 · 人物 · 原因"
+        }
+      ],
+      "minCardHeight": 118,
+      "width": 210
+    },
+    {
+      "id": "resolve",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "实体消歧"
+        },
+        {
+          "type": "subtitle",
+          "text": "名称匹配（示例）"
+        }
+      ],
+      "minCardHeight": 73,
+      "width": 210
+    },
+    {
+      "id": "link",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "向量化与关联"
+        },
+        {
+          "type": "subtitle",
+          "text": "向量与联系"
+        }
+      ],
+      "minCardHeight": 43,
+      "width": 210
+    },
+    {
+      "id": "g1",
+      "type": "group",
+      "label": {
+        "title": "Retain 处理流程"
+      },
+      "children": [
+        "chunk",
+        "extract",
+        "resolve",
+        "link"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 20,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "docs",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "文档"
+        }
+      ],
+      "minCardHeight": 43
+    },
+    {
+      "id": "chunks",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "文本块"
+        }
+      ],
+      "minCardHeight": 58
+    },
+    {
+      "id": "g3",
+      "type": "group",
+      "label": {
+        "title": "来源"
+      },
+      "children": [
+        "docs",
+        "chunks"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 40,
+        "align": "center"
+      }
+    },
+    {
+      "id": "facts",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "事实"
+        },
+        {
+          "type": "subtitle",
+          "text": "world · experience"
+        }
+      ],
+      "minCardHeight": 133,
+      "width": 400
+    },
+    {
+      "id": "entities",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "实体"
+        }
+      ],
+      "minCardHeight": 73,
+      "width": 180
+    },
+    {
+      "id": "links",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "联系"
+        }
+      ],
+      "minCardHeight": 133,
+      "width": 230
+    },
+    {
+      "id": "g4",
+      "type": "group",
+      "label": {
+        "title": "知识图"
+      },
+      "children": [
+        "entities",
+        "links"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 40,
+        "align": "center"
+      }
+    },
+    {
+      "id": "g2",
+      "type": "group",
+      "label": {
+        "title": "记忆库"
+      },
+      "children": [
+        "g3",
+        "facts",
+        "g4"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 28,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "g0",
+      "type": "group",
+      "children": [
+        "input",
+        "g1",
+        "g2"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 40,
+        "align": "center"
+      }
+    },
+    {
+      "id": "call",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "input"
+      },
+      "end": {
+        "id": "chunk"
+      },
+      "label": {
+        "text": "retain()"
+      }
+    },
+    {
+      "id": "c-docs",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "chunk"
+      },
+      "end": {
+        "id": "docs"
+      }
+    },
+    {
+      "id": "c-chunks",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "chunk"
+      },
+      "end": {
+        "id": "chunks"
+      }
+    },
+    {
+      "id": "c-x",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "chunk"
+      },
+      "end": {
+        "id": "extract"
+      }
+    },
+    {
+      "id": "x-facts",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "extract"
+      },
+      "end": {
+        "id": "facts"
+      },
+      "label": {
+        "text": "事实"
+      }
+    },
+    {
+      "id": "x-r",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "extract"
+      },
+      "end": {
+        "id": "resolve"
+      }
+    },
+    {
+      "id": "r-ent",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "resolve"
+      },
+      "end": {
+        "id": "entities"
+      },
+      "label": {
+        "text": "实体"
+      }
+    },
+    {
+      "id": "r-l",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "resolve"
+      },
+      "end": {
+        "id": "link"
+      }
+    },
+    {
+      "id": "l-links",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "link"
+      },
+      "end": {
+        "id": "links"
+      },
+      "label": {
+        "text": "联系"
+      },
+      "quiet": true
+    }
+  ],
+  "scenes": [
+    {
+      "label": "新事实（示例）",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "call",
+            "data": "content + context"
+          },
+          "show": {
+            "input": [
+              {
+                "tag": "content",
+                "tone": "gray",
+                "text": "“Alice Chen 每周工作 80 小时，\n感到身心俱疲，于 2024 年 6 月\n转到苏黎世办公室。”"
+              },
+              {
+                "tag": "context",
+                "tone": "gray",
+                "text": "Bob 谈论他的团队"
+              },
+              {
+                "tag": "timestamp",
+                "tone": "gray",
+                "text": "2025-01-10"
+              }
+            ]
+          },
+          "say": "可以提交内容，并按需提供上下文和时间；图中展示一个示例。"
+        },
+        {
+          "edges": [
+            "c-docs",
+            "c-chunks"
+          ],
+          "show": {
+            "chunk": [
+              {
+                "text": "1 个文本块",
+                "meta": "长文本会分块"
+              }
+            ],
+            "docs": [
+              {
+                "text": "notes-2025-01-10",
+                "meta": "2025-01-10"
+              }
+            ],
+            "chunks": [
+              {
+                "tag": "#1",
+                "tone": "gray",
+                "text": "“Alice Chen 每周工作 80 小时，\n感到身心俱疲……”"
+              }
+            ]
+          },
+          "say": "写入成功时，文档和文本块可用于后续检索；行为取决于配置。"
+        },
+        {
+          "edges": {
+            "edge": "c-x",
+            "data": "文本块 #1"
+          },
+          "show": {
+            "extract": [
+              {
+                "text": "事件：Alice 转到苏黎世办公室"
+              },
+              {
+                "text": "时间：2024 年 6 月"
+              },
+              {
+                "text": "地点：苏黎世"
+              },
+              {
+                "text": "人物：Alice Chen"
+              },
+              {
+                "text": "原因：身心俱疲"
+              }
+            ]
+          },
+          "say": "配置可用大模型后，可以尝试提取事实与上下文；提取和向量化可能失败或产生费用。",
+          "ms": 3400
+        },
+        {
+          "edges": {
+            "edge": "x-r",
+            "data": "“Alice Chen”、“Zurich office”"
+          },
+          "show": {
+            "resolve": [
+              {
+                "text": "“Alice Chen”",
+                "meta": "库中尚未发现",
+                "mark": "新"
+              },
+              {
+                "text": "“Zurich office”",
+                "meta": "库中尚未发现",
+                "mark": "新"
+              }
+            ]
+          },
+          "say": "本例识别两个候选实体；匹配取决于配置，也可能出错。",
+          "ms": 3200
+        },
+        {
+          "edges": "r-ent",
+          "show": {
+            "entities": [
+              {
+                "type": "graph",
+                "nodes": [
+                  "Alice Chen",
+                  "Zurich office"
+                ],
+                "links": [
+                  [
+                    "Alice Chen",
+                    "Zurich office"
+                  ]
+                ],
+                "lit": [
+                  "Alice Chen",
+                  "Zurich office"
+                ]
+              }
+            ]
+          },
+          "say": "实体可以关联多条事实；匹配可能重复或错误合并。"
+        },
+        {
+          "edges": "x-facts",
+          "show": {
+            "facts": [
+              {
+                "tag": "world",
+                "tone": "blue",
+                "text": "Alice Chen 每周工作 80 小时",
+                "mark": "新"
+              },
+              {
+                "tag": "world",
+                "tone": "blue",
+                "text": "Alice Chen 身心俱疲",
+                "mark": "新"
+              },
+              {
+                "tag": "world",
+                "tone": "blue",
+                "text": "Alice Chen 转到苏黎世办公室\n",
+                "meta": "发生：2024-06 · 提及：2025-01",
+                "mark": "新"
+              }
+            ]
+          },
+          "say": "本例使用 world 事实，并展示事件时间与提及时间；事件时间不一定存在。",
+          "ms": 3600
+        },
+        {
+          "edges": [
+            "r-l",
+            "l-links"
+          ],
+          "show": {
+            "link": [
+              {
+                "text": "3 条事实已向量化"
+              },
+              {
+                "text": "4 种联系（示例）"
+              }
+            ],
+            "links": [
+              {
+                "text": "entity",
+                "mono": true,
+                "meta": "3 条事实均关联 Alice Chen"
+              },
+              {
+                "text": "temporal",
+                "mono": true,
+                "meta": "时间接近的事实"
+              },
+              {
+                "text": "semantic",
+                "mono": true,
+                "meta": "含义相似的事实"
+              },
+              {
+                "text": "caused_by",
+                "mono": true,
+                "meta": "身心俱疲 ← 每周工作 80 小时"
+              }
+            ]
+          },
+          "say": "符合条件时，可以建立实体、时间、语义和因果联系；结果取决于配置和提取。",
+          "ms": 3800
+        },
+        {
+          "edges": {
+            "edge": "call",
+            "back": true,
+            "data": "✓ 3 条事实"
+          },
+          "show": {
+            "input": [
+              {
+                "tag": "content",
+                "tone": "gray",
+                "text": "“Alice Chen 每周工作 80 小时，\n感到身心俱疲，于 2024 年 6 月\n转到苏黎世办公室。”"
+              },
+              {
+                "tag": "context",
+                "tone": "gray",
+                "text": "Bob 谈论他的团队"
+              },
+              {
+                "tag": "timestamp",
+                "tone": "gray",
+                "text": "2025-01-10"
+              },
+              {
+                "tag": "结果",
+                "tone": "green",
+                "text": "已保存 3 条事实",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "本例中写入完成；启用且执行成功时，后台整理可能生成观察结果。",
+          "ms": 2400
+        }
+      ]
+    },
+    {
+      "label": "新称呼的可能匹配",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "call",
+            "data": "content + context"
+          },
+          "show": {
+            "input": [
+              {
+                "tag": "content",
+                "tone": "gray",
+                "text": "“Alice C. 现负责苏黎世办公室。”"
+              },
+              {
+                "tag": "context",
+                "tone": "gray",
+                "text": "Bob 谈论他的团队"
+              },
+              {
+                "tag": "timestamp",
+                "tone": "gray",
+                "text": "2025-03-03"
+              }
+            ]
+          },
+          "say": "两个月后，Bob 提到“Alice C.”。"
+        },
+        {
+          "edges": [
+            "c-docs",
+            "c-chunks"
+          ],
+          "show": {
+            "docs": [
+              {
+                "text": "notes-2025-01-10",
+                "meta": "2025-01-10"
+              },
+              {
+                "text": "notes-2025-03-03",
+                "meta": "2025-03-03",
+                "mark": "新"
+              }
+            ],
+            "chunks": [
+              {
+                "tag": "#1",
+                "tone": "gray",
+                "text": "“Alice C. 现负责苏黎世办公室。”"
+              }
+            ]
+          },
+          "say": "本例中新输入被保存并分块……"
+        },
+        {
+          "edges": "c-x",
+          "show": {
+            "extract": [
+              {
+                "text": "事件：Alice C. 负责苏黎世办公室"
+              },
+              {
+                "text": "时间：2025 年 3 月"
+              },
+              {
+                "text": "人物：Alice C."
+              }
+            ]
+          },
+          "say": "……并由可用的大模型处理；示例提取出提及“Alice C.”的事实。",
+          "ms": 2600
+        },
+        {
+          "edges": {
+            "edge": "x-r",
+            "data": "“Alice C.”、“Zurich office”"
+          },
+          "show": {
+            "resolve": [
+              {
+                "text": "“Alice C.”",
+                "meta": "与 Alice Chen 名称相近"
+              },
+              {
+                "text": "共现：Zurich office",
+                "meta": "此前与 Alice Chen 共现",
+                "mark": "✓"
+              },
+              {
+                "text": "→ Alice Chen",
+                "mark": "合并"
+              },
+              {
+                "text": "“Zurich office”",
+                "meta": "名称相同",
+                "mark": "匹配"
+              }
+            ]
+          },
+          "say": "本例参考名称与共现进行匹配；匹配不能证明身份，也可能出错。",
+          "ms": 3400
+        },
+        {
+          "edges": "r-ent",
+          "show": {
+            "entities": [
+              {
+                "type": "graph",
+                "nodes": [
+                  "Alice Chen",
+                  "Zurich office"
+                ],
+                "links": [
+                  [
+                    "Alice Chen",
+                    "Zurich office"
+                  ]
+                ],
+                "lit": [
+                  "Alice Chen",
+                  "Zurich office"
+                ]
+              }
+            ]
+          },
+          "say": "本例将该称呼合并；不同配置或输入可能创建独立实体，也可能误合并。"
+        },
+        {
+          "edges": "x-facts",
+          "show": {
+            "facts": [
+              {
+                "tag": "world",
+                "tone": "blue",
+                "text": "Alice Chen 每周工作 80 小时"
+              },
+              {
+                "tag": "world",
+                "tone": "blue",
+                "text": "Alice Chen 身心俱疲"
+              },
+              {
+                "tag": "world",
+                "tone": "blue",
+                "text": "Alice Chen 转到苏黎世办公室\n",
+                "meta": "发生：2024-06 · 提及：2025-01"
+              },
+              {
+                "tag": "world",
+                "tone": "blue",
+                "text": "Alice C. 负责苏黎世办公室\n",
+                "meta": "关联 Alice Chen · 2025-03",
+                "mark": "新"
+              }
+            ]
+          },
+          "say": "示例将提取的事实关联到 Alice Chen；后续检索取决于配置、结果和授权。",
+          "ms": 3200
+        },
+        {
+          "edges": [
+            "r-l",
+            "l-links"
+          ],
+          "show": {
+            "links": [
+              {
+                "text": "entity",
+                "mono": true,
+                "meta": "关联 Alice Chen 的 3 条先前事实",
+                "mark": "新"
+              },
+              {
+                "text": "semantic",
+                "mono": true,
+                "meta": "≈ Alice Chen 转到苏黎世办公室"
+              }
+            ]
+          },
+          "say": "本例中实体联系将新事实与先前事实关联。",
+          "ms": 2600
+        },
+        {
+          "edges": {
+            "edge": "call",
+            "back": true,
+            "data": "✓ 1 条事实"
+          },
+          "show": {
+            "input": [
+              {
+                "tag": "content",
+                "tone": "gray",
+                "text": "“Alice C. 现负责苏黎世办公室。”"
+              },
+              {
+                "tag": "context",
+                "tone": "gray",
+                "text": "Bob 谈论他的团队"
+              },
+              {
+                "tag": "timestamp",
+                "tone": "gray",
+                "text": "2025-03-03"
+              },
+              {
+                "tag": "结果",
+                "tone": "green",
+                "text": "已保存 1 条事实",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "本例增加了一条关联事实；请核对实际结果和可能的身份误判。",
+          "ms": 2000
+        }
+      ]
+    }
+  ]
+}

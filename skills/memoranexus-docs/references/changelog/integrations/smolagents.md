@@ -1,0 +1,33 @@
+---
+hide_table_of_contents: true
+---
+
+# SmolAgents Integration Changelog
+
+This page preserves upstream historical records. Their version and commit identifiers are not evidence of a MemoraNexus release, current compatibility or a security guarantee. This project has not configured a trusted public PyPI or npm registry.
+
+Changelog for `memoranexus-smolagents` (historical record).
+
+For the source code, see [`memoranexus-integrations/smolagents`](https://github.com/CalmBuilder/MemoraNexus/tree/main/memoranexus-integrations/smolagents).
+
+← [Back to main changelog](../index.md)
+
+## 0.1.2
+
+**Improvements**
+
+- The smolagents integration now identifies its requests with a dedicated User-Agent.<span style={{color: "var(--ifm-color-emphasis-500)", margin: "0 0.3em"}}>·</span><a href="https://github.com/nicoloboschi" target="_blank" rel="noopener noreferrer" style={{color: "var(--ifm-color-primary)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "4px", verticalAlign: "middle"}}>@nicoloboschi</a><span style={{color: "var(--ifm-color-emphasis-500)", margin: "0 0.3em"}}>·</span>`5d4f5cfcd`
+
+## 0.1.1
+
+**Bug Fixes**
+
+- Configured default tool settings are now honored by the Smolagents integration.<span style={{color: "var(--ifm-color-emphasis-500)", margin: "0 0.3em"}}>·</span><a href="https://github.com/rudycelekli" target="_blank" rel="noopener noreferrer" style={{color: "var(--ifm-color-primary)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "4px", verticalAlign: "middle"}}>@rudycelekli</a><span style={{color: "var(--ifm-color-emphasis-500)", margin: "0 0.3em"}}>·</span>`b0bbad192`
+
+## 0.1.0
+
+**Features**
+
+- Added a SmolAgents integration that lets agents use MemoraNexus persistent memory via provided memory tools and configuration.<span style={{color: "var(--ifm-color-emphasis-500)", margin: "0 0.3em"}}>·</span><a href="https://github.com/benfrank241" target="_blank" rel="noopener noreferrer" style={{color: "var(--ifm-color-primary)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "4px", verticalAlign: "middle"}}>@benfrank241</a><span style={{color: "var(--ifm-color-emphasis-500)", margin: "0 0.3em"}}>·</span>`8314de5e`
+
+The short commit IDs above are identifiers only; they do not link to this project’s history.

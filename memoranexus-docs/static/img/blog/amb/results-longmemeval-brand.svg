@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="800" viewBox="0 0 1700 800" role="img" aria-labelledby="chart-title chart-desc">
+<title id="chart-title">LongMemEval · historical comparison</title>
+<desc id="chart-desc">Historical upstream results · not a measurement of MemoraNexus</desc>
+<rect width="1700" height="800" fill="#101d32"/>
+<style>.brand{font:700 19px sans-serif;letter-spacing:2px;fill:#39cbbd}.title{font:700 38px sans-serif;fill:#f1f6fd}.sub{font:21px sans-serif;fill:#b3c6d9}.head{font:700 16px sans-serif;letter-spacing:1px;fill:#aebfd2}.cell{font:600 21px sans-serif;fill:#e3edf7}.accent{fill:#4bd3c5}.foot{font:18px sans-serif;fill:#b3c6d9}</style>
+<text x="55" y="58" class="brand">MEMORANEXUS / HISTORICAL BENCHMARKS</text>
+<text x="55" y="121" class="title">LongMemEval · historical comparison</text>
+<text x="55" y="165" class="sub">Open-ended · 500 queries · 23,867 documents · 56.6M tokens</text>
+<rect x="40" y="214" width="1620" height="65" rx="8" fill="#1b3049"/>
+<text x="55" y="255" class="head">SYSTEM</text>
+<text x="395" y="255" class="head">MODE</text>
+<text x="590" y="255" class="head">QUERIES</text>
+<text x="755" y="255" class="head">CORRECT</text>
+<text x="915" y="255" class="head">ACCURACY</text>
+<text x="1080" y="255" class="head">INGEST/DOC</text>
+<text x="1270" y="255" class="head">RECALL AVG</text>
+<text x="1470" y="255" class="head">CONTEXT TOKENS</text>
+<path d="M40 353 H1660" stroke="#3a4d62" stroke-width="1"/>
+<text x="55" y="318" class="cell accent">Upstream reference</text>
+<text x="395" y="318" class="cell">rag</text>
+<text x="590" y="318" class="cell">500</text>
+<text x="755" y="318" class="cell">473</text>
+<text x="915" y="318" class="cell accent">94.6%</text>
+<text x="1080" y="318" class="cell">2662 ms</text>
+<text x="1270" y="318" class="cell">675 ms</text>
+<text x="1470" y="318" class="cell">43,625</text>
+<path d="M40 443 H1660" stroke="#3a4d62" stroke-width="1"/>
+<text x="55" y="408" class="cell">Qdrant</text>
+<text x="395" y="408" class="cell">rag</text>
+<text x="590" y="408" class="cell">500</text>
+<text x="755" y="408" class="cell">370</text>
+<text x="915" y="408" class="cell">74.0%</text>
+<text x="1080" y="408" class="cell">2422 ms</text>
+<text x="1270" y="408" class="cell">1600 ms</text>
+<text x="1470" y="408" class="cell">23,222</text>
+<text x="55" y="735" class="foot">Historical upstream results · not a measurement of MemoraNexus</text>
+</svg>

@@ -1,0 +1,229 @@
+---
+sidebar_position: 5
+---
+
+# 记忆管理 {#memories}
+
+> **历史版本提示：**本页保留历史文档结构，内容包含依据当前仓库的勘误；这些修订不能证明历史发行版具有相同行为。请核对实际部署版本的代码与配置。
+
+**记忆单元**是 MemoraNexus 保存的一条基本记录。根据配置，它可以是提取的事实、`chunks` 模式下的文本分块，或派生的观察结果。本页介绍如何读取、列出和维护单条记忆，查看派生观察结果的历史，以及纠正、停用或恢复事实。写入和检索另见 [Retain](./retain) 与 [Recall](./recall)。
+
+:::warning 只在隔离环境运行示例
+下方片段依赖其他位置设置的变量，不能直接当作完整程序。编辑、停用、恢复和 DELETE 会修改真实数据；运行前请确认 API 地址、凭据、记忆库 ID 和记忆 ID。完整示例使用固定的 `memories-demo-bank`，结束时可能删除该库；其隔离环境开关位于片段之外。只有一次性测试服务器和数据库才适合运行完整文件。完整 shell 脚本会让 CLI 与 curl 使用同一个 `MEMORANEXUS_API_URL` 和可选的 `MEMORANEXUS_API_KEY`；复制单段时不包含这些初始化步骤，须自行保持一致。其他部分原始 HTTP 示例没有认证头，请仅向可信地址提供对应凭据；固定等待时间不能证明后台任务完成，应检查任务状态，修改后重新获取观察结果 ID。
+:::
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import CodeSnippet from '@site/src/components/CodeSnippet';
+
+{/* Import raw source files */}
+import memoriesPy from '!!raw-loader!@site/examples/api/memories.py';
+import memoriesMjs from '!!raw-loader!@site/examples/api/memories.mjs';
+import memoriesSh from '!!raw-loader!@site/examples/api/memories.sh';
+import memoriesGo from '!!raw-loader!@site/examples/api/memories.go';
+
+## 接口 {#endpoints}
+
+| 方法 | 路径 | 用途 |
+| --- | --- | --- |
+| `GET` | `/v1/default/banks/{bank}/memories/list` | 列出或筛选库中的记忆单元 |
+| `GET` | `/v1/default/banks/{bank}/memories/{id}` | 读取单条记忆 |
+| `GET` | `/v1/default/banks/{bank}/memories/{id}/history` | 查看派生观察结果的刷新历史 |
+| `PATCH` | `/v1/default/banks/{bank}/memories/{id}` | 编辑、停用或恢复记忆 |
+| `DELETE` | `/v1/default/banks/{bank}/memories/{id}/observations` | 清除某条记忆派生的观察结果 |
+
+此 DELETE 可能删除完整的观察结果及其历史，即使该观察结果还由其他事实共同支持；其余来源事实可能被重新排队。当前实现只有在启用自动整理时才提交整理任务，来源事实本身不会因此删除。
+
+## 列出记忆单元 {#list-memory-units}
+
+当前 PostgreSQL 实现中，不传 `state` 或传 `state=valid` 时，只列出活动记忆；要查看已停用事实，需要另外请求 `state=invalidated` 查询归档。响应可能包含 `fact_type`（`world`、`experience`、`observation`）、状态、元数据、实体和日期；编辑过的事实可能包含 `edited_at`。如需检查两类记录，应分别分页查询；结果仍受调用者的读取权限和范围限制。
+
+其他查询参数包括 `type=`（事实类型）、`q=`（文本和上下文筛选）、`document_id=`（来源文档）和 `entity_id=`（关联实体）。当前 PostgreSQL 实现中的 `q` 通常是不区分大小写的包含匹配，但 `%`、`_` 会作为 SQL 通配符；该查询可能扫描记忆库，不能用作身份认证或授权边界。需要相关性检索时可使用 Recall。
+
+`entity_id` 基于已保存的实体关系进行精确反向查询，并不是文本或语义匹配。例如可同时指定 `type=observation` 查看某实体关联的观察结果。实体链接只存在于有效记忆，因此同时指定 `entity_id` 和 `state=invalidated` 不会返回结果。
+
+### 时间窗口 {#time-window}
+
+`start_date=` 与 `end_date=` 按左闭右开的范围 `[start, end)` 筛选，`time_field=` 指定使用哪个时间字段：
+
+| `time_field` | 含义 |
+| --- | --- |
+| `created_at`（只给开始或结束日期时的默认值） | 记忆写入时间 |
+| `updated_at` | 记忆最后写入或更新时间 |
+| `mentioned_at` | 事实被提及的时间 |
+| `occurred_start`／`occurred_end` | 事实描述事件的发生／结束时间 |
+
+指定 `time_field` 后，结果也按该字段从新到旧排序，并**排除该字段没有值的记忆**。因此 `total` 只统计有该时间值的记忆，即使库不为空也可能为 `0`。三个参数都不传时，保持默认列表行为：按 `mentioned_at`、再按 `created_at` 排序，不因此丢弃无时间值的记录。
+
+本列表接口按所选时间字段进行过滤。启用时间检索时，Recall 的 `temporal_window` 为该分路选择起始候选；沿关系扩展的邻居和其他分路仍可能返回窗口外的结果。要按时间范围查看列表，请在有权限的范围内按状态分别分页；并发写入可能使偏移分页发生变化，不能把它当作固定快照。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoriesPy} section="list-memories" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoriesMjs} section="list-memories" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoriesSh} section="list-memories" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoriesGo} section="list-memories" language="go" />
+</TabItem>
+</Tabs>
+
+## 读取单条记忆 {#fetch-a-single-memory-unit}
+
+通过 ID 获取记忆内容、元数据、实体、时间戳、标签和维护状态：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoriesPy} section="get-memory" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoriesMjs} section="get-memory" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoriesSh} section="get-memory" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoriesGo} section="get-memory" language="go" />
+</TabItem>
+</Tabs>
+
+对于**派生观察结果**，历史接口会返回它随着新来源事实加入而刷新的记录：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoriesPy} section="observation-history" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoriesMjs} section="observation-history" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoriesSh} section="observation-history" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoriesGo} section="observation-history" language="go" />
+</TabItem>
+</Tabs>
+
+## 维护记忆：编辑、停用与清理 {#curation-editing-invalidating--pruning}
+
+维护接口可以编辑或停用单条 `world`／`experience` 事实。停用会归档来源事实，也可能删除依赖它的观察结果及其历史。归档不能代替备份；恢复需要归档记录仍存在，并具备相应权限。
+
+### 如何选择操作 {#when-to-reach-for-what}
+
+| 情况 | 处理方式 | 原因 |
+| --- | --- | --- |
+| 整个库持续提取错误，例如总是弄错主体 | 修正记忆库的 `retain_mission`／`observations_mission`，再**重新处理**文档 | 系统性问题应从提取配置修正，再重新处理来源；参见 [Retain](./retain) 和[观察结果](../observations)。 |
+| 个别事实提取错误 | **编辑**记忆 | 修正事实；派生信息可能需要重建并核验。 |
+| 事实不再成立且没有替代项，如服务下线、工具问题修复或职责变化 | **停用**记忆 | 外部状态变化需要用户明确告知系统。 |
+| 事实重复或被其他事实取代 | **停用**记忆 | 归档选中的事实；依赖它的观察结果和历史可能被删除。 |
+| 本来就要写入更新后的事实，例如偏好发生变化 | 写入新的事实 | 启用整理时，可以尝试调和前后信息；结果仍需核验。 |
+
+此接口只支持维护原始 `world` 和 `experience` 事实。`observation` 是派生结果，应维护其来源事实而不是直接编辑观察结果；对观察结果执行 `PATCH` 会返回 `400`。后续是否整理取决于配置及后台任务是否成功。
+
+### 编辑记忆 {#edit-a-memory}
+
+可以修改事实的**文本**、**上下文**、**事件日期**、**提及时间**（`mentioned_at`）、**事实类型**和**实体**。编辑过的事实可能包含 `edited_at` 时间戳；已停用的事实须先恢复为 `valid`，才能编辑其字段。
+
+编辑会重新生成事实向量，并可能删除依赖该事实的观察结果及其历史，包括与其他事实共同支持的观察结果。当前 PostgreSQL 维护流程会保留已记录的因果关系，但恢复关系要求两端均处于活动状态；归档不等于备份，也不保证所有关联都能恢复。显式传入的实体列表会替换原关联，仅修改文本不会自动重新提取实体。编辑或恢复可能调用已配置的嵌入服务，并可能产生费用。
+
+提交更改后，服务会尝试排入图维护任务；只有启用自动整理时才会提交整理任务。任务提交或后台执行都可能失败，`PATCH` 返回成功不代表派生知识已经重建。请检查任务状态和日志；重要数据应先备份，并在隔离记忆库验证影响。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoriesPy} section="edit-memory" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoriesMjs} section="edit-memory" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoriesSh} section="edit-memory" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoriesGo} section="edit-memory" language="go" />
+</TabItem>
+</Tabs>
+
+日期、事实类型和实体也可按相同方式修改。对 `context`、`occurred_start`、`occurred_end`、`mentioned_at`，空字符串 `""` 表示清空，省略表示保持不变。`entities` 列表会**替换**原有关联，`[]` 会解除全部实体关联；省略则保持不变。
+
+### 实体名称如何匹配 {#resolving-entity-names}
+
+`resolve_entities` 控制 `entities` 中输入的名称如何与库内实体匹配：
+
+| 值 | 行为 |
+| --- | --- |
+| `true`（默认） | 与 Retain 一致，结合名称相似度和同次请求中其他名称的共现情况，近似名称可能匹配已有实体。 |
+| `false` | 按输入名称处理：仅在忽略大小写后完全相同时复用已有实体，否则创建新实体；同一请求中的不同名称不会彼此合并。 |
+
+**手工纠错时建议传 `false`。** 默认消歧可能将你输入的名称匹配到相近但并非目标的已有实体，例如把 `Dr. Waller` 匹配到错误的 `Dr Wall`，或把 `Alice Smith` 匹配到 `Alice`；操作仍可能成功，结果中不一定明显暴露替换。自动提取文本时，允许名称变化的默认消歧通常更有用。为兼容已有调用方，默认值仍为 `true`。
+
+Retain 中显式提供的实体也支持[同名选项](./retain#resolve_entities)。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoriesPy} section="edit-memory-fields" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoriesMjs} section="edit-memory-fields" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoriesSh} section="edit-memory-fields" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoriesGo} section="edit-memory-fields" language="go" />
+</TabItem>
+</Tabs>
+
+### 停用记忆（可恢复） {#invalidate-a-memory-reversible}
+
+停用属于软处理：
+
+- 该事实不再出现在 Recall、整理和知识图谱的有效集合中；
+- 相关链接会清理，依赖该事实的观察结果及其历史可能被删除，包括其他事实共同支持的观察结果；
+- 事实记录会保留在归档中直到被移除；可用 `state=invalidated` 查询；
+- 归档记录仍存在且有相应权限时，可以尝试恢复。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoriesPy} section="invalidate-memory" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoriesMjs} section="invalidate-memory" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoriesSh} section="invalidate-memory" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoriesGo} section="invalidate-memory" language="go" />
+</TabItem>
+</Tabs>
+
+恢复后事实重新进入活动集合。当前 PostgreSQL 实现中，因果关系两端均处于活动状态时才能重建；归档期间被清理的实体可能无法恢复。图维护和已启用的整理会尝试异步提交：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoriesPy} section="restore-memory" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoriesMjs} section="restore-memory" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoriesSh} section="restore-memory" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoriesGo} section="restore-memory" language="go" />
+</TabItem>
+</Tabs>
+
+当前 PostgreSQL 实现中，停用会将记录从活动的 `memory_units` 表移入独立归档；其他存储实现及历史版本可能不同。
+
+:::note 文档是来源记录
+编辑或停用事实不会修改来源文档。显式重新处理会使用当前配置重新提取已保存的原文，可能替换此前维护过的事实和 ID；它需要原文仍被保存，并可能调用已配置的模型。请先评估影响并备份重要数据。
+:::
+
+### 清理重复记忆 {#a-pruning-workflow}
+
+可先通过 `memories/list` 分页查看活动事实，逐条核对后只停用确认的目标。依赖它的观察结果及其历史可能被删除；请验证后续状态和后台任务。

@@ -1,0 +1,45 @@
+"""Shared MemoraNexus client resolution logic."""
+
+from __future__ import annotations
+
+import os
+from importlib import metadata
+from typing import Any
+
+from memoranexus_client import MemoraNexus
+
+from .config import DEFAULT_MEMORANEXUS_API_URL, MEMORANEXUS_API_KEY_ENV, get_config
+
+try:
+    _VERSION = metadata.version("memoranexus-autogen")
+except metadata.PackageNotFoundError:
+    _VERSION = "0.0.0"
+_USER_AGENT = f"memoranexus-autogen/{_VERSION}"
+
+
+def resolve_client(
+    client: MemoraNexus | None,
+    memoranexus_api_url: str | None,
+    api_key: str | None,
+) -> MemoraNexus:
+    """Resolve a MemoraNexus client from explicit args or global config.
+
+    Falls back to the default API URL and the ``MEMORANEXUS_API_KEY`` env var
+    when neither an explicit argument nor a prior ``configure()`` call supplied
+    them, so the tools work with nothing but the env var set. Self-hosted users
+    override the URL. The API key is optional at construction time — a missing
+    key only fails when a call is actually made.
+    """
+    if client is not None:
+        return client
+
+    config = get_config()
+    url = memoranexus_api_url or (config.memoranexus_api_url if config else DEFAULT_MEMORANEXUS_API_URL)
+    # Read MEMORANEXUS_API_KEY directly so the no-configure() path still honours
+    # the env var — the base MemoraNexus client doesn't fall back to it on its own.
+    key = api_key or (config.api_key if config else None) or os.environ.get(MEMORANEXUS_API_KEY_ENV)
+
+    kwargs: dict[str, Any] = {"base_url": url, "timeout": 30.0, "user_agent": _USER_AGENT}
+    if key:
+        kwargs["api_key"] = key
+    return MemoraNexus(**kwargs)

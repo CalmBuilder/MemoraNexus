@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+<title id="title">Historical learning path</title><desc id="desc">Four courses described in an upstream article. Historical upstream material. Courses and certificates are not currently offered.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071729"/><stop offset="1" stop-color="#123956"/></linearGradient>
+ <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#65cfc8"/></marker>
+ <marker id="arrow-start" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto"><path d="M10 0 L0 5 L10 10Z" fill="#65cfc8"/></marker>
+ <style>
+ .brand { font: 700 22px system-ui,sans-serif; fill:#f4fbff; }
+ .title { font: 700 42px system-ui,sans-serif; fill:#f4fbff; letter-spacing:-.5px; }
+ .subtitle { font: 400 19px system-ui,sans-serif; fill:#b3c8d8; }
+ .label { font: 700 21px system-ui,sans-serif; fill:#f4fbff; }
+ .small { font: 400 15px system-ui,sans-serif; fill:#b5c9db; }
+ .footer { font: 400 14px system-ui,sans-serif; fill:#a8c0d4; }
+ .arrow { stroke:#65cfc8; stroke-width:3; fill:none; }
+ </style>
+</defs>
+<rect width="1200" height="675" fill="url(#bg)"/>
+<text x="58" y="56" class="brand">MemoraNexus</text>
+<path d="M58 79H1142" stroke="#cce8ff" opacity=".16"/>
+<text x="600" y="132" text-anchor="middle" class="title">Historical learning path</text>
+<text x="600" y="166" text-anchor="middle" class="subtitle">Four courses described in an upstream article</text>
+<rect x="45" y="214" width="255" height="325" rx="18" fill="#102a43" stroke="#58cfc2" stroke-opacity=".65"/><text x="172" y="254" class="label" text-anchor="middle">Agent Memory</text><text x="172" y="282" class="label" text-anchor="middle">Explained</text><text x="172" y="332" class="small" text-anchor="middle">Why agents forget</text><text x="172" y="365" class="small" text-anchor="middle">What agent memory means</text><text x="172" y="398" class="small" text-anchor="middle">What memory can enable</text><text x="172" y="459" class="small" text-anchor="middle">3 lessons · ~6 min</text><text x="172" y="492" class="small" text-anchor="middle">Sample progress: 3 / 3</text><rect x="330" y="214" width="255" height="325" rx="18" fill="#102a43" stroke="#58cfc2" stroke-opacity=".65"/><text x="457" y="254" class="label" text-anchor="middle">Give Your Agent</text><text x="457" y="282" class="label" text-anchor="middle">Memory</text><text x="457" y="332" class="small" text-anchor="middle">Interactive quickstart</text><text x="457" y="365" class="small" text-anchor="middle">Store and recall a memory</text><text x="457" y="398" class="small" text-anchor="middle">Get a grounded answer</text><text x="457" y="459" class="small" text-anchor="middle">4 lessons · ~16 min</text><text x="457" y="492" class="small" text-anchor="middle">Sample progress: 4 / 4</text><rect x="615" y="214" width="255" height="325" rx="18" fill="#102a43" stroke="#58cfc2" stroke-opacity=".65"/><text x="742" y="254" class="label" text-anchor="middle">Build a Memory</text><text x="742" y="282" class="label" text-anchor="middle">Powered Agent</text><text x="742" y="332" class="small" text-anchor="middle">Store and recall context</text><text x="742" y="365" class="small" text-anchor="middle">Scope and refresh memory</text><text x="742" y="398" class="small" text-anchor="middle">MCP, LangGraph, CrewAI</text><text x="742" y="459" class="small" text-anchor="middle">8 lessons · ~32 min</text><text x="742" y="492" class="small" text-anchor="middle">Sample progress: 8 / 8</text><rect x="900" y="214" width="255" height="325" rx="18" fill="#102a43" stroke="#58cfc2" stroke-opacity=".65"/><text x="1027" y="254" class="label" text-anchor="middle">Take It to</text><text x="1027" y="282" class="label" text-anchor="middle">Production</text><text x="1027" y="332" class="small" text-anchor="middle">Deployment choices</text><text x="1027" y="365" class="small" text-anchor="middle">Models, monitoring, scale</text><text x="1027" y="398" class="small" text-anchor="middle">Move data between banks</text><text x="1027" y="459" class="small" text-anchor="middle">5 lessons · ~21 min</text><text x="1027" y="492" class="small" text-anchor="middle">Sample progress: 2 / 5</text><text x="600" y="577" class="small" text-anchor="middle">Course topics and progress shown are historical examples</text>
+<path d="M58 608H1142" stroke="#cce8ff" opacity=".16"/>
+<text x="58" y="640" class="footer">Historical upstream material. Courses and certificates are not currently offered.</text>
+<text x="1142" y="640" class="footer" text-anchor="end">Remember. Reflect. Evolve.</text>
+</svg>

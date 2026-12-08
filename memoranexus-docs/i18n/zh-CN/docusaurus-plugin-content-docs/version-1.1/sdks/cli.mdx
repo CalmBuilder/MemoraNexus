@@ -1,0 +1,240 @@
+---
+sidebar_position: 4
+---
+
+# CLI 命令参考 {#cli-reference}
+
+import CodeSnippet from '@site/src/components/CodeSnippet';
+import cliSh from '!!raw-loader!@site/examples/api/cli-reference.sh';
+
+:::caution 历史版本与当前共享示例
+本页是历史文档。命令片段来自当前检出仓库共享的 `cli-reference.sh`，不能据此认定旧版 CLI 或服务端也支持这些命令。请以实际运行版本为准。下文的软件发布和实现说明指当前仓库，不代表这些制品由本历史版本提供。
+:::
+
+MemoraNexus CLI 可以在命令行中管理记忆和记忆库。命令遵循 [OpenAPI 规范](/api-reference)，可通过 `--help` 查看具体选项。命令及输出保持英文。
+
+## 安装 {#installation}
+
+[GitHub v1.0.0 Release](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.0.0) 提供 Linux、macOS 的 x86-64 和 ARM64，以及 Windows 的 x86-64 命令行程序和校验文件。也可以安装 Rust 工具链，并在仓库根目录从源码构建；构建需要能获取 Rust 依赖。构建当前检出版本不会还原本历史版本：
+
+```bash
+cargo build --release --manifest-path memoranexus-cli/Cargo.toml
+```
+
+## 配置 {#configuration}
+
+:::caution 请使用可丢弃的隔离环境
+示例包含写入、修改配置、清除观察结果、删除文档和页面、取消操作等动作。请使用独立可丢弃的服务、数据库和工作目录及虚构数据；每次执行前核对目标地址、记忆库和各项 ID。部分操作会调用已配置的模型并可能产生费用。服务端启用 `MEMORANEXUS_API_RETAIN_BATCH_ENABLED=true` 时，同步 Retain 示例会被拒绝，应使用支持的异步形式并检查操作状态。`./app.sh` 首次生成的配置默认 `MEMORANEXUS_API_LLM_PROVIDER=none`；事实提取和 Reflect 需要配置合适的模型，已有部署可能不同。
+:::
+
+下面的配置和 profile 命令复制到终端执行时，会修改**当前用户**的 CLI 配置。执行前请先检查已有配置。直接运行完整的 `cli-reference.sh` 示例不会执行这些配置命令。
+
+设置 API 地址：
+
+<CodeSnippet code={cliSh} section="cli-configure" language="bash" />
+
+也可以不带参数执行 `memoranexus configure`，根据提示填写；环境变量的优先级最高：
+
+```bash
+export MEMORANEXUS_API_URL=http://localhost:8888
+export MEMORANEXUS_API_KEY=your-api-key
+```
+
+### 命名配置 {#named-profiles}
+
+需要在本地、测试或生产等多个服务之间切换时，可以使用命名配置，而不必反复改写 `~/.memoranexus/config`。每个 profile 是 `~/.memoranexus/cli-profiles/<name>.toml` 中的一个文件，可以使用 `-p/--profile` 或环境变量 `MEMORANEXUS_PROFILE` 选择。
+
+<CodeSnippet code={cliSh} section="cli-profiles" language="bash" />
+
+历史文档称 Unix 上的 profile 权限为 `0600`，但尚未验证该历史版本的实际行为。CLI 配置文件可能明文保存 API 密钥。使用包含**配置文件安全保存修复**的当前源码构建 CLI 后，在 Unix 上新建的配置目录权限最多为 `0700`，新建的共享配置或 profile 文件权限最多为 `0600`。成功保存已有的单链接普通配置文件时，会在写入前将其权限收紧至最多 `0600`；已有目录权限不会自动更改。Unix 上不接受最终配置目录或凭据文件为符号链接，也不接受有多个硬链接的凭据文件。已有文件只有由包含修复的 CLI 保存时才会被处理。请保护配置目录、所有权及可写的父目录；这些文件没有加密。Windows 仍使用继承的 ACL，该修复不会创建私有 ACL。已发布的 GitHub v1.0.0 二进制早于此修复，仍保留原来的行为。
+
+**配置优先级**从高到低：
+
+1. 环境变量：`MEMORANEXUS_API_URL`、`MEMORANEXUS_API_KEY`。
+2. 命名 profile：先使用 `-p <name>`，否则使用 `MEMORANEXUS_PROFILE`。
+3. 共享配置文件：`~/.memoranexus/config`，由 `memoranexus configure` 写入。
+4. 默认地址：`http://localhost:8888`。
+
+环境变量中的地址和密钥会覆盖 profile 中对应的设置。只要设置了 `MEMORANEXUS_API_URL`，主 CLI 配置就不会再从 profile 或共享文件读取密钥；服务需要认证时，还需单独设置 `MEMORANEXUS_API_KEY`。`fs` 命令另有独立的已保存挂载配置，其中也可能含 token，应单独检查。
+
+### 准备示例 {#prepare-the-examples}
+
+在同一个 Shell 会话中运行一次以下准备命令，再运行后面的示例。它会设置 API 地址，生成并打印本次专用的随机记忆库和知识库名称。完整示例脚本不会自动删除这些库；需要清理时，请先核对打印出的 ID。生成 ID 需要 Python 3。
+
+<CodeSnippet code={cliSh} section="cli-example-setup" language="bash" />
+
+准备步骤只设置记忆库名称。使用 `MEMORY_ID`、`DOCUMENT_ID`、`ENTITY_ID`、`OPERATION_ID`、`WEBHOOK_ID`、`FOLDER_ID`、`PAGE_ID` 或 `NODE_ID` 的示例，还需要先从隔离环境中取得并核对对应 ID；变量未设置或 ID 未核实时不要执行。文件写入示例还假定示例路径已准备好，`--strategy conversations` 要求服务端存在对应策略，需另行准备。Webhook 地址只是占位示例，并非已配置的接收端；执行创建或修改命令前须替换成经授权的接收端。这些命令会创建、修改或删除订阅。网页展示的片段不包含完整脚本的隔离环境检查。
+
+## 核心命令 {#core-commands}
+
+### Retain：写入记忆 {#retain-store-memory}
+
+保存一条记忆：
+
+<CodeSnippet code={cliSh} section="cli-retain" language="bash" />
+
+### 写入文件 {#retain-files}
+
+从文件批量导入：
+
+<CodeSnippet code={cliSh} section="cli-retain-files" language="bash" />
+
+### Recall：召回记忆 {#recall-search}
+
+按语义相似度搜索记忆：
+
+<CodeSnippet code={cliSh} section="cli-recall" language="bash" />
+
+### Reflect：生成回答 {#reflect-generate-response}
+
+结合记忆和记忆库的行为倾向生成回答：
+
+<CodeSnippet code={cliSh} section="cli-reflect" language="bash" />
+
+### 记忆历史 {#memory-history}
+
+查看某条记忆对应的观察结果历史：
+
+<CodeSnippet code={cliSh} section="cli-memory-history" language="bash" />
+
+### 清除观察结果 {#clear-observations}
+
+移除某条记忆关联的观察结果，保留记忆本身：
+
+<CodeSnippet code={cliSh} section="cli-memory-clear-observations" language="bash" />
+
+## 记忆库管理 {#bank-management}
+
+### 列出记忆库 {#list-banks}
+
+<CodeSnippet code={cliSh} section="cli-bank-list" language="bash" />
+
+### 查看行为倾向 {#view-disposition}
+
+<CodeSnippet code={cliSh} section="cli-bank-disposition" language="bash" />
+
+### 设置行为倾向 {#set-disposition}
+
+<CodeSnippet code={cliSh} section="cli-bank-set-disposition" language="bash" />
+
+### 查看统计信息 {#view-statistics}
+
+<CodeSnippet code={cliSh} section="cli-bank-stats" language="bash" />
+
+### 设置记忆库名称 {#set-bank-name}
+
+<CodeSnippet code={cliSh} section="cli-bank-name" language="bash" />
+
+### 设置任务说明 {#set-mission}
+
+<CodeSnippet code={cliSh} section="cli-bank-mission" language="bash" />
+
+### 清除整个库的观察结果 {#clear-observations-bank-wide}
+
+移除整个记忆库中的观察结果：
+
+<CodeSnippet code={cliSh} section="cli-bank-clear-observations" language="bash" />
+
+### 恢复整理任务 {#recover-consolidation}
+
+恢复失败或卡住的整理任务：
+
+<CodeSnippet code={cliSh} section="cli-bank-consolidation-recover" language="bash" />
+
+## 文档管理 {#document-management}
+
+<CodeSnippet code={cliSh} section="cli-documents" language="bash" />
+
+## 实体管理 {#entity-management}
+
+<CodeSnippet code={cliSh} section="cli-entities" language="bash" />
+
+## 异步操作管理 {#operation-management}
+
+查看和管理文件写入、整理等异步操作：
+
+<CodeSnippet code={cliSh} section="cli-operations" language="bash" />
+
+## Webhook 管理 {#webhook-management}
+
+为记忆库活动配置事件通知：
+
+<CodeSnippet code={cliSh} section="cli-webhooks" language="bash" />
+
+## 知识页面 {#knowledge-base}
+
+知识页面是按文件夹组织、可更新的文档。其作用和刷新方式参见[知识页面指南](../developer/api/knowledge-pages)。
+
+<CodeSnippet code={cliSh} section="cli-kb-tree" language="bash" />
+
+<CodeSnippet code={cliSh} section="cli-kb-create-folder" language="bash" />
+
+<CodeSnippet code={cliSh} section="cli-kb-create-subfolder" language="bash" />
+
+<CodeSnippet code={cliSh} section="cli-kb-create-page" language="bash" />
+
+<CodeSnippet code={cliSh} section="cli-kb-manage" language="bash" />
+
+:::tip
+`memoranexus fs mount --bank <bank_id>` 可以把页面镜像为磁盘上的 Markdown 文件，并定期尝试刷新；失败时镜像可能过期。命令会写入本地目录，请先核对路径，实验时使用可丢弃目录。当前实现可能在 `<挂载目录>/.memoranexus-fs/config.json` 中以明文保存 API token；请保护该目录，不要分享或提交凭据。
+:::
+
+## 审计日志 {#audit-logs}
+
+查看记忆库的审计记录：
+
+<CodeSnippet code={cliSh} section="cli-audit" language="bash" />
+
+列表不包含可能较大的请求和响应内容。需要查看时，可取列表中的记录 ID，执行 `memoranexus audit get <bank_id> <log_id>`。
+
+## 输出格式 {#output-formats}
+
+<CodeSnippet code={cliSh} section="cli-output" language="bash" />
+
+## 全局选项 {#global-options}
+
+| 选项 | 作用 |
+|------|------|
+| `-v, --verbose` | 显示包括请求和响应在内的详细信息 |
+| `-o, --output <format>` | 选择 pretty、json 或 yaml 输出格式 |
+| `-p, --profile <name>` | 使用[命名配置](#named-profiles) |
+| `--help` | 显示帮助 |
+| `--version` | 显示版本 |
+
+## 管理界面 {#control-plane-ui}
+
+在源码目录中，可使用 `./app.sh start` 启动管理界面。CLI 也提供下面的命令，但它依赖另行提供的 npm 软件包：
+
+```bash
+memoranexus ui
+```
+
+当前源码的软件包入口使用配置中的 API 地址，默认以 9999 端口运行管理界面；可通过 `PORT` 环境变量覆盖端口。界面提供记忆库管理、实体关系查看、召回与反思测试以及操作历史。
+
+:::tip
+`memoranexus ui` 需要 Node.js，并且需要可信软件源提供 `memoranexus-console`。本项目尚未配置公开 npm 仓库；除非已自行提供该软件包，否则请使用 `./app.sh start`。
+:::
+
+## 交互式浏览器 {#interactive-explorer}
+
+通过终端界面浏览记忆库：
+
+```bash
+memoranexus explore
+```
+
+交互界面可以浏览记忆库及统计信息，搜索记忆，查看记忆详情和实体关系，浏览事实、观察结果及来源文档。
+
+### 键盘快捷键 {#keyboard-shortcuts}
+
+| 按键 | 操作 |
+|------|------|
+| `↑/↓` | 移动 |
+| `Enter` | 选择或查看详情 |
+| `Tab` | 切换面板 |
+| `/` | 搜索 |
+| `q` | 退出 |
+
+## 示例工作流 {#example-workflow}
+
+<CodeSnippet code={cliSh} section="cli-workflow" language="bash" />

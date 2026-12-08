@@ -1,0 +1,97 @@
+---
+sidebar_position: 8
+---
+
+import Figure from '@site/src/components/Figure';
+import recallFigure from '@site/figures/decision-model-recall.json';
+import reflectFigure from '@site/figures/decision-model-reflect.json';
+import pagesFigure from '@site/figures/decision-model-pages.json';
+
+# Decision Models
+
+A **decision model** can answer typed judgment questions, such as yes/no choices or relevance estimates. Depending on configuration and provider support, MemoraNexus can use it in parts of recall, consolidation, Reflect, and page refresh. It is optional; calls can fail, take time, produce wrong judgments, or incur provider charges. Fewer LLM calls are possible, not guaranteed.
+
+:::note Hosted inference
+No MemoraNexus hosted inference service or decision-model weights are configured. Select and configure a compatible provider you operate before enabling a decision model.
+:::
+
+The figures below have English labels and illustrate selected scenarios, not guaranteed results or all failure paths.
+
+---
+
+## Judging Is Not Writing
+
+Some tasks ask whether a memory is useful, whether a fact repeats an observation, whether evidence is sufficient, or whether a page might change. A decision model can return structured judgments for supported steps; a separate LLM can be used to write text. Both can make mistakes and use resources; validate important outputs and assess charges for the actual provider.
+
+---
+
+## Ranking What Recall Returns
+
+Recall's ranking depends on its configured retrieval and reranking providers; a cross-encoder is one option, not a requirement. When a compatible decision-model reranker is selected, it can judge candidates for usefulness and consider the request date.
+
+<Figure doc={recallFigure} />
+
+In that reranker path, its ordering is used without the cross-encoder's usual recency, temporal, or proof-count boosts. Optional pruning can remove candidates judged unhelpful, retaining the top-ranked candidate at that stage; later filtering and budgets can still affect the final output. See [Recall](./retrieval#decision-model-ranking).
+
+---
+
+## Settling Facts Before the LLM
+
+Consolidation can turn facts into [observations](./observations). When decision-model triage is enabled and applicable, a consistent restatement may be attached as evidence and some chatter may be skipped. New or changed information, absent candidates, uncertain judgments, a bank mission, and failures can require the LLM path. The decision model does not itself write observation text.
+
+An inherited historical evaluation reported about 40% fewer LLM calls with the same pass rate for its consolidation scenario. This is not a current MemoraNexus measurement. See [Observations](./observations#decision-model-triage).
+
+---
+
+## Knowing When Reflect Has Enough
+
+[Reflect](./reflect) can use an LLM to choose retrieval tools and synthesize an answer. With a supported and enabled decision-model orchestration path, it may search available layers in parallel, filter evidence, and assess whether more retrieval is needed. The selected sources, iterations, outcome, and cost depend on configuration and model behavior.
+
+<Figure doc={reflectFigure} />
+
+The illustration shows one example, not a promised number of calls. See [Reflect](./reflect#decision-model-orchestration).
+
+---
+
+## Refreshing Pages {#refreshing-only-what-changed}
+
+A [page](./pages) can use a `delta` refresh. With an enabled, compatible decision model, the current gate can assess new in-scope memories and sometimes skip the Reflect loop. Provider support, configuration, limits, or failures can make it fall back; an individual failed judgment after prior successes can instead keep that memory. The decision-model requests may incur charges and are not included in that refresh's `usage` or `llm_calls` totals. Retractions and other stages may still call a model even if no new memory is selected.
+
+<Figure doc={pagesFigure} />
+
+An inherited historical evaluation reported a 20-memory refresh changing from three LLM calls to one and about 70% fewer input tokens; it is not a current MemoraNexus measurement. See [Pages](./pages#decision-model-refresh).
+
+---
+
+## Handling Failures {#safe-to-lose}
+
+Failure behavior depends on the operation and where failure occurs:
+
+- **Consolidation:** a failed judgment can leave that fact for the LLM path.
+- **Reflect and page refresh:** some failures or unsupported configurations fall back; individual judgment failures can instead retain affected memory. Other errors can still fail an operation.
+- **Recall:** a failed decision reranker can use a configured fallback reranker; without a working fallback, the recall can fail.
+
+Current Reflect and page refresh support the `memoranexus` and `typesafe` decision-model providers. Other providers or unavailable endpoints do not imply those paths are active. Calls may appear in the bank's model-call log when tracing is available, but buffered records can be lost; use provider billing and deployment monitoring as well.
+
+## Run It Yourself {#run-it-yourself}
+
+No hosted inference endpoint is configured by default. You can run `hs-decide-1-flash` as a private service and use `hs-embed-1` and `hs-rerank-1` locally; the project README describes download, deployment and configuration. You can also configure another compatible service; see [Configuration](./configuration#decision-model). The following is an alternative example of local reranker and embedding settings. Check model requirements, licenses, resource usage, and availability; startup may download model files.
+
+Before switching embeddings on an existing deployment, back up and verify recovery, then plan and test an isolated migration covering memories, mental models, and independent knowledge banks. Matching dimensions do not establish compatible vector spaces. Review the model's input/prefix requirements before using these settings.
+
+```bash
+export MEMORANEXUS_API_RERANKER_PROVIDER=local
+export MEMORANEXUS_API_RERANKER_LOCAL_MODEL=BAAI/bge-reranker-v2-m3
+export MEMORANEXUS_API_EMBEDDINGS_PROVIDER=local
+export MEMORANEXUS_API_EMBEDDINGS_LOCAL_MODEL=intfloat/multilingual-e5-small
+```
+
+For service and model configuration, see [Models › Embeddings](./models#embeddings-local) and [Models › Reranker](./models#reranker-local).
+
+---
+
+## Next Steps
+
+- [**Configuration › Decision model**](./configuration#decision-model) — settings and providers.
+- [**Models › Decision Model**](./models#decision-model) — model configuration.
+- [**Recall**](./retrieval#decision-model-ranking) · [**Observations**](./observations#decision-model-triage) · [**Reflect**](./reflect#decision-model-orchestration) · [**Pages**](./pages#decision-model-refresh) — related operations. Verify each page against your deployed version.

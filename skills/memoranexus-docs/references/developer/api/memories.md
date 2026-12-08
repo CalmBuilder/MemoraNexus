@@ -1,0 +1,422 @@
+
+# Memories
+
+A **memory unit** is a basic record stored by MemoraNexus. Depending on the configuration, it can contain an extracted fact, a text chunk stored in `chunks` mode, or a derived observation. This page covers the endpoints for working with individual memory units — reading and listing them, inspecting how a derived observation evolved, and **curating** them (correcting, retiring, or restoring). Ingesting and querying memories is covered separately in [Retain](./retain.md) and [Recall](./recall.md).
+
+> **⚠️ Run examples only against disposable data**
+>
+The snippets use variables set up elsewhere; they are not complete programs. Edit, invalidate, restore, and DELETE operations change real data. Review the API URL, credentials, bank ID and memory ID before running them. The complete example files use a fixed `memories-demo-bank` and may delete that bank after the examples; their opt-in guard is outside the snippets. Run the complete files only against a disposable server and database. The full shell file explicitly uses the same `MEMORANEXUS_API_URL` and optional `MEMORANEXUS_API_KEY` for CLI and curl; copied snippets omit this setup and must be configured consistently. Some other raw HTTP examples omit authentication; supply credentials only to trusted addresses. Fixed sleeps do not prove background work is complete; check operations and reacquire observation IDs after changes.
+{/* Import raw source files */}
+
+## Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/v1/default/banks/{bank}/memories/list` | List/filter memory units in a bank |
+| `GET` | `/v1/default/banks/{bank}/memories/{id}` | Fetch a single memory unit |
+| `GET` | `/v1/default/banks/{bank}/memories/{id}/history` | Refresh history of a derived observation |
+| `PATCH` | `/v1/default/banks/{bank}/memories/{id}` | Curate: edit / invalidate / restore |
+| `DELETE` | `/v1/default/banks/{bank}/memories/{id}/observations` | Clear a memory's derived observations |
+
+This DELETE can remove an entire observation and its recorded history even when it has other source facts; those remaining sources can be queued for rebuilding. Auto-consolidation must be enabled for the current implementation to submit a consolidation job. The underlying source fact is not deleted.
+
+## List memory units
+
+In the current PostgreSQL implementation, omitting `state` (or using `state=valid`) lists active memory units only. Use a separate `state=invalidated` request to list archived facts. The response can include `fact_type` (`world`, `experience`, or `observation`), state, metadata, entities and dates; edited facts can include `edited_at`. List each state separately and paginate; results are limited by the caller’s read permissions and scope.
+
+Narrow the results with query parameters: `type=` (fact type), `q=` (in current PostgreSQL, usually case-insensitive containment over text and context; `%` and `_` act as SQL LIKE wildcards, and it can scan the bank; it is not an authorization boundary), `document_id=` (a single source document), and `entity_id=` (memory units linked to a given entity). The `entity_id` filter is an exact reverse lookup over stored entity links — not a text or semantic match — so you can list an entity's evidence (e.g. its observations, with `type=observation`) without scanning every memory. Because entity links exist only for live units, combining `entity_id` with `state=invalidated` returns nothing.
+
+### Time window
+
+`start_date=` and `end_date=` restrict the results to a half-open range `[start, end)`, and `time_field=` chooses which timestamp they apply to:
+
+| `time_field` | Means |
+|---|---|
+| `created_at` (default when only date bounds are supplied) | When the memory was ingested |
+| `updated_at` | When it was last written |
+| `mentioned_at` | When the fact was mentioned |
+| `occurred_start` / `occurred_end` | When the fact itself occurred |
+
+`time_field` also becomes the sort order (newest first), and **memories with no value on that column are excluded** — so `total` counts only the memories carrying that timestamp, and can be `0` on a bank that is not empty. Omit all three parameters to keep the default listing, which orders by `mentioned_at` then `created_at` and drops nothing.
+
+The list endpoint filters by the selected time field. When temporal retrieval is enabled, Recall’s `temporal_window` selects seeds for that path; linked neighbors and candidates from other paths can fall outside that window. For a time-bounded list, paginate through the relevant state and access scope; concurrent changes can shift offset pages, so this is not a snapshot guarantee.
+
+### Python
+
+```python
+# List active memory units. Pass state=invalidated to list the archive.
+memories = await client.memory.list_memories(bank_id=BANK_ID)
+for unit in memories.items:
+    print(f"- [{unit.fact_type}] {unit.text}")
+
+# Filter to only the invalidated facts (e.g. to review duplicates).
+invalidated = await client.memory.list_memories(bank_id=BANK_ID, state="invalidated")
+print(f"{len(invalidated.items)} invalidated fact(s)")
+```
+
+### Node.js
+
+```javascript
+// List active memory units. Pass state=invalidated to list the archive.
+const memories = await client.listMemories(BANK_ID);
+for (const unit of memories.items) {
+    console.log(`- [${unit.fact_type}] ${unit.text}`);
+}
+
+// Filter to only the invalidated facts (e.g. to review duplicates).
+const invalidated = await client.listMemories(BANK_ID, { state: 'invalidated' });
+console.log(`${invalidated.items.length} invalidated fact(s)`);
+```
+
+### CLI
+
+```bash
+# List active memory units (pass state=invalidated to list the archive)
+memoranexus memory list "$BANK_ID"
+
+# Filter to only the invalidated facts (e.g. to review duplicates)
+curl "${API_AUTH[@]}" -fsS "$MEMORANEXUS_URL/v1/default/banks/$BANK_ID/memories/list?state=invalidated"
+```
+
+### Go
+
+```go
+// List active memory units. Pass state=invalidated to list the archive.
+memories, _, _ := client.MemoryAPI.ListMemories(ctx, memBankID).Execute()
+for _, unit := range memories.GetItems() {
+	fmt.Printf("- [%v] %v\n", unit.GetFactType(), unit.GetText())
+}
+
+// Filter to only the invalidated facts (e.g. to review duplicates).
+invalidated, _, _ := client.MemoryAPI.ListMemories(ctx, memBankID).State("invalidated").Execute()
+fmt.Printf("%d invalidated fact(s)\n", len(invalidated.GetItems()))
+```
+
+## Fetch a single memory unit
+
+Fetch a memory unit by ID, including its content, metadata, entities, timestamps, tags, and curation state.
+
+### Python
+
+```python
+# Fetch a single memory unit (includes metadata, entities, dates, and state).
+memory = await client.memory.get_memory(bank_id=BANK_ID, memory_id=memory_id)
+
+print(f"Text: {memory.text}")
+print(f"Type: {memory.type}  Entities: {memory.entities}  State: {memory.state}")
+```
+
+### Node.js
+
+```javascript
+// Fetch a single memory unit (metadata, entities, dates, state).
+const memory = await (
+    await fetch(`${MEMORANEXUS_URL}/v1/default/banks/${BANK_ID}/memories/${memoryId}`)
+).json();
+console.log(`Text: ${memory.text}`);
+console.log(`Type: ${memory.type}  Entities: ${memory.entities}`);
+```
+
+### CLI
+
+```bash
+# Fetch a single memory unit (metadata, entities, dates, state)
+curl "${API_AUTH[@]}" -fsS "$MEMORANEXUS_URL/v1/default/banks/$BANK_ID/memories/$MEMORY_ID"
+```
+
+### Go
+
+```go
+// Fetch a single memory unit (metadata, entities, dates, state).
+memory, _, _ := client.MemoryAPI.GetMemory(ctx, memBankID, memoryID).Execute()
+fmt.Printf("Memory: %v\n", memory)
+```
+
+For a **derived observation**, the history endpoint returns how it was refreshed over time as new source facts arrived:
+
+### Python
+
+```python
+# Get the refresh history of a derived observation.
+history = await client.memory.get_observation_history(
+    bank_id=BANK_ID, memory_id=observation.id
+)
+print(f"Observation history entries: {len(history)}")
+```
+
+### Node.js
+
+```javascript
+// Get the refresh history of a derived observation.
+const history = await (
+    await fetch(`${MEMORANEXUS_URL}/v1/default/banks/${BANK_ID}/memories/${observation.id}/history`)
+).json();
+console.log(`Observation history entries: ${history.length}`);
+```
+
+### CLI
+
+```bash
+# Get the refresh history of a derived observation
+curl "${API_AUTH[@]}" -fsS "$MEMORANEXUS_URL/v1/default/banks/$BANK_ID/memories/$OBSERVATION_ID/history"
+```
+
+### Go
+
+```go
+// Get the refresh history of a derived observation.
+history, _, _ := client.MemoryAPI.GetObservationHistory(ctx, memBankID, observationID).Execute()
+fmt.Printf("Observation history: %v\n", history)
+```
+
+## Curation: editing, invalidating & pruning
+
+Curation can edit or invalidate an individual `world` or `experience` fact. Invalidation archives the source fact, but can also delete dependent observations and their history. The archive is not a substitute for a backup; restore requires the archived fact and suitable permissions.
+
+### When to reach for what
+
+Not every "bad memory" needs the same tool. Pick by *why* it's bad:
+
+| The memory is… | Use | Why |
+|---|---|---|
+| **Wrong because the whole bank extracts badly** (e.g. consistently wrong subject) | Fix the bank's `retain_mission` / `observations_mission`, then **reprocess** the document | Systematic problems are best fixed at the source, then replayed — see [Retain](./retain.md) and [Observations](../observations.md). |
+| **Wrong as a one-off** (a single misextracted fact) | **Edit** the memory | Corrects the fact; derived information may need to be rebuilt and verified. |
+| **No longer true, with nothing to replace it** (decommissioned server, a tool that was fixed, a role that changed) | **Invalidate** the memory | Nothing in the pipeline knows the world changed, so you tell it explicitly. |
+| **A duplicate or superseded fact** | **Invalidate** the memory | Archives the selected fact; dependent observations and histories can be removed. |
+| **Superseded by a newer fact you're storing anyway** (e.g. "likes BMW" → "likes Toyota") | Just retain the new fact | When enabled, consolidation can attempt to reconcile new and existing facts; inspect the result. |
+
+Choose the operation based on the desired effect, and verify the result; consolidation does not guarantee a particular reconciliation.
+
+Only raw **world** and **experience** facts can be curated through this endpoint. Observations are derived: curate the underlying source facts instead. A `PATCH` on an observation returns `400`; any later consolidation depends on configuration and successful background execution.
+
+### Edit a memory
+
+You can correct **text**, **context**, **occurred dates**, **mention time** (`mentioned_at`), **fact type**, and **entities**. Edited facts can carry an `edited_at` timestamp. Archived facts must be restored to `valid` before their fields can be edited.
+
+An edit re-embeds the fact and may delete derived observations and their observation-history entries, including an observation shared with other facts. Its recorded causal edges are preserved by the current PostgreSQL curation path, but a restored edge needs both endpoints to be active; this is not a backup or a guarantee that every association survives. Explicit entity input replaces its old entity set; changing text alone does not re-extract entities. Editing or restoring can call the configured embedding provider and may incur charges.
+
+After committing a change, the server attempts to enqueue graph maintenance. It submits consolidation only when auto-consolidation is enabled; scheduling or background work can fail, and the PATCH response does not prove that derived knowledge is rebuilt. Inspect operation status and logs. Back up important data and validate the effect in an isolated bank before making changes.
+
+### Python
+
+```python
+# Correct the fact's text. Re-embeds, drops derived observations/links,
+# may queue graph maintenance and enabled consolidation; check completion.
+await client.memory.update_memory(
+    bank_id=BANK_ID,
+    memory_id=memory_id,
+    update_memory_request=UpdateMemoryRequest(
+        text="The user visited Paris in 2023.",
+        reason="wrong subject",
+    ),
+)
+```
+
+### Node.js
+
+```javascript
+// Correct the fact's text. Re-embeds, drops derived observations/links,
+// may queue graph maintenance and enabled consolidation; check completion.
+await patchMemory(memoryId, { text: 'The user visited Paris in 2023.', reason: 'wrong subject' });
+```
+
+### CLI
+
+```bash
+# Correct the fact's text. Re-embeds, drops derived observations/links,
+# may queue graph maintenance and enabled consolidation; check completion.
+curl "${API_AUTH[@]}" -fsS -X PATCH "$MEMORANEXUS_URL/v1/default/banks/$BANK_ID/memories/$MEMORY_ID" \
+  -H "Content-Type: application/json" \
+  -d '{"text": "The user visited Paris in 2023.", "reason": "wrong subject"}'
+```
+
+### Go
+
+```go
+// Correct the fact's text. Re-embeds, drops derived observations/links,
+// may queue graph maintenance and enabled consolidation; check completion.
+client.MemoryAPI.UpdateMemory(ctx, memBankID, memoryID).
+	UpdateMemoryRequest(memoranexus.UpdateMemoryRequest{
+		Text:   *memoranexus.NewNullableString(memoranexus.PtrString("The user visited Paris in 2023.")),
+		Reason: *memoranexus.NewNullableString(memoranexus.PtrString("wrong subject")),
+	}).Execute()
+```
+
+You can correct the dates, fact type, and entities the same way. For `context`, `occurred_start`, `occurred_end`, and `mentioned_at`, an empty string `""` clears the field and omitting it leaves it unchanged. For `entities`, a list **replaces** the fact's entity set and `[]` detaches them all; omitting it leaves them unchanged.
+
+### Resolving entity names
+
+`resolve_entities` controls how the names in `entities` are matched to entities in the bank:
+
+| Value | Behaviour |
+| --- | --- |
+| `true` (default) | What retain does. Each name is resolved against the bank, so a name close to one already there may resolve to that existing entity instead, based on name similarity plus how strongly it co-occurs with the other names you sent. |
+| `false` | The names are taken literally. An existing entity is reused only when its name matches case-insensitively, any other name creates a new entity, and names in the same request are never merged with each other. |
+
+**Pass `false` when you are correcting a fact by hand.** With resolution on, a name that is close to one already in the bank can be matched onto that neighbour rather than the entity you named — `Dr. Waller` onto a `Dr Wall` typo, `Alice Smith` onto `Alice` — and because the edit succeeds normally the substitution is not obvious from the response. Resolution is right for names that came out of extraction, where spelling varies and the bank's existing entity is usually the one meant; it is wrong when you already know which entity you want. The default stays `true` so existing callers are unaffected.
+
+The same flag exists on [retain](./retain.md#resolve_entities) for the entities you supply there.
+
+### Python
+
+```python
+# Correct dates, fact type, and entities in one call. "" clears a field;
+# entities replaces the set ([] detaches all); omit to leave unchanged.
+# resolve_entities=False keeps the entity names you wrote from being matched
+# onto a similar entity that already exists.
+await client.memory.update_memory(
+    bank_id=BANK_ID,
+    memory_id=memory_id,
+    update_memory_request=UpdateMemoryRequest(
+        occurred_start="2023-06-01",
+        fact_type="experience",
+        entities=["Alice", "Paris"],
+        resolve_entities=False,
+    ),
+)
+```
+
+### Node.js
+
+```javascript
+// Correct dates, fact type, and entities in one call. "" clears a field;
+// entities replaces the set ([] detaches all); omit to leave unchanged.
+// resolve_entities: false keeps the entity names you wrote from being matched
+// onto a similar entity that already exists.
+await patchMemory(memoryId, {
+    occurred_start: '2023-06-01',
+    fact_type: 'experience',
+    entities: ['Alice', 'Paris'],
+    resolve_entities: false,
+});
+```
+
+### CLI
+
+```bash
+# Correct dates, fact type, and entities in one call. "" clears a field;
+# entities replaces the set ([] detaches all); omit to leave unchanged.
+# resolve_entities false keeps the entity names you wrote from being matched
+# onto a similar entity that already exists.
+curl "${API_AUTH[@]}" -fsS -X PATCH "$MEMORANEXUS_URL/v1/default/banks/$BANK_ID/memories/$MEMORY_ID" \
+  -H "Content-Type: application/json" \
+  -d '{"occurred_start": "2023-06-01", "fact_type": "experience", "entities": ["Alice", "Paris"], "resolve_entities": false}'
+```
+
+### Go
+
+```go
+// Correct dates, fact type, and entities in one call. "" clears a field;
+// entities replaces the set ([] detaches all); omit to leave unchanged.
+// ResolveEntities false keeps the entity names you wrote from being matched
+// onto a similar entity that already exists.
+client.MemoryAPI.UpdateMemory(ctx, memBankID, memoryID).
+	UpdateMemoryRequest(memoranexus.UpdateMemoryRequest{
+		OccurredStart:   *memoranexus.NewNullableString(memoranexus.PtrString("2023-06-01")),
+		FactType:        *memoranexus.NewNullableString(memoranexus.PtrString("experience")),
+		Entities:        []string{"Alice", "Paris"},
+		ResolveEntities: memoranexus.PtrBool(false),
+	}).Execute()
+```
+
+### Invalidate a memory (reversible)
+
+Soft-retire a fact. An invalidated memory:
+
+- **disappears from recall**, consolidation, and the knowledge graph,
+- has relevant links pruned; dependent observations and their history can be deleted, including observations supported by other facts,
+- keeps the fact in the archive until it is removed; query `state=invalidated` to inspect it, and
+- can be restored while the archived fact remains available and the caller has permission.
+
+### Python
+
+```python
+# Soft-retire a fact: removed from recall/consolidation/graph, links pruned,
+# dependent observations and their history may be removed; the fact is archived.
+await client.memory.update_memory(
+    bank_id=BANK_ID,
+    memory_id=memory_id,
+    update_memory_request=UpdateMemoryRequest(
+        state="invalidated",
+        reason="server decommissioned 2026-06-01",
+    ),
+)
+```
+
+### Node.js
+
+```javascript
+// Soft-retire a fact: removed from recall/consolidation/graph, links pruned,
+// dependent observations and their history may be removed; the fact is archived.
+await patchMemory(memoryId, { state: 'invalidated', reason: 'server decommissioned 2026-06-01' });
+```
+
+### CLI
+
+```bash
+# Soft-retire a fact: removed from recall/consolidation/graph, links pruned,
+# dependent observations and their history may be removed; the fact is archived.
+curl "${API_AUTH[@]}" -fsS -X PATCH "$MEMORANEXUS_URL/v1/default/banks/$BANK_ID/memories/$MEMORY_ID" \
+  -H "Content-Type: application/json" \
+  -d '{"state": "invalidated", "reason": "server decommissioned 2026-06-01"}'
+```
+
+### Go
+
+```go
+// Soft-retire a fact: removed from recall/consolidation/graph, links pruned,
+// dependent observations and their history may be removed; the fact is archived.
+client.MemoryAPI.UpdateMemory(ctx, memBankID, memoryID).
+	UpdateMemoryRequest(memoranexus.UpdateMemoryRequest{
+		State:  *memoranexus.NewNullableString(memoranexus.PtrString("invalidated")),
+		Reason: *memoranexus.NewNullableString(memoranexus.PtrString("server decommissioned 2026-06-01")),
+	}).Execute()
+```
+
+Restoring moves the fact back to the active set. On the current PostgreSQL path, a recorded causal link is recreated when both endpoints are active; entities removed while the fact was archived may not return. Graph maintenance and enabled consolidation are attempted asynchronously:
+
+### Python
+
+```python
+# Restore a previously invalidated fact.
+await client.memory.update_memory(
+    bank_id=BANK_ID,
+    memory_id=memory_id,
+    update_memory_request=UpdateMemoryRequest(state="valid"),
+)
+```
+
+### Node.js
+
+```javascript
+// Restore a previously invalidated fact.
+await patchMemory(memoryId, { state: 'valid' });
+```
+
+### CLI
+
+```bash
+# Restore a previously invalidated fact.
+curl "${API_AUTH[@]}" -fsS -X PATCH "$MEMORANEXUS_URL/v1/default/banks/$BANK_ID/memories/$MEMORY_ID" \
+  -H "Content-Type: application/json" \
+  -d '{"state": "valid"}'
+```
+
+### Go
+
+```go
+// Restore a previously invalidated fact.
+client.MemoryAPI.UpdateMemory(ctx, memBankID, memoryID).
+	UpdateMemoryRequest(memoranexus.UpdateMemoryRequest{
+		State: *memoranexus.NewNullableString(memoranexus.PtrString("valid")),
+	}).Execute()
+```
+
+In the current PostgreSQL implementation, invalidation moves the row from `memory_units` into a separate archive. Other stores and historical versions may implement the state transition differently.
+
+> **📝 Documents are the source of truth**
+>
+Editing or invalidating a fact does not change its source document. Explicit reprocessing re-extracts from the stored original with the current configuration and can replace previously curated facts and IDs. It requires retained original content and may call a configured model. Review its effects and back up important data first.
+### A pruning workflow
+
+To review duplicates, list and paginate active facts, inspect each one, then invalidate only the confirmed target. Dependent observations and their histories may be deleted; verify the resulting state and background work.

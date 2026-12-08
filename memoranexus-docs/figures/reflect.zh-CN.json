@@ -1,0 +1,750 @@
+{
+  "title": "认知反思智能体循环",
+  "speed": 2200,
+  "elements": [
+    {
+      "id": "agent",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "你的 AI 智能体"
+        }
+      ],
+      "minCardHeight": 133,
+      "width": 200
+    },
+    {
+      "id": "mission",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "任务说明"
+        }
+      ],
+      "minCardHeight": 43
+    },
+    {
+      "id": "disposition",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "思维倾向"
+        }
+      ],
+      "minCardHeight": 28
+    },
+    {
+      "id": "directives",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "指令"
+        }
+      ],
+      "minCardHeight": 28
+    },
+    {
+      "id": "config",
+      "type": "group",
+      "label": {
+        "title": "记忆库配置"
+      },
+      "children": [
+        "mission",
+        "disposition",
+        "directives"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "g1",
+      "type": "group",
+      "children": [
+        "agent",
+        "config"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 28,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "loop",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "智能体循环"
+        },
+        {
+          "type": "subtitle",
+          "text": "大模型选择下一步工具"
+        }
+      ],
+      "minCardHeight": 133,
+      "width": 210
+    },
+    {
+      "id": "answer",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "回答"
+        },
+        {
+          "type": "subtitle",
+          "text": "综合生成回答"
+        }
+      ],
+      "minCardHeight": 103,
+      "width": 210
+    },
+    {
+      "id": "reflect",
+      "type": "group",
+      "label": {
+        "title": "认知反思"
+      },
+      "children": [
+        "loop",
+        "answer"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 40,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "t-mm",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "search_mental_models"
+        }
+      ]
+    },
+    {
+      "id": "t-obs",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "search_observations"
+        }
+      ]
+    },
+    {
+      "id": "t-recall",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "recall"
+        },
+        {
+          "type": "subtitle",
+          "text": "按配置检索"
+        }
+      ]
+    },
+    {
+      "id": "t-expand",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "expand"
+        },
+        {
+          "type": "subtitle",
+          "text": "记忆 → 片段 → 文档"
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "type": "group",
+      "label": {
+        "title": "工具"
+      },
+      "children": [
+        "t-mm",
+        "t-obs",
+        "t-recall",
+        "t-expand"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 72,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "mm",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "心智模型"
+        }
+      ],
+      "minCardHeight": 58,
+      "width": 196
+    },
+    {
+      "id": "obs",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "观察结果"
+        }
+      ],
+      "minCardHeight": 88,
+      "width": 196
+    },
+    {
+      "id": "facts",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "事实"
+        },
+        {
+          "type": "subtitle",
+          "text": "世界事实 · 经验事实"
+        }
+      ],
+      "minCardHeight": 118,
+      "width": 196
+    },
+    {
+      "id": "chunks",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "片段和文档"
+        }
+      ],
+      "minCardHeight": 43,
+      "width": 196
+    },
+    {
+      "id": "bank",
+      "type": "group",
+      "label": {
+        "title": "记忆库"
+      },
+      "children": [
+        "mm",
+        "obs",
+        "facts",
+        "chunks"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 12,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "g0",
+      "type": "group",
+      "children": [
+        "g1",
+        "reflect",
+        "tools",
+        "bank"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 40,
+        "align": "center"
+      }
+    },
+    {
+      "id": "ask",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "agent"
+      },
+      "end": {
+        "id": "loop"
+      },
+      "label": {
+        "text": "reflect()"
+      }
+    },
+    {
+      "id": "shape",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "config"
+      },
+      "end": {
+        "id": "loop"
+      },
+      "label": {
+        "text": "指令"
+      }
+    },
+    {
+      "id": "c-mm",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "loop"
+      },
+      "end": {
+        "id": "t-mm"
+      }
+    },
+    {
+      "id": "c-obs",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "loop"
+      },
+      "end": {
+        "id": "t-obs"
+      }
+    },
+    {
+      "id": "c-recall",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "loop"
+      },
+      "end": {
+        "id": "t-recall"
+      }
+    },
+    {
+      "id": "c-expand",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "loop"
+      },
+      "end": {
+        "id": "t-expand"
+      }
+    },
+    {
+      "id": "r-mm",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "t-mm"
+      },
+      "end": {
+        "id": "mm"
+      }
+    },
+    {
+      "id": "r-obs",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "t-obs"
+      },
+      "end": {
+        "id": "obs"
+      }
+    },
+    {
+      "id": "r-recall",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "t-recall"
+      },
+      "end": {
+        "id": "facts"
+      }
+    },
+    {
+      "id": "r-expand",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "t-expand"
+      },
+      "end": {
+        "id": "chunks"
+      }
+    },
+    {
+      "id": "done",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "loop"
+      },
+      "end": {
+        "id": "answer"
+      },
+      "label": {
+        "text": "done"
+      }
+    },
+    {
+      "id": "reply",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "answer"
+      },
+      "end": {
+        "id": "agent"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "label": "reflect()",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "ask",
+            "data": "“Alice 加入 ML 吗？”"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "问题",
+                "tone": "gray",
+                "text": "“Alice 加入 ML 吗？”"
+              }
+            ]
+          },
+          "say": "reflect() 收到一个需要结合信息推理的问题。"
+        },
+        {
+          "edges": {
+            "edge": "shape",
+            "data": "任务 · 倾向 · 指令"
+          },
+          "show": {
+            "mission": [
+              {
+                "text": "协助团队安排项目"
+              }
+            ],
+            "disposition": [
+              {
+                "text": "怀疑 4 · 共情 3"
+              }
+            ],
+            "directives": [
+              {
+                "text": "不分享薪资信息"
+              }
+            ],
+            "loop": [
+              {
+                "tag": "计划",
+                "tone": "gray",
+                "text": "从整理后的知识开始"
+              }
+            ]
+          },
+          "say": "检索前，记忆库的任务说明、思维倾向和符合条件的指令会提供给智能体。",
+          "ms": 3000
+        },
+        {
+          "edges": {
+            "edge": "c-mm",
+            "data": "“Alice 机器学习项目”"
+          },
+          "show": {
+            "loop": [
+              {
+                "tag": "轮次",
+                "tone": "gray",
+                "text": "第 1 轮"
+              },
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "智能体一轮可以调用一个或多个工具，也可以从整理好的心智模型开始检索。"
+        },
+        {
+          "edges": "r-mm",
+          "show": {
+            "mm": [
+              {
+                "tag": "模型",
+                "tone": "orange",
+                "text": "Alice：研究团队",
+                "mark": "较新"
+              }
+            ]
+          },
+          "say": "较新的心智模型有时足以回答问题。这里的模型只介绍团队，没有涉及机器学习项目，因此智能体继续查找。",
+          "ms": 2400
+        },
+        {
+          "edges": {
+            "edge": "c-obs",
+            "data": "“Alice”"
+          },
+          "show": {
+            "loop": [
+              {
+                "tag": "轮次",
+                "tone": "gray",
+                "text": "第 2 轮"
+              },
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "2. search_observations",
+                "mono": true,
+                "mark": "已过时"
+              }
+            ]
+          },
+          "say": "接着查看观察结果；本例中它由多条事实整理而成。",
+          "ms": 1800
+        },
+        {
+          "edges": "r-obs",
+          "show": {
+            "obs": [
+              {
+                "text": "Alice：Google 研究",
+                "meta": "3 个来源"
+              },
+              {
+                "tag": "已过时",
+                "tone": "orange",
+                "text": "较新的事实尚未整理"
+              }
+            ]
+          },
+          "say": "观察结果检索提示已过时，因为部分事实尚未整理。智能体可以检索已保存的事实，寻找更多证据。",
+          "ms": 3000
+        },
+        {
+          "edges": {
+            "edge": "c-recall",
+            "data": "recall(\"Alice ML\")"
+          },
+          "show": {
+            "loop": [
+              {
+                "tag": "轮次",
+                "tone": "gray",
+                "text": "第 3 轮"
+              },
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "2. search_observations",
+                "mono": true,
+                "mark": "已过时"
+              },
+              {
+                "text": "3. recall",
+                "mono": true,
+                "meta": "待核实",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "recall() 按配置的检索策略查找已保存的事实。重要事实应回到原始来源核实。",
+          "ms": 1800
+        },
+        {
+          "edges": "r-recall",
+          "show": {
+            "facts": [
+              {
+                "tag": "世界事实",
+                "tone": "blue",
+                "text": "Alice 想加入 ML",
+                "meta": "2026/9",
+                "mark": "新增"
+              },
+              {
+                "tag": "经验事实",
+                "tone": "purple",
+                "text": "建议 Alice 加入 ML",
+                "meta": "2026/4"
+              }
+            ]
+          },
+          "say": "较新的事实补充了过时观察结果中缺少的信息：Alice 自己提出想参与机器学习。",
+          "ms": 3000
+        },
+        {
+          "edges": {
+            "edge": "c-expand",
+            "data": "expand → 文档"
+          },
+          "show": {
+            "loop": [
+              {
+                "tag": "轮次",
+                "tone": "gray",
+                "text": "第 4 轮"
+              },
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "2. search_observations",
+                "mono": true,
+                "mark": "已过时"
+              },
+              {
+                "text": "3. recall",
+                "mono": true,
+                "meta": "待核实",
+                "mark": "✓"
+              },
+              {
+                "text": "4. expand",
+                "mono": true,
+                "mark": "✓"
+              }
+            ]
+          },
+          "ms": 1800
+        },
+        {
+          "edges": "r-expand",
+          "show": {
+            "chunks": [
+              {
+                "tag": "文档",
+                "tone": "gray",
+                "text": "想加入 ML",
+                "mark": "已读取"
+              }
+            ]
+          },
+          "say": "配置允许时，召回可以附带来源片段；expand 可以在可用时请求更多来源上下文。",
+          "ms": 2600
+        },
+        {
+          "edges": {
+            "edge": "done",
+            "data": "done"
+          },
+          "show": {
+            "loop": [
+              {
+                "tag": "轮次",
+                "tone": "gray",
+                "text": "第 5 轮"
+              },
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "2. search_observations",
+                "mono": true,
+                "mark": "已过时"
+              },
+              {
+                "text": "3. recall",
+                "mono": true,
+                "meta": "待核实",
+                "mark": "✓"
+              },
+              {
+                "text": "4. expand",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "5. done",
+                "mono": true,
+                "mark": "✓"
+              }
+            ],
+            "answer": [
+              {
+                "text": "模型 · 团队概览",
+                "mark": "✓"
+              },
+              {
+                "text": "观察结果 · alice-google",
+                "mark": "✓"
+              },
+              {
+                "text": "事实 · ml-request",
+                "mark": "✓"
+              },
+              {
+                "text": "事实 · 7f3a",
+                "meta": "未检索到",
+                "mark": "✗"
+              }
+            ]
+          },
+          "say": "智能体调用 done。引用 ID 会按已检索项目过滤；轮次上限取决于配置和预算，检索也可能没有证据。",
+          "ms": 3800
+        },
+        {
+          "edges": {
+            "edge": "reply",
+            "data": "回答 + 3 个来源"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "问题",
+                "tone": "gray",
+                "text": "“Alice 加入 ML 吗？”"
+              },
+              {
+                "tag": "回答",
+                "tone": "green",
+                "text": "“可考虑。她在 Google\n研究团队，9 月希望加入\n机器学习项目。”",
+                "meta": "3 个来源"
+              }
+            ]
+          },
+          "say": "回答可能受到适用指令和思维倾向影响。可以请求返回证据，并应核实其内容。",
+          "ms": 3200
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,675 @@
+{
+  "title": "多策略召回示例",
+  "speed": 2200,
+  "elements": [
+    {
+      "id": "agent",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "你的 AI 智能体"
+        }
+      ],
+      "minCardHeight": 133,
+      "width": 180
+    },
+    {
+      "id": "semantic",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "语义"
+        },
+        {
+          "type": "subtitle",
+          "text": "按含义"
+        }
+      ]
+    },
+    {
+      "id": "keyword",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "关键词"
+        },
+        {
+          "type": "subtitle",
+          "text": "关键词匹配"
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "关系图"
+        },
+        {
+          "type": "subtitle",
+          "text": "按实体关联"
+        }
+      ]
+    },
+    {
+      "id": "temporal",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "时间"
+        },
+        {
+          "type": "subtitle",
+          "text": "按时间"
+        }
+      ]
+    },
+    {
+      "id": "recall",
+      "type": "group",
+      "label": {
+        "title": "召回示例分路"
+      },
+      "children": [
+        "semantic",
+        "keyword",
+        "graph",
+        "temporal"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 10,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "vectors",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "向量"
+        }
+      ],
+      "minCardHeight": 28
+    },
+    {
+      "id": "fulltext",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "全文"
+        }
+      ],
+      "minCardHeight": 28
+    },
+    {
+      "id": "egraph",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "实体关系图"
+        }
+      ],
+      "minCardHeight": 73
+    },
+    {
+      "id": "time",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "日期"
+        }
+      ],
+      "minCardHeight": 28
+    },
+    {
+      "id": "indexes",
+      "type": "group",
+      "label": {
+        "title": "索引"
+      },
+      "children": [
+        "vectors",
+        "fulltext",
+        "egraph",
+        "time"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 10,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "units",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "记忆"
+        },
+        {
+          "type": "subtitle",
+          "text": "世界 · 经历 · 观察"
+        }
+      ],
+      "minCardHeight": 193,
+      "width": 196
+    },
+    {
+      "id": "rrf",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "RRF 融合"
+        },
+        {
+          "type": "subtitle",
+          "text": "Σ 1 / (60 + rank)"
+        }
+      ],
+      "minCardHeight": 73,
+      "width": 196
+    },
+    {
+      "id": "rerank",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "交叉编码器"
+        },
+        {
+          "type": "subtitle",
+          "text": "问题与记忆配对"
+        }
+      ],
+      "minCardHeight": 73,
+      "width": 196
+    },
+    {
+      "id": "boosts",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "加权"
+        },
+        {
+          "type": "subtitle",
+          "text": "新近 · 时间 · 证据"
+        }
+      ],
+      "minCardHeight": 73,
+      "width": 196
+    },
+    {
+      "id": "budget",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "Token 预算"
+        },
+        {
+          "type": "subtitle",
+          "text": "max_tokens"
+        }
+      ],
+      "minCardHeight": 73,
+      "width": 196
+    },
+    {
+      "id": "ranking",
+      "type": "group",
+      "label": {
+        "title": "排序"
+      },
+      "children": [
+        "rrf",
+        "rerank",
+        "boosts",
+        "budget"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 24,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "g0",
+      "type": "group",
+      "children": [
+        "agent",
+        "recall",
+        "indexes",
+        "units",
+        "ranking"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 32,
+        "align": "center"
+      }
+    },
+    {
+      "id": "call",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "agent"
+      },
+      "end": {
+        "id": "recall"
+      },
+      "label": {
+        "text": "recall()"
+      }
+    },
+    {
+      "id": "s-idx",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "semantic"
+      },
+      "end": {
+        "id": "vectors"
+      }
+    },
+    {
+      "id": "k-idx",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "keyword"
+      },
+      "end": {
+        "id": "fulltext"
+      }
+    },
+    {
+      "id": "g-idx",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "graph"
+      },
+      "end": {
+        "id": "egraph"
+      }
+    },
+    {
+      "id": "t-idx",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "temporal"
+      },
+      "end": {
+        "id": "time"
+      }
+    },
+    {
+      "id": "lookup",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "indexes"
+      },
+      "end": {
+        "id": "units"
+      },
+      "label": {
+        "text": "指向"
+      }
+    },
+    {
+      "id": "lists",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "units"
+      },
+      "end": {
+        "id": "rrf"
+      },
+      "label": {
+        "text": "4 路"
+      }
+    },
+    {
+      "id": "rrf->rerank",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "rrf"
+      },
+      "end": {
+        "id": "rerank"
+      }
+    },
+    {
+      "id": "rerank->boosts",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "rerank"
+      },
+      "end": {
+        "id": "boosts"
+      }
+    },
+    {
+      "id": "boosts->budget",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "boosts"
+      },
+      "end": {
+        "id": "budget"
+      }
+    },
+    {
+      "id": "results",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "budget"
+      },
+      "end": {
+        "id": "agent"
+      },
+      "quiet": true,
+      "around": "below"
+    }
+  ],
+  "scenes": [
+    {
+      "label": "recall()",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "call",
+            "data": "查询"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "查询",
+                "tone": "gray",
+                "text": "“Alice 在 2026/3 做了什么？”"
+              }
+            ]
+          },
+          "say": "recall() 收到查询后，可以运行符合配置和查询条件的检索分路。"
+        },
+        {
+          "edges": [
+            {
+              "edge": "s-idx",
+              "data": "≈ “加入”“搬迁”"
+            },
+            {
+              "edge": "k-idx",
+              "data": "“Alice”"
+            },
+            {
+              "edge": "g-idx",
+              "data": "Alice → …"
+            },
+            {
+              "edge": "t-idx",
+              "data": "2026/3"
+            }
+          ],
+          "show": {
+            "vectors": [
+              {
+                "text": "语义相近",
+                "mark": "✓"
+              }
+            ],
+            "fulltext": [
+              {
+                "text": "“Alice”：4 条命中",
+                "mono": true,
+                "mark": "✓"
+              }
+            ],
+            "egraph": [
+              {
+                "type": "graph",
+                "nodes": [
+                  "Alice",
+                  "Google",
+                  "ML 项目",
+                  "Microsoft"
+                ],
+                "links": [
+                  [
+                    "Alice",
+                    "Google"
+                  ],
+                  [
+                    "Alice",
+                    "ML 项目"
+                  ],
+                  [
+                    "Alice",
+                    "Microsoft"
+                  ]
+                ],
+                "lit": [
+                  "Alice",
+                  "Google",
+                  "ML 项目",
+                  "Microsoft"
+                ]
+              }
+            ],
+            "time": [
+              {
+                "text": "2026/3/1–3/31",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "本例检索语义、词语、实体与时间；时间分路扩展出的邻居也可能在窗口外。",
+          "ms": 3600
+        },
+        {
+          "edges": {
+            "edge": "lookup",
+            "data": "相同记忆"
+          },
+          "show": {
+            "units": [
+              {
+                "tag": "世界",
+                "tone": "blue",
+                "text": "Alice 加入 Google",
+                "meta": "2026/3",
+                "mark": "4/4"
+              },
+              {
+                "tag": "观察",
+                "tone": "green",
+                "text": "Alice：Google 研究团队",
+                "mark": "3/4"
+              },
+              {
+                "tag": "经历",
+                "tone": "purple",
+                "text": "建议 Alice 参与 ML",
+                "meta": "2026/3",
+                "mark": "3/4"
+              },
+              {
+                "tag": "世界",
+                "tone": "blue",
+                "text": "Alice 在 Microsoft 工作",
+                "meta": "2025/1",
+                "mark": "2/4"
+              }
+            ]
+          },
+          "say": "本例中每个启用的分路提供候选；标记表示有多少示例分路找到该记忆。",
+          "ms": 3600
+        },
+        {
+          "edges": "lists",
+          "show": {
+            "rrf": [
+              {
+                "text": "加入 Google",
+                "meta": "0.066"
+              },
+              {
+                "text": "在 Google 工作",
+                "meta": "0.048"
+              },
+              {
+                "text": "推荐参与 ML",
+                "meta": "0.047"
+              },
+              {
+                "text": "Microsoft",
+                "meta": "0.031"
+              }
+            ]
+          },
+          "say": "RRF 可以按名次合并列表，而无需直接比较各分路原始分数。",
+          "ms": 3000
+        },
+        {
+          "edges": "rrf->rerank",
+          "show": {
+            "rerank": [
+              {
+                "text": "加入 Google",
+                "meta": "0.86"
+              },
+              {
+                "text": "在 Google 工作",
+                "meta": "0.84"
+              },
+              {
+                "text": "推荐参与 ML",
+                "meta": "0.66"
+              },
+              {
+                "text": "Microsoft",
+                "meta": "0.21"
+              }
+            ]
+          },
+          "say": "本例按可配置上限筛选候选，再用交叉编码器对问题和记忆评分；其他排序模式可能跳过。",
+          "ms": 3000
+        },
+        {
+          "edges": "rerank->boosts",
+          "show": {
+            "boosts": [
+              {
+                "text": "加入 Google",
+                "meta": "×1.09",
+                "mark": "0.94"
+              },
+              {
+                "text": "在 Google 工作",
+                "meta": "×1.05",
+                "mark": "0.88"
+              },
+              {
+                "text": "推荐参与 ML",
+                "meta": "×1.07",
+                "mark": "0.71"
+              },
+              {
+                "text": "Microsoft",
+                "meta": "×0.83",
+                "mark": "0.17"
+              }
+            ]
+          },
+          "say": "适用的排序路径可以按新近程度、时间和证据调整分数；其他模式可能跳过。",
+          "ms": 3200
+        },
+        {
+          "edges": "boosts->budget",
+          "show": {
+            "budget": [
+              {
+                "text": "加入 Google",
+                "mark": "✓"
+              },
+              {
+                "text": "在 Google 工作",
+                "mark": "✓"
+              },
+              {
+                "text": "推荐参与 ML",
+                "mark": "✓"
+              },
+              {
+                "text": "Microsoft",
+                "meta": "超出预算",
+                "mark": "✗"
+              }
+            ]
+          },
+          "say": "记忆文本按目标预算装入；正预算且都放不下时，可能返回一条超预算候选。",
+          "ms": 3000
+        },
+        {
+          "edges": {
+            "edge": "results",
+            "data": "3 条记忆"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "查询",
+                "tone": "gray",
+                "text": "“Alice 在 2026/3 做了什么？”"
+              },
+              {
+                "tag": "1",
+                "tone": "green",
+                "text": "Alice 加入 Google",
+                "meta": "2026/3"
+              },
+              {
+                "tag": "2",
+                "tone": "green",
+                "text": "Alice：Google 研究团队"
+              },
+              {
+                "tag": "3",
+                "tone": "green",
+                "text": "建议 Alice 参与 ML"
+              }
+            ]
+          },
+          "say": "调用方可以查看返回的记忆列表，也可能没有结果。",
+          "ms": 3200
+        }
+      ]
+    }
+  ]
+}

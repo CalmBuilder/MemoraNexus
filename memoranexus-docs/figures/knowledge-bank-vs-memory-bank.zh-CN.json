@@ -1,0 +1,641 @@
+{
+  "title": "记忆库与知识库",
+  "view": {
+    "width": 1448,
+    "height": 680
+  },
+  "speed": 2400,
+  "elements": [
+    {
+      "id": "chat",
+      "type": "rectangle",
+      "width": 230,
+      "minCardHeight": 120,
+      "content": [
+        {
+          "type": "title",
+          "text": "对话"
+        },
+        {
+          "type": "subtitle",
+          "text": "聊天 · 笔记 · 事件"
+        }
+      ]
+    },
+    {
+      "id": "retain",
+      "type": "rectangle",
+      "width": 250,
+      "minCardHeight": 120,
+      "content": [
+        {
+          "type": "title",
+          "text": "Retain 写入"
+        },
+        {
+          "type": "subtitle",
+          "text": "按配置提取事实"
+        }
+      ]
+    },
+    {
+      "id": "mbank",
+      "type": "cylinder",
+      "width": 270,
+      "minCardHeight": 120,
+      "content": [
+        {
+          "type": "title",
+          "text": "记忆库"
+        },
+        {
+          "type": "subtitle",
+          "text": "保存事实与经验"
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "type": "rectangle",
+      "width": 230,
+      "minCardHeight": 120,
+      "content": [
+        {
+          "type": "title",
+          "text": "文件"
+        },
+        {
+          "type": "subtitle",
+          "text": "PDF · 音频 · 视频 · 文本"
+        }
+      ]
+    },
+    {
+      "id": "ingest",
+      "type": "rectangle",
+      "width": 250,
+      "minCardHeight": 120,
+      "content": [
+        {
+          "type": "title",
+          "text": "导入"
+        },
+        {
+          "type": "subtitle",
+          "text": "切分并生成向量"
+        }
+      ]
+    },
+    {
+      "id": "kbank",
+      "type": "cylinder",
+      "width": 270,
+      "minCardHeight": 120,
+      "content": [
+        {
+          "type": "title",
+          "text": "知识库"
+        },
+        {
+          "type": "subtitle",
+          "text": "保存原文与片段"
+        }
+      ]
+    },
+    {
+      "id": "lanes",
+      "type": "group",
+      "children": [
+        "chat",
+        "retain",
+        "mbank",
+        "files",
+        "ingest",
+        "kbank"
+      ],
+      "layout": {
+        "direction": "grid",
+        "columns": 3,
+        "gap": 56,
+        "align": "center"
+      }
+    },
+    {
+      "id": "reflect",
+      "type": "rectangle",
+      "width": 300,
+      "minCardHeight": 200,
+      "content": [
+        {
+          "type": "title",
+          "text": "Reflect 反思"
+        },
+        {
+          "type": "subtitle",
+          "text": "参考记忆与资料"
+        }
+      ]
+    },
+    {
+      "id": "all",
+      "type": "group",
+      "children": [
+        "lanes",
+        "reflect"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 90,
+        "align": "center"
+      },
+      "x": 40,
+      "y": 40
+    },
+    {
+      "id": "a-retain",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "chat"
+      },
+      "end": {
+        "id": "retain"
+      },
+      "label": {
+        "text": "写入"
+      }
+    },
+    {
+      "id": "a-facts",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "retain"
+      },
+      "end": {
+        "id": "mbank"
+      },
+      "label": {
+        "text": "事实"
+      }
+    },
+    {
+      "id": "a-ingest",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "files"
+      },
+      "end": {
+        "id": "ingest"
+      },
+      "label": {
+        "text": "导入"
+      }
+    },
+    {
+      "id": "a-pass",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "ingest"
+      },
+      "end": {
+        "id": "kbank"
+      },
+      "label": {
+        "text": "片段"
+      }
+    },
+    {
+      "id": "a-mem",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "mbank"
+      },
+      "end": {
+        "id": "reflect"
+      },
+      "label": {
+        "text": "记忆"
+      },
+      "labelAt": 0.4
+    },
+    {
+      "id": "a-docs",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "kbank"
+      },
+      "end": {
+        "id": "reflect"
+      },
+      "label": {
+        "text": "文档"
+      },
+      "labelAt": 0.6
+    }
+  ],
+  "scenes": [
+    {
+      "label": "各自使用",
+      "beats": [
+        {
+          "edit": {
+            "remove": [
+              "reflect"
+            ],
+            "add": [
+              {
+                "id": "recall",
+                "type": "rectangle",
+                "width": 300,
+                "minCardHeight": 120,
+                "content": [
+                  {
+                    "type": "title",
+                    "text": "Recall 召回"
+                  },
+                  {
+                    "type": "subtitle",
+                    "text": "查找相关记忆"
+                  }
+                ]
+              },
+              {
+                "id": "search",
+                "type": "rectangle",
+                "width": 300,
+                "minCardHeight": 120,
+                "content": [
+                  {
+                    "type": "title",
+                    "text": "搜索"
+                  },
+                  {
+                    "type": "subtitle",
+                    "text": "相关页或片段"
+                  }
+                ]
+              },
+              {
+                "id": "a-recall",
+                "type": "arrow",
+                "route": "curved",
+                "start": {
+                  "id": "mbank"
+                },
+                "end": {
+                  "id": "recall"
+                },
+                "label": {
+                  "text": "事实"
+                }
+              },
+              {
+                "id": "a-search",
+                "type": "arrow",
+                "route": "curved",
+                "start": {
+                  "id": "kbank"
+                },
+                "end": {
+                  "id": "search"
+                },
+                "label": {
+                  "text": "片段"
+                }
+              }
+            ],
+            "update": [
+              {
+                "id": "lanes",
+                "children": [
+                  "chat",
+                  "retain",
+                  "mbank",
+                  "recall",
+                  "files",
+                  "ingest",
+                  "kbank",
+                  "search"
+                ],
+                "layout": {
+                  "direction": "grid",
+                  "columns": 4,
+                  "gap": 56,
+                  "align": "center"
+                }
+              }
+            ]
+          },
+          "show": {
+            "chat": [
+              {
+                "tag": "Sam",
+                "tone": "gray",
+                "text": "“我吃素，更喜欢邮件联系。”"
+              }
+            ],
+            "files": [
+              {
+                "tag": "PDF",
+                "tone": "blue",
+                "text": "x200-manual.pdf · 40页"
+              },
+              {
+                "tag": "MP4",
+                "tone": "blue",
+                "text": "x200-setup.mp4 · 4分钟"
+              }
+            ]
+          },
+          "say": "两种库各有用途：个人助手记住 Sam 的偏好；帮助中心搜索产品手册。",
+          "ms": 3200
+        },
+        {
+          "edges": [
+            {
+              "edge": "a-retain",
+              "data": "对话"
+            },
+            {
+              "edge": "a-ingest",
+              "data": "2个文件"
+            }
+          ],
+          "show": {
+            "retain": [
+              {
+                "tag": "LLM",
+                "tone": "purple",
+                "text": "分析对话并保存内容"
+              }
+            ],
+            "ingest": [
+              {
+                "text": "PDF → 每页一个片段",
+                "mark": "✓"
+              },
+              {
+                "text": "视频 → 约30秒切分",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "启用模型提取时，Retain 使用模型分析对话；内置导入流程切分文件并生成向量。"
+        },
+        {
+          "edges": [
+            {
+              "edge": "a-facts",
+              "data": "2条事实"
+            },
+            {
+              "edge": "a-pass",
+              "data": "片段"
+            }
+          ],
+          "show": {
+            "mbank": [
+              {
+                "tag": "事实",
+                "tone": "blue",
+                "text": "Sam 吃素"
+              },
+              {
+                "tag": "事实",
+                "tone": "blue",
+                "text": "Sam 更喜欢邮件"
+              }
+            ],
+            "kbank": [
+              {
+                "tag": "p.12",
+                "tone": "green",
+                "text": "“按住电源键10秒……”"
+              },
+              {
+                "tag": "1:20",
+                "tone": "green",
+                "text": "安装视频：重置步骤"
+              }
+            ]
+          },
+          "say": "记忆库保存关于 Sam 的内容；知识库保留资料及其相关片段。",
+          "ms": 3000
+        },
+        {
+          "show": {
+            "recall": [
+              {
+                "tag": "查询",
+                "tone": "gray",
+                "text": "“为 Sam 预订晚餐”"
+              }
+            ],
+            "search": [
+              {
+                "tag": "查询",
+                "tone": "gray",
+                "text": "“如何重置？”"
+              }
+            ]
+          },
+          "say": "助手召回 Sam 的偏好；帮助中心搜索资料。"
+        },
+        {
+          "edges": [
+            {
+              "edge": "a-recall",
+              "data": "2条事实"
+            },
+            {
+              "edge": "a-search",
+              "data": "p.12 · 1:20"
+            }
+          ],
+          "show": {
+            "recall": [
+              {
+                "tag": "查询",
+                "tone": "gray",
+                "text": "“为 Sam 预订晚餐”"
+              },
+              {
+                "tag": "事实",
+                "tone": "blue",
+                "text": "Sam 吃素"
+              },
+              {
+                "tag": "事实",
+                "tone": "blue",
+                "text": "Sam 更喜欢邮件"
+              }
+            ],
+            "search": [
+              {
+                "tag": "查询",
+                "tone": "gray",
+                "text": "“如何重置？”"
+              },
+              {
+                "tag": "p.12",
+                "tone": "green",
+                "text": "“按住电源键10秒……”"
+              },
+              {
+                "tag": "1:20",
+                "tone": "green",
+                "text": "安装视频：重置步骤"
+              }
+            ]
+          },
+          "light": [
+            "recall",
+            "search"
+          ],
+          "say": "Recall 可返回相关事实；知识库搜索可返回文档页码或视频时间。",
+          "ms": 3800
+        }
+      ]
+    },
+    {
+      "label": "配合使用",
+      "beats": [
+        {
+          "show": {
+            "chat": [
+              {
+                "tag": "用户",
+                "tone": "gray",
+                "text": "“3月购 X200，承诺90天退款。”"
+              }
+            ],
+            "files": [
+              {
+                "tag": "PDF",
+                "tone": "blue",
+                "text": "refund-policy.pdf · 6页"
+              }
+            ]
+          },
+          "say": "本例为客户使用记忆库并关联政策知识库；访问权限须另行控制。",
+          "ms": 3200
+        },
+        {
+          "edges": [
+            {
+              "edge": "a-retain",
+              "data": "对话"
+            },
+            {
+              "edge": "a-ingest",
+              "data": "1个文件"
+            }
+          ],
+          "show": {
+            "retain": [
+              {
+                "tag": "LLM",
+                "tone": "purple",
+                "text": "分析对话并保存内容"
+              }
+            ],
+            "ingest": [
+              {
+                "text": "PDF → 每页一个片段",
+                "mark": "✓"
+              }
+            ]
+          }
+        },
+        {
+          "edges": [
+            {
+              "edge": "a-facts",
+              "data": "2条事实"
+            },
+            {
+              "edge": "a-pass",
+              "data": "片段"
+            }
+          ],
+          "show": {
+            "mbank": [
+              {
+                "tag": "事实",
+                "tone": "blue",
+                "text": "2026年3月购 X200"
+              },
+              {
+                "tag": "事实",
+                "tone": "blue",
+                "text": "称客服承诺90天退款"
+              }
+            ],
+            "kbank": [
+              {
+                "tag": "p.2",
+                "tone": "green",
+                "text": "“购买后30天内可退款。”"
+              }
+            ]
+          },
+          "say": "记忆库记录客户的说法，不保证其真实；知识库保留政策原文。",
+          "ms": 3400
+        },
+        {
+          "show": {
+            "reflect": [
+              {
+                "tag": "提问",
+                "tone": "gray",
+                "text": "“我还能退款吗？”"
+              }
+            ]
+          },
+          "say": "客户提问；Reflect 可按配置读取记忆和资料。"
+        },
+        {
+          "edges": [
+            {
+              "edge": "a-mem",
+              "data": "3月购买 · 声称90天"
+            },
+            {
+              "edge": "a-docs",
+              "data": "政策第2页 · 30天"
+            }
+          ],
+          "say": "记忆提供客户背景，文档提供政策依据。",
+          "ms": 3000
+        },
+        {
+          "show": {
+            "reflect": [
+              {
+                "tag": "提问",
+                "tone": "gray",
+                "text": "“我还能退款吗？”"
+              },
+              {
+                "tag": "回答",
+                "tone": "green",
+                "text": "可能超过30天，请核对政策。"
+              }
+            ]
+          },
+          "light": [
+            "reflect",
+            "kbank"
+          ],
+          "say": "记忆与资料不一致时应核实来源和业务规则；模型不保证自动选择正确答案。",
+          "ms": 3800
+        }
+      ]
+    }
+  ]
+}

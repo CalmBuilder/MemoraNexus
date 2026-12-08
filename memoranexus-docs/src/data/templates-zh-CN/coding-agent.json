@@ -1,0 +1,39 @@
+{
+  "version": "1",
+  "bank": {
+    "retain_mission": "提取技术决策及其理由、架构选择、编码模式与约定、项目结构事实、对库和工具的偏好、反复出现的问题，以及开发者的代码审查偏好（哪些问题会指出，哪些可以接受）。忽略临时调试输出和样板内容。",
+    "enable_observations": true,
+    "observations_mission": "跟踪稳定的项目事实：技术栈、团队约定、架构模式、审查标准，以及代码库随时间的演进。",
+    "disposition_literalism": 5,
+    "disposition_skepticism": 3
+  },
+  "mental_models": [
+    {
+      "id": "project-context",
+      "name": "项目背景",
+      "source_query": "项目的技术栈、架构和关键约定是什么？主要组件有哪些，它们如何协同？",
+      "max_tokens": 2048,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    },
+    {
+      "id": "developer-preferences",
+      "name": "开发者偏好",
+      "source_query": "开发者对工具、库、编码风格和工作流程有哪些偏好？他们希望如何编写和审查代码？",
+      "max_tokens": 1024,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    },
+    {
+      "id": "review-patterns",
+      "name": "审查模式",
+      "source_query": "在代码审查中，这位开发者一贯会指出或关注哪些问题（例如缺陷、风格、安全和测试），哪些情况被视为可以接受？哪些反馈类别反复出现？",
+      "max_tokens": 1024,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    }
+  ]
+}

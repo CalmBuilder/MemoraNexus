@@ -1,0 +1,1376 @@
+{
+  "title": "MemoraNexus 工作示例",
+  "speed": 2200,
+  "elements": [
+    {
+      "id": "agent",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "你的 AI 智能体"
+        }
+      ],
+      "minCardHeight": 148,
+      "width": 196
+    },
+    {
+      "id": "retain",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "记忆写入"
+        },
+        {
+          "type": "subtitle",
+          "text": "可选事实提取"
+        }
+      ]
+    },
+    {
+      "id": "semantic",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "语义"
+        },
+        {
+          "type": "subtitle",
+          "text": "按含义"
+        }
+      ]
+    },
+    {
+      "id": "keyword",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "关键词"
+        },
+        {
+          "type": "subtitle",
+          "text": "按词语"
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "关系图"
+        },
+        {
+          "type": "subtitle",
+          "text": "按实体关联"
+        }
+      ]
+    },
+    {
+      "id": "temporal",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "时间"
+        },
+        {
+          "type": "subtitle",
+          "text": "按时间"
+        }
+      ]
+    },
+    {
+      "id": "recall",
+      "type": "group",
+      "label": {
+        "title": "记忆召回"
+      },
+      "children": [
+        "semantic",
+        "keyword",
+        "graph",
+        "temporal"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 10,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "reflect",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "认知反思"
+        },
+        {
+          "type": "subtitle",
+          "text": "智能体循环"
+        }
+      ],
+      "minCardHeight": 103,
+      "width": 200
+    },
+    {
+      "id": "api",
+      "type": "group",
+      "label": {
+        "title": "MemoraNexus API"
+      },
+      "children": [
+        "retain",
+        "recall",
+        "reflect"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 24,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "docs",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "文档"
+        }
+      ]
+    },
+    {
+      "id": "chunks",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "分块"
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "type": "group",
+      "label": {
+        "title": "来源"
+      },
+      "children": [
+        "docs",
+        "chunks"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 40,
+        "align": "center"
+      }
+    },
+    {
+      "id": "vectors",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "向量"
+        }
+      ],
+      "minCardHeight": 28
+    },
+    {
+      "id": "fulltext",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "全文"
+        }
+      ],
+      "minCardHeight": 28
+    },
+    {
+      "id": "egraph",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "实体关系图"
+        }
+      ],
+      "minCardHeight": 73
+    },
+    {
+      "id": "time",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "日期"
+        }
+      ],
+      "minCardHeight": 28
+    },
+    {
+      "id": "indexes",
+      "type": "group",
+      "label": {
+        "title": "索引"
+      },
+      "children": [
+        "vectors",
+        "fulltext",
+        "egraph",
+        "time"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 10,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "facts",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "事实"
+        },
+        {
+          "type": "subtitle",
+          "text": "世界 · 经历"
+        }
+      ],
+      "minCardHeight": 163,
+      "width": 200
+    },
+    {
+      "id": "obs",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "观察结果"
+        },
+        {
+          "type": "subtitle",
+          "text": "整理后的信息"
+        }
+      ],
+      "minCardHeight": 118,
+      "width": 200
+    },
+    {
+      "id": "g1",
+      "type": "group",
+      "children": [
+        "facts",
+        "obs"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 40,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "memories",
+      "type": "group",
+      "label": {
+        "title": "记忆"
+      },
+      "children": [
+        "indexes",
+        "g1"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 48,
+        "align": "center"
+      }
+    },
+    {
+      "id": "mm",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "心智模型"
+        }
+      ]
+    },
+    {
+      "id": "kp",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "知识页面"
+        }
+      ]
+    },
+    {
+      "id": "synth",
+      "type": "group",
+      "label": {
+        "title": "综合内容"
+      },
+      "children": [
+        "mm",
+        "kp"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 40,
+        "align": "center"
+      }
+    },
+    {
+      "id": "bank",
+      "type": "group",
+      "label": {
+        "title": "记忆库"
+      },
+      "children": [
+        "sources",
+        "memories",
+        "synth"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 36,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "consolidate",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "整理"
+        },
+        {
+          "type": "subtitle",
+          "text": "事实 → 观察"
+        }
+      ]
+    },
+    {
+      "id": "refresh",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "刷新"
+        },
+        {
+          "type": "subtitle",
+          "text": "观察 → 页面"
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "type": "group",
+      "label": {
+        "title": "MemoraNexus 工作进程"
+      },
+      "children": [
+        "consolidate",
+        "refresh"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 100,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "g0",
+      "type": "group",
+      "children": [
+        "agent",
+        "api",
+        "bank",
+        "g2"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 40,
+        "align": "center"
+      }
+    },
+    {
+      "id": "call-retain",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "agent"
+      },
+      "end": {
+        "id": "retain"
+      },
+      "label": {
+        "text": "retain()"
+      }
+    },
+    {
+      "id": "call-recall",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "agent"
+      },
+      "end": {
+        "id": "recall"
+      },
+      "label": {
+        "text": "召回"
+      }
+    },
+    {
+      "id": "call-reflect",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "agent"
+      },
+      "end": {
+        "id": "reflect"
+      },
+      "label": {
+        "text": "reflect()"
+      }
+    },
+    {
+      "id": "retain-docs",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "retain"
+      },
+      "end": {
+        "id": "docs"
+      }
+    },
+    {
+      "id": "docs->chunks",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "docs"
+      },
+      "end": {
+        "id": "chunks"
+      }
+    },
+    {
+      "id": "extract",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "chunks"
+      },
+      "end": {
+        "id": "facts"
+      },
+      "label": {
+        "text": "提取"
+      }
+    },
+    {
+      "id": "s-idx",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "semantic"
+      },
+      "end": {
+        "id": "vectors"
+      }
+    },
+    {
+      "id": "k-idx",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "keyword"
+      },
+      "end": {
+        "id": "fulltext"
+      }
+    },
+    {
+      "id": "g-idx",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "graph"
+      },
+      "end": {
+        "id": "egraph"
+      }
+    },
+    {
+      "id": "t-idx",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "temporal"
+      },
+      "end": {
+        "id": "time"
+      }
+    },
+    {
+      "id": "to-facts",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "indexes"
+      },
+      "end": {
+        "id": "facts"
+      }
+    },
+    {
+      "id": "to-obs",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "indexes"
+      },
+      "end": {
+        "id": "obs"
+      }
+    },
+    {
+      "id": "reflect-recall",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "reflect"
+      },
+      "end": {
+        "id": "recall"
+      }
+    },
+    {
+      "id": "reflect-synth",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "reflect"
+      },
+      "end": {
+        "id": "synth"
+      }
+    },
+    {
+      "id": "expand",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "reflect"
+      },
+      "end": {
+        "id": "sources"
+      },
+      "label": {
+        "text": "展开"
+      },
+      "quiet": true
+    },
+    {
+      "id": "new-facts",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "facts"
+      },
+      "end": {
+        "id": "consolidate"
+      },
+      "label": {
+        "text": "新事实"
+      }
+    },
+    {
+      "id": "write-obs",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "consolidate"
+      },
+      "end": {
+        "id": "obs"
+      }
+    },
+    {
+      "id": "trigger",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "consolidate"
+      },
+      "end": {
+        "id": "refresh"
+      },
+      "label": {
+        "text": "完成后"
+      }
+    },
+    {
+      "id": "rewrite",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "refresh"
+      },
+      "end": {
+        "id": "synth"
+      },
+      "label": {
+        "text": "更新"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "label": "retain()",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "call-retain",
+            "data": "对话"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "用户",
+                "tone": "gray",
+                "text": "“Alice 三月加入 Google，喜欢研究团队。”"
+              },
+              {
+                "tag": "智能体",
+                "tone": "gray",
+                "text": "“推荐她参与 ML 项目。”"
+              }
+            ]
+          },
+          "say": "例如，智能体向 Retain 发送对话、文档或转录内容。"
+        },
+        {
+          "edges": "retain-docs",
+          "show": {
+            "docs": [
+              {
+                "tag": "对话",
+                "tone": "gray",
+                "text": "9 月 22 日",
+                "meta": "2 条消息"
+              }
+            ]
+          },
+          "say": "提交的内容可以保存为文档。"
+        },
+        {
+          "edges": "docs->chunks",
+          "show": {
+            "chunks": [
+              {
+                "tag": "#1",
+                "tone": "gray",
+                "text": "“Alice 三月加入 Google，喜欢……”"
+              }
+            ]
+          },
+          "say": "内容可以切分为片段；来源可用时可以请求返回。"
+        },
+        {
+          "edges": "extract",
+          "light": [
+            "retain"
+          ],
+          "show": {
+            "facts": [
+              {
+                "tag": "世界",
+                "tone": "blue",
+                "text": "Alice 在 Microsoft 工作",
+                "meta": "2025/1"
+              },
+              {
+                "tag": "世界",
+                "tone": "blue",
+                "text": "Alice 加入 Google",
+                "meta": "2026/3",
+                "mark": "新增"
+              },
+              {
+                "tag": "经历",
+                "tone": "purple",
+                "text": "建议 Alice 参与 ML",
+                "mark": "新增"
+              }
+            ]
+          },
+          "say": "配置大模型后可以提取世界事实和经历事实；示例记忆库已有一条关于 Microsoft 的事实。",
+          "ms": 3200
+        },
+        {
+          "show": {
+            "vectors": [
+              {
+                "text": "2 个向量"
+              }
+            ],
+            "fulltext": [
+              {
+                "text": "Alice · Google · 研究",
+                "mono": true
+              }
+            ],
+            "egraph": [
+              {
+                "type": "graph",
+                "nodes": [
+                  "Alice",
+                  "Google",
+                  "ML 项目"
+                ],
+                "links": [
+                  [
+                    "Alice",
+                    "Google"
+                  ],
+                  [
+                    "Alice",
+                    "ML 项目"
+                  ]
+                ],
+                "lit": []
+              }
+            ],
+            "time": [
+              {
+                "text": "2026/3 · 2026/9"
+              }
+            ]
+          },
+          "say": "根据配置与可用数据，可以按语义、词语、关系或时间检索记忆。",
+          "ms": 3200
+        },
+        {
+          "edges": {
+            "edge": "call-retain",
+            "back": true,
+            "data": "✓ 已保存"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "用户",
+                "tone": "gray",
+                "text": "“Alice 三月加入 Google，喜欢研究团队。”"
+              },
+              {
+                "tag": "智能体",
+                "tone": "gray",
+                "text": "“推荐她参与 ML 项目。”"
+              },
+              {
+                "tag": "结果",
+                "tone": "green",
+                "text": "已保存",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "Retain 返回后，是否进行后台整理和页面刷新取决于配置。",
+          "ms": 1800
+        },
+        {
+          "edges": "new-facts",
+          "show": {
+            "consolidate": [
+              {
+                "text": "2 条新事实"
+              },
+              {
+                "tag": "存在差异",
+                "tone": "orange",
+                "text": "Microsoft 与 Google"
+              }
+            ],
+            "obs": [
+              {
+                "text": "Alice 在 Microsoft 工作",
+                "meta": "1 个来源",
+                "mark": "存在差异"
+              }
+            ]
+          },
+          "say": "本例中，后台整理将新事实与已有的 Microsoft 观察结果进行比较。",
+          "ms": 3000
+        },
+        {
+          "edges": "write-obs",
+          "show": {
+            "obs": [
+              {
+                "text": "Alice：Google 研究团队",
+                "meta": "2 个来源",
+                "mark": "已更新"
+              },
+              {
+                "tag": "已处理",
+                "tone": "orange",
+                "text": "Microsoft（2025/1）→ Google（2026/3）"
+              }
+            ],
+            "consolidate": [
+              {
+                "text": "2 条新事实"
+              },
+              {
+                "tag": "已处理",
+                "tone": "green",
+                "text": "状态变更，保留历史"
+              }
+            ]
+          },
+          "say": "本例中，整理过程更新观察结果并关联支持事实；实际效果取决于模型和配置。",
+          "ms": 3800
+        },
+        {
+          "edges": "trigger",
+          "show": {
+            "refresh": [
+              {
+                "text": "范围内有新记忆"
+              },
+              {
+                "text": "2 页待刷新"
+              }
+            ]
+          },
+          "say": "符合条件且配置为整理后刷新的心智模型和页面可能进入刷新队列……"
+        },
+        {
+          "edges": "rewrite",
+          "show": {
+            "mm": [
+              {
+                "tag": "模型",
+                "tone": "orange",
+                "text": "团队概览",
+                "meta": "+ Alice",
+                "mark": "↻"
+              }
+            ],
+            "kp": [
+              {
+                "tag": "页面",
+                "tone": "orange",
+                "text": "人员 / Alice.md",
+                "mark": "↻"
+              }
+            ]
+          },
+          "say": "……刷新可能更新摘要；应检查是否完成及是否成功。",
+          "ms": 3000
+        }
+      ]
+    },
+    {
+      "label": "recall()",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "call-recall",
+            "data": "“Alice 在哪里工作？”"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "查询",
+                "tone": "gray",
+                "text": "“Alice 在哪里工作？”"
+              }
+            ]
+          },
+          "say": "Recall 根据问题检索相关记忆，但不能保证一定找到结果。"
+        },
+        {
+          "edges": [
+            {
+              "edge": "s-idx",
+              "data": "≈ 工作于"
+            },
+            {
+              "edge": "k-idx",
+              "data": "“Alice”"
+            },
+            {
+              "edge": "g-idx",
+              "data": "Alice → Google"
+            }
+          ],
+          "show": {
+            "vectors": [
+              {
+                "text": "“加入 Google”",
+                "meta": "0.82",
+                "mark": "✓"
+              }
+            ],
+            "fulltext": [
+              {
+                "text": "“Alice” · “工作”",
+                "meta": "4 条命中",
+                "mark": "✓"
+              }
+            ],
+            "egraph": [
+              {
+                "type": "graph",
+                "nodes": [
+                  "Alice",
+                  "Google",
+                  "ML 项目"
+                ],
+                "links": [
+                  [
+                    "Alice",
+                    "Google"
+                  ],
+                  [
+                    "Alice",
+                    "ML 项目"
+                  ]
+                ],
+                "lit": [
+                  "Alice",
+                  "Google"
+                ]
+              }
+            ],
+            "time": [
+              {
+                "text": "查询未给日期",
+                "meta": "跳过"
+              }
+            ]
+          },
+          "say": "启用的分路可以检索语义、词语、关系和时间；时间窗口可以从问题解析或由请求提供。",
+          "ms": 3400
+        },
+        {
+          "edges": [
+            {
+              "edge": "to-facts",
+              "data": "事实"
+            },
+            {
+              "edge": "to-obs",
+              "data": "观察"
+            }
+          ],
+          "show": {
+            "facts": [
+              {
+                "tag": "世界",
+                "tone": "blue",
+                "text": "Alice 加入 Google",
+                "meta": "2026/3",
+                "mark": "✓"
+              },
+              {
+                "tag": "经历",
+                "tone": "purple",
+                "text": "建议 Alice 参与 ML",
+                "mark": "✓"
+              },
+              {
+                "tag": "世界",
+                "tone": "blue",
+                "text": "Alice 在 Microsoft 工作",
+                "meta": "2025/1"
+              }
+            ],
+            "obs": [
+              {
+                "text": "Alice：Google 研究团队",
+                "meta": "2 个来源",
+                "mark": "✓"
+              },
+              {
+                "tag": "已处理",
+                "tone": "orange",
+                "text": "Microsoft（2025/1）→ Google（2026/3）"
+              }
+            ]
+          },
+          "say": "本例中检索到的事实和观察结果会被合并排序；实际顺序取决于配置。",
+          "ms": 3200
+        },
+        {
+          "edges": {
+            "edge": "call-recall",
+            "back": true,
+            "data": "3 条记忆"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "查询",
+                "tone": "gray",
+                "text": "“Alice 在哪里工作？”"
+              },
+              {
+                "tag": "1",
+                "tone": "green",
+                "text": "Alice：Google 研究团队"
+              },
+              {
+                "tag": "2",
+                "tone": "green",
+                "text": "Alice 加入 Google",
+                "meta": "2026/3"
+              },
+              {
+                "tag": "3",
+                "tone": "green",
+                "text": "建议 Alice 参与 ML"
+              }
+            ]
+          },
+          "say": "调用方可以将返回的记忆作为上下文，并应自行核验。",
+          "ms": 3200
+        }
+      ]
+    },
+    {
+      "label": "reflect()",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "call-reflect",
+            "data": "“Alice 适合吗？”"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "问题",
+                "tone": "gray",
+                "text": "“Alice 适合 ML 吗？”"
+              }
+            ]
+          },
+          "say": "Reflect 可以结合有权访问的记忆和已配置的模型回答问题。"
+        },
+        {
+          "edges": {
+            "edge": "reflect-synth",
+            "data": "search_mental_models"
+          },
+          "show": {
+            "reflect": [
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              }
+            ],
+            "mm": [
+              {
+                "tag": "模型",
+                "tone": "orange",
+                "text": "团队概览",
+                "meta": "Alice · ML",
+                "mark": "✓"
+              }
+            ],
+            "kp": [
+              {
+                "tag": "页面",
+                "tone": "orange",
+                "text": "人员 / Alice.md",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "本例中智能体搜索心智模型；可用工具和搜索顺序取决于配置。",
+          "ms": 3000
+        },
+        {
+          "edges": {
+            "edge": "reflect-recall",
+            "data": "search_observations"
+          },
+          "show": {
+            "reflect": [
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "2. search_observations",
+                "mono": true,
+                "mark": "…"
+              }
+            ]
+          },
+          "say": "智能体可以搜索观察结果；存在待整理事实时，检索可能提示结果过时。",
+          "ms": 1800
+        },
+        {
+          "edges": [
+            "s-idx",
+            "k-idx",
+            "g-idx"
+          ],
+          "ms": 1400
+        },
+        {
+          "edges": "to-obs",
+          "show": {
+            "reflect": [
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "2. search_observations",
+                "mono": true,
+                "mark": "✓"
+              }
+            ],
+            "obs": [
+              {
+                "text": "Alice：Google 研究团队",
+                "meta": "已更新",
+                "mark": "引用"
+              },
+              {
+                "tag": "已处理",
+                "tone": "orange",
+                "text": "Microsoft（2025/1）→ Google（2026/3）"
+              }
+            ]
+          },
+          "ms": 2400
+        },
+        {
+          "edges": {
+            "edge": "reflect-recall",
+            "data": "recall(\"Alice\")"
+          },
+          "show": {
+            "reflect": [
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "2. search_observations",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "3. recall",
+                "mono": true,
+                "mark": "…"
+              }
+            ]
+          },
+          "say": "智能体也可以召回已保存的事实，寻找更多证据。",
+          "ms": 1800
+        },
+        {
+          "edges": [
+            "s-idx",
+            "k-idx",
+            "g-idx"
+          ],
+          "show": {
+            "egraph": [
+              {
+                "type": "graph",
+                "nodes": [
+                  "Alice",
+                  "Google",
+                  "ML 项目"
+                ],
+                "links": [
+                  [
+                    "Alice",
+                    "Google"
+                  ],
+                  [
+                    "Alice",
+                    "ML 项目"
+                  ]
+                ],
+                "lit": [
+                  "Alice",
+                  "ML 项目"
+                ]
+              }
+            ]
+          },
+          "ms": 1800
+        },
+        {
+          "edges": "to-facts",
+          "show": {
+            "reflect": [
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "2. search_observations",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "3. recall",
+                "mono": true,
+                "mark": "✓"
+              }
+            ],
+            "facts": [
+              {
+                "tag": "世界",
+                "tone": "blue",
+                "text": "Alice 加入 Google",
+                "meta": "2026/3",
+                "mark": "引用"
+              },
+              {
+                "tag": "经历",
+                "tone": "purple",
+                "text": "建议 Alice 参与 ML",
+                "mark": "引用"
+              }
+            ]
+          },
+          "ms": 2400
+        },
+        {
+          "edges": {
+            "edge": "expand",
+            "data": "展开 → 分块"
+          },
+          "show": {
+            "reflect": [
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "2. search_observations",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "3. recall",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "4. expand",
+                "mono": true,
+                "mark": "✓"
+              }
+            ],
+            "chunks": [
+              {
+                "tag": "#1",
+                "tone": "gray",
+                "text": "“……她喜欢研究团队。”",
+                "mark": "读取"
+              }
+            ]
+          },
+          "say": "如果来源内容可用，智能体可以请求更多上下文。",
+          "ms": 2800
+        },
+        {
+          "show": {
+            "reflect": [
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "2. search_observations",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "3. recall",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "4. expand",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "5. done",
+                "mono": true,
+                "meta": "3 个来源",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "智能体可以在收集证据后生成回答；配置的指令会产生影响，结果仍需核实。",
+          "ms": 2600
+        },
+        {
+          "edges": {
+            "edge": "call-reflect",
+            "back": true,
+            "data": "回答 + 证据"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "问题",
+                "tone": "gray",
+                "text": "“Alice 适合 ML 吗？”"
+              },
+              {
+                "tag": "回答",
+                "tone": "green",
+                "text": "“可以考虑。她在\nGoogle 研究团队，\n我已推荐她。”",
+                "meta": "3 个来源"
+              }
+            ]
+          },
+          "say": "调用方可以请求可用证据，并应核实回答。",
+          "ms": 3200
+        }
+      ]
+    }
+  ]
+}

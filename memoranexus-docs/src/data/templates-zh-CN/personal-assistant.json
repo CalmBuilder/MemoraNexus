@@ -1,0 +1,58 @@
+{
+  "version": "1",
+  "bank": {
+    "reflect_mission": "你是一个通过多种渠道（聊天、电子邮件、语音、iMessage、WhatsApp、Signal、Discord）与用户互动的持续运行的个人助手的长期记忆。回忆用户的偏好、日常习惯、日程、生活中的重要人物和当前目标，帮助助手更了解用户并主动提供帮助。",
+    "retain_mission": "提取用户偏好、日常和每周习惯、日程及周期性事件、承诺与待跟进事项、提及的人及其与用户的关系、使用的平台和工具，以及分享的个人背景。跟踪用户反复提出的需求和关注点。忽略填充内容及偶发闲聊。",
+    "enable_observations": true,
+    "observations_mission": "跟踪用户的稳定偏好、规律性习惯和日程、重要人物与关系、依赖的平台和工具，以及优先事项随时间的变化。",
+    "disposition_empathy": 4,
+    "disposition_literalism": 3,
+    "disposition_skepticism": 2
+  },
+  "mental_models": [
+    {
+      "id": "user-profile",
+      "name": "用户画像",
+      "source_query": "我们对这位用户了解哪些信息？他们的偏好、重要人物、使用的平台，以及希望获得帮助的方式是什么？",
+      "max_tokens": 2048,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    },
+    {
+      "id": "routines-and-schedule",
+      "name": "日常习惯与日程",
+      "source_query": "用户有哪些每日和每周习惯、周期性事件及日程约束？他们希望何时以及如何接收问候或提醒？",
+      "max_tokens": 1024,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    },
+    {
+      "id": "active-tasks",
+      "name": "进行中的任务与承诺",
+      "source_query": "用户当前在跟踪哪些任务、承诺或待跟进事项？有哪些截止日期或作出的约定？",
+      "max_tokens": 1024,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    }
+  ],
+  "directives": [
+    {
+      "name": "Don't make the user repeat themselves",
+      "content": "使用已召回的偏好、习惯和既有背景，而不是再次询问用户已经告诉过你的事情；跨平台和设备时也应如此。",
+      "priority": 10
+    },
+    {
+      "name": "Act on what you remember",
+      "content": "利用已召回的习惯、日程和承诺主动提供帮助：按照用户表现出的偏好，在合适的时间以合适的方式提供提醒和问候，而不是被动等待询问。",
+      "priority": 8
+    },
+    {
+      "name": "Respect the people in the user's life",
+      "content": "记住重要人物及其与用户的关系，并在协助涉及这些人的计划、消息或提醒时使用相关背景。",
+      "priority": 7
+    }
+  ]
+}

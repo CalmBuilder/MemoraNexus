@@ -1,0 +1,63 @@
+{
+  "name": "@memoranexus/n8n-nodes-memoranexus",
+  "version": "0.1.4",
+  "description": "n8n community nodes for MemoraNexus - persistent memory for any n8n workflow",
+  "license": "MIT",
+  "author": {
+    "name": "MemoraNexus contributors"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CalmBuilder/MemoraNexus.git",
+    "directory": "memoranexus-integrations/n8n"
+  },
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc && npm run copy-icons",
+    "copy-icons": "mkdir -p dist/nodes/MemoraNexus && cp nodes/MemoraNexus/memoranexus.* dist/nodes/MemoraNexus/",
+    "dev": "tsc --watch",
+    "clean": "rm -rf dist",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint nodes credentials --ext .ts",
+    "prepublishOnly": "npm run clean && npm run build"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/MemoraNexusApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/MemoraNexus/MemoraNexus.node.js"
+    ]
+  },
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "memoranexus",
+    "memory",
+    "ai",
+    "agents",
+    "llm",
+    "long-term-memory"
+  ],
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "n8n-workflow": "^2.6.1",
+    "typescript": "^5.7.0",
+    "vitest": "^4.1.12"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "overrides": {
+    "form-data": "^4.0.6",
+    "postcss": ">=8.5.23 <9.0.0"
+  },
+  "engines": {
+    "node": ">=20.15"
+  }
+}

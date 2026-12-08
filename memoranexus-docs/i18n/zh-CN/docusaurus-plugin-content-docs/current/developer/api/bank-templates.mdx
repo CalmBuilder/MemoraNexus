@@ -1,0 +1,254 @@
+---
+sidebar_position: 9
+---
+
+# 记忆库模板 {#bank-templates}
+
+通过声明式 JSON 清单，一次 API 调用即可创建或配置记忆库。示例使用固定的记忆库 ID；应用模板前，请在隔离测试库中换成唯一 ID。导入可能更新已有配置和资源，生成心智模型也可能产生模型调用费用。
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import CodeSnippet from '@site/src/components/CodeSnippet';
+
+{/* Import raw source files */}
+import templatesPy from '!!raw-loader!@site/examples/api/bank-templates.py';
+import templatesMjs from '!!raw-loader!@site/examples/api/bank-templates.mjs';
+import templatesSh from '!!raw-loader!@site/examples/api/bank-templates.sh';
+import templatesGo from '!!raw-loader!@site/examples/api/bank-templates.go';
+
+## 概览 {#overview}
+
+记忆库模板是描述记忆库设置的 JSON 清单，包含配置覆盖项、心智模型、指令等。你可以提交一份清单，由 API 完成相应设置，无需逐项调用接口。
+
+常见用途：
+
+- **复制配置**：为多个用户或智能体创建使用相同设置的记忆库。
+- **新用户接入**：让新用户从预先准备的配置开始使用。
+- **分享**：以可移植 JSON 文件分发建议的配置。
+- **框架集成**：随集成一起提供推荐模板。
+
+可在[记忆库模板中心](/templates)浏览现成模板。
+
+## 清单结构 {#manifest-schema}
+
+```json
+{
+  "version": "1",
+  "bank": {
+    "reflect_mission": "...",
+    "retain_mission": "...",
+    "retain_extraction_mode": "concise | verbose | custom | verbatim | chunks",
+    "retain_custom_instructions": "...",
+    "retain_chunk_size": 2048,
+    "retain_structured_chunk_size": 8192,
+    "disposition_skepticism": 3,
+    "disposition_literalism": 3,
+    "disposition_empathy": 3,
+    "enable_observations": true,
+    "observations_mission": "...",
+    "entity_labels": [{ "key": "sentiment", "type": "value", "values": [{ "value": "positive" }, { "value": "negative" }] }],
+    "entities_allow_free_form": true
+  },
+  "mental_models": [
+    {
+      "id": "unique-lowercase-id",
+      "name": "Human-Readable Name",
+      "source_query": "The query that generates this mental model's content",
+      "tags": ["optional", "tags"],
+      "max_tokens": 2048,
+      "trigger": {
+        "refresh_after_consolidation": false,
+        "fact_types": ["world", "experience", "observation"],
+        "exclude_mental_models": false,
+        "exclude_mental_model_ids": []
+      }
+    }
+  ],
+  "directives": [
+    {
+      "name": "directive-name",
+      "content": "The directive instruction text",
+      "priority": 0,
+      "is_active": true,
+      "tags": ["optional", "tags"]
+    }
+  ]
+}
+```
+
+### 字段 {#fields}
+
+| 字段 | 必填 | 说明 |
+|-------|----------|-------------|
+| `version` | 是 | 结构版本，当前为 `"1"`。 |
+| `bank` | 否 | 记忆库配置覆盖项。省略时不修改该部分配置。 |
+| `mental_models` | 否 | 要创建或更新的心智模型。省略时保持不变。 |
+| `directives` | 否 | 要创建或更新的指令。省略时保持不变。 |
+
+`bank`、`mental_models` 和 `directives` 均为可选项；省略某一部分时，该部分保持不变。
+
+### 记忆库配置字段 {#bank-config-fields}
+
+模板可以携带各项记忆库级配置，导出后可在其他记忆库中复用这些设置。`bank` 的字段均可省略；只有明确提供的字段会设为记忆库级覆盖项，其他字段继承服务端或租户默认值。
+
+完整字段列表见[模板 JSON Schema](/bank-template-schema.json)，各字段的含义与[配置说明](../configuration)相同。常用字段如下：
+
+| 字段 | 类型 | 说明 |
+|-------|------|-------------|
+| `reflect_mission` | string | Reflect 的任务说明或上下文。 |
+| `retain_mission` | string | 指导 Retain 提取哪些内容。 |
+| `retain_extraction_mode` | string | `concise`、`verbose`、`custom`、`verbatim` 或 `chunks`。 |
+| `retain_custom_instructions` | string | 自定义提取指令，要求设置 `retain_extraction_mode: "custom"`。 |
+| `retain_chunk_size` | integer | 每个内容分块的目标最大字符数。 |
+| `retain_structured_chunk_size` | integer | 保持单行 JSONL 或单轮对话完整时的最大字符数；未设置时使用 `retain_chunk_size`。 |
+| `disposition_skepticism` | integer（1–5） | 怀疑程度。 |
+| `disposition_literalism` | integer（1–5） | 按字面理解的程度。 |
+| `disposition_empathy` | integer（1–5） | 共情程度。 |
+| `enable_observations` | boolean | 是否启用观察结果整理。 |
+| `observations_mission` | string | 指导观察结果整理的任务说明。 |
+| `entity_labels` | object[] | 按标签组定义的受控词表，见[记忆库 → entity_labels](./memory-banks#entity-labels)。 |
+| `entities_allow_free_form` | boolean | 是否允许使用词表之外的实体。 |
+
+### 心智模型字段 {#mental-model-fields}
+
+| 字段 | 必填 | 说明 |
+|-------|----------|-------------|
+| `id` | 是 | 唯一且非空，UTF-8 编码最多 192 字节，不能包含 `/` 或控制字符；重新导入时按此 ID 匹配。 |
+| `name` | 是 | 便于人阅读的名称。 |
+| `source_query` | 是 | 通过 Reflect 生成该心智模型内容时使用的问题。 |
+| `tags` | 否 | 用于范围过滤的标签，默认为 `[]`。 |
+| `max_tokens` | 否 | 生成内容的最大 token 数，范围为 256–8192，默认 `2048`。 |
+| `trigger` | 否 | 自动刷新触发设置。 |
+
+### 指令字段 {#directive-fields}
+
+| 字段 | 必填 | 说明 |
+|-------|----------|-------------|
+| `name` | 是 | 指令名称，重新导入时作为匹配键。 |
+| `content` | 是 | 指令文本。 |
+| `priority` | 否 | 优先级，数值越大越重要；默认为 `0`。 |
+| `is_active` | 否 | 是否启用该指令，默认为 `true`。 |
+| `tags` | 否 | 用于分类的标签，默认为 `[]`。 |
+
+## 导入 {#import}
+
+将清单导入指定记忆库；如果记忆库不存在，系统会自动创建。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={templatesPy} section="import-template" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={templatesMjs} section="import-template" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={templatesSh} section="import-template" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={templatesGo} section="import-template" language="go" />
+</TabItem>
+</Tabs>
+
+### 导入行为 {#behavior}
+
+导入分步骤应用配置和资源；发生错误时，前面的步骤可能已经生效。重试前请先检查记忆库的当前状态。
+
+- **配置**：`bank` 中的字段作为记忆库级配置覆盖项应用。
+- **心智模型**：按 `id` 匹配。不存在时创建；已有定义与清单不同时更新。空的或省略的 `tags` 不会清除已有标签。
+- **指令**：按 `name` 匹配。不存在时创建；已有定义与清单不同时更新。空的或省略的 `tags` 不会清除已有标签。
+- **异步生成**：心智模型内容在后台生成，响应中的 `operation_ids` 可用于跟踪进度。
+- **重复导入**：再次导入未变化的清单时，不会更新这些资源或安排刷新，因此不会因为重复应用该模板而产生额外的大语言模型调用。只有新建或发生变化的心智模型才会重新生成。
+
+### 试运行 {#dry-run}
+
+只验证清单，不实际应用更改：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={templatesPy} section="import-dry-run" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={templatesMjs} section="import-dry-run" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={templatesSh} section="import-dry-run" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={templatesGo} section="import-dry-run" language="go" />
+</TabItem>
+</Tabs>
+
+清单无效时，接口返回 HTTP 400 及详细错误。试运行响应的 `*_created` 字段列出清单中的心智模型 ID 和指令名称，并不检查哪些资源已经存在；因此它不是创建／更新差异列表，也不能保证实际导入一定成功。
+
+## 导出 {#export}
+
+将记忆库当前配置覆盖项、心智模型和指令导出为清单：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={templatesPy} section="export-template" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={templatesMjs} section="export-template" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={templatesSh} section="export-template" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={templatesGo} section="export-template" language="go" />
+</TabItem>
+</Tabs>
+
+导出的清单只包含明确设置为记忆库级覆盖项的配置，不包含从服务端或租户继承默认值后得到的完整配置。导入其他记忆库时，也只会覆盖清单中明确指定的字段。
+
+### 导出后重新导入 {#round-trip}
+
+从一个记忆库导出，再导入另一个库，以复制配置：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={templatesPy} section="export-reimport" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={templatesMjs} section="export-reimport" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={templatesSh} section="export-reimport" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={templatesGo} section="export-reimport" language="go" />
+</TabItem>
+</Tabs>
+
+## JSON Schema {#json-schema}
+
+清单格式由 JSON Schema 定义。可以从运行中的服务获取当前 schema：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={templatesPy} section="get-schema" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={templatesMjs} section="get-schema" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={templatesSh} section="get-schema" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={templatesGo} section="get-schema" language="go" />
+</TabItem>
+</Tabs>
+
+也可以使用静态文件 [bank-template-schema.json](/bank-template-schema.json)。
+
+## 管理界面 {#control-plane}
+
+管理界面的记忆库创建对话框提供可选的 “Import from template” 开关。启用后，可以粘贴清单 JSON，在创建时预先配置记忆库。
+
+也可以在记忆库 Settings 页通过 **Actions → Export Template** 导出模板，清单 JSON 会复制到剪贴板。
+
+## 版本 {#versioning}
+
+`version` 字段用于表示清单结构版本，当前版本为 `"1"`。当前服务接受数值为 1 的数字字符串；如果清单版本高于服务端支持的版本，API 会返回提示升级的错误。导出使用当前结构版本。
+
+未来版本能否自动迁移和保持兼容，取决于未来版本的实际实现；升级前应验证旧清单。

@@ -1,0 +1,236 @@
+---
+sidebar_position: 10
+---
+
+# Webhook 事件通知 {#webhooks}
+
+发生记忆事件时，MemoraNexus 可以向你配置的 URL 发送 HTTP POST 请求，实时通知你的应用。
+
+## 投递与重试 {#delivery-and-retries}
+
+Webhook 按记忆库注册；匹配的事件发生时，系统会自动发送通知。每次投递尝试都会记录，失败后按退避策略重试：
+
+| 失败次数 | 失败后的等待时间 |
+|---------|---------------------|
+| 1 | 5 秒 |
+| 2 | 5 分钟 |
+| 3 | 30 分钟 |
+| 4 | 2 小时 |
+| 5 | 5 小时 |
+| 6 | 永久失败 |
+
+如果接收端返回非 2xx 状态码，或未在配置的超时时间内响应（默认为 30 秒），本次投递即视为失败。失败 6 次后，该投递会标记为永久失败，不再重试。
+
+:::info 至少一次投递
+Webhook 投递任务与主要操作（例如 Retain 写入或整理写入）在同一个数据库事务中入队。因此，即使服务器在提交事务后、发送通知前崩溃，投递任务仍会保留并在之后重试。**接收端可能多次收到同一个事件**，应使用 `event_id` 去重；该值也会放在 `X-MemoraNexus-Event-Id` 请求头中。不要用 `operation_id` 去重：批量 Retain 的多篇文档会共用一个操作 ID，但每篇文档各产生一个事件。
+:::
+
+## 验证投递签名 {#verifying-deliveries}
+
+注册 Webhook 时如果设置了密钥，每次投递都会对原始请求体附带 HMAC-SHA256 签名。在信任事件内容前应先验证签名：仅凭接收 URL 不能证明请求来自 MemoraNexus。
+
+| 请求头 | 值 | 说明 |
+|--------|-------|-------|
+| `X-MemoraNexus-Event` | 事件类型，例如 `retain.completed` | 始终发送 |
+| `X-MemoraNexus-Event-Id` | 事件的 `event_id` | 始终发送；同一事件的每次重试及其发往各 Webhook 的投递均使用相同值，可用于去重 |
+| `X-MemoraNexus-Delivery-Id` | 此事件发往该 Webhook 的投递 ID | 始终发送；重试时不变，与 `GET /webhooks/{id}/deliveries` 返回的 `id` 一致 |
+| `X-MemoraNexus-Signature` | 对原始请求体计算的 `sha256=<hex>` | 配置密钥时发送 |
+| `X-Hub-Signature-256` | 与 `X-MemoraNexus-Signature` 相同 | 此签名格式的通用名称，兼容 GitHub 风格接收端的现成验证方式 |
+| `X-MemoraNexus-Signature-V2` | 对 `<t>.<raw body>` 计算的 `t=<unix_seconds>,v1=<hex>` | 带时间戳；需要重放防护时使用 |
+
+`X-MemoraNexus-Signature` 与 `X-Hub-Signature-256` 的值始终相同：密钥、算法和原始字节都一样。选择接收框架已经支持的一个进行验证即可，无须同时验证两个。
+
+:::warning 优先使用带时间戳的签名
+`X-MemoraNexus-Signature` 和 `X-Hub-Signature-256` 只对请求体签名：它们可以证明“内容来自 MemoraNexus”，却不能证明“内容是新近发送的”。被截获的投递会一直通过这种签名验证。`X-MemoraNexus-Signature-V2` 将内容和签名时间绑定：应检查 `t` 是否在自己允许的时间范围内（常用值为五分钟），并拒绝超出范围的请求。时间戳包含在签名字符串内，修改它会导致 MAC 校验失败。每次重试都会重新签名，因此数小时后的重试仍会带有新的 `t`。
+:::
+
+```python
+import hashlib
+import hmac
+import time
+
+TOLERANCE_SECONDS = 300
+
+
+def verify(secret: str, body: bytes, header: str) -> bool:
+    """Verify an X-MemoraNexus-Signature-V2 header against the raw request body."""
+    parts = dict(p.split("=", 1) for p in header.split(","))
+    timestamp, received = parts["t"], parts["v1"]
+
+    if abs(time.time() - int(timestamp)) > TOLERANCE_SECONDS:
+        return False  # too old (or too far in the future) — treat as a replay
+
+    expected = hmac.new(
+        secret.encode(), f"{timestamp}.".encode() + body, hashlib.sha256
+    ).hexdigest()
+    return hmac.compare_digest(expected, received)
+```
+
+无论使用哪种语言，都要注意两点：
+
+- **对原始字节验证签名。** 将解析后的 JSON 重新序列化可能改变空格和键的顺序，导致签名不匹配。应在框架解码请求体之前读取原始内容。
+- **使用恒定时间比较**（例如 `hmac.compare_digest`、`crypto.timingSafeEqual`），不要使用 `==`。
+
+Webhook 的 `http_config` 中设置的自定义请求头不能覆盖 `X-MemoraNexus-Event`、各 ID 请求头或签名请求头，因此无论配置了哪些其他请求头，接收端都可以信任这些字段的来源。
+
+## 事件类型 {#event-types}
+
+### `consolidation.completed`
+
+当 MemoraNexus 完成一个记忆库中新记忆到观察结果的整理后触发。
+
+**请求内容：**
+
+```json
+{
+  "event_id": "3f6c2a9e-8d41-4b7a-9c0e-5e2f1d7a6b48",
+  "event": "consolidation.completed",
+  "bank_id": "my-bank",
+  "operation_id": "a1b2c3d4e5f6",
+  "status": "completed",
+  "timestamp": "2026-03-04T12:00:00Z",
+  "data": {
+    "observations_created": 3,
+    "observations_updated": 1,
+    "observations_deleted": null,
+    "error_message": null
+  }
+}
+```
+
+**`data` 字段：**
+
+| 字段 | 类型 | 说明 |
+|-------|------|-------------|
+| `observations_created` | `integer \| null` | 新建的观察结果数量 |
+| `observations_updated` | `integer \| null` | 更新的已有观察结果数量 |
+| `observations_deleted` | `integer \| null` | 删除的观察结果数量 |
+| `error_message` | `string \| null` | 当 `status` 为 `"failed"` 时设置 |
+
+**`status` 的值：** `"completed"` 或 `"failed"`。
+
+如果某次整理遇到临时错误，而同一记忆库已经有另一个整理任务在等待，则本次不会发送事件或重试：等待中的任务会完成相同工作，并发送自己的事件。
+
+---
+
+### `retain.completed`
+
+每篇文档的 Retain 操作完成后触发一次，同步和异步操作均如此。批量写入 N 篇文档时，会分别触发 N 个事件。
+
+**请求内容：**
+
+```json
+{
+  "event_id": "3f6c2a9e-8d41-4b7a-9c0e-5e2f1d7a6b48",
+  "event": "retain.completed",
+  "bank_id": "my-bank",
+  "operation_id": "a1b2c3d4e5f6",
+  "status": "completed",
+  "timestamp": "2026-03-04T12:00:01Z",
+  "data": {
+    "document_id": "doc-abc123",
+    "tags": ["meeting", "q1-2026"],
+    "memory_unit_count": 12
+  }
+}
+```
+
+**`data` 字段：**
+
+| 字段 | 类型 | 说明 |
+|-------|------|-------------|
+| `document_id` | `string \| null` | Retain 请求提供的文档 ID；未提供时为空 |
+| `tags` | `string[] \| null` | Retain 时应用的文档级标签 |
+| `memory_unit_count` | `number \| null` | 本次 Retain 之后该文档拥有的记忆单元数；请求没有 `document_id` 时为 `null` |
+
+**说明：**
+
+- 异步 Retain（`async: true`）的 `operation_id` 与 Retain API 返回的 `operation_id` 一致。
+- 同步 Retain 的 `operation_id` 是用于追踪而生成的标识。
+- Retain 请求中的每个内容项各触发一个事件。
+- `memory_unit_count: 0` 表示没有从该文档提取出事实。Retain 仍然成功、原文也已保存，但 `recall` 和 `reflect` 搜索的是记忆，所以该文档在[重新处理](/developer/retain#when-a-mission-excludes-everything-in-a-document)之前无法被检索到。监控此字段有助于发现 Retain 任务说明排除了过多内容。
+
+---
+
+### `memory_defense.triggered`
+
+记忆库的[记忆防护](../memory-defense/)策略对写入项执行**脱敏**或**拦截**时触发，每个受影响的内容项触发一次。未触发策略、正常通过的内容不会产生事件。使用此事件需要为记忆库启用记忆防护策略，并让 Webhook 订阅此事件类型。
+
+**请求内容：**
+
+```json
+{
+  "event_id": "3f6c2a9e-8d41-4b7a-9c0e-5e2f1d7a6b48",
+  "event": "memory_defense.triggered",
+  "bank_id": "my-bank",
+  "operation_id": "a1b2c3d4e5f6",
+  "status": "redact",
+  "timestamp": "2026-03-04T12:00:02Z",
+  "data": {
+    "action": "redact",
+    "detector": "sensitive_data",
+    "document_id": "doc-abc123",
+    "matched_types": ["github_token", "aws_access_key"],
+    "message": "Sensitive data pattern matched: github_token, aws_access_key"
+  }
+}
+```
+
+**`data` 字段：**
+
+| 字段 | 类型 | 说明 |
+|-------|------|-------------|
+| `action` | `string` | 对该内容项采取的操作：`"redact"` 或 `"block"` |
+| `detector` | `string \| null` | 命中的检测器（`"sensitive_data"`） |
+| `document_id` | `string \| null` | Retain 请求提供的文档 ID；未提供时为空 |
+| `matched_types` | `string[] \| null` | 命中的脱敏规则标签，例如 `github_token`、`ssn_us` |
+| `message` | `string \| null` | 对命中内容的可读摘要 |
+
+**`status` 的值：** 与 `data.action` 一致，为 `"redact"` 或 `"block"`。
+
+**说明：**
+
+- `redact` 表示敏感信息已被清除，脱敏后的记忆仍会保存。`block` 表示该内容项被丢弃；如果 Retain 请求中的所有内容项都被拦截，调用会返回 `422`。
+
+---
+
+### `mental_model.refreshed`
+
+每次心智模型刷新结束后触发一次，无论刷新由手动操作、定时计划还是整理后的自动刷新启动。
+
+**请求内容：**
+
+```json
+{
+  "event_id": "3f6c2a9e-8d41-4b7a-9c0e-5e2f1d7a6b48",
+  "event": "mental_model.refreshed",
+  "bank_id": "my-bank",
+  "operation_id": "a1b2c3d4e5f6",
+  "status": "completed",
+  "timestamp": "2026-03-04T12:00:03Z",
+  "data": {
+    "mental_model_id": "team-preferences",
+    "name": "Team preferences",
+    "outcome": "content_written"
+  }
+}
+```
+
+**`data` 字段：**
+
+| 字段 | 类型 | 说明 |
+|-------|------|-------------|
+| `mental_model_id` | `string` | 刷新的心智模型 ID |
+| `name` | `string \| null` | 心智模型名称；刷新失败时为 `null` |
+| `outcome` | `string \| null` | 刷新结果：`content_written`、`content_unchanged`、`content_preserved_no_new_facts`，或未写入时的 `refresh_failed_*` 值 |
+| `failure_reason` | `string \| null` | 本次刷新未写入的原因；`status` 为 `"failed"` 时设置 |
+| `error_message` | `string \| null` | 当 `status` 为 `"failed"` 时设置 |
+
+**`status` 的值：** `"completed"` 或 `"failed"`。
+
+**说明：**
+
+- `operation_id` 与刷新 API 返回的 `operation_id` 一致。
+- 需要重试的刷新操作会在最后一次尝试后发送一个事件；如果最终失败，心智模型保留此前的内容。
+- `outcome` 和 `failure_reason` 与刷新操作在结果元数据中记录的值相同。
+- 未设置的字段不会出现在 `data` 中。

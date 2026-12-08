@@ -1,0 +1,10 @@
+generatorName: go
+outputDir: ./
+inputSpec: ../../memoranexus-docs/static/openapi.json
+packageName: memoranexus
+gitUserId: CalmBuilder
+gitRepoId: MemoraNexus/memoranexus-clients/go
+isGoSubmodule: true
+enumClassPrefix: true
+structPrefix: true
+generateInterfaces: true

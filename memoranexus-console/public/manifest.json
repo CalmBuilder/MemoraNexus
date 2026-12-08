@@ -1,0 +1,11 @@
+{
+  "name": "MemoraNexus Console",
+  "short_name": "MemoraNexus",
+  "start_url": ".",
+  "display": "browser",
+  "background_color": "#F3F5F9",
+  "theme_color": "#0074D9",
+  "icons": [
+    { "src": "memoranexus-mark.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

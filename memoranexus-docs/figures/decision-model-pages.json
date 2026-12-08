@@ -1,0 +1,293 @@
+{
+  "title": "Page Refresh with a Decision Model",
+  "speed": 2200,
+  "elements": [
+    {
+      "id": "new",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "New memories"
+        },
+        {
+          "type": "subtitle",
+          "text": "since the last refresh"
+        }
+      ],
+      "minCardHeight": 148,
+      "width": 270
+    },
+    {
+      "id": "dm",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "Decision model"
+        },
+        {
+          "type": "subtitle",
+          "text": "could this change the page?"
+        }
+      ],
+      "minCardHeight": 148,
+      "width": 320
+    },
+    {
+      "id": "llm",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "LLM"
+        },
+        {
+          "type": "subtitle",
+          "text": "edits the page"
+        }
+      ],
+      "minCardHeight": 43,
+      "width": 320
+    },
+    {
+      "id": "refresh",
+      "type": "group",
+      "label": {
+        "title": "Delta refresh"
+      },
+      "children": [
+        "dm",
+        "llm"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 48,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "page",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "Page"
+        },
+        {
+          "type": "subtitle",
+          "text": "Team › Who works on what"
+        }
+      ],
+      "minCardHeight": 133,
+      "width": 280
+    },
+    {
+      "id": "g0",
+      "type": "group",
+      "children": [
+        "new",
+        "refresh",
+        "page"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 110,
+        "align": "center"
+      }
+    },
+    {
+      "id": "read",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "new"
+      },
+      "end": {
+        "id": "dm"
+      },
+      "label": {
+        "text": "one question each"
+      },
+      "labelAt": 0.7
+    },
+    {
+      "id": "context",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "page"
+      },
+      "end": {
+        "id": "dm"
+      },
+      "label": {
+        "text": "current page"
+      }
+    },
+    {
+      "id": "kept",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "dm"
+      },
+      "end": {
+        "id": "llm"
+      },
+      "label": {
+        "text": "selected inputs"
+      }
+    },
+    {
+      "id": "edit",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "llm"
+      },
+      "end": {
+        "id": "page"
+      },
+      "label": {
+        "text": "edits"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "label": "refresh",
+      "beats": [
+        {
+          "show": {
+            "new": [
+              {
+                "text": "Alice moved to the Zurich office"
+              },
+              {
+                "text": "Bob fixed the login bug"
+              },
+              {
+                "text": "Carol now leads the ML team"
+              },
+              {
+                "text": "Lunch is at noon on Fridays"
+              },
+              {
+                "text": "Dan likes the new laptop"
+              }
+            ],
+            "page": [
+              {
+                "text": "Alice — backend, London"
+              },
+              {
+                "text": "Carol — ML engineer"
+              },
+              {
+                "text": "Bob — frontend"
+              }
+            ]
+          },
+          "say": "This configured delta example considers five new memories. Retractions and other work may also be needed.",
+          "ms": 3000
+        },
+        {
+          "edges": [
+            {
+              "edge": "read",
+              "data": "5 memories"
+            },
+            {
+              "edge": "context",
+              "data": "the page"
+            }
+          ],
+          "show": {
+            "dm": [
+              {
+                "tag": "asking",
+                "tone": "gray",
+                "text": "one question per memory"
+              }
+            ]
+          },
+          "say": "If the compatible gate is enabled and applies, it can ask whether each new memory may change the page.",
+          "ms": 3000
+        },
+        {
+          "show": {
+            "dm": [
+              {
+                "tag": "yes",
+                "tone": "green",
+                "text": "Alice moved to the Zurich office"
+              },
+              {
+                "tag": "yes",
+                "tone": "green",
+                "text": "Carol now leads the ML team"
+              },
+              {
+                "tag": "no",
+                "tone": "gray",
+                "text": "Bob fixed the login bug"
+              },
+              {
+                "tag": "no",
+                "tone": "gray",
+                "text": "Lunch is at noon on Fridays"
+              },
+              {
+                "tag": "no",
+                "tone": "gray",
+                "text": "Dan likes the new laptop"
+              }
+            ]
+          },
+          "say": "In this example two are selected. Failed judgments may conservatively retain a memory or cause fallback.",
+          "ms": 3000
+        },
+        {
+          "edges": {
+            "edge": "kept",
+            "data": "2 memories + directives"
+          },
+          "show": {
+            "llm": [
+              {
+                "tag": "1 call",
+                "tone": "green",
+                "text": "update Alice and Carol"
+              }
+            ]
+          },
+          "say": "Selected memories can guide editing; retractions and other stages may still invoke models when none are selected."
+        },
+        {
+          "edges": {
+            "edge": "edit",
+            "data": "2 edits"
+          },
+          "show": {
+            "page": [
+              {
+                "text": "Alice — backend, Zurich",
+                "mark": "updated"
+              },
+              {
+                "text": "Carol — leads the ML team",
+                "mark": "updated"
+              },
+              {
+                "text": "Bob — frontend"
+              }
+            ]
+          },
+          "say": "An inherited historical evaluation reported fewer LLM calls for one example; this is not a current project measurement.",
+          "ms": 3400
+        }
+      ]
+    }
+  ]
+}

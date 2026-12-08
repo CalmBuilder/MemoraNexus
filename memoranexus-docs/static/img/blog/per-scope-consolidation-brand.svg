@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+<title id="title">One bank, two audiences</title><desc id="desc">Historical example of per-scope consolidation. Fictional example; scopes alone do not enforce access control.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071729"/><stop offset="1" stop-color="#123956"/></linearGradient>
+ <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#65cfc8"/></marker>
+ <marker id="arrow-start" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto"><path d="M10 0 L0 5 L10 10Z" fill="#65cfc8"/></marker>
+ <style>
+ .brand { font: 700 22px system-ui,sans-serif; fill:#f4fbff; }
+ .title { font: 700 42px system-ui,sans-serif; fill:#f4fbff; letter-spacing:-.5px; }
+ .subtitle { font: 400 19px system-ui,sans-serif; fill:#b3c8d8; }
+ .label { font: 700 21px system-ui,sans-serif; fill:#f4fbff; }
+ .small { font: 400 15px system-ui,sans-serif; fill:#b5c9db; }
+ .footer { font: 400 14px system-ui,sans-serif; fill:#a8c0d4; }
+ .arrow { stroke:#65cfc8; stroke-width:3; fill:none; }
+ </style>
+</defs>
+<rect width="1200" height="675" fill="url(#bg)"/>
+<text x="58" y="56" class="brand">MemoraNexus</text>
+<path d="M58 79H1142" stroke="#cce8ff" opacity=".16"/>
+<text x="600" y="132" text-anchor="middle" class="title">One bank, two audiences</text>
+<text x="600" y="166" text-anchor="middle" class="subtitle">Historical example of per-scope consolidation</text>
+<rect x="285" y="220" width="630" height="85" rx="18" fill="#102a43" stroke="#58cfc2" stroke-opacity=".65"/><text x="600" y="259" class="label" text-anchor="middle">One example fact</text><text x="600" y="286" class="small" text-anchor="middle">Acme Robotics signed a 3-year lease for a 4,000 GPU cluster</text><line x1="450" y1="306" x2="300" y2="370" class="arrow" marker-end="url(#arrow)"/><line x1="750" y1="306" x2="900" y2="370" class="arrow" marker-end="url(#arrow)"/><rect x="70" y="375" width="450" height="130" rx="18" fill="#102a43" stroke="#58cfc2" stroke-opacity=".65"/><text x="295" y="437" class="label" text-anchor="middle">User scope · full detail</text><text x="295" y="464" class="small" text-anchor="middle">3-year lease for a 4,000 GPU cluster</text><rect x="680" y="375" width="450" height="130" rx="18" fill="#102a43" stroke="#69aef4" stroke-opacity=".65"/><text x="905" y="437" class="label" text-anchor="middle">Company scope · trends</text><text x="905" y="464" class="small" text-anchor="middle">Companies lease GPU clusters for models</text><text x="600" y="558" class="small" text-anchor="middle">Different consolidation missions for the same source fact</text>
+<path d="M58 608H1142" stroke="#cce8ff" opacity=".16"/>
+<text x="58" y="640" class="footer">Fictional example; scopes alone do not enforce access control.</text>
+<text x="1142" y="640" class="footer" text-anchor="end">Remember. Reflect. Evolve.</text>
+</svg>

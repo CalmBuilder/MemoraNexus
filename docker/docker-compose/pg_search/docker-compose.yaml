@@ -1,0 +1,98 @@
+name: memoranexus
+# Docker Compose file for MemoraNexus with PostgreSQL and ParadeDB pg_search.
+#
+# pg_search is the only BM25 backend supported by MemoraNexus that works with
+# Citus, so this is the recommended setup for horizontally scaled deployments.
+#
+# Usage:
+#   docker compose -f docker/docker-compose/pg_search/docker-compose.yaml up -d
+#
+# Required environment variables:
+# - MEMORANEXUS_DB_PASSWORD: Password for the PostgreSQL user
+# - Configure LLM provider variables as needed (see the memoranexus service)
+#
+# Optional environment variables with defaults:
+# - MEMORANEXUS_VERSION: MemoraNexus application version (default: latest)
+# - MEMORANEXUS_DB_USER: PostgreSQL user (default: memoranexus_user)
+# - MEMORANEXUS_DB_NAME: PostgreSQL database name (default: memoranexus_db)
+# - MEMORANEXUS_API_TEXT_SEARCH_EXTENSION_PG_SEARCH_TOKENIZER: ParadeDB pg_search
+#   tokenizer for new BM25 indexes (default: empty, uses ParadeDB default)
+
+services:
+  db:
+    # Use ParadeDB image which bundles pgvector + pg_search
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: memoranexus-db
+    restart: always
+    ports:
+      - "5437:5432"
+    environment:
+      POSTGRES_USER: ${MEMORANEXUS_DB_USER:-memoranexus_user}
+      POSTGRES_PASSWORD: ${MEMORANEXUS_DB_PASSWORD:-memoranexus_password}
+      POSTGRES_DB: ${MEMORANEXUS_DB_NAME:-memoranexus_db}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - memoranexus-net
+
+  pg-search-init:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - db
+    environment:
+      - PGPASSWORD=${MEMORANEXUS_DB_PASSWORD:-memoranexus_password}
+    command: >
+      bash -c "
+        echo 'Waiting for PostgreSQL to be ready...';
+        until pg_isready -h memoranexus-db -p 5432 -U memoranexus_user; do
+          echo 'PostgreSQL is unavailable - sleeping';
+          sleep 2;
+        done;
+        echo 'PostgreSQL is ready - creating memoranexus_db database';
+        psql -h memoranexus-db -p 5432 -U memoranexus_user -c 'CREATE DATABASE memoranexus_db;' 2>/dev/null || echo 'Database already exists';
+        echo 'Creating extensions in memoranexus_db database';
+        psql -h memoranexus-db -p 5432 -U memoranexus_user -d memoranexus_db -c 'CREATE EXTENSION IF NOT EXISTS vector CASCADE;';
+        psql -h memoranexus-db -p 5432 -U memoranexus_user -d memoranexus_db -c 'CREATE EXTENSION IF NOT EXISTS pg_search CASCADE;';
+        echo 'Database and extensions created successfully';
+      "
+    restart: "no"
+    networks:
+      - memoranexus-net
+
+  memoranexus:
+    image: "${MEMORANEXUS_IMAGE:?Set MEMORANEXUS_IMAGE to a local or published image}"
+    stop_grace_period: 75s  # outlasts start-all.sh's 60s shutdown wait
+    container_name: memoranexus-app
+    ports:
+      - "8888:8888"
+      - "9999:9999"
+    environment:
+      # LLM Configuration
+      MEMORANEXUS_API_LLM_PROVIDER: ${MEMORANEXUS_API_LLM_PROVIDER:-openai}
+      MEMORANEXUS_API_LLM_API_KEY: ${MEMORANEXUS_API_LLM_API_KEY:-}
+
+      # Database Configuration
+      MEMORANEXUS_API_DATABASE_URL: postgresql://${MEMORANEXUS_DB_USER:-memoranexus_user}:${MEMORANEXUS_DB_PASSWORD:-memoranexus_password}@db:5432/${MEMORANEXUS_DB_NAME:-memoranexus_db}
+
+      # Vector and Text Search Extensions
+      MEMORANEXUS_API_VECTOR_EXTENSION: pgvector
+      MEMORANEXUS_API_TEXT_SEARCH_EXTENSION: pg_search
+      MEMORANEXUS_API_TEXT_SEARCH_EXTENSION_PG_SEARCH_TOKENIZER: ${MEMORANEXUS_API_TEXT_SEARCH_EXTENSION_PG_SEARCH_TOKENIZER:-}
+      MEMORANEXUS_API_TEXT_SEARCH_EXTENSION_PG_SEARCH_FUNCTION_SCHEMA: ${MEMORANEXUS_API_TEXT_SEARCH_EXTENSION_PG_SEARCH_FUNCTION_SCHEMA:-}
+
+    depends_on:
+      - db
+    networks:
+      - memoranexus-net
+
+
+networks:
+  memoranexus-net:
+    driver: bridge
+
+volumes:
+  pg_data:

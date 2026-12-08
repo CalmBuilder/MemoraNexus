@@ -1,0 +1,440 @@
+name: Build GitHub Release Assets
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag (for example v1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-assets-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      version: ${{ steps.release.outputs.version }}
+      commit: ${{ steps.commit.outputs.sha }}
+    steps:
+      - name: Validate release tag
+        id: release
+        env:
+          RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          printf 'tag=%s\nversion=%s\n' "$RELEASE_TAG" "${RELEASE_TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.release.outputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check product versions and licenses
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          python -m unittest scripts.tests.test_release_assets
+          python scripts/release_assets.py versions --tag "$RELEASE_TAG" --dir .
+
+      - name: Record exact tagged commit
+        id: commit
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tagged="$(git rev-parse "${RELEASE_TAG}^{commit}")"
+          [[ "$(git rev-parse HEAD)" == "$tagged" ]]
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_SHA" != "$tagged" ]]; then
+            printf 'Manual retries must run from the same tag as the release assets. Use: gh workflow run release-assets.yml --ref "%s" -f tag="%s"\n' "$RELEASE_TAG" "$RELEASE_TAG" >&2
+            exit 1
+          fi
+          printf 'sha=%s\n' "$tagged" >> "$GITHUB_OUTPUT"
+
+      - name: Create or verify managed draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n\n' '<!-- memoranexus-release-assets-workflow -->' > "$RUNNER_TEMP/release-notes.md"
+          specific_notes=".github/release-notes/$RELEASE_TAG.md"
+          if [[ -f "$specific_notes" ]]; then
+            cat "$specific_notes" >> "$RUNNER_TEMP/release-notes.md"
+          else
+            cat >> "$RUNNER_TEMP/release-notes.md" <<'EOF'
+          MemoraNexus 是企业级统一智能记忆引擎：记忆沉淀、认知反思、持续进化。
+
+          此版本提供 Windows、Linux、macOS 命令行程序、Python wheel 与源码包、npm 安装包和 Helm Chart。所有附件仅发布在本 GitHub Release，未自动发布到 PyPI、npm 或镜像仓库。
+
+          - Linux 和 macOS 下载命令行文件后，需要先执行 `chmod +x 文件名`。
+          - 管理界面的 npm 独立包目前仅在 Linux x86-64 验证；其他平台尚未验证，可在受支持的 Linux 环境通过源码和 `./app.sh` 启动。
+          - Helm Chart 默认没有配置镜像仓库，使用前需要自行提供镜像地址。
+          - 使用 `SHA256SUMS` 检查下载文件；构建来源可通过 GitHub 制品证明验证，例如 `gh attestation verify 文件名 --repo CalmBuilder/MemoraNexus`。
+          - 从源码启动和模型配置方法，请参阅仓库 README。
+          EOF
+          fi
+          if gh release view "$RELEASE_TAG" --json isDraft,body > "$RUNNER_TEMP/release.json" 2>/dev/null; then
+            python -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d.get("isDraft") and "<!-- memoranexus-release-assets-workflow -->" in (d.get("body") or ""), "Existing release is published or is not a managed draft; refusing to change it."' "$RUNNER_TEMP/release.json"
+          else
+            gh release create "$RELEASE_TAG" --verify-tag --draft --title "MemoraNexus $RELEASE_TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
+          fi
+
+  cli:
+    needs: prepare
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            executable: memoranexus
+            asset: memoranexus-linux-amd64
+          - os: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+            executable: memoranexus
+            asset: memoranexus-linux-arm64
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            executable: memoranexus
+            asset: memoranexus-darwin-amd64
+          - os: macos-15
+            target: aarch64-apple-darwin
+            executable: memoranexus
+            asset: memoranexus-darwin-arm64
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            executable: memoranexus.exe
+            asset: memoranexus-windows-amd64.exe
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.commit }}
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build CLI
+        working-directory: memoranexus-cli
+        env:
+          TARGET: ${{ matrix.target }}
+        shell: bash
+        run: cargo build --locked --release --target "$TARGET" --bin memoranexus
+
+      - name: Run CLI unit tests
+        working-directory: memoranexus-cli
+        env:
+          TARGET: ${{ matrix.target }}
+        shell: bash
+        run: cargo test --locked --release --target "$TARGET" --bin memoranexus -- --test-threads=1
+
+      - name: Exercise native CLI against local mock API
+        env:
+          TARGET: ${{ matrix.target }}
+          EXECUTABLE: ${{ matrix.executable }}
+          RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+        shell: bash
+        run: python scripts/release_cli_smoke.py --binary "memoranexus-cli/target/$TARGET/release/$EXECUTABLE" --version "$RELEASE_VERSION"
+
+      - name: Execute and stage native binary
+        working-directory: memoranexus-cli
+        env:
+          TARGET: ${{ matrix.target }}
+          EXECUTABLE: ${{ matrix.executable }}
+          ASSET: ${{ matrix.asset }}
+          RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          binary="target/$TARGET/release/$EXECUTABLE"
+          actual="$("./$binary" --version)"
+          printf '%s\n' "$actual"
+          [[ "$actual" == "memoranexus $RELEASE_VERSION" ]]
+          mkdir -p ../release-cli
+          cp "$binary" "../release-cli/$ASSET"
+
+      - name: Install cargo-about
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about@0.9.1
+
+      - name: Generate third-party license manifest
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        working-directory: memoranexus-cli
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo fetch --locked
+          cargo about generate --offline --locked --fail --manifest-path Cargo.toml --config about.toml about.hbs --output-file ../release-cli/THIRD_PARTY_LICENSES.txt
+          grep -Fq 'THIRD-PARTY SOFTWARE LICENSES' ../release-cli/THIRD_PARTY_LICENSES.txt
+          cp ../LICENSE ../release-cli/LICENSE
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-cli-${{ matrix.target }}
+          path: release-cli/*
+          if-no-files-found: error
+          retention-days: 7
+
+  python-packages:
+    needs: prepare
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.commit }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.11.6'
+
+      - name: Check Python dependency lock
+        run: uv lock --locked
+
+      - name: Build Python wheels and source distributions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/release-python"
+          for package in memoranexus-clients/python memoranexus-core memoranexus-api memoranexus-all memoranexus-all-slim memoranexus-embed; do
+            cp LICENSE "$package/LICENSE"
+            (cd "$package" && uv build --out-dir "$GITHUB_WORKSPACE/release-python")
+          done
+
+      - name: Verify Python distributions
+        env:
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+        run: python scripts/release_assets.py python --tag "$RELEASE_TAG" --dir release-python
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-python
+          path: release-python/*
+          if-no-files-found: error
+          retention-days: 7
+
+  npm-packages:
+    needs: prepare
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.commit }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install locked build dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund --workspace=memoranexus-sdk --workspace=memoranexus-console --workspace=@memoranexus/all --include-workspace-root
+
+      - name: Test TypeScript client without external services
+        run: npm test -w memoranexus-sdk -- --runInBand tests/version.test.ts tests/client_options.test.ts
+
+      - name: Test Node lifecycle manager
+        run: npm test -w @memoranexus/all
+
+      - name: Test console network configuration
+        run: npm test -w memoranexus-console -- --run tests/lib/dev-origins.test.ts
+
+      - name: Build TypeScript client and lifecycle manager
+        run: |
+          npm run build -w memoranexus-sdk
+          npm run build -w @memoranexus/all
+
+      - name: Build standalone console
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        shell: bash
+        run: env -u PORT npm run build -w memoranexus-console
+
+      - name: Pack npm distributions without publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/release-npm"
+          python scripts/release_npm_licenses.py --node-modules node_modules --output "$GITHUB_WORKSPACE/release-npm/THIRD_PARTY_LICENSES.npm.txt"
+          cp "$GITHUB_WORKSPACE/release-npm/THIRD_PARTY_LICENSES.npm.txt" memoranexus-console/standalone/THIRD_PARTY_LICENSES.npm.txt
+          for package in memoranexus-clients/typescript memoranexus-all-npm memoranexus-console; do
+            cp LICENSE "$package/LICENSE"
+            (cd "$package" && npm pack --silent --ignore-scripts --pack-destination "$GITHUB_WORKSPACE/release-npm")
+          done
+
+      - name: Verify npm distributions
+        env:
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+        run: python scripts/release_assets.py npm --tag "$RELEASE_TAG" --dir release-npm
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-npm
+          path: release-npm/*
+          if-no-files-found: error
+          retention-days: 7
+
+  helm-chart:
+    needs: prepare
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.commit }}
+          persist-credentials: false
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: 'v3.17.3'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validate Helm templates with placeholder image names
+        run: helm lint helm/memoranexus --set api.image.repository=example.invalid/memoranexus-api --set controlPlane.image.repository=example.invalid/memoranexus-console
+
+      - name: Package Helm chart without publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp LICENSE helm/memoranexus/LICENSE
+          mkdir -p release-helm
+          helm package helm/memoranexus --destination release-helm
+
+      - name: Verify Helm chart
+        env:
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+        run: python scripts/release_assets.py helm --tag "$RELEASE_TAG" --dir release-helm
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-helm
+          path: release-helm/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: [prepare, cli, python-packages, npm-packages, helm-chart]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Download and verify pinned model packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+        run: python scripts/release_assets.py models-download --tag "$RELEASE_TAG" --dir release-assets
+
+      - name: Verify complete asset set and binary architectures
+        env:
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+        run: python scripts/release_assets.py all --tag "$RELEASE_TAG" --dir release-assets
+
+      # This attests the exact files assembled from jobs in this workflow, with
+      # GitHub's signed build provenance. It does not create PyPI attestations.
+      - name: Create GitHub build provenance
+        id: provenance
+        uses: actions/attest@v4
+        with:
+          subject-path: release-assets/*
+          push-to-registry: false
+
+      - name: Add provenance bundle and checksums
+        env:
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+          BUNDLE_PATH: ${{ steps.provenance.outputs.bundle-path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$BUNDLE_PATH"
+          cp "$BUNDLE_PATH" release-assets/PROVENANCE.intoto.json
+          python scripts/release_assets.py all-with-provenance --tag "$RELEASE_TAG" --dir release-assets
+          python scripts/release_assets.py checksums --tag "$RELEASE_TAG" --dir release-assets
+          (cd release-assets && sha256sum --check --strict SHA256SUMS)
+
+      - name: Upload draft assets and verify downloaded bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release upload "$RELEASE_TAG" release-assets/* --clobber
+          gh release view "$RELEASE_TAG" --json isDraft,body,assets > "$RUNNER_TEMP/release-result.json"
+          python -c 'import json,pathlib,sys; d=json.load(open(sys.argv[1])); local={p.name:p.stat().st_size for p in pathlib.Path(sys.argv[2]).iterdir() if p.is_file()}; remote={a["name"]:a["size"] for a in d["assets"]}; assert d["isDraft"] and "<!-- memoranexus-release-assets-workflow -->" in (d.get("body") or "") and local==remote, "Draft release assets are missing, unexpected, or have incorrect sizes"' "$RUNNER_TEMP/release-result.json" release-assets
+          mkdir -p "$RUNNER_TEMP/release-download"
+          gh release download "$RELEASE_TAG" --dir "$RUNNER_TEMP/release-download" --clobber
+          cmp release-assets/SHA256SUMS "$RUNNER_TEMP/release-download/SHA256SUMS"
+          (cd "$RUNNER_TEMP/release-download" && sha256sum --check --strict "$GITHUB_WORKSPACE/release-assets/SHA256SUMS")
+
+      - name: Publish verified GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+          RELEASE_COMMIT: ${{ needs.prepare.outputs.commit }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          remote="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq '.object.sha')"
+          tagged="$(git rev-parse "${RELEASE_TAG}^{commit}")"
+          # Annotated tag object SHA may differ from its commit SHA. Confirm the
+          # remote ref still names this checkout's unchanged tag object.
+          [[ "$remote" == "$(git rev-parse "refs/tags/$RELEASE_TAG")" && "$tagged" == "$RELEASE_COMMIT" ]]
+          gh release edit "$RELEASE_TAG" --draft=false --latest

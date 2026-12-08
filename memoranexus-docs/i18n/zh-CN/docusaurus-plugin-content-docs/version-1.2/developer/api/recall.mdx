@@ -1,0 +1,549 @@
+---
+sidebar_position: 2
+---
+
+# 召回记忆 {#recall-memories}
+
+> **历史版本提示：**本页保留 1.2 的章节结构，但说明和共享示例依据当前源码整理；我们尚未验证 1.2 的实际行为。使用前请核对已部署版本的代码与配置。
+
+使用多种检索方式从记忆库中查找相关记忆。
+
+根据查询、记忆库配置和存储实现，Recall 可以组合语义、关键词、图和时间等候选来源；各分支及重排序可能关闭或使用不同实现，不能保证一定命中。响应可包含结构化记忆；请求且数据可用时，也可能包含关联分块。
+
+:::caution 示例使用条件
+页面片段使用固定的 `my-bank`，不包含完整脚本的初始化、凭据和防护条件。请换成你有权操作的唯一测试库，并按实际部署初始化客户端。完整共享示例可能写入并删除这个固定库，只能对可丢弃的服务、数据库和工作目录运行。shell 脚本的 CLI 配置和清理 URL 可能指向不同目标，运行前必须逐一确认。
+:::
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import CodeSnippet from '@site/src/components/CodeSnippet';
+
+{/* Import raw source files */}
+import recallPy from '!!raw-loader!@site/examples/api/recall.py';
+import recallMjs from '!!raw-loader!@site/examples/api/recall.mjs';
+import recallSh from '!!raw-loader!@site/examples/api/recall.sh';
+import recallGo from '!!raw-loader!@site/examples/api/recall.go';
+
+:::info Recall 如何工作
+四种检索方式和 RRF 融合的介绍，参见 [Recall 架构](../retrieval)。
+:::
+
+:::tip 准备工作
+请先完成[快速开始](./quickstart)，安装客户端并启动服务。
+:::
+
+## 基本召回 {#basic-recall}
+
+Python 示例注释将 `mentioned_at` 称为写入时间；当前响应模型将其定义为事实被提及或获知的时间，不一定等于写入时间。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={recallPy} section="recall-basic" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={recallMjs} section="recall-basic" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={recallSh} section="recall-basic" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={recallGo} section="recall-basic" language="go" />
+</TabItem>
+</Tabs>
+
+---
+
+## 参数 {#parameters}
+
+### query {#query}
+
+要查询的自然语言问题或陈述，是唯一必填字段。根据配置，已启用的分支可能使用查询向量、关键词匹配、图检索入口或时间分析；配置了重排序时也可能使用查询文本。
+
+查询默认最多使用 500 token；超出时引擎会**截断**而非拒绝。可用 `MEMORANEXUS_API_RECALL_MAX_QUERY_TOKENS` 调整上限，设为 `0` 可关闭限制。查询被截断可能影响检索结果。
+
+### types {#types}
+
+指定搜索哪些记忆类型：`world` 是关于外部世界的陈述，`experience` 涉及事件和对话，`observation` 是由记忆整理出的观察结果。这些是存储类别，并不保证内容正确。当前源码在未指定时请求全部三种类型；缩小范围可能减少候选和开销，但实际检索路径取决于配置和存储实现。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={recallPy} section="recall-world-only" language="python" />
+<CodeSnippet code={recallPy} section="recall-experience-only" language="python" />
+<CodeSnippet code={recallPy} section="recall-observations-only" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={recallMjs} section="recall-world-only" language="javascript" />
+<CodeSnippet code={recallMjs} section="recall-experience-only" language="javascript" />
+<CodeSnippet code={recallMjs} section="recall-observations-only" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={recallSh} section="recall-fact-type" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={recallGo} section="recall-world-only" language="go" />
+<CodeSnippet code={recallGo} section="recall-experience-only" language="go" />
+<CodeSnippet code={recallGo} section="recall-observations-only" language="go" />
+</TabItem>
+</Tabs>
+
+:::tip 关于观察结果
+观察结果由多条事实整理而来，例如偏好、重复模式和长期经验。它会引用支持该结论的记忆；新增证据到来时，系统可以进一步更新结果。自动整理需要相应功能已启用，不能假定所有记忆库都会立即生成观察结果。
+:::
+
+### prefer_observations {#prefer_observations}
+
+同时查询 `observation` 和 `world`／`experience` 时，同一信息可能既作为原始事实返回，又被包含在观察结果中。启用此项后，如果某个返回的观察结果由另一条返回事实整理而成，系统会移除该原始事实，并用后续候选补位，尽可能保持结果覆盖。
+
+这让调用方可以同时查询各类记忆，无需在“只取原始事实”和“只取观察结果”之间选择；后者可能因后台整理尚未完成而落后于最新写入。默认关闭；请求不指定时，使用记忆库的 `recall_prefer_observations` 配置，环境变量为 `MEMORANEXUS_API_RECALL_PREFER_OBSERVATIONS`。只有 `types` 同时包含 `observation` 和至少一种 `world`／`experience` 时才生效。
+
+### rerank {#rerank}
+
+配置了用于 Recall 的[决策模型](../configuration)后，除了排序，还可在 `rerank` 对象中筛除结果，例如 `"rerank": {"prune": true, "dedup": true}`：
+
+- `prune`：可复用排序结果移除判断为无帮助的候选，不另发剪枝请求；剪枝阶段保留排名第一的候选，但后续过滤仍可能移除它。
+- `dedup`：可移除与更高排名结果重复的候选；存在待比较的候选对时，排序后可能额外调用决策模型，不能保证去除所有重复。
+
+请求未指定时，分别使用记忆库的 `recall_decision_model_prune`、`recall_decision_model_dedup`；环境变量为 `MEMORANEXUS_API_RECALL_DECISION_MODEL_PRUNE` 和 `MEMORANEXUS_API_RECALL_DECISION_MODEL_DEDUP`，默认均为 `false`。没有决策模型时，两项均被忽略。
+
+### budget {#budget}
+
+选择检索预算：`low`、`mid`（默认）或 `high`。它可能影响候选数量和工作量，具体取决于配置和后端。较大预算可能探索更多候选，但不保证覆盖全部结果，也不保证特定速度或费用。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={recallPy} section="recall-budget-levels" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={recallMjs} section="recall-budget-levels" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={recallSh} section="recall-budget-levels" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={recallGo} section="recall-budget-levels" language="go" />
+</TabItem>
+</Tabs>
+
+### max_tokens {#max_tokens}
+
+返回事实文本的 token 预算，默认 `4096`。当前内置选择逻辑只计算各事实的 `text`，不包括元数据、标签和实体；它按实际配置产生的排序依次选择，放不下的事实会被跳过，后面较短的事实仍可能被选中。排序不保证内容真实或一定相关。
+
+:::note
+当前内置选择逻辑中，如果还有符合条件的候选，但没有任何一条能放进正数预算，系统会完整返回排名第一的候选，允许超过预算；如果后面有较短候选能放得下，过长的第一条也可能被跳过。`max_tokens=0` 会关闭正数预算的兜底逻辑；它用于请求分块而不返回普通事实文本，请以实际响应为准。过滤、权限、数据缺失或不同存储实现仍可能使结果为空。
+:::
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={recallPy} section="recall-token-budget" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={recallMjs} section="recall-token-budget" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={recallSh} section="recall-token-budget" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={recallGo} section="recall-token-budget" language="go" />
+</TabItem>
+</Tabs>
+
+### query_timestamp {#query_timestamp}
+
+从用户视角表示“提问发生时间”的 ISO 8601 日期时间，用作相对时间表达式和近期性评分的参照。例如查询“上个月”时，如果该值是 `2023-05-30`，时间搜索窗口大致为 2023 年 4 月，并按 5 月 30 日计算近期性。省略时使用服务端当前时间；重放历史对话或需要指定时间基准时，可以显式传入相应时间。
+
+### temporal_window {#temporal_window}
+
+显式提供 `{ "start": ..., "end": ... }` 形式的 ISO 8601 日期时间范围，适合界面日期选择器或应用已将“上季度”等表达式换算为具体时间的场景。指定后，时间检索直接使用这些边界，不再从查询中提取日期：
+
+```json
+{ "query": "what did we decide about pricing", "temporal_window": { "start": "2023-04-01T00:00:00Z", "end": "2023-06-30T23:59:59Z" } }
+```
+
+**它影响排序，不是硬过滤。** 时间窗口引导启用的时间检索，其他分支仍可能返回窗口外的记忆；当前 PostgreSQL 路径的时间图在选择种子后，也可能扩展到窗口外的邻居。比较的是记忆的事件或提及时间，不一定是写入时间。边界包含起止值；不带时区的日期时间按 UTC 解释。记忆库关闭时间检索时，该窗口被忽略。`temporal_window` 只替代日期提取，[`query_timestamp`](#query_timestamp) 仍可作为近期性评分基准。
+
+### include {#include}
+
+可选对象，控制主事实之外返回哪些补充信息。
+
+#### chunks {#chunks}
+
+请求且数据可用时，响应可能包含已保存的原文分块。当前内置路径在新写入时关闭文档原文存储，不会保留原始分块文本；这不会删除此前保存的内容，也不能证明其他存储实现中没有分块。此选项无法恢复未保存的文本。系统在事实 `max_tokens` 过滤之前获取分块，因此 `max_tokens=0` 时仍可能返回分块。分块选项有独立的 `max_tokens` 预算，默认 `8192`。
+
+:::note
+当前内置路径在事实 token 过滤前，根据排序后的候选获取分块。最后一个分块可能被截断以适应分块预算，响应中的 `truncated` 标记表示是否截断；其他存储实现可能不同。
+
+使用 `tags`、`tags_match` 或 `tag_groups` 过滤时，只有**文档自身标签**也通过过滤，才会返回其分块。事实可能因为自身标签匹配（例如[实体标签](./memory-banks#entity-labels)生成的 `kind:rule`），但其文档不匹配；此时返回事实，不返回该文档分块。
+:::
+
+#### source_facts {#source_facts}
+
+**以下依据当前源码，历史版本行为尚未验证：** 启用后，如果 `types` 包含 `observation`，响应可在顶层 `source_facts` 字典中返回来源事实，事实 ID 为键；观察结果可通过 `source_fact_ids` 交叉引用，该字段也可能为 `null`；共享事实在字典中只出现一次。默认 `max_tokens_per_observation=-1`，使用本次 Recall 的 `max_tokens` 总预算，默认 `4096`。如果 `max_tokens_per_observation` 为非负数，则按每条观察结果分别选择来源事实，不再使用 `max_tokens`。仅当每条预算为负数时，总预算为负数才表示不限制总量。
+
+:::note
+总预算按观察结果顺序消耗；放不下的事实会被跳过，即使它属于排名靠前的结果，后面较短的事实仍可能放得下。每条预算只约束选择过程：某个共享事实可能因另一条观察结果选中而仍可从共同字典解析。`source_facts_truncated: true` 表示可解析的事实因预算被遗漏；ID 也可能因其他原因缺失，即使该标记为 `false`。若需要移除这两种预算限制，可将两个值都设为 `-1`；这仍不能保证所有 ID 都可解析。
+:::
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={recallPy} section="recall-source-facts" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={recallMjs} section="recall-source-facts" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+此片段只筛选观察结果；当前 CLI 的 Recall 命令不会请求 `source_facts`。需要来源事实时，请使用支持该选项的 SDK 或 REST 请求。
+
+<CodeSnippet code={recallSh} section="recall-source-facts" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={recallGo} section="recall-source-facts" language="go" />
+</TabItem>
+</Tabs>
+
+#### entities {#entities}
+
+默认启用。启用后，结果可能包含关联实体的规范名称；没有可用实体时该字段仍可能为 `null`。将该选项设为 `null` 可不包含实体。此选项的 `max_tokens` 默认 `500`，为兼容保留，当前不作为实体摘要预算生效。
+
+### tags {#tags}
+
+按标签筛选记忆。`tags` 默认 `null`，`tags_match` 默认 `any`。标签是检索条件，不代替服务端的用户认证和授权。
+
+| `tags_match` | 无标签记忆 | 标签匹配条件 |
+| --- | --- | --- |
+| `any`（默认） | 包含 | 至少包含一个指定标签 |
+| `any_strict` | 排除 | 至少包含一个指定标签 |
+| `all` | 包含 | 包含全部指定标签 |
+| `all_strict` | 排除 | 包含全部指定标签 |
+| `exact` | 非空标签时排除 | 完整标签集合与指定集合完全相同 |
+
+默认值和空标签列表的行为尤其需要注意：
+
+| `tags` | `tags_match` | 允许参与匹配的记忆 |
+| --- | --- | --- |
+| 省略、`null` 或 `[]` | 省略，默认为 `any` | 全部有标签和无标签记忆 |
+| 省略、`null` 或 `[]` | `any`、`all`、`any_strict` 或 `all_strict` | 全部有标签和无标签记忆；空列表表示不筛选 |
+| 省略、`null` 或 `[]` | `exact` | 仅无标签／全局记忆 |
+| 非空 | `any` 或 `all` | 标签匹配的记忆，加上无标签／全局记忆 |
+| 非空 | `any_strict` 或 `all_strict` | 仅标签匹配的记忆 |
+| 非空 | `exact` | 完整标签集合与 `tags` 完全相等的记忆 |
+
+:::note MCP 的空范围
+MCP 的 `recall` 工具仅在提供 `tags` 时转发 `tags_match`。要通过 MCP 查询无标签／全局范围，请同时传入 `tags: []` 和 `tags_match: "exact"`，不要省略 `tags`。
+:::
+
+#### 示例数据 {#scenario-setup}
+
+假设记忆库中有以下四条记忆：
+
+| 记忆 | 标签 |
+| --- | --- |
+| Alice 喜欢异步沟通 | `["user:alice"]` |
+| Bob 不喜欢冗长会议 | `["user:bob"]` |
+| 团队使用 Slack 发布通知 | `["user:alice", "team"]` |
+| 公司规定周五不安排会议 | 无标签 |
+
+#### `any`：任一匹配，包含无标签（默认） {#any--or-matching-includes-untagged-default}
+
+返回至少匹配一个指定标签的记忆，以及无标签记忆。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={recallPy} section="recall-tags-any" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={recallMjs} section="recall-tags-any" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={recallSh} section="recall-tags-any" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={recallGo} section="recall-with-tags" language="go" />
+</TabItem>
+</Tabs>
+
+适合需要同时读取用户专属信息和所有人可见的无标签公共知识的场景。
+
+#### `any_strict`：任一匹配，排除无标签 {#any_strict--or-matching-excludes-untagged}
+
+与 `any` 类似，但排除无标签记忆。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={recallPy} section="recall-tags-any-strict" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={recallMjs} section="recall-tags-any-strict" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={recallSh} section="recall-tags-any-strict" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={recallGo} section="recall-tags-strict" language="go" />
+</TabItem>
+</Tabs>
+
+适合仅希望检索具有指定标签的记忆的场景；应用仍需自行验证调用者是否有权使用这些标签。
+
+#### `all`：全部匹配，包含无标签 {#all--and-matching-includes-untagged}
+
+返回包含**全部**指定标签的记忆，以及无标签记忆。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={recallPy} section="recall-tags-all-mode" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={recallMjs} section="recall-tags-all-mode" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={recallSh} section="recall-tags-all-mode" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={recallGo} section="recall-tags-all-mode" language="go" />
+</TabItem>
+</Tabs>
+
+适合同时需要某些范围交集（如用户与项目）和公共知识的情况。
+
+#### `all_strict`：全部匹配，排除无标签 {#all_strict--and-matching-excludes-untagged}
+
+返回包含**全部**指定标签的记忆，排除无标签记忆。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={recallPy} section="recall-tags-all-strict" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={recallMjs} section="recall-tags-all-strict" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={recallSh} section="recall-tags-all-strict" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={recallGo} section="recall-tags-all" language="go" />
+</TabItem>
+</Tabs>
+
+适合要求结果明确带有全部指定标签的筛选场景。
+
+:::tip 允许额外标签
+记忆标签为 `["user:alice", "team", "project:x"]` 时，使用 `["user:alice", "team"]` 和 `all_strict` 仍可匹配，因为该模式只要求**至少**包含指定标签。
+:::
+
+#### `exact`：标签集合完全相等 {#exact--set-equality-excludes-untagged}
+
+只返回标签集合与给定集合完全相等的记忆，标签顺序不影响匹配。与 `all_strict` 不同，带有额外标签的记忆不会匹配。
+
+这适合精确读取 `GET /v1/default/banks/{bank_id}/observations/scopes` 返回的观察结果范围，例如避免 `["user:alice"]` 同时匹配 `["user:alice", "project:x"]`。
+
+:::tip 只查询全局无标签范围
+空范围是真实存在的范围，也是 `observation_scopes: "shared"` 写入观察结果的位置。设置 `tags_match: "exact"` 并省略 `tags` 或传入 `[]`，可只查询无标签／全局记忆，排除有标签记忆：
+
+```json
+{ "query": "...", "tags": [], "tags_match": "exact" }
+```
+
+其他匹配模式下，省略或清空 `tags` 都表示不限制标签；只有 `exact` 把空标签解释为选择全局范围。
+:::
+
+### tag_groups {#tag_groups}
+
+`tag_groups` 是复合布尔标签过滤器列表，列表顶层各组之间为 AND。每个组可以递归表示为叶子节点 `{tags, match}`，或组合节点 `{and: [...]}`、`{or: [...]}`、`{not: ...}`。
+
+默认值为 `null`。公开 REST 和 MCP 请求模型将 `tag_groups` 与顶层 `tags` 视为互斥：同时提供会被拒绝。复合筛选通常只传 `tag_groups`，并让顶层 `tags_match` 保持默认的 `any`；每个叶子节点使用自己的 `match`。例外是顶层 `tags_match: "exact"`：此时缺省的扁平 `tags` 仍表示全局范围，该限制会与复合表达式按 AND 组合。
+
+#### 叶子节点 {#leaf-node}
+
+```json
+{ "tags": ["step:5", "step:8"], "match": "any_strict" }
+```
+
+`match` 接受 `any`、`all`、`any_strict`、`all_strict`、`exact`，默认 `any_strict`。
+
+#### 模糊匹配叶子节点 {#fuzzy-leaves}
+
+叶子节点可设 `resolve: "fuzzy"`，按三元组相似度将查询标签与记忆库标签匹配，而不是逐字匹配；默认 `resolve: "exact"`。例如：
+
+```json
+{ "tags": ["typsecript"], "match": "any_strict", "resolve": "fuzzy" }
+```
+
+每个输入标签展开到相似度至少为 0.45 的库内标签，然后按选择的 `match` 模式精确匹配展开结果。相似度受长度影响：`kubernets` 可以匹配 `kubernetes`，但短标签发生一次编辑时可能无法匹配，例如 `kakfa` 不一定匹配 `kafka`。如果没有展开结果，该过滤条件匹配不到任何内容，不会被丢弃。库内不同标签超过 5000 个，或 `resolve: "fuzzy"` 与 `match: "exact"` 的组合展开超过 32 个候选范围时，返回 HTTP `422`。
+
+#### 组合节点 {#compound-nodes}
+
+```json
+{ "and": [ <TagGroup>, <TagGroup>, ... ] }
+{ "or":  [ <TagGroup>, <TagGroup>, ... ] }
+{ "not": <TagGroup> }
+```
+
+#### 示例 {#examples}
+
+**步骤过滤 AND 用户范围**：顶层两组同时满足。
+
+```json
+{
+  "tag_groups": [
+    { "tags": ["step:5", "step:8", "step:12"], "match": "any_strict" },
+    { "tags": ["user:ep_42"], "match": "all_strict" }
+  ]
+}
+```
+
+**AND 中嵌套 OR**：用户必须匹配，并且步骤或优先级至少满足一个。
+
+```json
+{
+  "tag_groups": [
+    { "tags": ["user:alice"], "match": "all_strict" },
+    { "or": [
+        { "tags": ["step:5"], "match": "any_strict" },
+        { "tags": ["priority:high"], "match": "all_strict" }
+    ]}
+  ]
+}
+```
+
+**排除条件**：用户匹配，同时排除已归档的记忆。
+
+```json
+{
+  "tag_groups": [
+    { "tags": ["user:alice"], "match": "all_strict" },
+    { "not": { "tags": ["archived"], "match": "any_strict" } }
+  ]
+}
+```
+
+### trace {#trace}
+
+请求 `trace: true` 时，响应可能包含耗时、检索阶段等诊断信息，具体取决于检索路径和后端。这有助于排查结果；轨迹可能包含查询或记忆内容，应限制访问。
+
+### min_scores {#min_scores}
+
+可选的各阶段分数下限，均为包含边界的 `>=`。未设置某字段表示不为该字段指定**请求级覆盖值**：语义和关键词分支仍使用服务端的全局最低分配置；未设置 `reranker`／`final` 则不施加这两个重排后门槛。省略整个 `min_scores` 也是如此。下表描述当前内置流程，其他存储实现可能不同。`reranker` 门槛需要支持相关性分数的重排序器，否则请求可能被拒绝。
+
+| 字段 | 阶段 | 作用 | 每个返回结果都保证满足？ |
+| --- | --- | --- | --- |
+| `semantic` | 检索阶段 | 覆盖本次请求的全局语义最低相似度，在语义分支的 SQL 内过滤 | 否，结果可由其他分支找到 |
+| `keyword` | 检索阶段 | 覆盖本次请求的全局关键词最低分，在内置关键词分支中过滤 | 否，结果可由其他分支找到 |
+| `reranker` | 重排后 | 对排序结果应用归一化重排分数下限 | 通常是；若主服务失败后回退到按排名计分的提供方，该门槛会被忽略 |
+| `final` | 重排后 | 对最终排序分数应用下限 | 是 |
+
+```json
+{ "query": "...", "min_scores": { "reranker": 0.5 } }
+```
+
+#### 检索阶段门槛只约束对应分支 {#retrieval-floors-constrain-one-arm-not-the-result}
+
+根据配置和后端，Recall 可融合[已启用的多路候选](#results)，候选可能来自任一活动分支。`semantic` 和 `keyword` 只过滤各自分支，改变参与融合的候选及最终顺序，并不要求每个结果都具有该分支的分数：
+
+- 仅由语义找到的结果，其 `keyword` 为 `null`，即使设置了 `min_scores.keyword`。
+- 仅由关键词找到的结果，其 `semantic` 为 `null`，即使设置了 `min_scores.semantic`。
+- 仅由图或时间分支找到的结果，两项都可能为 `null`，不受这两个分支门槛影响。
+
+因此同时设置 `semantic` 和 `keyword` 也不要求每条结果同时通过两个门槛；这种设计保留了混合检索的价值，例如文字不同但语义相近的表述，或向量相似度低但关键词完全相同的 `amber-17`。
+
+#### 需要低置信度时不返回结果，可使用 `reranker` 或 `final` {#for-abstention-use-reranker-or-final}
+
+重排后门槛通常应用于每个已评分结果；没有结果达到门槛时可返回空列表。但 `reranker` 存在一个例外：如果主重排序器失败，回退到 RRF 或按结果排名位置计分的提供方，系统会忽略该门槛；需要可靠的统一后置门槛时可考虑 `final` 并验证实际效果。
+
+`final` 的计算取决于配置，可能结合排名、相关性、近期性或策略权重；决策模型路径也可能保留自己的顺序。`reranker` 取决于提供方分数尺度，二者都不能与检索阶段门槛直接等同。当前内置路径不会为门槛移除的结果补位，因此返回数量可能小于预算允许的数量。
+
+**谨慎设置。** 重排分数适合比较同一次查询内的排序，不适合作为跨查询的绝对概率：明显相关的记忆可能在不同查询中得到约 `0.001` 或 `1.0`。建议先不设置 `min_scores`，检查返回的 [`scores`](#scores)，用真实查询校准后再设置固定门槛；另见 [`scores`](#scores) 对分数尺度的说明。
+
+**`min_scores.reranker` 需要提供实际相关性分数的重排序器。** [决策模型](../decision-models)、TypeSafe、RRF 和 interleave 使用排名或占位分数，不能作为归一化相关性分数。若它们是主要模式或提供方，或者记忆库关闭了重排序，设置此门槛会返回 HTTP `400`；如果支持真实分数的主服务失败后回退到 RRF 或按排名计分的提供方，系统会跳过 `reranker` 门槛，但仍应用 `final`。可使用 `final`，或选择提供逐项相关性分数的重排序器。
+
+---
+
+## 响应 {#response}
+
+### results {#results}
+
+主要记忆列表，顺序由实际配置的检索流程决定。内置路径可以用 RRF 融合已启用的候选来源并按配置重排；记忆库或其他存储实现也可能选择不同路径。排序只是相关性信号，不保证内容正确。
+
+结果可能包含 [`scores`](#scores)。这些分数反映**单次查询内部的相对排序**，不是可跨查询比较的绝对置信度：一次查询的 `0.8` 不能直接等同于另一查询的 `0.8`。多数应用可按顺序使用结果，由 `max_tokens` 控制数量；需要丢弃低分尾部时，可参考 [`min_scores`](#min_scores)，并先在无请求级门槛的查询上观察分数和校准阈值。
+
+`results` 的每一项包含：
+
+#### id {#id}
+
+事实唯一标识，可与 `source_facts` 交叉引用，或用于应用侧去重。
+
+#### text {#text}
+
+记忆库中保存的事实文本。
+
+#### type {#type}
+
+事实类型：`world` 为客观信息，`experience` 为事件和对话，`observation` 为随时间整理形成的知识。
+
+#### context {#context}
+
+写入时提供的情境标签，例如 `"team meeting"`、`"slack"`；未设置时为 `null`。
+
+#### metadata {#metadata}
+
+写入时附加的字符串键值对；未设置时为 `null`。
+
+#### tags {#tags-1}
+
+附加在该事实上的标签，可供检索过滤。
+
+#### entities {#entities-1}
+
+关联实体的规范名称列表。仅在启用 `include.entities` 时填充，默认启用；否则为 `null`。
+
+#### occurred_start / occurred_end {#occurred_start--occurred_end}
+
+已知时表示事件开始与结束时间的 ISO 8601 日期时间；没有可用时间时可能为 `null`。取值取决于 Retain 的输入和处理方式。
+
+#### mentioned_at {#mentioned_at}
+
+已知时表示该事实被提及或获知时间的 ISO 8601 日期时间，不一定是写入记忆库的时间。
+
+#### document_id {#document_id}
+
+可用时为事实所属文档 ID，也可能为 `null`。
+
+#### chunk_id {#chunk_id}
+
+可用时为关联原文分块 ID，否则可能为 `null`；请求分块后，可用它与响应的 `chunks` 交叉引用。
+
+#### source_fact_ids {#source_fact_ids}
+
+观察结果可能提供来源事实 ID，以便与响应中的 `source_facts` 交叉引用。该字段也可能为 `null`，例如未请求来源事实或未解析到来源时。
+
+#### scores {#scores}
+
+结果在各阶段的分数对象。`source_facts` 通过来源关联而非排名返回，因此其分数为 `null`：
+
+- **`final`**：用于最终排序的相对分数，综合重排相关性、近期性／时间、证据或策略等因素；`results` 按其降序排列，并非经过校准的概率。
+- **`reranker`**：重排序器的归一化相关性分数（`0`–`1`）。直通重排（RRF／interleave）或按排名位置计分的重排提供方（[决策模型](../decision-models)、TypeSafe）不提供可比较的逐项相关性分数。
+- **`semantic`**：可用时为语义分支的原始相似度；范围与含义取决于后端。该分支未返回此结果时可能为 `null`。
+- **`keyword`**：可用时为关键词／全文分支的原始分数，尺度取决于后端；PostgreSQL native 使用 `ts_rank_cd`，不是 BM25。该分支未返回此结果时可能为 `null`。
+
+这些字段与 [`min_scores`](#min_scores) 的门槛对应，但 `semantic` 和 `keyword` 只过滤各自检索分支，设置门槛后对应分数仍可能为 `null`。当重排序回退到按排名计分的提供方时，`reranker` 门槛可能被忽略；请结合实际路径和 [`min_scores`](#min_scores) 检查。
+
+---
+
+### source_facts {#source_facts-1}
+
+以事实 ID 为键的字典，包含构成观察结果的完整 `RecallResult` 来源事实。仅在启用 `include.source_facts` 时返回；多个观察结果共用事实时只返回一份。
+
+### source_facts_truncated {#source_facts_truncated}
+
+表示 token 预算是否使至少一个可解析的来源事实未进入 `source_facts`。其他 ID 也可能因与预算无关的原因缺失。仅在启用 `include.source_facts` 时设置。
+
+### chunks {#chunks-1}
+
+以分块 ID 为键的原文分块字典，仅在启用 `include.chunks` 时返回。每项包含 `id`、`text`、`chunk_index` 和 `truncated`，后者表示文本是否为了符合预算而截断。
+
+### entities {#entities-2}
+
+以实体规范名称为键的实体状态字典，仅在启用 `include.entities` 时返回。每项包括 `entity_id`、`canonical_name` 和 `observations`。
+
+### trace {#trace-1}
+
+请求设置 `trace: true` 时可能返回的调试对象，可包含各阶段耗时以及检索或融合明细，具体取决于检索路径和后端。

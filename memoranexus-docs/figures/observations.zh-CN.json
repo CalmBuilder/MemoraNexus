@@ -1,0 +1,611 @@
+{
+  "title": "观察结果整理",
+  "speed": 2200,
+  "elements": [
+    {
+      "id": "facts",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "事实"
+        },
+        {
+          "type": "subtitle",
+          "text": "来自写入"
+        }
+      ],
+      "minCardHeight": 73,
+      "width": 200
+    },
+    {
+      "id": "find",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "查找相关内容"
+        },
+        {
+          "type": "subtitle",
+          "text": "按标签条件查找"
+        }
+      ],
+      "minCardHeight": 43,
+      "width": 210
+    },
+    {
+      "id": "llm",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "模型判断"
+        },
+        {
+          "type": "subtitle",
+          "text": "创建 · 更新 · 删除"
+        }
+      ],
+      "minCardHeight": 43,
+      "width": 210
+    },
+    {
+      "id": "dedup",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "近似重复检查"
+        },
+        {
+          "type": "subtitle",
+          "text": "合并或保留"
+        }
+      ],
+      "minCardHeight": 43,
+      "width": 210
+    },
+    {
+      "id": "g1",
+      "type": "group",
+      "label": {
+        "title": "MemoraNexus 后台整理"
+      },
+      "children": [
+        "find",
+        "llm",
+        "dedup"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 36,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "obs",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "观察结果"
+        },
+        {
+          "type": "subtitle",
+          "text": "按主题归纳认识"
+        }
+      ],
+      "minCardHeight": 133,
+      "width": 230
+    },
+    {
+      "id": "history",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "观察结果历史"
+        },
+        {
+          "type": "subtitle",
+          "text": "先前版本"
+        }
+      ],
+      "minCardHeight": 103,
+      "width": 230
+    },
+    {
+      "id": "g2",
+      "type": "group",
+      "label": {
+        "title": "记忆库"
+      },
+      "children": [
+        "obs",
+        "history"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 36,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "g0",
+      "type": "group",
+      "children": [
+        "facts",
+        "g1",
+        "g2"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 40,
+        "align": "center"
+      }
+    },
+    {
+      "id": "in",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "facts"
+      },
+      "end": {
+        "id": "find"
+      },
+      "label": {
+        "text": "新事实"
+      }
+    },
+    {
+      "id": "search",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "find"
+      },
+      "end": {
+        "id": "obs"
+      },
+      "label": {
+        "text": "召回"
+      }
+    },
+    {
+      "id": "find->llm",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "find"
+      },
+      "end": {
+        "id": "llm"
+      }
+    },
+    {
+      "id": "llm->dedup",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "llm"
+      },
+      "end": {
+        "id": "dedup"
+      }
+    },
+    {
+      "id": "write",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "dedup"
+      },
+      "end": {
+        "id": "obs"
+      },
+      "label": {
+        "text": "写入"
+      }
+    },
+    {
+      "id": "snapshot",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "dedup"
+      },
+      "end": {
+        "id": "history"
+      },
+      "label": {
+        "text": "旧内容"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "label": "补充认识",
+      "caption": "",
+      "beats": [
+        {
+          "show": {
+            "facts": [
+              {
+                "tag": "新事实",
+                "tone": "green",
+                "text": "称赞 React 组件",
+                "meta": "第2周"
+              }
+            ],
+            "obs": [
+              {
+                "text": "偏好 React 前端",
+                "meta": "1条依据",
+                "mark": "待更新"
+              }
+            ]
+          },
+          "say": "新事实待整理时，观察结果检索可能提示有待处理内容；Reflect 的检查取决于配置和筛选条件。",
+          "ms": 3200
+        },
+        {
+          "edges": {
+            "edge": "in",
+            "data": "“称赞 React 的组件模型”"
+          },
+          "show": {
+            "find": [
+              {
+                "text": "搜索相关观察结果"
+              }
+            ]
+          },
+          "say": "启用整理后，后台任务可按标签条件召回相关观察结果；无标签时不按标签过滤。"
+        },
+        {
+          "edges": {
+            "edge": "search",
+            "data": "召回"
+          }
+        },
+        {
+          "edges": {
+            "edge": "search",
+            "back": true,
+            "data": "1 条相关结果"
+          },
+          "show": {
+            "find": [
+              {
+                "text": "1 条相关结果",
+                "meta": "React 偏好",
+                "mark": "✓"
+              }
+            ]
+          }
+        },
+        {
+          "edges": "find->llm",
+          "show": {
+            "llm": [
+              {
+                "tag": "更新",
+                "tone": "blue",
+                "text": "同一主题，增加证据"
+              }
+            ]
+          },
+          "say": "模型结合新事实和相关观察结果，按主题判断是否创建、更新或删除。",
+          "ms": 2800
+        },
+        {
+          "edges": "llm->dedup",
+          "show": {
+            "dedup": [
+              {
+                "text": "没有近似重复的观察结果",
+                "mark": "保留"
+              }
+            ]
+          },
+          "say": "启用近似重复检查时，符合条件的新建或更新可能与近邻比较，再判断是否合并或保留。"
+        },
+        {
+          "edges": [
+            {
+              "edge": "write",
+              "data": "改写并添加 1 个来源"
+            },
+            {
+              "edge": "snapshot",
+              "data": "v1"
+            }
+          ],
+          "show": {
+            "obs": [
+              {
+                "text": "喜欢 React 组件",
+                "meta": "2条依据",
+                "mark": "已更新"
+              }
+            ],
+            "history": [
+              {
+                "tag": "v1",
+                "tone": "gray",
+                "text": "偏好 React 前端"
+              }
+            ]
+          },
+          "say": "本例中，观察结果被改写，新事实成为依据，证据数增加；旧表述保留在历史中。",
+          "ms": 3200
+        },
+        {
+          "show": {
+            "obs": [
+              {
+                "text": "喜欢 React 组件",
+                "meta": "2条依据",
+                "mark": "已更新"
+              }
+            ]
+          },
+          "say": "本例中写入并标记事实已整理；后续检索仍需结合实际状态确认。",
+          "ms": 2000
+        }
+      ]
+    },
+    {
+      "label": "观点变化",
+      "caption": "",
+      "beats": [
+        {
+          "show": {
+            "facts": [
+              {
+                "tag": "新事实",
+                "tone": "green",
+                "text": "React 换 Vue",
+                "meta": "第3周"
+              }
+            ],
+            "obs": [
+              {
+                "text": "喜欢 React 组件",
+                "meta": "2条依据",
+                "mark": "待更新"
+              }
+            ],
+            "history": [
+              {
+                "tag": "v1",
+                "tone": "gray",
+                "text": "偏好 React 前端"
+              }
+            ]
+          },
+          "say": "接下来出现一条与现有认识不同的事实。",
+          "ms": 2400
+        },
+        {
+          "edges": {
+            "edge": "in",
+            "data": "“转向 Vue”"
+          }
+        },
+        {
+          "edges": {
+            "edge": "search",
+            "data": "召回"
+          }
+        },
+        {
+          "edges": {
+            "edge": "search",
+            "back": true,
+            "data": "1 条相关结果"
+          },
+          "show": {
+            "find": [
+              {
+                "text": "1 条相关结果",
+                "meta": "喜欢 React",
+                "mark": "✓"
+              }
+            ]
+          }
+        },
+        {
+          "edges": "find->llm",
+          "show": {
+            "llm": [
+              {
+                "tag": "更新",
+                "tone": "orange",
+                "text": "状态变化：保留变化过程"
+              }
+            ]
+          },
+          "say": "状态变化并不一定需要删除。模型可以更新认识，记录变化和已知日期。",
+          "ms": 3000
+        },
+        {
+          "edges": "llm->dedup",
+          "show": {
+            "dedup": [
+              {
+                "text": "没有近似重复的观察结果",
+                "mark": "保留"
+              }
+            ]
+          }
+        },
+        {
+          "edges": [
+            {
+              "edge": "write",
+              "data": "改写并添加 1 个来源"
+            },
+            {
+              "edge": "snapshot",
+              "data": "v2"
+            }
+          ],
+          "show": {
+            "obs": [
+              {
+                "text": "爱 React，换 Vue",
+                "meta": "3条依据",
+                "mark": "已更新"
+              }
+            ],
+            "history": [
+              {
+                "tag": "v1",
+                "tone": "gray",
+                "text": "偏好 React 前端"
+              },
+              {
+                "tag": "v2",
+                "tone": "gray",
+                "text": "喜欢 React 组件"
+              }
+            ]
+          },
+          "say": "本例的观察结果记录了变化过程，关联三条事实，两个旧版本保留在历史中。",
+          "ms": 3600
+        },
+        {
+          "show": {
+            "obs": [
+              {
+                "text": "爱 React，换 Vue",
+                "meta": "3条依据",
+                "mark": "已更新"
+              }
+            ]
+          },
+          "ms": 2000
+        }
+      ]
+    },
+    {
+      "label": "新的主题",
+      "caption": "",
+      "beats": [
+        {
+          "show": {
+            "facts": [
+              {
+                "tag": "新事实",
+                "tone": "green",
+                "text": "部署到 Fly.io",
+                "meta": "第3周"
+              }
+            ],
+            "obs": [
+              {
+                "text": "爱 React，换 Vue",
+                "meta": "3条依据",
+                "mark": "待更新"
+              }
+            ],
+            "history": [
+              {
+                "tag": "v1",
+                "tone": "gray",
+                "text": "偏好 React 前端"
+              },
+              {
+                "tag": "v2",
+                "tone": "gray",
+                "text": "喜欢 React 组件"
+              }
+            ]
+          },
+          "say": "这条事实涉及记忆库中尚无认识的新主题。",
+          "ms": 2400
+        },
+        {
+          "edges": {
+            "edge": "in",
+            "data": "“部署在 Fly.io”"
+          }
+        },
+        {
+          "edges": {
+            "edge": "search",
+            "data": "召回"
+          }
+        },
+        {
+          "edges": {
+            "edge": "search",
+            "back": true,
+            "data": "没有相关结果"
+          },
+          "show": {
+            "find": [
+              {
+                "text": "没有相关观察结果",
+                "mark": "—"
+              }
+            ]
+          }
+        },
+        {
+          "edges": "find->llm",
+          "show": {
+            "llm": [
+              {
+                "tag": "创建",
+                "tone": "green",
+                "text": "新主题，无可更新内容"
+              }
+            ]
+          },
+          "say": "没有已有内容覆盖该主题时，模型可以新建观察结果，而不是改写不相关的内容。",
+          "ms": 2800
+        },
+        {
+          "edges": "llm->dedup",
+          "show": {
+            "dedup": [
+              {
+                "text": "最近：React/Vue",
+                "meta": "非近似",
+                "mark": "保留"
+              }
+            ]
+          },
+          "say": "本例的检查保留了两个不同主题的观察结果。",
+          "ms": 2800
+        },
+        {
+          "edges": {
+            "edge": "write",
+            "data": "新观察结果"
+          },
+          "show": {
+            "obs": [
+              {
+                "text": "爱 React，换 Vue",
+                "meta": "3条依据",
+                "mark": "已更新"
+              },
+              {
+                "text": "部署到 Fly.io",
+                "meta": "1条依据",
+                "mark": "新增"
+              }
+            ]
+          },
+          "say": "新观察结果先关联一个来源，后续可能随着相关事实增加更多依据。",
+          "ms": 2800
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,639 @@
+{
+  "title": "心智模型",
+  "speed": 2200,
+  "elements": [
+    {
+      "id": "app",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "你的应用"
+        }
+      ],
+      "minCardHeight": 103,
+      "width": 200
+    },
+    {
+      "id": "api",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "心智模型 API"
+        },
+        {
+          "type": "subtitle",
+          "text": "创建 · 读取"
+        }
+      ]
+    },
+    {
+      "id": "trigger",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "触发器"
+        },
+        {
+          "type": "subtitle",
+          "text": "已配置时：整理后或定时"
+        }
+      ],
+      "minCardHeight": 43,
+      "width": 200
+    },
+    {
+      "id": "reflect",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "Reflect"
+        },
+        {
+          "type": "subtitle",
+          "text": "综合回答问题"
+        }
+      ],
+      "minCardHeight": 58,
+      "width": 200
+    },
+    {
+      "id": "g2",
+      "type": "group",
+      "label": {
+        "title": "MemoraNexus 工作进程"
+      },
+      "children": [
+        "trigger",
+        "reflect"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 32,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "g1",
+      "type": "group",
+      "label": {
+        "title": "MemoraNexus",
+        "logo": "/img/memoranexus-logo.svg"
+      },
+      "children": [
+        "api",
+        "g2"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 32,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "obs",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "观察结果"
+        }
+      ],
+      "minCardHeight": 103,
+      "width": 200
+    },
+    {
+      "id": "facts",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "事实"
+        }
+      ],
+      "minCardHeight": 73,
+      "width": 190
+    },
+    {
+      "id": "sources",
+      "type": "group",
+      "label": {
+        "title": "读取"
+      },
+      "children": [
+        "obs",
+        "facts"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 24,
+        "align": "center"
+      }
+    },
+    {
+      "id": "mm",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "心智模型"
+        },
+        {
+          "type": "subtitle",
+          "text": "团队概览"
+        }
+      ],
+      "minCardHeight": 133,
+      "width": 200
+    },
+    {
+      "id": "hist",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "历史记录"
+        },
+        {
+          "type": "subtitle",
+          "text": "先前版本"
+        }
+      ],
+      "minCardHeight": 43,
+      "width": 190
+    },
+    {
+      "id": "g4",
+      "type": "group",
+      "label": {
+        "title": "写入"
+      },
+      "children": [
+        "mm",
+        "hist"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 24,
+        "align": "center"
+      }
+    },
+    {
+      "id": "g3",
+      "type": "group",
+      "label": {
+        "title": "记忆库"
+      },
+      "children": [
+        "sources",
+        "g4"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 32,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "g0",
+      "type": "group",
+      "children": [
+        "app",
+        "g1",
+        "g3"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 40,
+        "align": "center"
+      }
+    },
+    {
+      "id": "call",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "app"
+      },
+      "end": {
+        "id": "api"
+      }
+    },
+    {
+      "id": "build",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "api"
+      },
+      "end": {
+        "id": "reflect"
+      },
+      "label": {
+        "text": ""
+      },
+      "quiet": true
+    },
+    {
+      "id": "read-src",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "reflect"
+      },
+      "end": {
+        "id": "sources"
+      }
+    },
+    {
+      "id": "write",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "reflect"
+      },
+      "end": {
+        "id": "mm"
+      },
+      "label": {
+        "text": "写入"
+      }
+    },
+    {
+      "id": "version",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "mm"
+      },
+      "end": {
+        "id": "hist"
+      }
+    },
+    {
+      "id": "changed",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "sources"
+      },
+      "end": {
+        "id": "trigger"
+      },
+      "label": {
+        "text": "范围内有变化"
+      }
+    },
+    {
+      "id": "refresh",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "trigger"
+      },
+      "end": {
+        "id": "reflect"
+      },
+      "label": {
+        "text": "刷新"
+      }
+    },
+    {
+      "id": "read",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "api"
+      },
+      "end": {
+        "id": "mm"
+      },
+      "label": {
+        "text": "读取"
+      },
+      "quiet": true
+    }
+  ],
+  "scenes": [
+    {
+      "label": "创建",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "call",
+            "data": "来源问题"
+          },
+          "show": {
+            "app": [
+              {
+                "tag": "问题",
+                "tone": "gray",
+                "text": "“团队如何分工？”"
+              },
+              {
+                "tag": "触发器",
+                "tone": "gray",
+                "text": "已配置触发",
+                "meta": "delta 模式"
+              }
+            ]
+          },
+          "say": "本例配置了问题和刷新触发器；自动刷新并不保证发生。"
+        },
+        {
+          "edges": {
+            "edge": "build",
+            "data": "开始生成"
+          },
+          "show": {
+            "reflect": [
+              {
+                "text": "对该记忆库进行 Reflect",
+                "meta": "在模型的标签范围内"
+              }
+            ]
+          },
+          "say": "这里提交的刷新会尝试生成内容。标签设置可以筛选输入，但不构成访问授权。"
+        },
+        {
+          "edges": {
+            "edge": "read-src",
+            "data": "观察结果 + 事实"
+          },
+          "show": {
+            "obs": [
+              {
+                "text": "Bob 负责检索评估",
+                "meta": "4 源",
+                "mark": "✓"
+              },
+              {
+                "text": "Carol 负责重排",
+                "meta": "3 源",
+                "mark": "✓"
+              }
+            ],
+            "facts": [
+              {
+                "tag": "world",
+                "tone": "blue",
+                "text": "Carol 加入 ML 团队",
+                "meta": "2026 年 2 月",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "本例可能使用观察结果和原始事实；实际检索取决于配置和模型行为。",
+          "ms": 2800
+        },
+        {
+          "edges": {
+            "edge": "write",
+            "data": "文档 v1"
+          },
+          "show": {
+            "mm": [
+              {
+                "tag": "研究",
+                "tone": "blue",
+                "text": "Bob：检索评估"
+              },
+              {
+                "tag": "ML",
+                "tone": "purple",
+                "text": "Carol：调重排"
+              },
+              {
+                "text": "2 观察、1 事实",
+                "meta": "v1"
+              }
+            ]
+          },
+          "say": "刷新成功后会保存文档；请检查操作状态和可用依据。",
+          "ms": 3000
+        }
+      ]
+    },
+    {
+      "label": "已配置的刷新",
+      "caption": "",
+      "beats": [
+        {
+          "show": {
+            "obs": [
+              {
+                "text": "Bob 负责检索评估",
+                "meta": "4 源"
+              },
+              {
+                "text": "Carol 负责重排",
+                "meta": "3 源"
+              },
+              {
+                "text": "Alice 加入研究组",
+                "meta": "2 源",
+                "mark": "新"
+              }
+            ],
+            "mm": [
+              {
+                "tag": "研究",
+                "tone": "blue",
+                "text": "Bob：检索评估"
+              },
+              {
+                "tag": "ML",
+                "tone": "purple",
+                "text": "Carol：调重排"
+              },
+              {
+                "text": "2 观察、1 事实",
+                "meta": "v1"
+              }
+            ]
+          },
+          "say": "启用且执行成功时，整理流程可能在配置范围内写入新的观察结果。",
+          "ms": 2800
+        },
+        {
+          "edges": {
+            "edge": "changed",
+            "data": "晚于 v1"
+          },
+          "show": {
+            "trigger": [
+              {
+                "tag": "过期",
+                "tone": "orange",
+                "text": "范围内有更新记忆"
+              }
+            ]
+          },
+          "say": "按照范围和触发配置，新记忆可能使模型标记为过期；触发并不保证刷新成功。",
+          "ms": 3200
+        },
+        {
+          "edges": {
+            "edge": "refresh",
+            "data": "刷新"
+          },
+          "show": {
+            "reflect": [
+              {
+                "text": "考虑范围内的新记忆"
+              }
+            ]
+          },
+          "say": "在成功的 delta 示例中，范围内的新记忆可以指导修改；也可能回退为完整刷新或发生失败。"
+        },
+        {
+          "edges": {
+            "edge": "read-src",
+            "data": "新增内容"
+          },
+          "show": {
+            "obs": [
+              {
+                "text": "Bob 负责检索评估",
+                "meta": "4 源"
+              },
+              {
+                "text": "Carol 负责重排",
+                "meta": "3 源"
+              },
+              {
+                "text": "Alice 加入研究组",
+                "meta": "2 源",
+                "mark": "✓"
+              }
+            ]
+          }
+        },
+        {
+          "edges": [
+            {
+              "edge": "write",
+              "data": "append_block → 研究"
+            },
+            {
+              "edge": "version",
+              "data": "v1"
+            }
+          ],
+          "show": {
+            "reflect": [
+              {
+                "tag": "修改",
+                "tone": "green",
+                "text": "append_block",
+                "meta": "研究",
+                "mono": true
+              }
+            ],
+            "mm": [
+              {
+                "tag": "研究",
+                "tone": "blue",
+                "text": "Bob：检索评估",
+                "mark": "同"
+              },
+              {
+                "tag": "研究",
+                "tone": "blue",
+                "text": "Alice：3 月加入",
+                "mark": "增"
+              },
+              {
+                "tag": "ML",
+                "tone": "purple",
+                "text": "Carol：调重排",
+                "mark": "同"
+              },
+              {
+                "text": "3 观察、1 事实",
+                "meta": "v2"
+              }
+            ],
+            "hist": [
+              {
+                "tag": "v1",
+                "tone": "gray",
+                "text": "Bob、Carol"
+              }
+            ]
+          },
+          "say": "这个成功的 delta 示例增加了一条内容，未变文本保留；先前版本可以出现在历史记录中。",
+          "ms": 3800
+        }
+      ]
+    },
+    {
+      "label": "读取",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "call",
+            "data": "读取“团队概览”"
+          },
+          "show": {
+            "app": [
+              {
+                "tag": "读取",
+                "tone": "gray",
+                "text": "团队概览"
+              }
+            ]
+          },
+          "say": "应用需要答案时，可以通过模型 ID 读取。"
+        },
+        {
+          "edges": {
+            "edge": "read",
+            "data": "数据库读取"
+          },
+          "say": "读取已保存内容不会重新启动大模型综合，但网络、数据库和权限检查仍需时间。"
+        },
+        {
+          "edges": [
+            {
+              "edge": "read",
+              "back": true,
+              "data": "v2 · 未检测到过期"
+            }
+          ],
+          "ms": 1600
+        },
+        {
+          "edges": {
+            "edge": "call",
+            "back": true,
+            "data": "文档"
+          },
+          "show": {
+            "app": [
+              {
+                "tag": "读取",
+                "tone": "gray",
+                "text": "团队概览"
+              },
+              {
+                "tag": "答案",
+                "tone": "green",
+                "text": "研究：Bob、Alice · ML：Carol",
+                "meta": "未检测到过期",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "有权限的读者可以获得已保存内容。新鲜度和智能体是否使用模型都不能保证准确。",
+          "ms": 3400
+        }
+      ]
+    }
+  ]
+}

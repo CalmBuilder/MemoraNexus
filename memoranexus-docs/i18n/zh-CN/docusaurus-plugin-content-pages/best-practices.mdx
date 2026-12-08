@@ -1,0 +1,582 @@
+---
+title: 最佳实践
+description: 面向智能体与开发者的实用指南，帮助将 MemoraNexus 记忆能力接入实际系统。
+hide_table_of_contents: true
+---
+
+import PageHero from '@site/src/components/PageHero';
+
+<PageHero title="最佳实践" subtitle="面向智能体与开发者的实用指南，帮助将 MemoraNexus 记忆能力接入实际系统。" />
+
+**目录**
+- [核心概念](#core-concepts)——记忆库、操作分类与记忆类型
+- [记忆库配置](#bank-configuration)——任务指令、性格参数与实体标签
+- [写入数据](#retaining-data)——内容格式、context、document_id、[标签](#tags-naming-conventions)和观察范围
+- [召回记忆](#recalling-memories)——预算、标签与实体标签过滤、附加数据和 query_timestamp
+- [认知反思](#reflecting)——Recall 与 Reflect、response_schema 和审计
+- [心智模型](#mental-models)——何时创建、标签策略与刷新
+- [常见误区](#anti-patterns)
+
+---
+
+## 核心概念 {#core-concepts}
+
+### 记忆库 {#memory-banks}
+
+> 下方 Python 示例使用当前源码中的 SDK 接口。请参阅 [Python SDK 指南](/sdks/python)，确认可用版本和安装方式；运行前创建专用测试库，并初始化 `client` 和 `bank_id`。`app.sh` 首次生成配置时，全局 LLM 提供方为 `none`：Retain 会强制使用 `chunks` 分块模式，观察结果整理会关闭。如果 Reflect 实际使用的提供方也是 `none`，其 HTTP API 会返回 400。需要自动提取事实或使用 Reflect 时，请配置可用模型。
+
+**记忆库**用于组织某个用户、智能体或场景的记忆。Retain、Recall 和 Reflect 都针对指定库操作，不同库的数据分别保存。记忆库 ID 不是凭据：部署方必须认证调用者，并授权其访问相应的库。
+
+- 多用户应用通常为每位用户使用独立记忆库。
+- 需要智能体专属长期记忆时，可以为每个智能体使用一个库。
+- 跨用户分析可以使用带标签的共享库；访问仍需独立授权，见[标签](#tags-naming-conventions)。
+
+部署允许时，首次 Retain 可以创建记忆库。写入数据前建议先创建并配置独立测试库，验证访问控制。
+
+---
+
+### 操作分类 {#taxonomy}
+
+| 操作 | 作用 | 何时使用 |
+|-----------|-------------|-----------------|
+| **Retain** | 写入对话、文档或笔记，并提取事实、实体和关系。默认也会保存原文，可按需配置 `store_document_text`。 | 每轮对话或会话结束后 |
+| **Recall** | 根据配置使用语义、关键词、图关系和时间等策略检索记忆，返回排序后的结果。 | 回答前需要过去的相关上下文时 |
+| **Reflect** | 搜索记忆、综合信息并生成回答，可使用心智模型和观察结果。 | 希望引擎根据记忆回答问题时 |
+| **Observations（观察结果）** | 从记忆整理出的知识，可关联支撑事实和证据数量。应查看来源并核对生成的结论。 | 后台整理时产生；是否自动调度取决于配置 |
+| **Mental Models（心智模型）** | 已保存、可刷新的常见问题答案。读取已有文档不需要每次重新生成，延迟和新鲜度取决于部署。 | 处理重复问题或变化较慢的用户画像时 |
+
+---
+
+### 记忆类型 {#memory-types}
+
+Recall 可以返回三类记忆。Retain 提取 `world` 和 `experience` 事实，整理过程可以产生 `observation` 条目：
+
+| 类型 | 说明 | 示例 |
+|------|-------------|---------|
+| `world` | 关于人物、地点、事件及用户偏好等外部事实 | “用户于 2024 年搬到柏林” |
+| `experience` | 记忆库所属智能体自己的行动、观察与互动 | “我向 Alice 推荐了 Python” |
+| `observation` | 基于多条事实整理出的结论，可随证据变化而更新 | “用户一直偏好异步沟通（有 5 条记忆支持）” |
+
+使用 Recall 的 `types` 参数选择要检索的记忆类型。
+
+---
+
+## 记忆库配置 {#bank-configuration}
+
+写入前可按业务领域配置记忆库。任务指令会影响提取和总结，应使用具有代表性的数据检查结果。
+
+### 编写有效的任务指令 {#writing-effective-missions}
+
+三种任务指令都支持自然语言。请结合实际领域说明要求，避免过于笼统。
+
+#### `retain_mission` {#retain_mission}
+
+它会加入事实提取提示词，告诉模型提取什么、忽略什么。
+
+| 质量 | 示例 |
+|---------|---------|
+| **较好** | `始终提取技术决策、API 设计选择、架构权衡、阻碍因素和错误信息。忽略问候、闲聊和日程安排。` |
+| **较好** | `提取个人偏好、持续中的承诺、截止日期、健康信息和关系细节。忽略口头填充词和客套话。` |
+| **较差** | `提取所有信息`——范围太宽，容易引入噪声。 |
+| **较差** | `提供帮助`——没有说明具体提取要求。 |
+
+**建议：**
+- 列出需要的事实*类型*，例如偏好、决策、错误和承诺。
+- 明确列出要*忽略*的内容。
+- 根据实际数据类型调整指令，例如对话、文档或工单。
+
+#### `observations_mission` {#observations_mission}
+
+控制整理时关注哪些模式；整理发生在 Retain 之后。
+
+```
+识别不断变化的偏好、重复出现的模式、行为转变，以及与已有知识的矛盾。
+重点关注长期稳定的模式，而不是短暂状态。用户行为与先前观察不一致时，
+请明确指出。
+```
+
+**建议：**
+- 强调“长期稳定的模式”，减少短暂状态造成的噪声。
+- 如果需要追踪历史变化，明确要求识别矛盾。
+- 根据模式预期变化的频率设定范围。
+
+#### `reflect_mission` {#reflect_mission}
+
+设置 `reflect` 的智能体角色和推理方式。
+
+| 使用场景 | 任务指令示例 |
+|----------|---------|
+| 编码助手 | `你是一名资深开发者，帮助用户优化工作流程。请结合过去的技术决策、当前项目背景和用户明确的偏好，直接表达观点。` |
+| 客户支持 | `你是了解该客户历史的支持人员。相关时参考过去的工单及解决办法，回答简洁并关注解决问题。` |
+| 个人助手 | `你是用户的个人助手。请根据已知的偏好、日程和进行中的项目提供个性化回答。` |
+| 健康助手 | `你是健康助手。准确参考用户的历史信息；医疗决策应建议咨询专业人员，不要猜测。` |
+
+---
+
+### 性格参数 {#disposition-traits}
+
+性格参数只影响 `reflect`，不影响 `recall`；取值范围为 1–5。
+
+| 参数 | 1 | 5 |
+|-------|---|---|
+| `skepticism` | 更倾向于直接采信记忆 | 更关注矛盾并标明不确定信息 |
+| `literalism` | 解释较灵活，会推测意图 | 更严格地按字面理解 |
+| `empathy` | 语气更中性、客观 | 语气更温暖，关注情绪 |
+
+**常见配置：**
+
+| 智能体类型 | 怀疑程度 | 字面倾向 | 共情程度 |
+|------------|------------|------------|---------|
+| 代码审查 | 4 | 5 | 1 |
+| 客户支持 | 2 | 3 | 4 |
+| 个人助手 | 2 | 2 | 4 |
+| 健康助手 | 5 | 4 | 3 |
+| 研究助手 | 4 | 4 | 2 |
+
+---
+
+### 实体标签 {#entity-labels}
+
+可以定义一组受控词汇用于分类。模型会尝试提取并规范化标签值；请检查实际结果。
+
+```json
+{
+  "entity_labels": [
+    {
+      "key": "tech_stack",
+      "type": "multi-values",
+      "values": [
+        {"value": "python", "description": "Python programming language"},
+        {"value": "typescript", "description": "TypeScript / Node.js"},
+        {"value": "react", "description": "React frontend framework"}
+      ]
+    },
+    {
+      "key": "priority",
+      "type": "value",
+      "tag": true,
+      "values": [
+        {"value": "high", "description": "Urgent or blocking"},
+        {"value": "low", "description": "Nice to have"}
+      ]
+    }
+  ]
+}
+```
+
+- **`type: "value"`**——每个实体一个值，后写入的值生效。
+- **`type: "multi-values"`**——可累积多个值。
+- **`tag: true`**——提取到的标签值也会写入记忆标签，供检索过滤使用。
+
+当业务需要统一的领域术语、状态、优先级或互动类型时，可以使用实体标签。
+
+---
+
+## 写入数据 {#retaining-data}
+
+### 内容格式 {#content-format}
+
+在合适的情况下，为提取提供足够的原始上下文。请遵守数据处理规则；隐私、大小或成本要求也可能使摘要成为更合适的选择。
+
+| 格式 | 建议 |
+|--------|---------------|
+| JSON 对话数组 | 可保留对话结构和角色信息。 |
+| 带前缀的纯文本 | 可以使用，例如每行 `[ISO-timestamp] role: text`。 |
+| Markdown、HTML 或原始文本 | 适合文档和笔记。 |
+| 预先摘要的文本 | 可能遗漏关系或日期；可按隐私、大小或成本要求选择。 |
+
+**JSON 对话示例：** 使用 Python SDK 时，请先通过 `json.dumps(messages, ensure_ascii=False)` 将消息数组序列化为字符串，再传给 `content`；聊天消息字典列表不是 SDK 支持的内容块列表。
+
+```json
+[
+  {"role": "user",      "content": "I'm using React for the frontend.", "timestamp": "2025-06-01T10:30:00Z"},
+  {"role": "assistant", "content": "Got it. What state management are you using?"},
+  {"role": "user",      "content": "Zustand. We moved away from Redux last quarter."}
+]
+```
+
+**为什么要保留上下文：** 简短摘要可能遗漏时间、关系或原因。请在遵守数据处理要求的前提下，保留任务真正需要的细节。
+
+---
+
+### `context` 字段 {#the-context-field}
+
+这是对内容*性质和来源*的可选说明。在有助于理解输入时提供。
+
+```python
+# Good — specific, descriptive
+context="Customer support ticket #12345 from user Alice about a billing discrepancy"
+context="Developer's architecture review session for the payments service"
+context="User's onboarding form: stated goals, current tools, and team size"
+context="Weekly standup notes: blockers, progress, and upcoming tasks"
+
+# Bad — generic, adds no signal
+context="some data"
+context="conversation"
+# Omitted entirely — extraction uses no context
+```
+
+---
+
+### `document_id` 字段 {#the-document_id-field}
+
+`document_id` 用于标识一个逻辑文档。默认情况下，对已有 ID 写入新内容会更新或替换该文档及其关联记忆。请先确认目标；需要保留历史版本时使用单独 ID。详见 [Retain API](/developer/api/retain#document_id)。
+
+**使用规则：**
+- 使用稳定且有意义的 ID，例如会话 ID、工单 ID 或文档 UUID。
+- 只有在确实希望替换该文档时，才对更新内容复用同一个 ID。
+- 必须独立保留的版本应使用不同 ID；每次重试都生成随机 ID 可能产生重复文档。
+
+运行示例前，请创建独立测试库，并在同一会话中初始化 `client`、`bank_id`、`session_id` 和 `full_conversation`。不要复用现有业务文档 ID。
+
+```python
+# Use a separate test bank and session; reusing the document ID replaces its content.
+client.retain_batch(bank_id=bank_id, items=[{
+    "content": full_conversation,
+    "document_id": f"session-{session_id}",
+}])
+
+# A fresh random document ID on every retry can create duplicates.
+```
+
+---
+
+### `timestamp` 字段 {#the-timestamp-field}
+
+已知事件时间时可以提供它，以帮助时间相关检索。
+
+- 使用 ISO 8601 格式，例如 `"2025-06-01T10:32:00Z"`。
+- 对话场景可以使用对话*开始时间*。
+- 省略时使用写入时间；没有事件日期的材料可使用 `"unset"`。这两种选择本身都不会关闭时间检索。
+
+---
+
+### 标签命名约定 {#tags-naming-conventions}
+
+标签可用于过滤 Recall 和 Reflect。使用 `any_strict` 或 `all_strict` 时，标签列表必须非空才能形成过滤；单独传入空标签列表不会限制这些模式。标签和库 ID 都不能替代认证或授权，应在可信服务端控制身份及允许访问的库和标签。
+
+**常见命名方式：**
+
+| 格式 | 示例 | 用途 |
+|---------|---------|---------|
+| `user:<id>` | `user:alice`、`user:u_123` | 按用户过滤，同时独立实施授权 |
+| `session:<id>` | `session:s_abc` | 标记会话相关记忆 |
+| `team:<name>` | `team:engineering` | 标记团队共享知识 |
+| `topic:<name>` | `topic:billing`、`topic:technical` | 按业务主题过滤 |
+| `scope:<name>` | `scope:private`、`scope:public` | 标记可见范围 |
+
+**多用户部署：** 一致地应用标签，并独立实施访问控制。非严格过滤可能匹配无标签记忆；不能依赖可自行选择或省略过滤条件的客户端保证权限。
+
+```python
+# Multi-tenant retain — always tag with user ID
+items=[{
+    "content": conversation,
+    "tags": ["user:alice", "session:s_abc", "topic:billing"],
+    "document_id": f"session-{session_id}",
+}]
+```
+
+---
+
+### 元数据结构 {#metadata-schema}
+
+元数据可用于追踪来源和关联下游系统。**不能作为服务端检索过滤条件**；需要过滤时可使用标签。
+
+```python
+# Source tracking
+metadata={"source": "slack", "channel": "#engineering", "thread_id": "T123456"}
+
+# Ticket linking
+metadata={"ticket_id": "JIRA-123", "priority": "high", "reporter": "alice"}
+
+# Document provenance
+metadata={"url": "https://...", "section": "pricing-faq", "version": "2025-Q1"}
+```
+
+元数据存在时可能随召回记忆返回，可用于界面展示或关联来源系统。它也可能不存在，不能假定每条结果都带有元数据。
+
+---
+
+### 观察范围 {#observation-scopes}
+
+观察范围控制整理时如何使用标签组合。它不是授权边界，也不保证严格的范围隔离；必须独立实施访问控制。
+
+| 值 | 行为 | 适用场景 |
+|-------|----------|------------|
+| `"combined"` | 将全部标签作为一个组合处理 | 默认行为，适用于一般场景 |
+| `"per_tag"` | 分别按每个标签处理 | 按单个标签整理观察结果；仍需独立授权 |
+| `"all_combinations"` | 处理所有可能的标签子集 | 复杂的多维分析，成本可能较高 |
+| 自定义列表 | 显式指定范围列表 | 按需要组织观察结果；仍需独立授权 |
+
+**自定义范围示例（仍需独立访问控制）：**
+
+```python
+# Observations scoped to: user-level, team-level, and combined
+observation_scopes=[
+    ["user:alice"],
+    ["team:engineering"],
+    ["user:alice", "team:engineering"],
+]
+```
+
+---
+
+### 同步与异步 {#sync-vs-async}
+
+| 模式 | 适用场景 |
+|------|-------------|
+| `retain_async=False`（Python SDK 默认） | 需要等待写入结果后再继续。 |
+| `retain_async=True` | 提交后台工作，并查询所有返回的操作 ID 直至各自达到最终状态。 |
+
+同步 Retain 成功完成后可以继续 Recall。异步 Retain 被接受不代表提取已经完成：如果返回了 `operation_ids`，应逐个检查；否则检查 `operation_id`。所有相关操作成功后再使用结果。
+
+---
+
+## 召回记忆 {#recalling-memories}
+
+### 选择预算 {#budget-selection}
+
+| 预算 | 适用场景 |
+|--------|----------|
+| `low` | 简单事实查询或高频调用 |
+| `mid` | 关系查询或更广泛的检索，默认值 |
+| `high` | 值得投入更多计算的复杂探索 |
+
+延迟和成本取决于模型、配置、数据量和部署环境，请使用自己的工作负载测量。
+
+可以从默认的 `mid` 开始；高频简单查询尝试 `low`，需要深入探索时再考虑 `high`。
+
+---
+
+### 标签过滤模式 {#tag-filtering-modes}
+
+| 模式 | 包含无标签记忆？ | 匹配条件 |
+|------|-------------------|-----------|
+| `any`（默认） | 是 | 至少一个标签匹配，或记忆无标签。 |
+| `all` | 是 | 指定标签全部匹配，或记忆无标签。 |
+| `any_strict` | 否 | 至少一个标签匹配。 |
+| `all_strict` | 否 | 指定标签全部匹配。 |
+
+**选择示例：**
+- 共享知识与用户记忆：`tags=["user:alice"], tags_match="any"` 可以返回 Alice 的记忆和无标签记忆。
+- 将本次查询限制为带 Alice 标签的记忆：`tags=["user:alice"], tags_match="any_strict"`。这只是过滤，不是授权。
+- 多条件与：`tags=["user:alice", "topic:billing"], tags_match="all_strict"` 只匹配同时包含两个标签的记忆。
+
+**使用 `tag_groups` 组合过滤条件：**
+
+标签组使用 `and`、`or`、`not` 组合节点，以及 `{"tags": [...], "match": "..."}` 叶节点。以下示例假设 `scope:shared` 的分配由可信规则控制；不能让不可信调用者靠自行选择标签获得访问权。
+
+```python
+# Alice's billing memories OR explicitly shared billing memories.
+result = client.recall(
+    bank_id=bank_id,
+    query="...",
+    tag_groups=[
+        {"or": [
+            {"tags": ["user:alice", "topic:billing"], "match": "all_strict"},
+            {"tags": ["scope:shared", "topic:billing"], "match": "all_strict"},
+        ]}
+    ]
+)
+```
+
+---
+
+### `include` 选项 {#include-options}
+
+| 选项 | 默认值 | 适用场景 |
+|--------|---------|-------------|
+| HTTP `include.entities` | HTTP 默认启用；Python SDK 的 `include_entities` 默认为 `False` | 需要返回实体上下文时 |
+| `include.chunks` | 默认关闭 | 需要原文片段或引用时 |
+| `include.source_facts` | 默认关闭 | 需要审计观察结果的来源事实时 |
+
+---
+
+### `types` 过滤 {#types-filtering}
+
+| 值 | 返回内容 |
+|-------|---------|
+| 不设置 | 全部类型 |
+| `["observation"]` | 仅返回整理后的模式；性能取决于实际工作负载。 |
+| `["world", "experience"]` | 仅返回提取的事实；需要引用时应与原始来源核对。 |
+
+---
+
+### 使用实体标签按记忆用途过滤 {#filtering-by-memory-shape-with-entity-labels}
+
+一个库中可能有语义相近但用途不同的记忆，例如简短操作规则与详细排障步骤。仅靠排序不一定能可靠地区分它们。
+
+可以在 Retain 时使用带 `tag: true` 的[实体标签](/developer/api/memory-banks#entity-labels)进行分类，并在 Recall 时按标签过滤。
+
+**1. 在记忆库中定义标签组：**
+
+```json
+{
+  "entity_labels": [
+    {
+      "key": "memory_type",
+      "description": "The type of knowledge: 'rule' for concise operating rules and canonical guidance, 'procedure' for step-by-step technical instructions and troubleshooting notes",
+      "type": "value",
+      "optional": false,
+      "tag": true,
+      "values": [
+        { "value": "rule",      "description": "Concise operating rule or canonical guidance" },
+        { "value": "procedure", "description": "Step-by-step technical instruction or troubleshooting note" }
+      ]
+    }
+  ]
+}
+```
+
+**2. 正常执行 Retain**——模型会尝试分类，并可能添加 `memory_type:rule` 或 `memory_type:procedure` 标签。分类并不保证成功，请检查实际存储结果。
+
+**3. 召回时过滤：**
+
+```python
+# Request rule-tagged memories; still enforce authorization separately.
+result = client.recall(
+    bank_id=bank_id,
+    query="which entrypoint should I use?",
+    tags=["memory_type:rule"],
+    tags_match="any_strict"
+)
+```
+
+非空的严格标签过滤可以缩小检索范围；对 `any_strict` 或 `all_strict` 单独传入空标签列表不会形成限制。请根据配置的存储后端验证结果；过滤不能替代授权。
+
+---
+
+### `query_timestamp` {#query_timestamp}
+
+处理时间相关问题时可设置查询时间，用它作为相对时间表达式和近期性评分的参照点。
+
+```python
+from datetime import datetime, timezone
+
+# "What was the team working on in January?"
+client.recall(bank_id=bank_id, query="team priorities", query_timestamp="2025-01-31T23:59:59Z")
+
+# Current context (most common)
+client.recall(bank_id=bank_id, query="user preferences", query_timestamp=datetime.now(timezone.utc).isoformat())
+```
+
+---
+
+## 认知反思 {#reflecting}
+
+### Recall 与 Reflect 的选择 {#recall-vs-reflect}
+
+| 适合使用 `recall` | 适合使用 `reflect` |
+|-------------------|--------------------|
+| 智能体会自行根据事实推理 | 希望 MemoraNexus 综合记忆并生成回答 |
+| 希望检查可获得的来源事实 | 需要综合后的答复 |
+| 正在构建 RAG 流程 | 需要多步搜索流程 |
+| 希望应用自行完成推理 | 可以接受额外推理开销 |
+| 需要检查返回的事实 | 需要结合上下文组织回答 |
+
+---
+
+### `response_schema` {#response_schema}
+
+需要在程序中消费结构化结果时，可以提供输出结构。请检查 `structured_output` 和 `structured_output_error`：文字回答成功时，结构化提取仍可能失败。
+
+```python
+result = client.reflect(
+    bank_id=bank_id,
+    query="What are the user's top 3 technical preferences?",
+    response_schema={
+        "type": "object",
+        "properties": {
+            "preferences": {
+                "type": "array",
+                "items": {"type": "string"},
+                "maxItems": 3
+            },
+            "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+        },
+        "required": ["preferences", "confidence"]
+    }
+)
+# Check result.structured_output and result.structured_output_error before using the values.
+```
+
+---
+
+### 审计与调试 {#auditing-and-debugging}
+
+| 选项 | 用途 |
+|--------|---------|
+| SDK `include_facts=True` | 在 `based_on` 中返回支持回答的记忆和心智模型。 |
+| SDK `include_tool_calls=True` | 返回工具和模型调用轨迹，便于调试。 |
+
+根据审计和隐私要求选择这些选项。轨迹可能包含请求与记忆中的敏感内容，应控制访问和保存期限。
+
+---
+
+## 心智模型 {#mental-models}
+
+心智模型是针对固定问题保存的答案。读取已有模型不必每次重新生成该文档；创建和刷新可能异步执行、调用付费模型，也可能失败，应检查操作状态和内容是否过期。
+
+### 何时创建 {#when-to-create}
+
+- 需要经常回答的重复问题。
+- 经实测后，智能体需要反复读取同一份已保存答案。
+- 每次请求都要读取的用户画像或角色信息。
+- 需要人工审核或批准的知识摘要。
+- 跨会话且变化较慢的信息，例如偏好、技能和背景。
+
+### 标签策略 {#tag-strategy}
+
+下方示例需要已经初始化的 `client` 和独立测试 `bank_id`。创建和刷新模型可能调用付费模型。
+
+心智模型标签影响刷新时使用的记忆以及按标签检索时的结果，但不能确认调用者身份或完成授权；访问控制仍需独立实施。
+
+```python
+# Use a separate test bank; create a model for Alice's tagged memories.
+client.create_mental_model(
+    bank_id=bank_id,
+    name="Alice's Technical Profile",
+    source_query="Summarize Alice's technical background, preferred stack, and current projects",
+    tags=["user:alice"],
+)
+
+# An untagged model can use memories across the bank; check permissions first.
+client.create_mental_model(
+    bank_id=bank_id,
+    name="Team Engineering Standards",
+    source_query="What are the team's agreed engineering standards and conventions?",
+    # No tags — can read across the bank; authorization remains separate
+)
+```
+
+### 刷新策略 {#refresh-strategy}
+
+| 触发方式 | 适用场景 |
+|---------|------------|
+| 通过 API 手动刷新 | 数据发生重要变化或完成审核后 |
+| `trigger={"refresh_after_consolidation": True}` | 希望观察结果更新后刷新心智模型时 |
+
+建议按知识维度创建范围清楚的模型，避免把所有内容塞进同一个模型。
+
+**个人助手的模型粒度示例：**
+- “用户画像”——基本信息、偏好和明确目标。
+- “当前项目”——进行中的工作、截止日期和阻碍。
+- “技术栈”——使用的语言、工具和框架。
+- “沟通风格”——正式程度和回答长度偏好。
+
+---
+
+## 常见误区 {#anti-patterns}
+
+| 误区 | 问题 | 建议 |
+|-------------|---------|-----|
+| Retain 前删除必要上下文 | 可能丢失关系、时间和原因。 | 在遵守数据处理规则的前提下保留必要细节。 |
+| 每次重试都使用新的随机 `document_id` | 可能创建重复文档。 | 仅在确实希望替换时复用 ID；需保留的版本分别保存。 |
+| 省略有用的上下文 | 可能使提取产生歧义。 | 有帮助时说明数据来源。 |
+| 使用 `metadata` 进行过滤 | 元数据不用于服务端过滤。 | 需要过滤时使用标签。 |
+| 任务指令过于笼统 | 提取结果可能包含较多噪声。 | 写清业务领域、数据类型以及应忽略的内容。 |
+| 把标签当作授权 | 若未强制控制，调用者可能选择或省略过滤条件。 | 在服务端认证和授权，并将严格过滤作为额外约束。 |
+| 异步 Retain 未完成就立即 Recall | 新提交的记忆可能尚不可用。 | 等待操作完成并验证结果。 |
+| 所有知识只用一个心智模型 | 难以限定范围，刷新和核对也可能更困难。 | 按知识维度分别创建模型。 |
+| 每次 Recall 都使用 `high` 预算 | 可能增加成本和延迟。 | 简单查询尝试 `low`，也可从默认 `mid` 开始测量。 |
+| 省略已知的 `timestamp` | 系统会使用写入时间，可能不代表事件发生时间。 | 已知时提供事件时间；没有事件时间的材料使用 `"unset"`。 |

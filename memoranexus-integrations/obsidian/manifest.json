@@ -1,0 +1,10 @@
+{
+  "id": "memoranexus",
+  "name": "MemoraNexus",
+  "version": "0.4.1",
+  "minAppVersion": "1.7.2",
+  "description": "Sync your notes into a MemoraNexus memory bank and chat with an AI agent that answers from your vault and cites the source notes. Your vault stays the single source of truth.",
+  "author": "MemoraNexus contributors",
+  "authorUrl": "http://localhost:3000",
+  "isDesktopOnly": true
+}

@@ -1,0 +1,191 @@
+---
+sidebar_position: 10
+---
+
+# Webhook 事件通知 {#webhooks}
+
+> **历史文档：**本页保留 1.1 版内容。下方勘误依据当前仓库，不能证明该历史发行版的行为；请核对并测试实际部署版本的投递协议。
+
+MemoraNexus 可以为已订阅事件向配置的 HTTP 接收端排队发送通知。默认方法是 POST；投递异步进行，可能延迟或失败。当前配置也允许 GET，但 GET 不发送请求体，而发送端仍按内部消息体计算签名，因此需要按实际请求体验签时应使用 POST。
+
+## 投递与重试 {#delivery-and-retries}
+
+Webhook 可以全局配置，也可以绑定记忆库；必须启用并订阅相应事件。注册是写入操作，在满足服务端条件时还可能创建目标记忆库。请先核对库 ID、调用者身份和服务端授权，使用隔离接收端与测试数据；库 ID 和标签不提供权限隔离。当前工作进程对适用的投递失败采用以下重试间隔：
+
+| 失败次数 | 失败后的等待时间 |
+|---------|----------------|
+| 1 | 5 秒 |
+| 2 | 5 分钟 |
+| 3 | 30 分钟 |
+| 4 | 2 小时 |
+| 5 | 5 小时 |
+| 6 | 标记为失败，不再重试 |
+
+非 2xx 响应或超时（默认 30 秒）属于失败。连续失败六次后投递标记失败；目标地址被规则禁止等错误可能直接失败，不走这份重试表。工作进程停止时也无法投递。当前默认阻止私有、回环和链路本地地址；只有在评估网络暴露后才应显式允许可信目标。
+
+:::info 投递与重复事件
+当前实现的部分受支持路径会将投递任务与对应写入放在同一事务，其他事件路径可能只是尽力入队。这不保证最终送达：入队、工作进程、网络或接收端都可能失败，重试次数也有限。接收端必须支持幂等；当已验签的 JSON 请求体有稳定 `event_id` 时，应按集成范围使用该正文字段去重。不要用 `operation_id` 去重：多篇文档的事件可能共享同一操作 ID。旧任务或历史版本可能没有 `event_id`，应结合实际版本制定业务幂等规则，不要因操作 ID 相同而误丢事件。
+:::
+
+## 验证投递签名 {#verifying-deliveries}
+
+当前 POST 投递配置密钥后，会对准确的 JSON 原始字节计算 HMAC-SHA256；V2 还包含签名时间戳。处理内容前应验签。没有密钥时发送端不会生成有效签名，外观像签名的自定义头、URL 或其他请求头都不能验证发送方；应保护和轮换密钥、使用 TLS，并单独配置接收端权限。
+
+| 请求头 | 值 | 说明 |
+|--------|----|------|
+| `X-MemoraNexus-Event` | 事件类型，例如 `retain.completed` | 此请求头未被签名，须与验签后的正文比较 |
+| `X-MemoraNexus-Event-Id` | 事件的 `event_id` | 旧任务可能没有；应与已验签的请求体核对 |
+| `X-MemoraNexus-Delivery-Id` | 此次投递任务的 ID | 存在时可用于检查投递记录；不在请求体签名范围内 |
+| `X-MemoraNexus-Signature` | 对原始正文计算的 `sha256=<hex>` | 仅配置密钥时由发送端自动生成 |
+| `X-Hub-Signature-256` | 与 `X-MemoraNexus-Signature` 相同 | 仅配置密钥时由发送端自动生成 |
+| `X-MemoraNexus-Signature-V2` | 对 `<t>.<raw body>` 计算的 `t=<unix_seconds>,v1=<hex>` | 仅配置密钥时由发送端自动生成；时间检查不能完全防止重放 |
+
+前两个正文签名使用相同密钥、算法与字节，验证其中一种即可。
+
+:::warning 时间检查不能代替去重
+正文签名本身不保证消息新近。V2 对 `<timestamp>.<raw body>` 签名，每次重试重新生成时间戳；接收端应拒绝超出允许窗口的时间，并使用恒定时间比较。但有效请求在窗口内仍可能被重放，应对已验签正文做持久化幂等处理。若密钥被共享或泄露，验签不再能证明可信来源。
+:::
+
+以下历史片段仅演示 HMAC 计算。用于生产前还须拒绝缺失、格式错误、重复或过长的签名字段以及非法时间戳，避免未处理异常，并实现持久化幂等；只有验签和授权均通过后才处理事件。
+
+```python
+import hashlib
+import hmac
+import time
+
+TOLERANCE_SECONDS = 300
+
+
+def verify(secret: str, body: bytes, header: str) -> bool:
+    """Verify an X-MemoraNexus-Signature-V2 header against the raw request body."""
+    parts = dict(p.split("=", 1) for p in header.split(","))
+    timestamp, received = parts["t"], parts["v1"]
+
+    if abs(time.time() - int(timestamp)) > TOLERANCE_SECONDS:
+        return False  # too old (or too far in the future) — treat as a replay
+
+    expected = hmac.new(
+        secret.encode(), f"{timestamp}.".encode() + body, hashlib.sha256
+    ).hexdigest()
+    return hmac.compare_digest(expected, received)
+```
+
+验签须使用原始请求字节，不要先解析后重新序列化；使用 `hmac.compare_digest` 等恒定时间比较，而不要用 `==`。
+
+签名覆盖正文和 V2 时间戳，不覆盖事件类型或 ID 请求头。应将请求头与已验签的 JSON 正文对应字段比较，并拒绝有歧义的重复请求头；不能因为头名来自 MemoraNexus 就信任。旧版本或中间代理可能产生重复请求头，旧任务也可能没有 ID 请求头。
+
+## 事件类型 {#event-types}
+
+以下载荷是历史示例，不代表本项目或真实投递已经验证。当前序列化会省略值为 null 的字段；字段、事件和状态取决于部署版本及配置。示例库和文档 ID 只是占位符，不代表访问或修改权限。下方不同示例重复使用同一 `event_id` 只是占位；实际不同事件需要不同 ID，同一事件的重试则保留原 ID。
+
+### `consolidation.completed` {#consolidationcompleted}
+
+配置并订阅后，整理事件可以报告成功或失败。任务入队或事件送达并不证明观察内容准确。
+
+**请求内容：**
+
+```json
+{
+  "event_id": "3f6c2a9e-8d41-4b7a-9c0e-5e2f1d7a6b48",
+  "event": "consolidation.completed",
+  "bank_id": "my-bank",
+  "operation_id": "a1b2c3d4e5f6",
+  "status": "completed",
+  "timestamp": "2026-03-04T12:00:00Z",
+  "data": {
+    "observations_created": 3,
+    "observations_updated": 1,
+    "observations_deleted": null,
+    "error_message": null
+  }
+}
+```
+
+**`data` 字段：**
+
+| 字段 | 类型 | 说明 |
+|-------|------|------|
+| `observations_created` | `integer \| null` | 新建观察数量 |
+| `observations_updated` | `integer \| null` | 更新观察数量 |
+| `observations_deleted` | `integer \| null` | 删除观察数量 |
+| `error_message` | `string \| null` | 失败时的错误信息 |
+
+**`status` 的值：** `"completed"` 或 `"failed"`。
+
+---
+
+### `retain.completed` {#retaincompleted}
+
+配置启用后，当前成功的 Retain 路径可以为内容项排队事件；分组、失败和禁用投递都会影响实际接收结果。应另外检查操作状态，不能假定每篇文档恰好收到一次事件。
+
+**请求内容：**
+
+```json
+{
+  "event_id": "3f6c2a9e-8d41-4b7a-9c0e-5e2f1d7a6b48",
+  "event": "retain.completed",
+  "bank_id": "my-bank",
+  "operation_id": "a1b2c3d4e5f6",
+  "status": "completed",
+  "timestamp": "2026-03-04T12:00:01Z",
+  "data": {
+    "document_id": "doc-abc123",
+    "tags": ["meeting", "q1-2026"],
+    "memory_unit_count": 12
+  }
+}
+```
+
+**`data` 字段：**
+
+| 字段 | 类型 | 说明 |
+|-------|------|------|
+| `document_id` | `string \| null` | 文档 ID；可能未提供 |
+| `tags` | `string[] \| null` | 与文档关联的标签，取决于写入内容 |
+| `memory_unit_count` | `number \| null` | 写入后该文档拥有的记忆单元数；无文档 ID 时可能缺失 |
+
+**说明：**
+
+- 异步 Retain 的 `operation_id` 可与对应操作关联；同步 Retain 使用生成的跟踪标识。
+- 成功处理路径可能为内容项入队事件；重试可能产生重复，投递也可能失败。
+- `memory_unit_count: 0` 可提示该文档当前没有记忆单元；当 `store_document_text` 关闭时，原始正文不会保存，其他相关记忆也可能存在。在[重新处理](/developer/retain#when-a-mission-excludes-everything-in-a-document)前应核对保存的原文、身份与授权，先备份并隔离测试：它会异步按替换模式重新提取，可能删除已有记忆单元并产生费用。
+
+---
+
+### `memory_defense.triggered` {#memory_defensetriggered}
+
+配置并订阅记忆防御后，策略对输入项执行**脱敏**或**拦截**时可能产生事件；未触发策略的项目不产生此事件。详见[记忆防御](../memory-defense/)。
+
+**请求内容：**
+
+```json
+{
+  "event_id": "3f6c2a9e-8d41-4b7a-9c0e-5e2f1d7a6b48",
+  "event": "memory_defense.triggered",
+  "bank_id": "my-bank",
+  "operation_id": "a1b2c3d4e5f6",
+  "status": "redact",
+  "timestamp": "2026-03-04T12:00:02Z",
+  "data": {
+    "action": "redact",
+    "detector": "sensitive_data",
+    "document_id": "doc-abc123",
+    "matched_types": ["github_token", "aws_access_key"],
+    "message": "Sensitive data pattern matched: github_token, aws_access_key"
+  }
+}
+```
+
+**`data` 字段：**
+
+| 字段 | 类型 | 说明 |
+|-------|------|------|
+| `action` | `string` | `"redact"` 或 `"block"` |
+| `detector` | `string \| null` | 命中的检测器 |
+| `document_id` | `string \| null` | 关联文档 ID，可能缺失 |
+| `matched_types` | `string[] \| null` | 命中的规则标签 |
+| `message` | `string \| null` | 命中结果的说明 |
+
+**`status` 的值：**与 `data.action` 一致，为 `"redact"` 或 `"block"`。
+
+`redact` 是策略决定，不证明所有敏感内容都已去除，也不证明记忆已提交；应检查操作和结果。`block` 表示该项被阻止；同步 Retain 的某个处理组全部被阻止时可以返回 `422`，异步 Retain 的初始响应仅是排队确认，应继续检查操作状态。防御及事件投递均取决于配置。

@@ -1,0 +1,1376 @@
+{
+  "title": "What MemoraNexus Does",
+  "speed": 2200,
+  "elements": [
+    {
+      "id": "agent",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "Your AI Agent"
+        }
+      ],
+      "minCardHeight": 148,
+      "width": 196
+    },
+    {
+      "id": "retain",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "Retain"
+        },
+        {
+          "type": "subtitle",
+          "text": "Optional extraction"
+        }
+      ]
+    },
+    {
+      "id": "semantic",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "Semantic"
+        },
+        {
+          "type": "subtitle",
+          "text": "by meaning"
+        }
+      ]
+    },
+    {
+      "id": "keyword",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "Keyword"
+        },
+        {
+          "type": "subtitle",
+          "text": "exact words"
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "Graph"
+        },
+        {
+          "type": "subtitle",
+          "text": "via entities"
+        }
+      ]
+    },
+    {
+      "id": "temporal",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "Temporal"
+        },
+        {
+          "type": "subtitle",
+          "text": "by time"
+        }
+      ]
+    },
+    {
+      "id": "recall",
+      "type": "group",
+      "label": {
+        "title": "Recall"
+      },
+      "children": [
+        "semantic",
+        "keyword",
+        "graph",
+        "temporal"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 10,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "reflect",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "Reflect"
+        },
+        {
+          "type": "subtitle",
+          "text": "agent loop"
+        }
+      ],
+      "minCardHeight": 103,
+      "width": 200
+    },
+    {
+      "id": "api",
+      "type": "group",
+      "label": {
+        "title": "MemoraNexus API"
+      },
+      "children": [
+        "retain",
+        "recall",
+        "reflect"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 24,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "docs",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "Documents"
+        }
+      ]
+    },
+    {
+      "id": "chunks",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "Chunks"
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "type": "group",
+      "label": {
+        "title": "Sources"
+      },
+      "children": [
+        "docs",
+        "chunks"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 40,
+        "align": "center"
+      }
+    },
+    {
+      "id": "vectors",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "Vectors"
+        }
+      ],
+      "minCardHeight": 28
+    },
+    {
+      "id": "fulltext",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "Full text"
+        }
+      ],
+      "minCardHeight": 28
+    },
+    {
+      "id": "egraph",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "Entity graph"
+        }
+      ],
+      "minCardHeight": 73
+    },
+    {
+      "id": "time",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "Dates"
+        }
+      ],
+      "minCardHeight": 28
+    },
+    {
+      "id": "indexes",
+      "type": "group",
+      "label": {
+        "title": "Indexes"
+      },
+      "children": [
+        "vectors",
+        "fulltext",
+        "egraph",
+        "time"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 10,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "facts",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "Facts"
+        },
+        {
+          "type": "subtitle",
+          "text": "world · experience"
+        }
+      ],
+      "minCardHeight": 163,
+      "width": 200
+    },
+    {
+      "id": "obs",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "Observations"
+        },
+        {
+          "type": "subtitle",
+          "text": "consolidated beliefs"
+        }
+      ],
+      "minCardHeight": 118,
+      "width": 200
+    },
+    {
+      "id": "g1",
+      "type": "group",
+      "children": [
+        "facts",
+        "obs"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 40,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "memories",
+      "type": "group",
+      "label": {
+        "title": "Memories"
+      },
+      "children": [
+        "indexes",
+        "g1"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 48,
+        "align": "center"
+      }
+    },
+    {
+      "id": "mm",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "Mental Models"
+        }
+      ]
+    },
+    {
+      "id": "kp",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "Pages"
+        }
+      ]
+    },
+    {
+      "id": "synth",
+      "type": "group",
+      "label": {
+        "title": "Synthesized"
+      },
+      "children": [
+        "mm",
+        "kp"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 40,
+        "align": "center"
+      }
+    },
+    {
+      "id": "bank",
+      "type": "group",
+      "label": {
+        "title": "Memory Bank"
+      },
+      "children": [
+        "sources",
+        "memories",
+        "synth"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 36,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "consolidate",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "Consolidation"
+        },
+        {
+          "type": "subtitle",
+          "text": "facts → observations"
+        }
+      ]
+    },
+    {
+      "id": "refresh",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "Refresh"
+        },
+        {
+          "type": "subtitle",
+          "text": "observations → pages"
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "type": "group",
+      "label": {
+        "title": "MemoraNexus Worker"
+      },
+      "children": [
+        "consolidate",
+        "refresh"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 100,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "g0",
+      "type": "group",
+      "children": [
+        "agent",
+        "api",
+        "bank",
+        "g2"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 40,
+        "align": "center"
+      }
+    },
+    {
+      "id": "call-retain",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "agent"
+      },
+      "end": {
+        "id": "retain"
+      },
+      "label": {
+        "text": "retain()"
+      }
+    },
+    {
+      "id": "call-recall",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "agent"
+      },
+      "end": {
+        "id": "recall"
+      },
+      "label": {
+        "text": "recall()"
+      }
+    },
+    {
+      "id": "call-reflect",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "agent"
+      },
+      "end": {
+        "id": "reflect"
+      },
+      "label": {
+        "text": "reflect()"
+      }
+    },
+    {
+      "id": "retain-docs",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "retain"
+      },
+      "end": {
+        "id": "docs"
+      }
+    },
+    {
+      "id": "docs->chunks",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "docs"
+      },
+      "end": {
+        "id": "chunks"
+      }
+    },
+    {
+      "id": "extract",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "chunks"
+      },
+      "end": {
+        "id": "facts"
+      },
+      "label": {
+        "text": "extract"
+      }
+    },
+    {
+      "id": "s-idx",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "semantic"
+      },
+      "end": {
+        "id": "vectors"
+      }
+    },
+    {
+      "id": "k-idx",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "keyword"
+      },
+      "end": {
+        "id": "fulltext"
+      }
+    },
+    {
+      "id": "g-idx",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "graph"
+      },
+      "end": {
+        "id": "egraph"
+      }
+    },
+    {
+      "id": "t-idx",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "temporal"
+      },
+      "end": {
+        "id": "time"
+      }
+    },
+    {
+      "id": "to-facts",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "indexes"
+      },
+      "end": {
+        "id": "facts"
+      }
+    },
+    {
+      "id": "to-obs",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "indexes"
+      },
+      "end": {
+        "id": "obs"
+      }
+    },
+    {
+      "id": "reflect-recall",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "reflect"
+      },
+      "end": {
+        "id": "recall"
+      }
+    },
+    {
+      "id": "reflect-synth",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "reflect"
+      },
+      "end": {
+        "id": "synth"
+      }
+    },
+    {
+      "id": "expand",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "reflect"
+      },
+      "end": {
+        "id": "sources"
+      },
+      "label": {
+        "text": "expand"
+      },
+      "quiet": true
+    },
+    {
+      "id": "new-facts",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "facts"
+      },
+      "end": {
+        "id": "consolidate"
+      },
+      "label": {
+        "text": "new facts"
+      }
+    },
+    {
+      "id": "write-obs",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "consolidate"
+      },
+      "end": {
+        "id": "obs"
+      }
+    },
+    {
+      "id": "trigger",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "consolidate"
+      },
+      "end": {
+        "id": "refresh"
+      },
+      "label": {
+        "text": "when done"
+      }
+    },
+    {
+      "id": "rewrite",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "refresh"
+      },
+      "end": {
+        "id": "synth"
+      },
+      "label": {
+        "text": "rewrite"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "label": "retain()",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "call-retain",
+            "data": "the conversation"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "user",
+                "tone": "gray",
+                "text": "“Alice joined Google in March, she loves the research team.”"
+              },
+              {
+                "tag": "agent",
+                "tone": "gray",
+                "text": "“Noted, I’ll suggest her for the ML project.”"
+              }
+            ]
+          },
+          "say": "For example, an agent sends a conversation, document, or transcript to Retain."
+        },
+        {
+          "edges": "retain-docs",
+          "show": {
+            "docs": [
+              {
+                "tag": "chat",
+                "tone": "gray",
+                "text": "Sep 22",
+                "meta": "2 messages"
+              }
+            ]
+          },
+          "say": "The submitted content can be stored as a document."
+        },
+        {
+          "edges": "docs->chunks",
+          "show": {
+            "chunks": [
+              {
+                "tag": "#1",
+                "tone": "gray",
+                "text": "“Alice joined Google in March, she loves…”"
+              }
+            ]
+          },
+          "say": "Content may be split into chunks that can be requested as source context when available."
+        },
+        {
+          "edges": "extract",
+          "light": [
+            "retain"
+          ],
+          "show": {
+            "facts": [
+              {
+                "tag": "world",
+                "tone": "blue",
+                "text": "Alice works at Microsoft",
+                "meta": "Jan 2025"
+              },
+              {
+                "tag": "world",
+                "tone": "blue",
+                "text": "Alice joined Google",
+                "meta": "Mar 2026",
+                "mark": "new"
+              },
+              {
+                "tag": "experience",
+                "tone": "purple",
+                "text": "I suggested Alice for the ML project",
+                "mark": "new"
+              }
+            ]
+          },
+          "say": "When configured, an LLM can extract world and experience facts. This example bank already had a Microsoft fact.",
+          "ms": 3200
+        },
+        {
+          "show": {
+            "vectors": [
+              {
+                "text": "2 embeddings"
+              }
+            ],
+            "fulltext": [
+              {
+                "text": "alice · google · research",
+                "mono": true
+              }
+            ],
+            "egraph": [
+              {
+                "type": "graph",
+                "nodes": [
+                  "Alice",
+                  "Google",
+                  "ML project"
+                ],
+                "links": [
+                  [
+                    "Alice",
+                    "Google"
+                  ],
+                  [
+                    "Alice",
+                    "ML project"
+                  ]
+                ],
+                "lit": []
+              }
+            ],
+            "time": [
+              {
+                "text": "Mar 2026 · Sep 2026"
+              }
+            ]
+          },
+          "say": "Depending on configuration and available data, memories can be searched by meaning, words, links, or time.",
+          "ms": 3200
+        },
+        {
+          "edges": {
+            "edge": "call-retain",
+            "back": true,
+            "data": "✓ stored"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "user",
+                "tone": "gray",
+                "text": "“Alice joined Google in March, she loves the research team.”"
+              },
+              {
+                "tag": "agent",
+                "tone": "gray",
+                "text": "“Noted, I’ll suggest her for the ML project.”"
+              },
+              {
+                "tag": "result",
+                "tone": "green",
+                "text": "stored",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "Retain returns; subsequent consolidation and page refresh depend on their configuration.",
+          "ms": 1800
+        },
+        {
+          "edges": "new-facts",
+          "show": {
+            "consolidate": [
+              {
+                "text": "2 new facts"
+              },
+              {
+                "tag": "conflict",
+                "tone": "orange",
+                "text": "Microsoft vs Google"
+              }
+            ],
+            "obs": [
+              {
+                "text": "Alice works at Microsoft",
+                "meta": "1 source",
+                "mark": "conflict"
+              }
+            ]
+          },
+          "say": "In this example, consolidation compares new facts with a stored observation that mentions Microsoft.",
+          "ms": 3000
+        },
+        {
+          "edges": "write-obs",
+          "show": {
+            "obs": [
+              {
+                "text": "Alice works at Google, on the research team",
+                "meta": "2 sources",
+                "mark": "updated"
+              },
+              {
+                "tag": "resolved",
+                "tone": "orange",
+                "text": "Microsoft (Jan 2025) → Google (Mar 2026)"
+              }
+            ],
+            "consolidate": [
+              {
+                "text": "2 new facts"
+              },
+              {
+                "tag": "resolved",
+                "tone": "green",
+                "text": "state change: update, keep history"
+              }
+            ]
+          },
+          "say": "In this example, consolidation updates an observation and associates supporting facts. Actual results depend on the model and configuration.",
+          "ms": 3800
+        },
+        {
+          "edges": "trigger",
+          "show": {
+            "refresh": [
+              {
+                "text": "new memories in scope"
+              },
+              {
+                "text": "2 pages now stale"
+              }
+            ]
+          },
+          "say": "Eligible mental models and pages configured to refresh after consolidation may be queued for refresh…"
+        },
+        {
+          "edges": "rewrite",
+          "show": {
+            "mm": [
+              {
+                "tag": "model",
+                "tone": "orange",
+                "text": "Team overview",
+                "meta": "+ Alice",
+                "mark": "↻"
+              }
+            ],
+            "kp": [
+              {
+                "tag": "page",
+                "tone": "orange",
+                "text": "People / Alice.md",
+                "mark": "↻"
+              }
+            ]
+          },
+          "say": "…their refresh can update the stored summary. Readiness and success should be checked.",
+          "ms": 3000
+        }
+      ]
+    },
+    {
+      "label": "recall()",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "call-recall",
+            "data": "“Where does Alice work?”"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "query",
+                "tone": "gray",
+                "text": "“Where does Alice work?”"
+              }
+            ]
+          },
+          "say": "Recall searches for memories relevant to a query; results are not guaranteed."
+        },
+        {
+          "edges": [
+            {
+              "edge": "s-idx",
+              "data": "≈ works at"
+            },
+            {
+              "edge": "k-idx",
+              "data": "“Alice”"
+            },
+            {
+              "edge": "g-idx",
+              "data": "Alice → Google"
+            }
+          ],
+          "show": {
+            "vectors": [
+              {
+                "text": "“joined Google”",
+                "meta": "0.82",
+                "mark": "✓"
+              }
+            ],
+            "fulltext": [
+              {
+                "text": "“alice” · “work”",
+                "meta": "4 hits",
+                "mark": "✓"
+              }
+            ],
+            "egraph": [
+              {
+                "type": "graph",
+                "nodes": [
+                  "Alice",
+                  "Google",
+                  "ML project"
+                ],
+                "links": [
+                  [
+                    "Alice",
+                    "Google"
+                  ],
+                  [
+                    "Alice",
+                    "ML project"
+                  ]
+                ],
+                "lit": [
+                  "Alice",
+                  "Google"
+                ]
+              }
+            ],
+            "time": [
+              {
+                "text": "no date in query",
+                "meta": "skipped"
+              }
+            ]
+          },
+          "say": "The enabled retrieval paths can search meaning, words, graph links and time. A time window may come from the query or the request.",
+          "ms": 3400
+        },
+        {
+          "edges": [
+            {
+              "edge": "to-facts",
+              "data": "facts"
+            },
+            {
+              "edge": "to-obs",
+              "data": "observations"
+            }
+          ],
+          "show": {
+            "facts": [
+              {
+                "tag": "world",
+                "tone": "blue",
+                "text": "Alice joined Google",
+                "meta": "Mar 2026",
+                "mark": "✓"
+              },
+              {
+                "tag": "experience",
+                "tone": "purple",
+                "text": "I suggested Alice for the ML project",
+                "mark": "✓"
+              },
+              {
+                "tag": "world",
+                "tone": "blue",
+                "text": "Alice works at Microsoft",
+                "meta": "Jan 2025"
+              }
+            ],
+            "obs": [
+              {
+                "text": "Alice works at Google, on the research team",
+                "meta": "2 sources",
+                "mark": "✓"
+              },
+              {
+                "tag": "resolved",
+                "tone": "orange",
+                "text": "Microsoft (Jan 2025) → Google (Mar 2026)"
+              }
+            ]
+          },
+          "say": "In this example, retrieved facts and observations are merged and ordered. The actual ranking depends on configuration.",
+          "ms": 3200
+        },
+        {
+          "edges": {
+            "edge": "call-recall",
+            "back": true,
+            "data": "3 memories, ranked"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "query",
+                "tone": "gray",
+                "text": "“Where does Alice work?”"
+              },
+              {
+                "tag": "1",
+                "tone": "green",
+                "text": "Alice works at Google, research team"
+              },
+              {
+                "tag": "2",
+                "tone": "green",
+                "text": "Alice joined Google",
+                "meta": "Mar 2026"
+              },
+              {
+                "tag": "3",
+                "tone": "green",
+                "text": "I suggested Alice for ML"
+              }
+            ]
+          },
+          "say": "The caller can use returned memories as context, subject to its own checks.",
+          "ms": 3200
+        }
+      ]
+    },
+    {
+      "label": "reflect()",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "call-reflect",
+            "data": "“Is Alice a good fit…?”"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "question",
+                "tone": "gray",
+                "text": "“Is Alice a good fit for the ML project?”"
+              }
+            ]
+          },
+          "say": "Reflect can use accessible memories and a configured model to answer a question."
+        },
+        {
+          "edges": {
+            "edge": "reflect-synth",
+            "data": "search_mental_models"
+          },
+          "show": {
+            "reflect": [
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              }
+            ],
+            "mm": [
+              {
+                "tag": "model",
+                "tone": "orange",
+                "text": "Team overview",
+                "meta": "Alice: research, ML",
+                "mark": "✓"
+              }
+            ],
+            "kp": [
+              {
+                "tag": "page",
+                "tone": "orange",
+                "text": "People / Alice.md",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "In this example, the agent searches mental models; available tools and order depend on configuration.",
+          "ms": 3000
+        },
+        {
+          "edges": {
+            "edge": "reflect-recall",
+            "data": "search_observations"
+          },
+          "show": {
+            "reflect": [
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "2. search_observations",
+                "mono": true,
+                "mark": "…"
+              }
+            ]
+          },
+          "say": "The agent may search observations. The search can report stale when facts are awaiting consolidation.",
+          "ms": 1800
+        },
+        {
+          "edges": [
+            "s-idx",
+            "k-idx",
+            "g-idx"
+          ],
+          "ms": 1400
+        },
+        {
+          "edges": "to-obs",
+          "show": {
+            "reflect": [
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "2. search_observations",
+                "mono": true,
+                "mark": "✓"
+              }
+            ],
+            "obs": [
+              {
+                "text": "Alice works at Google, on the research team",
+                "meta": "up to date",
+                "mark": "cited"
+              },
+              {
+                "tag": "resolved",
+                "tone": "orange",
+                "text": "Microsoft (Jan 2025) → Google (Mar 2026)"
+              }
+            ]
+          },
+          "ms": 2400
+        },
+        {
+          "edges": {
+            "edge": "reflect-recall",
+            "data": "recall(\"Alice\")"
+          },
+          "show": {
+            "reflect": [
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "2. search_observations",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "3. recall",
+                "mono": true,
+                "mark": "…"
+              }
+            ]
+          },
+          "say": "The agent may also recall stored facts for more evidence.",
+          "ms": 1800
+        },
+        {
+          "edges": [
+            "s-idx",
+            "k-idx",
+            "g-idx"
+          ],
+          "show": {
+            "egraph": [
+              {
+                "type": "graph",
+                "nodes": [
+                  "Alice",
+                  "Google",
+                  "ML project"
+                ],
+                "links": [
+                  [
+                    "Alice",
+                    "Google"
+                  ],
+                  [
+                    "Alice",
+                    "ML project"
+                  ]
+                ],
+                "lit": [
+                  "Alice",
+                  "ML project"
+                ]
+              }
+            ]
+          },
+          "ms": 1800
+        },
+        {
+          "edges": "to-facts",
+          "show": {
+            "reflect": [
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "2. search_observations",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "3. recall",
+                "mono": true,
+                "mark": "✓"
+              }
+            ],
+            "facts": [
+              {
+                "tag": "world",
+                "tone": "blue",
+                "text": "Alice joined Google",
+                "meta": "Mar 2026",
+                "mark": "cited"
+              },
+              {
+                "tag": "experience",
+                "tone": "purple",
+                "text": "I suggested Alice for the ML project",
+                "mark": "cited"
+              }
+            ]
+          },
+          "ms": 2400
+        },
+        {
+          "edges": {
+            "edge": "expand",
+            "data": "expand → chunk"
+          },
+          "show": {
+            "reflect": [
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "2. search_observations",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "3. recall",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "4. expand",
+                "mono": true,
+                "mark": "✓"
+              }
+            ],
+            "chunks": [
+              {
+                "tag": "#1",
+                "tone": "gray",
+                "text": "“…she loves the research team.”",
+                "mark": "read"
+              }
+            ]
+          },
+          "say": "If source content is available, the agent may request more context.",
+          "ms": 2800
+        },
+        {
+          "show": {
+            "reflect": [
+              {
+                "text": "1. search_mental_models",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "2. search_observations",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "3. recall",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "4. expand",
+                "mono": true,
+                "mark": "✓"
+              },
+              {
+                "text": "5. done",
+                "mono": true,
+                "meta": "3 sources",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "The agent may stop after gathering evidence and generate an answer influenced by configured instructions. Results require verification.",
+          "ms": 2600
+        },
+        {
+          "edges": {
+            "edge": "call-reflect",
+            "back": true,
+            "data": "answer + 3 sources"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "question",
+                "tone": "gray",
+                "text": "“Is Alice a good fit for the ML project?”"
+              },
+              {
+                "tag": "answer",
+                "tone": "green",
+                "text": "“Yes. She joined Google’s research team in March, loves it, and I already suggested her.”",
+                "meta": "3 sources"
+              }
+            ]
+          },
+          "say": "Callers can request evidence when available and should verify the answer.",
+          "ms": 3200
+        }
+      ]
+    }
+  ]
+}

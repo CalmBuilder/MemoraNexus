@@ -1,0 +1,225 @@
+---
+sidebar_position: 8
+---
+
+# 文档 {#documents}
+
+:::caution 历史版本说明
+本页是历史文档快照；保留旧版说明不代表已经验证过该历史发行版。勘误和共享示例片段依据当前检出源码，请以实际运行版本的接口、行为和支持参数为准。
+:::
+
+在记忆库中跟踪和管理文档来源，以便知道每条记忆来自哪里。下面的示例使用固定的示意库 ID 和文档 ID；执行写入前，请在隔离测试库中换成唯一 ID。替换或删除可能移除已有数据。
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import CodeSnippet from '@site/src/components/CodeSnippet';
+
+{/* Import raw source files */}
+import documentsPy from '!!raw-loader!@site/examples/api/documents.py';
+import documentsMjs from '!!raw-loader!@site/examples/api/documents.mjs';
+import documentsSh from '!!raw-loader!@site/examples/api/documents.sh';
+import documentsGo from '!!raw-loader!@site/examples/api/documents.go';
+
+:::tip 准备工作
+请先完成[快速开始](./quickstart)，并了解 [Retain 如何写入记忆](./retain)。
+:::
+
+:::warning 在隔离环境运行示例
+以下片段使用固定的示意记忆库和文档 ID。复制片段时不会带上完整脚本的隔离环境检查。请使用可丢弃的测试服务和数据库，选择唯一测试库及文档 ID，并按该环境初始化客户端、目标地址和凭据；部分片段还依赖页面未展示的准备步骤。使用相同文档 ID 再次写入可能替换已有内容，修改标签和删除也会改变数据。标签只是筛选条件，不能替代身份认证和授权。服务端启用 `MEMORANEXUS_API_RETAIN_BATCH_ENABLED=true` 时会拒绝同步 Retain 请求，应改用受支持的异步调用并检查操作状态。使用模型处理时可能产生费用。
+:::
+
+## 什么是文档？ {#what-are-documents}
+
+文档是已写入内容的容器，可以帮助你：
+
+- **追踪来源**：了解一条记忆来自哪个 PDF、对话或文件。
+- **更新内容**：重新写入文档，更新相应事实。
+- **批量删除**：一次移除同一文档的所有记忆。
+- **整理记忆**：把同一来源的事实组织在一起。
+
+## 文本分块 {#chunks}
+
+写入内容时，MemoraNexus 可以先将文本切分；配置事实提取时还可由大模型提取事实。当前实现中，LLM 提供方为 `none` 时保存文本分块，不调用大模型提取事实。默认情况下，分块文本会与已提取的记忆一起保存。如果记忆库实际生效的 `store_document_text` 为 false（包括设置 `MEMORANEXUS_API_STORE_DOCUMENT_TEXT=false` 的情况），则后续写入不会保存文档和分块原文，追加模式也不可用。更改该设置不会自动清除此前已经保存的文档或分块原文。关闭文档原文存储也不等于不保存记忆文本：在 `chunks` 模式下，记忆本身可能逐字包含原文片段。附件、日志和模型服务等也可能另行保留数据；请结合实际部署制定并验证数据保留方案和访问控制。
+
+**分块有什么用？**
+
+- **保留上下文**：分块包含生成事实的原文，方便核对原来的措辞。
+- **丰富召回结果**：召回时携带分块，可以查看匹配事实周围的上下文。
+
+:::tip 在召回中包含分块
+调用 recall 时使用 `include_chunks=True`，可以在事实结果旁返回已保存的原文分块。写入时如果关闭了分块文本存储，就无法取得这些原文。详见 [Recall](./recall)。
+:::
+
+## 使用文档 ID 写入 {#retain-with-document-id}
+
+通过文档 ID 将内容与文档关联：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={documentsPy} section="document-retain" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={documentsMjs} section="document-retain" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={documentsSh} section="document-retain" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={documentsGo} section="document-retain" language="go" />
+</TabItem>
+</Tabs>
+
+## 更新文档内容 {#update-documents}
+
+当前实现中，用相同的 `document_id` 再次写入默认会**替换**原有内容。若要追加，应显式设置 `update_mode: "append"`；追加要求启用文档原文存储。请核对实际运行版本是否支持，详见 [Retain](./retain)：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={documentsPy} section="document-update" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={documentsMjs} section="document-update" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={documentsSh} section="document-update" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={documentsGo} section="document-update" language="go" />
+</TabItem>
+</Tabs>
+
+## 获取文档 {#get-document}
+
+获取文档元数据；如果写入时启用了文档文本存储，也可以获取原文。召回结果中的记忆引用了文档时，可以通过它进一步查看上下文。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={documentsPy} section="document-get" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={documentsMjs} section="document-get" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={documentsSh} section="document-get" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={documentsGo} section="document-get" language="go" />
+</TabItem>
+</Tabs>
+
+## 更新文档属性 {#update-document}
+
+历史说明列出了不重新处理内容即可更新的文档 `tags` 字段。实际可更新字段请核对运行版本；共享示例来自当前源码。
+
+`tags` 数组会**替换**文档现有标签，而不是合并。请发送最终想保留的完整标签集合；未发送的标签会被移除，空数组会清空标签。历史说明指出，省略 `tags` 的请求会返回 `422`；其他版本可能支持额外字段。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={documentsPy} section="document-update-tags" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={documentsMjs} section="document-update-tags" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={documentsSh} section="document-update-tags" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={documentsGo} section="document-update-tags" language="go" />
+</TabItem>
+</Tabs>
+
+:::info 观察结果可能需要重新整理
+当前实现中，当标签或 `observation_scopes` 的变化使某条记忆解析到不同的观察结果作用域时，依赖它的观察结果会失效，该记忆会标记为待重新整理。其他文档中共同支持这些观察结果的来源记忆也会重置。启用自动整理时会提交后台任务；关闭时需要手动触发。若标签变化没有改变解析出的作用域，则不会因此使观察结果失效。
+
+如果大量观察结果共同引用不同文档的记忆，待重整的记忆数量可能远多于该文档自身的记忆数量。
+
+标签按**集合**与文档的当前标签比较。如果更新前后的集合相同，例如只是调整数组顺序，就不会重新设置标签，也不会因为这次更新安排重新整理。因此，重复执行标签规范化时，只有真正改变标签的那次才可能产生整理开销。
+:::
+
+## 删除文档 {#delete-document}
+
+删除文档及其关联的所有记忆：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={documentsPy} section="document-delete" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={documentsMjs} section="document-delete" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={documentsSh} section="document-delete" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={documentsGo} section="document-delete" language="go" />
+</TabItem>
+</Tabs>
+
+:::warning
+删除文档会永久移除从中提取的全部记忆，无法撤销。示例中的库和文档 ID 必须先替换为隔离测试数据的唯一 ID。
+:::
+
+## 列出文档 {#list-documents}
+
+可以列出某个记忆库的文档，并按 ID、标签和时间筛选。
+
+`start_date=` 和 `end_date=` 根据 `time_field=` 指定的时间戳限定左闭右开区间 `[start, end)`。`time_field` 可以是 `created_at`（文档首次写入的时间）或 `updated_at`（最近写入时间，也是默认排序字段）；返回结果按该字段从新到旧排列。
+
+由于筛选和排序使用同一列，`total` 表示所选时间范围内的文档数，而不是整个库的文档数。省略这三个参数可使用默认列表。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={documentsPy} section="document-list" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={documentsMjs} section="document-list" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={documentsSh} section="document-list" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={documentsGo} section="document-list" language="go" />
+</TabItem>
+</Tabs>
+
+### 筛选选项 {#filtering-options}
+
+| 参数 | 说明 |
+|---|---|
+| `q` | 历史说明描述为对文档 ID 进行不区分大小写的子串匹配。例如 `report` 可以匹配 `report-2024` 或 `annual-report`。实际运行版本支持的范围请另行核实。 |
+| `tags` | 按文档标签过滤，支持多个值。 |
+| `tags_match` | 标签匹配方式，默认为 `any_strict`，见下表。 |
+| `limit` / `offset` | 分页参数，默认 `limit` 为 100。 |
+
+**`tags_match` 模式：**
+
+| 模式 | 行为 |
+|---|---|
+| `any_strict`（默认） | 文档至少有一个指定标签，排除无标签文档。 |
+| `any` | 与 `any_strict` 相同，但也包含无标签文档。 |
+| `all_strict` | 文档必须具有全部指定标签，排除无标签文档。 |
+| `all` | 与 `all_strict` 相同，但也包含无标签文档。 |
+
+## 文档响应格式 {#document-response-format}
+
+```json
+{
+  "id": "meeting-2024-03-15",
+  "bank_id": "my-bank",
+  "original_text": "Alice presented the Q4 roadmap...",
+  "content_hash": "abc123def456",
+  "memory_unit_count": 12,
+  "nodes_by_fact_type": {
+    "world": 5,
+    "experience": 4,
+    "observation": 3
+  },
+  "created_at": "2024-03-15T14:00:00Z",
+  "updated_at": "2024-03-15T14:00:00Z"
+}
+```
+
+## 下一步 {#next-steps}
+
+- [**操作**](./operations)：监控后台任务。
+- [**记忆库**](./memory-banks)：配置记忆库设置。

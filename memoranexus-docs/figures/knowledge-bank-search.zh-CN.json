@@ -1,0 +1,324 @@
+{
+  "title": "搜索知识库",
+  "speed": 2200,
+  "elements": [
+    {
+      "id": "agent",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "你的智能体"
+        }
+      ],
+      "minCardHeight": 118,
+      "width": 230
+    },
+    {
+      "id": "find",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "查找候选"
+        },
+        {
+          "type": "subtitle",
+          "text": "语义 · 关键词"
+        }
+      ],
+      "minCardHeight": 118,
+      "width": 300
+    },
+    {
+      "id": "rerank",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "重排（可选）"
+        },
+        {
+          "type": "subtitle",
+          "text": "按配置对候选重新排序"
+        }
+      ],
+      "minCardHeight": 118,
+      "width": 300,
+      "strokeStyle": "dashed"
+    },
+    {
+      "id": "fit",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "控制预算"
+        },
+        {
+          "type": "subtitle",
+          "text": "相关片段与上下文"
+        }
+      ],
+      "minCardHeight": 118,
+      "width": 300
+    },
+    {
+      "id": "work",
+      "type": "group",
+      "children": [
+        "find",
+        "rerank",
+        "fit"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 44,
+        "align": "stretch"
+      },
+      "label": {
+        "title": "搜索"
+      }
+    },
+    {
+      "id": "bank",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "知识库"
+        },
+        {
+          "type": "subtitle",
+          "text": "片段 · 向量"
+        }
+      ],
+      "minCardHeight": 88,
+      "width": 210
+    },
+    {
+      "id": "g0",
+      "type": "group",
+      "children": [
+        "agent",
+        "work",
+        "bank"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 56,
+        "align": "center"
+      }
+    },
+    {
+      "id": "ask",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "agent"
+      },
+      "end": {
+        "id": "find"
+      },
+      "label": {
+        "text": "搜索"
+      }
+    },
+    {
+      "id": "read",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "find"
+      },
+      "end": {
+        "id": "bank"
+      }
+    },
+    {
+      "id": "pool",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "find"
+      },
+      "end": {
+        "id": "rerank"
+      },
+      "label": {
+        "text": "已评分"
+      }
+    },
+    {
+      "id": "reply",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "fit"
+      },
+      "end": {
+        "id": "agent"
+      },
+      "label": {
+        "text": "片段"
+      }
+    },
+    {
+      "id": "judged",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "rerank"
+      },
+      "end": {
+        "id": "fit"
+      },
+      "label": {
+        "text": "已排序"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "label": "搜索",
+      "beats": [
+        {
+          "edges": {
+            "edge": "ask",
+            "data": "“X200 水泵持续掉压”"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "查询",
+                "tone": "gray",
+                "text": "“X200 水泵持续掉压”"
+              }
+            ]
+          },
+          "say": "搜索可使用文字；若配置兼容的多模态模型，也可使用图片、短视频或它们的组合。"
+        },
+        {
+          "edges": "read",
+          "show": {
+            "find": [
+              {
+                "text": "语义相近的片段",
+                "mark": "✓"
+              },
+              {
+                "text": "较少见的词：“X200”“压力”",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "系统按配置使用语义和关键词等检索方式，具体支持范围取决于模型与后端。"
+        },
+        {
+          "edges": {
+            "edge": "read",
+            "back": true,
+            "data": "候选"
+          },
+          "show": {
+            "find": [
+              {
+                "tag": "p.31",
+                "tone": "blue",
+                "text": "故障排查：压力下降"
+              },
+              {
+                "tag": "2:40",
+                "tone": "blue",
+                "text": "演示片段：检查密封"
+              },
+              {
+                "tag": "p.4",
+                "tone": "gray",
+                "text": "X200 产品概述"
+              }
+            ]
+          }
+        },
+        {
+          "edges": {
+            "edge": "pool",
+            "data": "已评分候选"
+          },
+          "show": {
+            "rerank": [
+              {
+                "tag": "p.31",
+                "tone": "blue",
+                "text": "按标题和文本片段发送",
+                "mark": "✓"
+              },
+              {
+                "tag": "p.4",
+                "tone": "gray",
+                "text": "发送图片及文本",
+                "mark": "✓"
+              },
+              {
+                "tag": "2:40",
+                "tone": "gray",
+                "text": "视频保留时间位置"
+              }
+            ]
+          },
+          "say": "系统按已配置的向量和关键词路径排序。若启用兼容的重排器，候选可根据文本或多模态内容重新排序。",
+          "ms": 3800
+        },
+        {
+          "edges": {
+            "edge": "judged",
+            "data": "已重排"
+          },
+          "show": {
+            "fit": [
+              {
+                "tag": "1",
+                "tone": "green",
+                "text": "第31页及相邻片段"
+              },
+              {
+                "tag": "2",
+                "tone": "green",
+                "text": "视频 2:30–3:00"
+              },
+              {
+                "tag": "3",
+                "tone": "blue",
+                "text": "p.4"
+              }
+            ]
+          },
+          "say": "结果按相关度及预算返回，可能包含相邻文本。",
+          "ms": 3000
+        },
+        {
+          "edges": {
+            "edge": "reply",
+            "data": "排序后的片段"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "1",
+                "tone": "green",
+                "text": "故障排查：掉压（第31页）"
+              },
+              {
+                "tag": "2",
+                "tone": "green",
+                "text": "检查密封（2:30）"
+              }
+            ]
+          },
+          "say": "结果可按相关度排序，并包含原文页码或时间等定位信息。",
+          "ms": 3200
+        }
+      ]
+    }
+  ]
+}

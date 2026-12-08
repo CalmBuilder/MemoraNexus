@@ -1,0 +1,431 @@
+---
+title: 常见问题
+description: 关于 MemoraNexus 的常见问题和解答
+hide_table_of_contents: true
+---
+
+import {ClientsGrid, LLMProvidersGrid} from '@site/src/components/SupportedGrids';
+import PageHero from '@site/src/components/PageHero';
+
+<PageHero title="常见问题" subtitle="关于 MemoraNexus 的常见问题和解答。" />
+
+**目录**
+- [MemoraNexus 是什么？与 RAG 有什么区别？](#what-is-memoranexus-and-how-does-it-differ-from-rag)
+- [为什么选择 MemoraNexus？](#why-use-memoranexus-instead-of-other-solutions)
+- [支持哪些客户端、集成和模型提供方？](#which-clients-and-languages-are-supported)
+- [应该选择什么模型？](#which-model-should-i-use-with-memoranexus)
+- [部署和系统要求](#do-i-need-to-host-my-own-infrastructure)
+- [什么是“僵尸”操作，如何恢复？](#what-are-zombie-operations-and-how-do-i-recover-them)
+- [如何隔离用户数据？](#how-do-i-isolate-user-data)
+- [Retain、Recall 和 Reflect 有什么区别？](#whats-the-difference-between-retain-recall-and-reflect)
+- [什么时候用 Recall 或 Reflect？](#when-should-i-use-recall-vs-reflect)
+- [什么时候使用心智模型？](#when-should-i-use-mental-models)
+- [心智模型与页面的区别](#whats-the-difference-between-a-mental-model-and-a-page)
+- [记忆库与知识库的区别](#whats-the-difference-between-a-memory-bank-and-a-knowledge-bank)
+- [响应时间预期](#whats-the-typical-latency-for-recall-operations)
+- [标签、元数据与实体标签](#does-memoranexus-support-metadata-filtering)
+- [控制召回的记忆类型](#how-do-i-control-which-types-of-memories-are-recalled)
+- [推荐的对话格式](#what-is-the-recommended-format-for-retaining-conversations)
+- [MemoraNexus 的图与传统知识图谱有何不同？](#how-is-memoranexuss-graph-different-from-a-traditional-knowledge-graph)
+
+---
+
+### MemoraNexus 是什么？与 RAG 有什么区别？ {#what-is-memoranexus-and-how-does-it-differ-from-rag}
+
+MemoraNexus 是面向 AI 智能体的长期记忆系统，使用受人类记忆启发的数据结构。与传统 RAG（检索增强生成）相比，它可以：
+
+- **提取结构化事实**：启用 LLM 提取模式时，从内容中提取事实。除非关闭相应配置，系统默认也保存原始文档和文本块。
+- **构建心智模型**：将记忆整理为可复用的内容。
+- **利用图关系**：关联实体、概念与记忆。
+- **按时间检索**：支持利用时间信息查找相关记忆。
+- **结合记忆库的性格配置进行反思**：按设置生成更符合场景的回答。
+
+详细比较见 [RAG 与记忆](/developer/rag-vs-memoranexus)。
+
+---
+
+### 为什么选择 MemoraNexus？ {#why-use-memoranexus-instead-of-other-solutions}
+
+MemoraNexus 面向智能体记忆，提供以下能力：
+
+- **成熟的数据库基础**：使用 PostgreSQL。
+- **灵活架构**：支持不同部署配置；容量和扩展能力需要结合实际负载验证。
+- **灵活部署**：可以自行部署并配置受支持的 LLM 提供方。
+- **长期记忆**：可以将知识整理为心智模型，而不只是检索原文。
+- **基于图的检索**：利用实体和概念关系补充上下文。
+- **开发者接口**：提供 Retain、Recall、Reflect API，Python、TypeScript、Go、Rust SDK，以及 LiteLLM、Vercel AI SDK 等集成。
+
+MemoraNexus 将记忆提取、检索和可选的认知反思组合在一起。效果取决于模型和配置，请用自己的业务数据评估。
+
+---
+
+### 支持哪些客户端和语言？ {#which-clients-and-languages-are-supported}
+
+<ClientsGrid />
+
+---
+
+### 支持哪些集成？ {#which-integrations-are-supported}
+
+可在[集成中心](/integrations)查看支持的集成。
+
+---
+
+### 支持哪些 LLM 提供方？ {#which-llm-providers-are-supported}
+
+<LLMProvidersGrid />
+
+完整的提供方、模型选型与配置示例见[模型](/developer/models)。
+
+---
+
+### 应该选择什么模型？ {#which-model-should-i-use-with-memoranexus}
+
+请根据自己的准确率、响应时间和费用要求选型。本项目目前没有配置 MemoraNexus 基准测试服务。
+
+支持的提供方和配置示例见[模型](/developer/models)。
+
+---
+
+### 是否需要自行部署基础设施？ {#do-i-need-to-host-my-own-infrastructure}
+
+可以在自己的基础设施上运行 MemoraNexus。目前未配置托管云服务或公开镜像仓库。
+
+安装步骤见[安装](/developer/installation)及仓库 README。
+
+---
+
+### 自行部署需要什么系统条件？ {#what-are-the-minimum-system-requirements-for-self-hosting}
+
+本地运行 MemoraNexus API 服务需要：
+
+- Python 3.11 或更高版本。
+- 为 API、数据库、模型和实际负载预留足够的内存及磁盘。本项目没有适用于所有部署的已验证生产最低配置。
+- 可用的 LLM API 密钥（如 OpenAI、Anthropic），或自行配置本地 LLM。若使用无 LLM 的 `chunks` 模式，能力会受到相应限制。
+
+安装步骤见[安装](/developer/installation)。
+
+---
+
+### 什么是“僵尸”操作，如何恢复？ {#what-are-zombie-operations-and-how-do-i-recover-them}
+
+“僵尸”操作通常指后台任务仍显示为 `processing`，但领取该任务的 worker 已退出，因而长期无法继续。例如 `/v1/default/banks/{bank_id}/stats` 的 `pending_consolidation` 等计数持续不下降，而 worker 日志显示仍有空闲槽位。
+
+`MEMORANEXUS_API_WORKER_ID` 不稳定是一种可能原因：容器重启后主机名可能改变，新 worker 因而无法认出旧 worker 领取的任务。请先检查 worker 状态和日志，不要把所有长时间运行的任务都当成已遗失。
+
+**恢复前先核实：**确认受影响的 worker 已停止，选对数据库和 schema，并优先选择影响范围最小的操作。仍在执行的 worker 如果被释放任务，可能导致重复执行。`decommission-workers` 会释放所选 schema 中的全部处理中任务，包括健康 worker 的任务；使用前必须先停止或隔离所有受影响的 worker。命令默认使用 `public` schema，其他 schema 要通过 `--schema` 指定；默认会要求确认。
+
+确认条件后，可以使用管理 CLI 恢复。请将 `YOUR_STOPPED_WORKER_ID` 换成已确认停止的 worker 的实际 ID：
+
+```bash
+# If you know which worker is dead:
+memoranexus-admin decommission-worker YOUR_STOPPED_WORKER_ID
+
+# Or, fleet-wide release across all workers:
+memoranexus-admin decommission-workers
+```
+
+为减少重启时身份变化，可以为每个正在运行的 worker 设置稳定且唯一的 `MEMORANEXUS_API_WORKER_ID`，例如 Docker 的 `-e MEMORANEXUS_API_WORKER_ID=...`，或裸机的 `--worker-id`。不能让同时运行的多个 worker 使用同一 ID。Helm chart 的 StatefulSet 使用 pod 名称。
+
+完整诊断与恢复流程见[管理 CLI：恢复卡住的操作](/developer/admin-cli#recovering-stuck-or-zombie-operations)。
+
+---
+
+### 如何隔离用户数据？ {#how-do-i-isolate-user-data}
+
+一个**记忆库**分别保存自己的记忆、实体、关系和可选的性格配置。但记忆库 ID 本身不是身份认证或授权边界：服务及其网关必须检查每个调用方有权访问哪些库。
+
+常见设计有两种：
+
+**1. 每个用户一个记忆库**
+
+- 为每个用户使用不同的库 ID，并对每次访问实施授权检查。
+- 按需为每个库配置独立性格和背景信息。
+- 跨用户分析需要经过明确授权的设计，不能通过查询某个用户的库自动获得。
+
+**2. 多用户共享一个库并使用标签**
+
+- 写入时为记忆添加字符串标签，例如 `user:user-123`，读取时使用适当的标签过滤。
+- 默认 `tags_match="any"` 也会包含无标签记忆。标签列表非空时，`any_strict` 会排除无标签记忆。对于 Recall，省略标签或传入空列表时，`any`、`all`、`any_strict` 和 `all_strict` 均不会限制标签范围；`exact` 则只匹配无标签记忆。
+- 调用方自己传入标签并不能实施访问控制。请使用可信的服务端授权和范围策略，例如正确实现的操作验证扩展，并对各项操作进行验证。
+
+请根据隔离和分析要求选择设计，并在实际部署中验证访问控制。管理方式见[记忆库](/developer/api/memory-banks)。
+
+---
+
+### Retain、Recall 和 Reflect 有什么区别？ {#whats-the-difference-between-retain-recall-and-reflect}
+
+MemoraNexus 有三种核心操作：
+
+- **Retain（写入）**：保存输入内容，并按配置提取事实、实体和关系。
+- **Recall（召回）**：根据问题搜索并返回相关记忆。
+- **Reflect（认知反思）**：结合检索到的记忆，使用模型回答问题。
+
+API 详情见[操作](/developer/api/operations)。
+
+---
+
+### 什么时候用 Recall 或 Reflect？ {#when-should-i-use-recall-vs-reflect}
+
+适合使用 **Recall** 的情况：
+
+- 希望把查到的事实交给自己的提示词或推理流程。
+- 希望自行控制如何解释记忆。
+- 需要简单查找事实，例如“爱丽丝对 X 说了什么？”
+- 希望跳过 Reflect 的推理步骤；实际响应时间仍取决于部署。
+- 准备在检索结果上自行实现答案生成。
+
+适合使用 **Reflect** 的情况：
+
+- 希望服务根据记忆生成可直接使用的回答；Reflect 本身会调用模型，可能产生费用。
+- 希望回答受记忆库性格配置影响，例如怀疑程度、字面程度或同理心。
+- 问题需要结合事实、观察结果和心智模型进行多步推理。
+- 需要通过 `response_schema` 获得基于记忆的结构化输出。
+- 希望检查回答依据：在 API 请求中启用 `include.facts`，或在 Python SDK 中设置 `include_facts=True`，响应的 `based_on` 才会列出使用过的记忆、心智模型和指令；默认不返回。
+
+**主要区别：**Recall 返回检索到的数据；Reflect 利用记忆库配置和自主检索流程生成回答。
+
+```
+recall("What food does Alice like?")
+→ ["Alice loves sushi", "Alice prefers vegetarian options"]   # raw facts
+
+reflect("What should I order for Alice?")
+→ "I'd recommend a vegetarian sushi platter — Alice loves sushi and prefers vegetarian options."  # grounded answer
+```
+
+完整说明见 [Recall](/developer/api/recall) 和 [Reflect](/developer/reflect)。
+
+---
+
+### 什么时候使用心智模型？ {#when-should-i-use-mental-models}
+
+**心智模型**是根据你设定的问题和记忆库中的知识生成并保存的回答。你可以手动刷新，也可以配置自动刷新。适合以下情况：
+
+- 需要从原始事实中总结更高层的理解，例如“用户偏好函数式编程”。
+- 需要整理长期行为模式，例如“客户对价格敏感，但重视质量”。
+- 希望通过查询取得事先生成的回答，而不在当次请求中重新生成。
+- 希望为 **Reflect** 操作提供上下文。
+
+创建心智模型时提供来源问题，MemoraNexus 会生成内容。想让内容持续更新，需要设置合适的刷新触发器或手动刷新。Reflect 可以将已保存内容作为参考；请检查其时效和来源。详见[心智模型](/developer/api/mental-models)。
+
+---
+
+### 心智模型和页面有什么区别？ {#whats-the-difference-between-a-mental-model-and-a-page}
+
+**页面是一种心智模型**：它使用相同的引擎和刷新机制，并增加了文件夹树中的位置，以及适合文档的默认设置。页面默认只基于观察结果，在整理后增量刷新，不受其他页面影响，并使用更大的内容预算。
+
+| | 心智模型 | 页面 |
+|---|---|---|
+| 形式 | 针对一个问题保存的回答 | 带 frontmatter 的 Markdown 文档 |
+| 组织方式 | 平面列表，可用标签限定范围 | 嵌套的文件夹和页面 |
+| 来源 | 默认使用所有事实类型 | 默认只使用观察结果 |
+| 刷新 | 默认关闭自动刷新 | 整理后触发增量刷新，受调度和限速条件影响 |
+| 常见使用方 | 通过查询获取答案的应用或智能体 | 浏览和阅读内容的人或智能体 |
+
+如果系统需要按问题查找答案，可以使用普通心智模型；如果结果主要供浏览阅读，例如 Wiki，可以使用页面。心智模型支持的配置也可以用于页面。
+
+详见[心智模型](/developer/api/mental-models)和开发文档中的页面章节。
+
+---
+
+### 记忆库和知识库有什么区别？ {#whats-the-difference-between-a-memory-bank-and-a-knowledge-bank}
+
+**记忆库**保存从输入内容中形成的记忆。启用 LLM 提取时，Retain 会提取事实和实体，整理过程可以进一步生成观察结果。除非关闭文本存储，系统默认也保存原始文档和文本块。`chunks` 模式（包括无 LLM 配置）采用不同的提取方式。
+
+**知识库**保存文档，并可搜索其中的文本段或媒体内容。解析和自定义导入策略可能转换内容；如果需要核对精确措辞，请检查原始文件。
+
+| | 记忆库 | 知识库 |
+|---|---|---|
+| 输入 | 对话、笔记、事件 | 文件和文档 |
+| 保存内容 | 提取的事实和观察结果；未关闭时默认也保存源文本 | 文档及索引后的文本段或媒体 |
+| 返回内容 | 事实及其来源 | 文本段，以及相关页面或时间戳 |
+| 是否使用 LLM | 取决于提取模式；`chunks` 可以不使用 LLM | 内置导入流程不要求 LLM；自定义策略可能使用外部服务 |
+| 内容类型 | 文本；处理图片需要兼容配置 | 文本和文档；支持的媒体取决于解析器与向量模型 |
+| 操作 | Retain、Recall、Reflect | 导入、搜索 |
+
+`app.sh` 首次生成的配置让知识库使用文本向量模型，可以索引文字及文档中可提取的文本。要直接对图片、音频或视频内容进行多模态语义检索，需要另行配置兼容的多模态向量模型及其依赖；文件能否导入也取决于解析器与配置。如果自定义解析器先将媒体转写为文本，索引转写文本与直接为原始媒体生成向量是两回事。
+
+两者可以配合使用：将知识库关联到记忆库后，Reflect 可以同时检索两者。知识库和记忆库共用库 ID 命名空间，因此知识库不能与现有记忆库使用同一个 ID。
+
+---
+
+### Recall 通常需要多长时间？ {#whats-the-typical-latency-for-recall-operations}
+
+响应时间取决于数据量、数据库索引、检索设置、重排序模型、硬件、网络和并发负载。本项目没有适用于所有环境的已验证统一延迟目标；请使用自己的业务数据分别测量开启和关闭重排序的表现。
+
+调优方式见[性能](/developer/performance)。
+
+---
+
+### MemoraNexus 支持按元数据过滤吗？ {#does-memoranexus-support-metadata-filtering}
+
+可以使用**标签**：写入时为记忆添加字符串标签，在 Recall 或 Reflect 时按标签过滤。标签列表非空时，默认的 `tags_match="any"` 也会包含无标签记忆；要排除无标签记忆，可使用 `any_strict`。对于 Recall，省略标签或传入空列表时，`any`、`all`、`any_strict` 和 `all_strict` 均不会限制标签范围；`exact` 则只匹配无标签记忆。过滤不等于授权，访问范围仍需由服务端强制执行。
+
+以下示例假设同步 Python `client` 已初始化，且 `bank_id` 是你有权使用、名称唯一的测试库。Retain 会向该库写入数据：
+
+```python
+client.retain(
+    bank_id=bank_id,
+    content="Alice prefers vegetarian food.",
+    tags=["user:alice"],
+)
+client.recall(
+    bank_id=bank_id,
+    query="What food does Alice prefer?",
+    tags=["user:alice"],
+    tags_match="any_strict",
+)
+```
+
+包括文档级标签在内的完整说明见[标签](/developer/api/retain#tags-and-document_tags)。
+
+**如何按实体过滤？**
+
+从记忆中提取的人物、地点和概念等实体可以参与图检索。例如，查询爱丽丝可能找到相关记忆，但提取和检索存在不确定性，应检查结果。
+
+如果需要按类似实体的值明确过滤，可以使用设置了 `tag: true` 的**实体标签**。实体标签可定义 `key:value` 形式的分类字段，例如 `user:alice` 或 `topic:algebra`，供 Retain 时提取。字段可以使用开放文本或配置允许的取值；下方示例是开放的 `text`，不是受控词表。标签组设置 `tag: true` 后，提取出的标签会写入记忆，可供标准 `tags` / `tags_match` 过滤。
+
+下方字典只是记忆库配置示意；使用 Recall 前需要先通过配置 API 应用该配置。自动提取可能遗漏或误判标签，不能单独作为授权边界。
+
+```python
+# Bank config: entity label group with tag: true
+{
+    "entity_labels": [{
+        "key": "user",
+        "type": "text",
+        "tag": True,
+        "description": "The user this memory belongs to"
+    }]
+}
+
+# The label "user:alice" is extracted and also written as a tag
+# Filter at recall time using the standard tags parameter
+client.recall(bank_id=bank_id, query="...", tags=["user:alice"], tags_match="any_strict")
+```
+
+配置详情见[实体标签](/developer/retain#entity-labels)。
+
+**文档的 `metadata` 呢？**
+
+文档元数据，即 Retain 内容项中的 `metadata` 键值对，用途不同：
+
+- **加入事实提取提示词**，为模型提供额外上下文，例如文档标题或来源。
+- **有值时可随召回事实返回**，帮助应用关联源系统，例如 URL、会话 ID 或工单号。该字段可能为空，不能假定每条记忆都带有源文档元数据。
+
+元数据本身不是过滤条件；需要将召回限制到部分文档时，请使用标签，并实施服务端授权。
+
+---
+
+### 如何控制召回哪些类型的记忆？ {#how-do-i-control-which-types-of-memories-are-recalled}
+
+如果一个记忆库同时保存不同形式的内容，例如简短规则和详细流程，而某个查询经常取回不合适的类型，可以使用设置了 `tag: true` 的**实体标签**在 Retain 时分类，在 Recall 时严格过滤。
+
+1. 在记忆库中定义一个设置了 `tag: true` 的标签组和受控词表，例如 `rule` 与 `procedure`。
+2. 写入内容；启用 LLM 提取时，模型会尝试对事实分类。请检查生成的标签。
+3. Recall 时传入 `tags=["memory_type:rule"]` 和 `tags_match="any_strict"`，只包含匹配标签的记忆。
+
+非空的严格标签过滤是检索限制，不只是排序偏好。它会排除不符合标签条件的记忆，但分类可能不完整，用户自己提供的过滤条件也不能代替服务端授权。
+
+完整示例见[最佳实践：按记忆形式过滤](/best-practices#filtering-by-memory-shape-with-entity-labels)，配置参考见[实体标签](/developer/api/memory-banks#entity-labels)。
+
+---
+
+### 保存对话时推荐什么格式？ {#what-is-the-recommended-format-for-retaining-conversations}
+
+可以将**整段对话作为一个文档**写入，并在对话增长时更新。MemoraNexus 会自动分块，通常不必自行拆分。
+
+**推荐格式：JSON 数组**
+
+```json
+[
+  {"role": "user",      "content": "I moved to Berlin last month."},
+  {"role": "assistant", "content": "How are you finding it?"},
+  {"role": "user",      "content": "Love it, especially the food scene."}
+]
+```
+
+系统针对 JSON 数组形式的常见对话结构提供了内部分块优化。 使用 Python SDK 时，请先将消息数组序列化为 JSON 字符串再传入 `content`，例如 `conversation = json.dumps(messages, ensure_ascii=False)`；聊天消息字典列表不是 SDK 支持的内容块列表。
+
+**另一种格式：带前缀的纯文本**
+
+```
+[2025-06-01T10:32:00Z] user: I moved to Berlin last month.
+[2025-06-01T10:32:05Z] assistant: How are you finding it?
+[2025-06-01T10:32:20Z] user: Love it, especially the food scene.
+```
+
+为每条消息添加用户名和时间戳前缀，可以为模型提供人物归属和时间线索，有助于提取；实际效果应使用业务数据验证。
+
+**使用稳定的文档 ID 更新：**以下示例假设同步 Python `client` 已初始化，并已有 `bank_id`、`conversation` 和 `conversation_id`。请选择隔离的测试库和唯一 ID：复用 ID 可能替换该库中的已有文档。
+
+```python
+client.retain(
+    bank_id=bank_id,
+    content=conversation,
+    document_id=conversation_id,
+)
+```
+
+默认 `replace` 更新模式下，在同一库中再次写入相同 `document_id` 会替换该文档及其关联记忆。写入前请确认 ID；`append` 是另一种独立模式。
+
+**不必预先总结或提取事实。**完整上下文有助于系统理解对话。例如，单独一句“对，就是这样”或“我选第二个”可能离开上下文就无法理解。
+
+---
+
+### MemoraNexus 的图与传统知识图谱有何不同？ {#how-is-memoranexuss-graph-different-from-a-traditional-knowledge-graph}
+
+MemoraNexus 使用**以事件和记忆为中心的图**，围绕对话、观察结果和记忆等内容组织数据，而不只保存静态事实。记忆是锚点：实体连接到其出现的记忆，不同记忆之间也可以直接建立联系。可以把它想成“地图”和“剪贴簿”的区别。
+
+**传统图可以像地图。**它可以用直接连接表示实体间的结构关系，例如：
+
+```
+[Toronto] ──IS_IN──> [Canada]
+```
+
+**MemoraNexus 的图可以像剪贴簿。**每一页代表一条记忆，上面贴着这个时刻出现的人物、概念和标签；这些“贴纸”通过同一页关联：
+
+```
+Scrapbook page: "Math Class"
+  [Alice]   [Acme]   [pedagogy:scaffolding]
+```
+
+#### 两者如何处理随时间发生的变化？ {#how-do-the-two-handle-change-over-time}
+
+**只保存当前状态的简单图需要额外设计历史。**如果爱丽丝离开 Acme Corp 去 Stark Industries 工作，简单的 `[WORKS_AT]` 关系可能需要更新或添加时间范围。其他图系统同样可以通过数据模型记录历史。
+
+**分开的记忆可以保留时间上下文。**例如，周二通话形成的新记忆可以把爱丽丝关联到 `[Stark Industries]`，而较早的记忆仍关联到 `[Acme Corp]`。结果仍取决于提取和时间戳是否正确；替换、删除或保留策略也可能改变已存历史。
+
+#### “贴纸”从哪里来？如何控制？ {#where-do-the-stickers-come-from-how-do-i-control-them}
+
+实体可以通过自动提取和开发者配置共同产生：
+
+- **开放式自动提取（默认）**：启用 LLM 提取时，系统会尝试识别人物、地点、日期等实体。
+- **通过 `entity_labels` 控制**：可以用[实体标签](/developer/retain#entity-labels)定义自己的分类结构和词表，例如让 `pedagogy` 的可选值为 `scaffolding`、`direct_instruction`、`socratic_questioning`。这会约束提取，但不能保证模型不会遗漏或误判；应检查结果。如需仅使用已配置标签并关闭自由形式的命名实体提取，可在库配置中设置 `entities_allow_free_form: false`；该设置要与已配置的实体标签配合使用。
+
+#### 可以构建实体到实体的直接关系吗？ {#can-i-build-direct-entity-to-entity-pipelines}
+
+当前 MemoraNexus 的记忆图以记忆单元为中心：人物、地点、概念或分类标签等实体通过连接到同一条记忆建立关联，而不是在此结构中直接连出实体到实体的边。
+
+#### 实体之间没有直接连接时，MemoraNexus 如何找到关联？ {#how-does-memoranexus-find-connections-if-entities-arent-directly-linked}
+
+图检索可以从语义搜索找到的相关记忆开始，再通过多种关系扩展：
+
+- **共享实体**：如果记忆 A 和记忆 B 都关联到 `[pedagogy:scaffolding]`，可沿 `Memory A → [pedagogy:scaffolding] → Memory B` 查找。
+- **记忆间的语义连接**：写入新记忆时，系统可以根据向量相似度预先建立相邻记忆的连接。
+- **记忆间的因果连接**：提取识别到因果关系时，Retain 可以创建 `caused_by` 边。导入的历史数据可能包含其他关系类型；不能保证提取和连接完整或正确。
+
+语义检索提供起点，图检索再利用可用的连接寻找相关候选。具体结果取决于配置、数据和检索过程。
+
+#### 这种图结构能减少智能体幻觉吗？ {#does-this-graph-structure-help-reduce-hallucinations-in-my-agent}
+
+检索到的上下文可以帮助模型基于已有材料回答，但不能保证正确，也不能消除幻觉。请核对取回的记忆、原始来源和生成的回答。可能有帮助的方面包括：
+
+- **时间上下文**：提取和时间戳正确时，不同时期的事件可以保存在不同记忆中。
+- **已有连接**：实体、语义和因果关系有助于找到相关记忆；需要检查连接是否存在且准确。
+- **多个来源**：多条相关记忆可以提供互相比较的线索，但相似或共享实体本身不能证明某项结论。
+
+---
+
+## 还有其他问题？ {#still-have-questions}
+
+可以在 [GitHub](https://github.com/CalmBuilder/MemoraNexus/issues) 提交问题。

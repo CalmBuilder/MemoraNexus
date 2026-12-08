@@ -1,0 +1,270 @@
+{
+  "version.label": {
+    "message": "开发版",
+    "description": "The label for version current"
+  },
+  "sidebar.integrationsSidebar.category.Integrations": {
+    "message": "集成",
+    "description": "The label for category 'Integrations' in sidebar 'integrationsSidebar'"
+  },
+  "sidebar.integrationsSidebar.category.Legacy": {
+    "message": "历史版本",
+    "description": "The label for category 'Legacy' in sidebar 'integrationsSidebar'"
+  },
+  "sidebar.integrationsSidebar.link.All integrations": {
+    "message": "所有集成",
+    "description": "The label for link 'All integrations' in sidebar 'integrationsSidebar', linking to '/integrations'"
+  },
+  "sidebar.integrationsSidebar.doc.AG2": {
+    "message": "AG2",
+    "description": "The label for the doc item 'AG2' in sidebar 'integrationsSidebar', linking to the doc ag2"
+  },
+  "sidebar.integrationsSidebar.doc.Agent Plugins": {
+    "message": "Agent Plugins",
+    "description": "The label for the doc item 'Agent Plugins' in sidebar 'integrationsSidebar', linking to the doc agent-plugin"
+  },
+  "sidebar.integrationsSidebar.doc.Agno": {
+    "message": "Agno",
+    "description": "The label for the doc item 'Agno' in sidebar 'integrationsSidebar', linking to the doc agno"
+  },
+  "sidebar.integrationsSidebar.doc.Aider": {
+    "message": "Aider",
+    "description": "The label for the doc item 'Aider' in sidebar 'integrationsSidebar', linking to the doc aider"
+  },
+  "sidebar.integrationsSidebar.doc.AutoGen": {
+    "message": "AutoGen",
+    "description": "The label for the doc item 'AutoGen' in sidebar 'integrationsSidebar', linking to the doc autogen"
+  },
+  "sidebar.integrationsSidebar.doc.Bedrock AgentCore": {
+    "message": "Bedrock AgentCore",
+    "description": "The label for the doc item 'Bedrock AgentCore' in sidebar 'integrationsSidebar', linking to the doc agentcore"
+  },
+  "sidebar.integrationsSidebar.doc.ChatGPT": {
+    "message": "ChatGPT",
+    "description": "The label for the doc item 'ChatGPT' in sidebar 'integrationsSidebar', linking to the doc chatgpt"
+  },
+  "sidebar.integrationsSidebar.doc.Claude Agent SDK": {
+    "message": "Claude Agent SDK",
+    "description": "The label for the doc item 'Claude Agent SDK' in sidebar 'integrationsSidebar', linking to the doc claude-agent-sdk"
+  },
+  "sidebar.integrationsSidebar.doc.Claude Code Skills": {
+    "message": "Claude Code Skills",
+    "description": "The label for the doc item 'Claude Code Skills' in sidebar 'integrationsSidebar', linking to the doc skills"
+  },
+  "sidebar.integrationsSidebar.doc.Coding Agents": {
+    "message": "Coding Agents",
+    "description": "The label for the doc item 'Coding Agents' in sidebar 'integrationsSidebar', linking to the doc coding-agents"
+  },
+  "sidebar.integrationsSidebar.doc.Composio": {
+    "message": "Composio",
+    "description": "The label for the doc item 'Composio' in sidebar 'integrationsSidebar', linking to the doc composio"
+  },
+  "sidebar.integrationsSidebar.doc.ContextForge": {
+    "message": "ContextForge",
+    "description": "The label for the doc item 'ContextForge' in sidebar 'integrationsSidebar', linking to the doc context-forge"
+  },
+  "sidebar.integrationsSidebar.doc.Continue": {
+    "message": "Continue",
+    "description": "The label for the doc item 'Continue' in sidebar 'integrationsSidebar', linking to the doc continue"
+  },
+  "sidebar.integrationsSidebar.doc.CrewAI": {
+    "message": "CrewAI",
+    "description": "The label for the doc item 'CrewAI' in sidebar 'integrationsSidebar', linking to the doc crewai"
+  },
+  "sidebar.integrationsSidebar.doc.Cursor": {
+    "message": "Cursor",
+    "description": "The label for the doc item 'Cursor' in sidebar 'integrationsSidebar', linking to the doc cursor"
+  },
+  "sidebar.integrationsSidebar.doc.Devin Desktop": {
+    "message": "Devin Desktop",
+    "description": "The label for the doc item 'Devin Desktop' in sidebar 'integrationsSidebar', linking to the doc devin-desktop"
+  },
+  "sidebar.integrationsSidebar.doc.Dify": {
+    "message": "Dify",
+    "description": "The label for the doc item 'Dify' in sidebar 'integrationsSidebar', linking to the doc dify"
+  },
+  "sidebar.integrationsSidebar.doc.elizaOS": {
+    "message": "elizaOS",
+    "description": "The label for the doc item 'elizaOS' in sidebar 'integrationsSidebar', linking to the doc eliza"
+  },
+  "sidebar.integrationsSidebar.doc.Eve": {
+    "message": "Eve",
+    "description": "The label for the doc item 'Eve' in sidebar 'integrationsSidebar', linking to the doc eve"
+  },
+  "sidebar.integrationsSidebar.doc.Flowise": {
+    "message": "Flowise",
+    "description": "The label for the doc item 'Flowise' in sidebar 'integrationsSidebar', linking to the doc flowise"
+  },
+  "sidebar.integrationsSidebar.doc.Gemini Spark": {
+    "message": "Gemini Spark",
+    "description": "The label for the doc item 'Gemini Spark' in sidebar 'integrationsSidebar', linking to the doc gemini-spark"
+  },
+  "sidebar.integrationsSidebar.doc.GitHub Copilot": {
+    "message": "GitHub Copilot",
+    "description": "The label for the doc item 'GitHub Copilot' in sidebar 'integrationsSidebar', linking to the doc github-copilot"
+  },
+  "sidebar.integrationsSidebar.doc.Google ADK": {
+    "message": "Google ADK",
+    "description": "The label for the doc item 'Google ADK' in sidebar 'integrationsSidebar', linking to the doc google-adk"
+  },
+  "sidebar.integrationsSidebar.doc.Grok Bot": {
+    "message": "Grok Bot",
+    "description": "The label for the doc item 'Grok Bot' in sidebar 'integrationsSidebar', linking to the doc grok-bot"
+  },
+  "sidebar.integrationsSidebar.doc.Haystack": {
+    "message": "Haystack",
+    "description": "The label for the doc item 'Haystack' in sidebar 'integrationsSidebar', linking to the doc haystack"
+  },
+  "sidebar.integrationsSidebar.doc.Hermes": {
+    "message": "Hermes",
+    "description": "The label for the doc item 'Hermes' in sidebar 'integrationsSidebar', linking to the doc hermes"
+  },
+  "sidebar.integrationsSidebar.doc.Hermes Desktop": {
+    "message": "Hermes Desktop",
+    "description": "The label for the doc item 'Hermes Desktop' in sidebar 'integrationsSidebar', linking to the doc hermes-desktop"
+  },
+  "sidebar.integrationsSidebar.doc.LangGraph / LangChain": {
+    "message": "LangGraph / LangChain",
+    "description": "The label for the doc item 'LangGraph / LangChain' in sidebar 'integrationsSidebar', linking to the doc langgraph"
+  },
+  "sidebar.integrationsSidebar.doc.LiteLLM": {
+    "message": "LiteLLM",
+    "description": "The label for the doc item 'LiteLLM' in sidebar 'integrationsSidebar', linking to the doc litellm"
+  },
+  "sidebar.integrationsSidebar.doc.LlamaIndex": {
+    "message": "LlamaIndex",
+    "description": "The label for the doc item 'LlamaIndex' in sidebar 'integrationsSidebar', linking to the doc llamaindex"
+  },
+  "sidebar.integrationsSidebar.doc.MCP Server": {
+    "message": "MCP Server",
+    "description": "The label for the doc item 'MCP Server' in sidebar 'integrationsSidebar', linking to the doc local-mcp"
+  },
+  "sidebar.integrationsSidebar.doc.Meta Muse": {
+    "message": "Meta Muse",
+    "description": "The label for the doc item 'Meta Muse' in sidebar 'integrationsSidebar', linking to the doc meta-muse"
+  },
+  "sidebar.integrationsSidebar.doc.Microsoft Agent Framework": {
+    "message": "Microsoft Agent Framework",
+    "description": "The label for the doc item 'Microsoft Agent Framework' in sidebar 'integrationsSidebar', linking to the doc agent-framework"
+  },
+  "sidebar.integrationsSidebar.doc.n8n": {
+    "message": "n8n",
+    "description": "The label for the doc item 'n8n' in sidebar 'integrationsSidebar', linking to the doc n8n"
+  },
+  "sidebar.integrationsSidebar.doc.NemoClaw": {
+    "message": "NemoClaw",
+    "description": "The label for the doc item 'NemoClaw' in sidebar 'integrationsSidebar', linking to the doc nemoclaw"
+  },
+  "sidebar.integrationsSidebar.doc.Obsidian": {
+    "message": "Obsidian",
+    "description": "The label for the doc item 'Obsidian' in sidebar 'integrationsSidebar', linking to the doc obsidian"
+  },
+  "sidebar.integrationsSidebar.doc.Omnigent": {
+    "message": "Omnigent",
+    "description": "The label for the doc item 'Omnigent' in sidebar 'integrationsSidebar', linking to the doc omnigent"
+  },
+  "sidebar.integrationsSidebar.doc.OMO (oh-my-openagent)": {
+    "message": "OMO (oh-my-openagent)",
+    "description": "The label for the doc item 'OMO (oh-my-openagent)' in sidebar 'integrationsSidebar', linking to the doc omo"
+  },
+  "sidebar.integrationsSidebar.doc.OpenAI Agents SDK": {
+    "message": "OpenAI Agents SDK",
+    "description": "The label for the doc item 'OpenAI Agents SDK' in sidebar 'integrationsSidebar', linking to the doc openai-agents"
+  },
+  "sidebar.integrationsSidebar.doc.OpenBot": {
+    "message": "OpenBot",
+    "description": "The label for the doc item 'OpenBot' in sidebar 'integrationsSidebar', linking to the doc openbot"
+  },
+  "sidebar.integrationsSidebar.doc.OpenClaw": {
+    "message": "OpenClaw",
+    "description": "The label for the doc item 'OpenClaw' in sidebar 'integrationsSidebar', linking to the doc openclaw"
+  },
+  "sidebar.integrationsSidebar.doc.OpenHands": {
+    "message": "OpenHands",
+    "description": "The label for the doc item 'OpenHands' in sidebar 'integrationsSidebar', linking to the doc openhands"
+  },
+  "sidebar.integrationsSidebar.doc.Paperclip": {
+    "message": "Paperclip",
+    "description": "The label for the doc item 'Paperclip' in sidebar 'integrationsSidebar', linking to the doc paperclip"
+  },
+  "sidebar.integrationsSidebar.doc.Perplexity": {
+    "message": "Perplexity",
+    "description": "The label for the doc item 'Perplexity' in sidebar 'integrationsSidebar', linking to the doc perplexity"
+  },
+  "sidebar.integrationsSidebar.doc.Pipecat": {
+    "message": "Pipecat",
+    "description": "The label for the doc item 'Pipecat' in sidebar 'integrationsSidebar', linking to the doc pipecat"
+  },
+  "sidebar.integrationsSidebar.doc.Pydantic AI": {
+    "message": "Pydantic AI",
+    "description": "The label for the doc item 'Pydantic AI' in sidebar 'integrationsSidebar', linking to the doc pydantic-ai"
+  },
+  "sidebar.integrationsSidebar.doc.Right Agent": {
+    "message": "Right Agent",
+    "description": "The label for the doc item 'Right Agent' in sidebar 'integrationsSidebar', linking to the doc right-agent"
+  },
+  "sidebar.integrationsSidebar.doc.Roo Code": {
+    "message": "Roo Code",
+    "description": "The label for the doc item 'Roo Code' in sidebar 'integrationsSidebar', linking to the doc roo-code"
+  },
+  "sidebar.integrationsSidebar.doc.SmolAgents": {
+    "message": "SmolAgents",
+    "description": "The label for the doc item 'SmolAgents' in sidebar 'integrationsSidebar', linking to the doc smolagents"
+  },
+  "sidebar.integrationsSidebar.doc.Strands Agents": {
+    "message": "Strands Agents",
+    "description": "The label for the doc item 'Strands Agents' in sidebar 'integrationsSidebar', linking to the doc strands"
+  },
+  "sidebar.integrationsSidebar.doc.Superagent": {
+    "message": "Superagent",
+    "description": "The label for the doc item 'Superagent' in sidebar 'integrationsSidebar', linking to the doc superagent"
+  },
+  "sidebar.integrationsSidebar.doc.Vapi": {
+    "message": "Vapi",
+    "description": "The label for the doc item 'Vapi' in sidebar 'integrationsSidebar', linking to the doc vapi"
+  },
+  "sidebar.integrationsSidebar.doc.Vercel AI SDK": {
+    "message": "Vercel AI SDK",
+    "description": "The label for the doc item 'Vercel AI SDK' in sidebar 'integrationsSidebar', linking to the doc ai-sdk"
+  },
+  "sidebar.integrationsSidebar.doc.Vercel Chat": {
+    "message": "Vercel Chat",
+    "description": "The label for the doc item 'Vercel Chat' in sidebar 'integrationsSidebar', linking to the doc chat"
+  },
+  "sidebar.integrationsSidebar.doc.Zapier": {
+    "message": "Zapier",
+    "description": "The label for the doc item 'Zapier' in sidebar 'integrationsSidebar', linking to the doc zapier"
+  },
+  "sidebar.integrationsSidebar.doc.Zed": {
+    "message": "Zed",
+    "description": "The label for the doc item 'Zed' in sidebar 'integrationsSidebar', linking to the doc zed"
+  },
+  "sidebar.integrationsSidebar.doc.Claude Code": {
+    "message": "Claude Code",
+    "description": "The label for the doc item 'Claude Code' in sidebar 'integrationsSidebar', linking to the doc claude-code"
+  },
+  "sidebar.integrationsSidebar.doc.Cline": {
+    "message": "Cline",
+    "description": "The label for the doc item 'Cline' in sidebar 'integrationsSidebar', linking to the doc cline"
+  },
+  "sidebar.integrationsSidebar.doc.Codex": {
+    "message": "Codex",
+    "description": "The label for the doc item 'Codex' in sidebar 'integrationsSidebar', linking to the doc codex"
+  },
+  "sidebar.integrationsSidebar.doc.Cursor CLI": {
+    "message": "Cursor CLI",
+    "description": "The label for the doc item 'Cursor CLI' in sidebar 'integrationsSidebar', linking to the doc cursor-cli"
+  },
+  "sidebar.integrationsSidebar.doc.GitHub Copilot CLI": {
+    "message": "GitHub Copilot CLI",
+    "description": "The label for the doc item 'GitHub Copilot CLI' in sidebar 'integrationsSidebar', linking to the doc copilot-cli"
+  },
+  "sidebar.integrationsSidebar.doc.OpenCode": {
+    "message": "OpenCode",
+    "description": "The label for the doc item 'OpenCode' in sidebar 'integrationsSidebar', linking to the doc opencode"
+  },
+  "sidebar.integrationsSidebar.doc.ZCode": {
+    "message": "ZCode",
+    "description": "The label for the doc item 'ZCode' in sidebar 'integrationsSidebar', linking to the doc zcode"
+  }
+}

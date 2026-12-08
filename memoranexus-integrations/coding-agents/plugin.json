@@ -1,0 +1,16 @@
+{
+  "name": "memoranexus-coding-agents",
+  "version": "0.9.1",
+  "description": "Long-term project memory for coding agents",
+  "skills": "./skill",
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": {
+    "memoranexus": {
+      "command": "node",
+      "args": ["${PLUGIN_ROOT}/dist/mcp-server.js"],
+      "env": {
+        "MEMORANEXUS_MCP_HARNESS": "dcode"
+      }
+    }
+  }
+}

@@ -1,0 +1,191 @@
+---
+title: 示例与应用
+hide_table_of_contents: true
+---
+
+> **部署通知：** 未配置任何 MemoraNexus 托管云、注册页面、公共包注册表或托管推理端点。以下任何云注册、定价、托管 API 密钥或目录发布说明均描述了一个未经核实的历史工作流程。请使用您自行操作的服务器和凭据。
+
+
+import CookbookGrid from '@site/src/components/CookbookGrid';
+import PageHero from '@site/src/components/PageHero';
+
+<PageHero title="示例与应用" subtitle="了解如何将 MemoraNexus 用于不同业务场景。" />
+
+<div>
+
+:::note 运行前请检查
+这些条目包括历史示例；部分代码、软件包或托管服务可能不可用，运行前请查看各页面的当前说明，并在隔离环境中验证。涉及真实用户数据、外部服务或模型调用时，请先核对授权、配置和费用。
+:::
+
+
+## 基础示例 {#recipes}
+
+<CookbookGrid
+  items={[
+    {
+      title: "MemoraNexus 快速入门",
+      href: "/cookbook/recipes/quickstart",
+      description: "了解 Retain 写入、Recall 召回和 Reflect 反思的基本用法。",
+      tags: { sdk: "memoranexus-sdk", topic: "Quick Start" }
+    },
+    {
+      title: "按用户区分记忆",
+      href: "/cookbook/recipes/per-user-memory",
+      description: "构建按用户区分记忆的聊天机器人；实际访问还需授权。",
+      tags: { sdk: "memoranexus-sdk", topic: "Learning" }
+    },
+    {
+      title: "共享知识客服助手",
+      href: "/cookbook/recipes/support-agent-shared-knowledge",
+      description: "结合用户记忆与共享的产品文档。",
+      tags: { sdk: "memoranexus-sdk", topic: "Learning" }
+    },
+    {
+      title: "使用 LiteLLM 的记忆",
+      href: "/cookbook/recipes/litellm-memory-demo",
+      description: "通过 LiteLLM 回调为模型应用接入记忆。",
+      tags: { sdk: "memoranexus-litellm", topic: "Quick Start" }
+    },
+    {
+      title: "工具选择学习",
+      href: "/cookbook/recipes/tool-learning-demo",
+      description: "通过反馈与记忆帮助模型选择工具。",
+      tags: { sdk: "memoranexus-litellm", topic: "Learning" }
+    },
+    {
+      title: "健身教练记忆示例",
+      href: "/cookbook/recipes/fitness_tracker",
+      description: "记录锻炼、饮食和进度，用于个性化建议的演示。",
+      tags: { sdk: "memoranexus-sdk", topic: "Recommendation" }
+    },
+    {
+      title: "健康助手记忆示例",
+      href: "/cookbook/recipes/healthcare_assistant",
+      description: "演示保留历史信息与偏好的聊天助手。",
+      tags: { sdk: "memoranexus-sdk", topic: "Recommendation" }
+    },
+    {
+      title: "电影推荐记忆示例",
+      href: "/cookbook/recipes/movie_recommendation",
+      description: "根据记忆提供个性化电影推荐的演示。",
+      tags: { sdk: "memoranexus-sdk", topic: "Recommendation" }
+    },
+    {
+      title: "个人助手记忆示例",
+      href: "/cookbook/recipes/personal_assistant",
+      description: "演示保留生活信息和偏好的通用助手。",
+      tags: { sdk: "memoranexus-sdk", topic: "Recommendation" }
+    },
+    {
+      title: "个性化搜索示例",
+      href: "/cookbook/recipes/personalized_search",
+      description: "演示结合位置、饮食与生活偏好的搜索助手。",
+      tags: { sdk: "memoranexus-sdk", topic: "Recommendation" }
+    },
+    {
+      title: "学习伙伴记忆示例",
+      href: "/cookbook/recipes/study_buddy",
+      description: "记录学习情况，识别知识薄弱点并提供复习建议。",
+      tags: { sdk: "memoranexus-sdk", topic: "Learning" }
+    }
+  ]}
+/>
+
+## 应用示例 {#applications}
+
+<CookbookGrid
+  items={[
+    {
+      title: "CableConnect 客服助手演示",
+      href: "/cookbook/applications/cable-co",
+      description: "演示结合客服反馈的智能客服助手。 独立应用源码未提供。",
+      tags: { sdk: "memoranexus-sdk", topic: "Customer Service" }
+    },
+    {
+      title: "聊天记忆应用",
+      href: "/cookbook/applications/chat-memory",
+      description: "演示使用 Groq 和 MemoraNexus 的用户记忆聊天应用。 独立应用源码未提供。",
+      tags: { sdk: "memoranexus-sdk", topic: "Chat" }
+    },
+    {
+      title: "聊天记忆应用（历史云服务示例）",
+      href: "/cookbook/applications/chat-memory-cloud",
+      description: "历史托管服务示例；本项目尚未配置托管云。 独立应用源码未提供。",
+      tags: { sdk: "memoranexus-sdk", topic: "Chat" }
+    },
+    {
+      title: "多平台聊天机器人",
+      href: "/cookbook/applications/chat-sdk-multi-platform",
+      description: "使用 Vercel Chat SDK 展示跨平台记忆。 独立应用源码未提供。",
+      tags: { sdk: "@memoranexus/chat", topic: "Recommendation" }
+    },
+    {
+      title: "ClaimsIQ 理赔分流演示",
+      href: "/cookbook/applications/claims-iq",
+      description: "演示结合规则记忆的理赔分流智能体。 独立应用源码未提供。",
+      tags: { sdk: "memoranexus-litellm", topic: "Agents" }
+    },
+    {
+      title: "CrewAI 持久记忆",
+      href: "/cookbook/applications/crewai-memory",
+      description: "演示 CrewAI 智能体接入持久记忆。 独立应用源码未提供。",
+      tags: { sdk: "memoranexus-crewai", topic: "Agents" }
+    },
+    {
+      title: "配送助手演示",
+      href: "/cookbook/applications/deliveryman-demo",
+      description: "通过配送模拟展示心智模型的使用。 独立应用源码未提供。",
+      tags: { sdk: "memoranexus-litellm", topic: "Learning" }
+    },
+    {
+      title: "Go 记忆增强 API",
+      href: "/cookbook/applications/go-memory-service",
+      description: "演示为开发者知识助手配置记忆库的 Go HTTP 服务。 独立应用源码未提供。",
+      tags: { sdk: "memoranexus-sdk-go", topic: "Learning" }
+    },
+    {
+      title: "记忆方案对比演示",
+      href: "/cookbook/applications/memoranexus-litellm-demo",
+      description: "交互比较无记忆、完整历史和语义检索三种方式。 独立应用源码未提供。",
+      tags: { sdk: "memoranexus-litellm", topic: "Quick Start" }
+    },
+    {
+      title: "工具选择学习演示",
+      href: "/cookbook/applications/memoranexus-tool-learning-demo",
+      description: "演示工具名称相近时如何结合记忆选择工具。 独立应用源码未提供。",
+      tags: { sdk: "memoranexus-litellm", topic: "Learning" }
+    },
+    {
+      title: "OpenAI 健身教练记忆示例",
+      href: "/cookbook/applications/openai-fitness-coach",
+      description: "演示将 MemoraNexus 用作 OpenAI 助手的记忆后端。 独立应用源码未提供。",
+      tags: { sdk: "memoranexus-api", topic: "Recommendation" }
+    },
+    {
+      title: "Pydantic AI 持久记忆",
+      href: "/cookbook/applications/pydantic-ai-memory",
+      description: "演示 Pydantic AI 智能体接入持久记忆。 独立应用源码未提供。",
+      tags: { sdk: "memoranexus-pydantic-ai", topic: "Agents" }
+    },
+    {
+      title: "Sanity 内容记忆示例",
+      href: "/cookbook/applications/sanity-blog-memory",
+      description: "演示同步 Sanity 内容以进行语义搜索和分析。 独立应用源码未提供。",
+      tags: { sdk: "memoranexus-sdk", topic: "Learning" }
+    },
+    {
+      title: "立场跟踪示例",
+      href: "/cookbook/applications/stancetracker",
+      description: "演示收集和跟踪候选人立场的变化。 独立应用源码未提供。",
+      tags: { sdk: "memoranexus-sdk", topic: "Recommendation" }
+    },
+    {
+      title: "AI SDK 私人厨师示例",
+      href: "/cookbook/applications/taste-ai",
+      description: "历史设计：召回、心智模型与指令；部分接口需要适配。 独立应用源码未提供。",
+      tags: { sdk: "@memoranexus/ai-sdk", topic: "Recommendation" }
+    }
+  ]}
+/>
+
+</div>

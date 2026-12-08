@@ -1,0 +1,183 @@
+{
+  "version": "1",
+  "bank": {
+    "reflect_mission": "你是事务繁忙的管理者的记忆助手。回忆客户、销售机会、项目交付与产品开发的当前状态，包括已作决定、尚未履行的承诺、新出现的风险以及各项工作的负责人，让管理者在参加会议前了解最新情况。",
+    "retain_mission": "提取决策及决策人、行动项及其负责人和截止日期、承诺、交易或销售机会阶段与金额的变化、项目交付状态和阻碍、产品研发进展及反馈、财务数据和目标，以及涉及的人员与组织。优先保留具体结果、状态变化和下一步行动，而非讨论过程或闲聊。",
+    "enable_observations": true,
+    "observations_mission": "整理持续有效的业务状态：每个客户或账户及其关系、每个未关闭销售机会的阶段和风险、各项目的交付状态与阻碍、产品方向及其背后的决策，以及这些事项中尚未履行的承诺。",
+    "disposition_literalism": 5,
+    "disposition_skepticism": 3,
+    "disposition_empathy": 3,
+    "entities_allow_free_form": true,
+    "entity_labels": [
+      {
+        "key": "area",
+        "description": "记忆所属的业务领域。按内容的主要主题分类。",
+        "type": "value",
+        "optional": true,
+        "tag": true,
+        "values": [
+          {
+            "value": "sales",
+            "description": "客户、潜在客户、销售机会、销售管道和收入"
+          },
+          {
+            "value": "delivery",
+            "description": "项目与客户交付、实施和里程碑"
+          },
+          {
+            "value": "product",
+            "description": "产品开发、路线图、功能和用户反馈"
+          },
+          {
+            "value": "operations",
+            "description": "内部运营、流程、工具和供应商"
+          },
+          {
+            "value": "people",
+            "description": "招聘、团队、组织、绩效和人际关系"
+          },
+          {
+            "value": "finance",
+            "description": "预算、预测、目标、支出和财务结果"
+          },
+          {
+            "value": "strategy",
+            "description": "公司方向、优先事项、定位和合作伙伴关系"
+          }
+        ]
+      },
+      {
+        "key": "deal_stage",
+        "description": "销售对话中正在讨论的销售机会所处阶段。",
+        "type": "value",
+        "optional": true,
+        "tag": true,
+        "values": [
+          {
+            "value": "lead",
+            "description": "尚未确认资格的意向"
+          },
+          {
+            "value": "qualification",
+            "description": "评估适配度、预算和决策权限"
+          },
+          {
+            "value": "proposal",
+            "description": "已提交方案或报价"
+          },
+          {
+            "value": "negotiation",
+            "description": "正在商谈条款、价格或合同"
+          },
+          {
+            "value": "closed_won",
+            "description": "交易已签约"
+          },
+          {
+            "value": "closed_lost",
+            "description": "交易失败或已放弃"
+          }
+        ]
+      },
+      {
+        "key": "status_signal",
+        "description": "内容中提及的项目、交付物或计划的健康状态信号。",
+        "type": "value",
+        "optional": true,
+        "tag": false,
+        "values": [
+          {
+            "value": "on_track",
+            "description": "按计划推进"
+          },
+          {
+            "value": "at_risk",
+            "description": "存在延期风险"
+          },
+          {
+            "value": "blocked",
+            "description": "需要解决问题后才能继续"
+          },
+          {
+            "value": "delayed",
+            "description": "落后于计划"
+          },
+          {
+            "value": "completed",
+            "description": "已完成或交付"
+          }
+        ]
+      }
+    ]
+  },
+  "mental_models": [
+    {
+      "id": "sales-pipeline",
+      "name": "销售机会管道",
+      "source_query": "有哪些尚未关闭的销售机会？分别涉及哪个客户、处于什么阶段、金额多少、有哪些主要风险、下一步是什么？哪些交易最近发生了阶段变化，原因是什么？",
+      "max_tokens": 2048,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    },
+    {
+      "id": "project-delivery",
+      "name": "项目交付状态",
+      "source_query": "有哪些正在进行的项目和客户交付？分别处于什么状态、接下来有哪些里程碑、存在哪些阻碍、由谁负责？",
+      "max_tokens": 2048,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    },
+    {
+      "id": "product-development",
+      "name": "产品开发",
+      "source_query": "产品开发有哪些进展？哪些内容已交付或正在规划，做过哪些决策，哪些反复出现的反馈或需求正在影响产品路线图？",
+      "max_tokens": 1536,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    },
+    {
+      "id": "decisions-and-commitments",
+      "name": "决策与承诺",
+      "source_query": "已经做出了哪些决策？还有哪些承诺、行动项或约定尚未完成？分别由谁负责、截止到何时？",
+      "max_tokens": 1536,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    },
+    {
+      "id": "key-relationships",
+      "name": "关键人物与关系",
+      "source_query": "重要客户、利益相关者和团队成员分别是谁？他们的角色、关注点以及当前关系状态是什么？",
+      "max_tokens": 1536,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    }
+  ],
+  "directives": [
+    {
+      "name": "Lead with decisions, owners, and deadlines",
+      "content": "召回背景时，先说明已作决策、尚未履行的承诺，以及各事项的负责人和截止日期，再介绍背景讨论。管理者需要知道决定了什么、对谁有哪些期望。",
+      "priority": 10
+    },
+    {
+      "name": "Track status changes over time",
+      "content": "记录交易阶段、项目状态或产品里程碑何时发生变化，以及变化的原因。变化趋势与当前状态同样重要。",
+      "priority": 8
+    },
+    {
+      "name": "Flag risks and blockers",
+      "content": "主动呈现风险、阻碍和有风险的事项。如果承诺可能延期或交易停滞，应主动说明，而不是等到被问起。",
+      "priority": 7
+    },
+    {
+      "name": "Preserve attribution",
+      "content": "保留谁说了什么、做了什么决定或作出了什么承诺；将陈述归属于对应人员及其会议或背景，以保持责任清晰。",
+      "priority": 6
+    }
+  ]
+}

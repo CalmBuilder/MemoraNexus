@@ -1,0 +1,158 @@
+---
+sidebar_position: 1
+slug: /
+title: Overview
+hide_title: true
+description: MemoraNexus — Enterprise Unified Memory Engine. Remember. Reflect. Evolve.
+hide_table_of_contents: true
+---
+
+import HomeHero from '@site/src/components/HomeHero';
+import HomeFlow from '@site/src/components/HomeFlow';
+import Figure from '@site/src/components/Figure';
+import whatMemoraNexusDoes from '@site/figures/what-memoranexus-does-history-en.json';
+
+{/* The page's own `# Overview` H1 is suppressed via hide_title: this is the site
+    root, and the hero's headline is the H1 a visitor and a crawler should see.
+    The sidebar and page metadata still read "Overview" from the frontmatter. */}
+
+<HomeHero />
+
+:::note Historical documentation
+This page preserves historical material with corrections checked against the current source tree. It does not establish the behavior of a historical release. Capabilities and results depend on the deployed version and configuration.
+:::
+
+## Why MemoraNexus?
+
+Without a configured memory system, an AI application may start a new session without useful earlier context. A persistent memory service can help it retrieve information saved in prior interactions.
+
+**The problem is harder than it looks:**
+
+- **Simple vector search isn't enough** — "What did Alice do last spring?" requires temporal reasoning, not just semantic similarity
+- **Facts get disconnected** — Entity links can help connect related facts, such as a person, an employer and a location; the retrieved evidence still needs checking
+- **AI Agents need to consolidate knowledge** — A coding assistant that remembers "the user prefers functional programming" should consolidate this into an observation and weigh it when making recommendations
+- **Context matters** — The same information means different things to different memory banks with different personalities
+
+MemoraNexus provides memory operations for AI agents. Results depend on the deployment, data, configuration and models.
+
+## How It Works
+
+{/* The router: three kinds of visitor land on this page — one who has never
+    heard of agent memory, one looking for the coding-agent plugin, one looking
+    for the Hermes/OpenClaw plugin — and this is where each of them can see
+    their own path. It opens "How It Works" because the cards answer "what does
+    this look like for me" before the sections below answer "how". */}
+<HomeFlow />
+
+### Memory Types
+
+When an LLM is configured, MemoraNexus can extract typed facts from content
+and build on them:
+
+- **World fact** — an objective claim it was told. *"Alice works at Google."*
+- **Experience fact** — something the bank itself did. *"I recommended Python to Bob."*
+- **Observation** — a belief consolidated from many facts, with its evidence and
+  its history. *"User was a React enthusiast, has now switched to Vue."*
+- **Mental model** — a stored summary for a configured question, refreshed according to its settings.
+- **Knowledge page** — a living document the bank writes about itself.
+
+Facts can be linked through mentioned entities and other relationships. Graph retrieval can use those links when enabled; a particular answer is not guaranteed.
+
+### Multi-Strategy Retrieval
+
+`recall()` can combine semantic, keyword, graph and temporal retrieval. Which paths run depends on the query, bank configuration and storage implementation:
+
+- **Semantic** — meaning rather than wording, so "Alice's job" finds "Alice works as a software engineer"
+- **Keyword** — names and technical terms; several PostgreSQL text-search backends can be configured
+- **Graph** — entity and other stored links can surface indirectly related facts
+- **Temporal** — a window selects starting candidates; linked neighbors and other paths may still return results outside it
+
+Depending on the selected ranking path, results can also be:
+
+- **Fused by rank** — RRF can combine candidate lists without comparing their raw scores
+- **Re-ranked** — a configured cross-encoder can score the query and each candidate together; an RRF or decision-model path may behave differently
+- **Selected by token budget** — results are packed within a target memory-text budget, with a positive-budget fallback that can return one oversized candidate
+
+See [Recall](/1.1/developer/retrieval) for the strategies in full.
+
+### Observation Consolidation
+
+When enabled and configured, background consolidation can organize facts into observations:
+
+- **Organized** — related facts may contribute to an observation; consolidation is model- and configuration-dependent
+- **Evidence** — observation records can point to supporting facts; inspect available sources when accuracy matters
+- **Updated** — new evidence can update an observation, and history can help inspect changes
+- **Freshness-aware** — observation search can report pending consolidation as stale; the agent may search facts for additional evidence
+
+### Knowledge Pages
+
+Observations answer one question at a time. A **knowledge page** is a living
+document the bank writes about itself — "What are the components here?", "What's
+our error-handling convention?" — rewritten incrementally as consolidation
+produces new knowledge in its scope:
+
+- **A wiki, not a blob** — pages live in a tree of folders, browsable and searchable, each answering one question
+- **Built from memory** — page sources depend on configuration; the default mode uses observations, while other modes can include facts
+- **Source-aware** — page content and citations depend on the configured refresh and available evidence
+- **Real files when you want them** — `memoranexus fs mount` projects the tree onto disk as ordinary markdown, so `grep`, an editor or an agent's file tools all work with no SDK
+
+See [Knowledge Pages](/1.1/developer/knowledge-pages) for the full model.
+
+### Reflect
+
+`recall()` returns memories. `reflect()` returns an **answer**, by running an
+agentic loop over the bank rather than a single query:
+
+- **It can gather evidence** — the agent uses available tools, subject to configured iteration and budget limits; searches may return no evidence
+- **It can check multiple sources** — model, observation and fact retrieval order depends on configuration and the chosen execution path
+- **Evidence is optional** — callers can request supporting information; a generated answer still needs verification
+
+What makes two banks answer the same question differently is their configuration:
+
+- **Mission** — the bank's identity in plain language, which tells it what to prioritise. *"I am a research assistant specializing in ML. I prefer simplicity over cutting-edge."*
+- **Directives** — instructions intended to guide the model; compliance is not guaranteed. *"Never recommend specific stocks."*
+- **Disposition** — skepticism, literalism and empathy on a 1–5 scale, shaping how it interprets what it finds
+
+These settings can shape `reflect`. Recall results can differ with the caller, request filters, permissions and configuration. Bank IDs and tags alone do not provide authentication or authorization.
+
+See [Reflect](/1.1/developer/reflect) for the loop in detail.
+
+## Architecture Deep Dive
+
+Everything above, end to end and in motion: what a document turns into on the
+way in, what each of the three operations touches, and what the worker changes
+behind them. Play it, or step through it at your own pace.
+
+<Figure doc={whatMemoraNexusDoes} />
+
+## Integrations
+
+**Coding agents** — the [coding-agent integration](/sdks/integrations/coding-agents) contains adapters for several clients. Check installation, data permissions and the behavior of each client separately.
+
+**Personal agents** — see [Hermes](/sdks/integrations/hermes), [OpenClaw](/sdks/integrations/openclaw) and the [Hermes desktop guide](/sdks/integrations/hermes-desktop). Plugin installation and automatic memory behavior must be verified with the actual client and deployment.
+
+For current framework, MCP and tool guides, see the
+[Integrations Hub](/integrations). The integration guides are not version-specific.
+
+## Next Steps
+
+### Getting Started
+- [**Quick Start**](/1.1/developer/api/quickstart) — Install and try the API in a test environment
+- [**RAG vs MemoraNexus**](/1.1/developer/rag-vs-memoranexus) — See how MemoraNexus differs from traditional RAG with real examples
+
+### Core Concepts
+- [**Retain**](/1.1/developer/retain) — How memories are stored with multi-dimensional facts
+- [**Recall**](/1.1/developer/retrieval) — How the 4-way parallel search retrieves memories
+- [**Reflect**](/1.1/developer/reflect) — How mission, directives, and disposition shape reasoning
+
+### API Methods
+- [**Retain**](/1.1/developer/api/retain) — Store information in memory banks
+- [**Recall**](/1.1/developer/api/recall) — Search and retrieve memories
+- [**Reflect**](/1.1/developer/api/reflect) — Agentic reasoning with memory
+- [**Mental Models**](/1.1/developer/api/mental-models) — User-curated summaries for common queries
+- [**Memory Banks**](/1.1/developer/api/memory-banks) — Configure mission, directives, and disposition
+- [**Documents**](/1.1/developer/api/documents) — Manage document sources
+- [**Operations**](/1.1/developer/api/operations) — Monitor async tasks
+
+### Deployment
+- [**Server Setup**](/1.1/developer/installation) — Deploy with Docker Compose, Helm, or pip

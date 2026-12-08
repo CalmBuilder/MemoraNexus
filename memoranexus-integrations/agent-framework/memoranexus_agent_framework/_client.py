@@ -1,0 +1,49 @@
+"""Shared MemoraNexus client resolution logic."""
+
+import os
+from importlib import metadata
+from typing import Any, Optional
+
+from memoranexus_client import MemoraNexus
+
+from .config import DEFAULT_MEMORANEXUS_API_URL, MEMORANEXUS_API_KEY_ENV, get_config
+
+try:
+    _VERSION = metadata.version("memoranexus-agent-framework")
+except metadata.PackageNotFoundError:
+    _VERSION = "0.0.0"
+_USER_AGENT = f"memoranexus-agent-framework/{_VERSION}"
+
+# Request timeout (seconds). The memoranexus-sdk SDK takes a single timeout at
+# construction and exposes no per-call timeout, so this one bound applies to
+# every recall/retain/bank request. Other hook operations can still raise.
+# This is a backstop, not a tight per-operation budget.
+TIMEOUT_DEFAULT = 30.0
+
+
+def resolve_client(
+    client: Optional[MemoraNexus],
+    memoranexus_api_url: Optional[str],
+    api_key: Optional[str],
+) -> MemoraNexus:
+    """Resolve a MemoraNexus client from explicit args or global config.
+
+    Falls back to the default API URL and the ``MEMORANEXUS_API_KEY`` env var
+    when neither an explicit argument nor a prior ``configure()`` call supplied
+    them, so the provider works with nothing but the env var set. Self-hosted
+    users override the URL. The API key is optional at construction time — a
+    missing key only fails when a call is actually made.
+    """
+    if client is not None:
+        return client
+
+    config = get_config()
+    url = memoranexus_api_url or (config.memoranexus_api_url if config else DEFAULT_MEMORANEXUS_API_URL)
+    # Read MEMORANEXUS_API_KEY directly so the no-configure() path still honours
+    # the env var — the base MemoraNexus client doesn't fall back to it on its own.
+    key = api_key or (config.api_key if config else None) or os.environ.get(MEMORANEXUS_API_KEY_ENV)
+
+    kwargs: dict[str, Any] = {"base_url": url, "timeout": TIMEOUT_DEFAULT, "user_agent": _USER_AGENT}
+    if key:
+        kwargs["api_key"] = key
+    return MemoraNexus(**kwargs)

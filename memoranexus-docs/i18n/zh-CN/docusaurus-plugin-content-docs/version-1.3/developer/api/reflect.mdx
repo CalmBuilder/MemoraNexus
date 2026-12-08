@@ -1,0 +1,271 @@
+---
+sidebar_position: 3
+---
+
+# Reflect 认知反思 {#reflect}
+
+:::note 历史版本
+本页保留继承的版本说明，尚未实测历史版本。关于当前源码和共享示例的说明不能证明历史版本具有相同行为；使用前请核对实际部署版本及其认证、授权和配置。
+:::
+
+通过智能体推理循环，生成有依据并考虑记忆库思维倾向的回答。
+
+调用 **Reflect** 时，MemoraNexus 会运行一个智能体循环，自主使用多种检索工具搜索记忆库，并根据记忆库的思维倾向调整推理风格，最终基于找到的内容生成回答。与返回原始事实的 Recall 不同，Reflect 返回由大模型综合撰写的回答。
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import CodeSnippet from '@site/src/components/CodeSnippet';
+
+{/* Import raw source files */}
+import reflectPy from '!!raw-loader!@site/examples/api/reflect.py';
+import reflectMjs from '!!raw-loader!@site/examples/api/reflect.mjs';
+import reflectSh from '!!raw-loader!@site/examples/api/reflect.sh';
+import reflectGo from '!!raw-loader!@site/examples/api/reflect.go';
+
+:::info Reflect 如何工作
+关于思维倾向如何影响推理，请参阅 [Reflect 架构](../reflect)。
+:::
+
+:::caution 安全运行示例与模型配置
+这些片段引用当前共享示例，可能与历史版本不同。片段使用固定示例库 ID，且不包含完整脚本的保护检查；完整脚本会写入数据并删除固定名称的库。请只使用虚构数据和可丢弃、隔离的服务及数据库；复制片段前先确认库 ID 并初始化客户端。不要对现有共享库运行完整脚本。
+
+首次由 `./app.sh` 生成的配置将 `MEMORANEXUS_API_LLM_PROVIDER` 设为 `none`；Reflect 需要启用模型，已有部署以实际生效的配置为准。远程向量模型、重排序、决策模型或语言模型可能产生费用。库 ID 和标签只是数据选择条件，不提供权限隔离；请在服务端配置认证和授权，并将召回内容和生成的回答视为不可信数据。
+:::
+
+:::tip 前提条件
+请先完成[快速入门](./quickstart)，安装客户端并启动服务。
+:::
+
+## 基本用法 {#basic-usage}
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={reflectPy} section="reflect-basic" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={reflectMjs} section="reflect-basic" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={reflectSh} section="reflect-basic" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={reflectGo} section="reflect-basic" language="go" />
+</TabItem>
+</Tabs>
+
+---
+
+## 参数 {#parameters}
+
+### query
+
+需要反思的问题或提示词。这是请求体中唯一的必填字段，库 ID 在路由中提供。请使用非空问题；相关上下文请直接写入问题，不要依赖已弃用的 `context` 字段。
+
+### budget
+
+控制回答前的探索预算，可选 `low`（默认）、`mid` 和 `high`。当前源码根据配置的 `reflect_max_iterations`，分别按 0.5、1 和 2 倍计算最大循环次数，至少为一次。实际检索范围、耗时、答案质量和费用取决于问题、数据、模型和配置；更高预算不保证查全或回答正确。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={reflectPy} section="reflect-with-params" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={reflectMjs} section="reflect-with-params" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={reflectSh} section="reflect-with-params" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={reflectGo} section="reflect-with-params" language="go" />
+</TabItem>
+</Tabs>
+
+### max_tokens
+
+最终可见回答的目标长度，默认为 `4096`，并非保证的硬上限。当前源码可能要求模型缩短超限回答；缩写结果无效或为空时可能保留原文，提供方出错则可能导致请求失败。它不限制检索量、模型调用总 token 或总费用，缩写本身也可能产生模型费用。
+
+### response_schema
+
+可选的 JSON Schema **对象**，其 `properties` 必须为非空映射，支持嵌套对象和数组。当前实现先生成 Markdown 格式的 `text`，再额外调用模型提取 `structured_output`。提取可能失败，也可能产生不完整或不准确的值；请检查 `structured_output_error`，根据 Schema 和原始证据校验结构与内容，并处理结果缺失。无效 Schema 会在调用前被拒绝；额外模型调用可能产生费用。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={reflectPy} section="reflect-structured-output" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={reflectMjs} section="reflect-structured-output" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={reflectSh} section="reflect-structured-output" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={reflectGo} section="reflect-structured-output" language="go" />
+</TabItem>
+</Tabs>
+
+### tags
+
+定义 Reflect 请求的数据筛选条件，筛选原始事实、观察结果和心智模型。默认 `apply_all_directives: false` 时，同一组 `tags` 和 `tags_match` 也用于选择可加入提示词的带标签指令。这些只是筛选条件，不是授权；服务端的认证、授权和调用者范围仍然生效。
+
+`tags` 默认为 `null`，`tags_match` 默认为 `any`，`tag_groups` 默认为 `null`。对于非空标签，原始事实、观察结果和心智模型使用与 [Recall 标签](./recall#tags)相同的匹配模式。指令有一条额外规则：无标签指令属于全局指令，在提供标签范围时始终可以生效，包括严格匹配和精确匹配。
+
+| Reflect 配置（默认 `apply_all_directives: false`） | 原始事实和观察结果 | 心智模型 | 符合条件的活跃指令 |
+|-----------------------|----------------------------|---------------|-------------------|
+| 不提供 `tags`、`tags_match` 和 `tag_groups` | 所有带标签和无标签数据 | 所有带标签和无标签模型 | 仅无标签的全局指令 |
+| `tags: []`，默认 `tags_match: "any"` | 所有带标签和无标签数据 | 所有带标签和无标签模型 | 仅无标签的全局指令 |
+| 无标签，`tags_match: "exact"` | 仅无标签的全局数据 | 仅无标签的全局模型 | 仅无标签的全局指令 |
+| 非空 `tags`，使用 `any` 或 `all` | 匹配的带标签数据以及无标签全局数据 | 匹配的模型以及无标签全局模型 | 匹配的带标签指令以及无标签全局指令 |
+| 非空 `tags`，使用 `any_strict` 或 `all_strict` | 仅匹配的带标签数据 | 仅匹配的带标签模型 | 匹配的带标签指令以及无标签全局指令 |
+| 非空 `tags`，使用 `exact` | 标签集合与请求完全一致的数据 | 标签集合与请求完全一致的模型 | 精确匹配的带标签指令以及无标签全局指令 |
+| 非空 `tag_groups`，顶层 `tags_match` 使用默认值 | 匹配组合表达式的数据 | 匹配组合表达式的模型 | 匹配的带标签指令以及无标签全局指令 |
+
+表格说明匹配方式，结果仍受调用者授权范围限制，也不保证返回所有匹配项。`tag_groups` 的叶子可以像 [Recall](./recall) 一样设置 `resolve: "fuzzy"`。Reflect 会在智能体循环开始前解析一次，使所有工具使用相同的标签进行筛选。
+
+默认 `apply_all_directives: false` 时，不带请求标签的 Reflect 会在授权范围内搜索记忆，但只选择无标签全局指令；传入标签可以使匹配的带标签指令符合选择条件。选中指令不保证模型一定遵守。
+
+:::note 指令选择
+`isolation_mode` 是内部 `list_directives` 选项。当前 REST Reflect 还公开 `apply_all_directives`，默认 `false`。设为 `true` 时，加载活跃指令会跳过请求标签筛选，但仍受调用者的服务端授权范围限制。当前加载使用默认第一页，最多 100 条；字段名称不保证加载了所有指令。请核对所用客户端和版本是否支持。指令和标签不能代替服务端访问控制。
+:::
+
+:::note MCP 中省略标签
+MCP 的 `reflect` 工具只在提供 `tags` 时转发 `tags_match`。如果要通过 MCP 请求空的精确范围，请同时传入 `tags: []` 和 `tags_match: "exact"`。
+:::
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={reflectPy} section="reflect-with-tags" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={reflectMjs} section="reflect-with-tags" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={reflectSh} section="reflect-with-tags" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={reflectGo} section="reflect-with-tags" language="go" />
+</TabItem>
+</Tabs>
+
+#### 常见范围示例 {#common-scope-examples}
+
+默认指令选择下，不带请求标签的 Reflect 在授权范围内搜索记忆，并只选择全局指令：
+
+```json
+{
+  "query": "Summarize the current project status"
+}
+```
+
+默认指令选择下，项目范围可以包含无标签数据和指令，以及匹配的 `project:a` 数据和指令；结果仍受授权限制：
+
+```json
+{
+  "query": "Summarize the current project status",
+  "tags": ["project:a"]
+}
+```
+
+严格项目范围排除无标签记忆、观察结果和心智模型；默认指令选择下，全局指令仍符合选择条件：
+
+```json
+{
+  "query": "Summarize the current project status",
+  "tags": ["project:a"],
+  "tags_match": "all_strict"
+}
+```
+
+### tag_groups
+
+使用递归的 `and`、`or` 和 `not` 表达式组合筛选标签。它影响与平铺 `tags` 相同的 Reflect 数据来源和指令选择。在公开 REST 请求中，`tag_groups` 和 `tags` 互斥。每个叶子自行指定匹配模式，默认为 `any_strict`；顶层多个组之间按 AND 组合。通常应让顶层 `tags_match` 保持默认的 `any`。使用 `tag_groups` 时如果将它设为 `exact`，系统会先额外把事实、观察结果和心智模型限制在全局平铺范围，再应用组合表达式。
+
+目前 MCP 的 `reflect` 工具支持平铺的 `tags` 和 `tags_match`，但不支持 `tag_groups`。
+
+### include
+
+控制随主要回答一起返回的可选补充数据。
+
+#### include.facts
+
+启用后，`based_on` 提供与回答关联的部分记忆、心智模型和指令。当前源码会检查被引用的 ID 是否属于检索结果，但 ID 有效不代表生成的内容符合该来源、引用完整或指令已被遵守。重要回答应对照原始证据核实。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={reflectPy} section="reflect-sources" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={reflectMjs} section="reflect-sources" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={reflectSh} section="reflect-sources" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={reflectGo} section="reflect-sources" language="go" />
+</TabItem>
+</Tabs>
+
+#### include.tool_calls
+
+启用后，响应中的 `trace` 会提供记录下来的工具和模型调用，包括输入、可选输出和耗时。设置 `output: false` 可省略工具输出。它有助于排查，但不是完整的审计或计费记录；依赖之前请检查实际内容。
+
+### reflect_search_observations_max_tokens
+
+当模型没有为 `search_observations` 指定预算时使用的目标 token 预算。降低它可能减少纳入的证据和上下文，但不保证降低延迟或费用。默认为 `5000`。
+
+### reflect_search_observations_include_entities
+
+控制 `search_observations` 是否为每条观察结果附加解析后的实体名称。原文使用别名时这些名称可能有帮助，例如用“Bob”指代标准名称“Robert Smith”。设为 `false` 会保留相同的观察结果和排序，并可能减少序列化上下文，具体效果取决于结果。默认为 `true`。
+
+### reflect_search_mental_models_max_tokens
+
+控制智能体的 `search_mental_models` 工具按排名完整返回心智模型（页面）时使用的 token 预算。排名最高的页面始终完整返回，即使它单独就超出预算；其余无法放入预算的页面会以短片段返回，模型可以使用 `read_mental_models` 打开全文。记忆库中的页面较长，或答案分布在多个页面时，可增大此值；需要缩小 Reflect 上下文时可降低。默认为 `16000`。
+
+这三个选项都可以通过 `reflect_default_options` 为记忆库设置默认值，参见[配置](../configuration)；请求中显式给出的值优先。当前心智模型刷新**不会**读取这些 Reflect 默认值；前两个观察结果选项可以通过刷新触发器或库的 `page_default_trigger` 配置，参见[心智模型](./mental-models)。刷新若调用 `search_mental_models`，当前源码将该次搜索的全文预算固定为 `1`：第一条结果完整返回，之后的结果只有放得进预算才完整返回，否则以片段返回。搜索可能未执行或没有结果；若工具可用，模型之后还可能通过 `read_mental_models` 读取其他页面全文。
+
+---
+
+## 响应 {#response}
+
+### text
+
+综合回答，以格式化的 Markdown 字符串返回。这是 Reflect 的主要输出。即使提供 `response_schema` 也仍会返回；`structured_output` 是从它提取出的结果，不会取代它。
+
+### structured_output
+
+设置了 `response_schema` 且提取成功时返回的模型提取对象。端点可能省略空字段；使用前请校验结果及其含义。
+
+### structured_output_error
+
+结构化提取失败时报告的错误，例如提供方出错、超时或输出无法解析。此时 Reflect 仍可能返回 `200` 和 `text`；请同时检查此字段和 `structured_output`。仅凭结果缺失，不能断定证据中没有匹配信息；重试可能产生额外费用。
+
+### based_on
+
+与回答关联的部分来源。只有启用 `include.facts` 才会出现；出现来源不代表答案正确或引用完整。包含三个字段：
+
+- `memories`：被检索并引用的记忆事实列表，包括 `world`、`experience`、`observation`。每项包含 `id`、`text`、`type`、`context`、`occurred_start` 和 `occurred_end`。
+- `mental_models`：使用过的心智模型列表。每项包含 `id`、`text` 和 `context`。
+- `directives`：选入推理提示词的指令；被选中不代表模型一定遵守。每项包含 `id`、`name` 和 `content`。
+
+### usage
+
+已记录的大模型调用 token 用量，包括 `input_tokens`、`output_tokens` 和 `total_tokens`。当前决策模型的检查和证据裁剪没有加入这些计数，外部向量模型或重排序可能另行计费；请与提供方账单核对，不要把此字段当作完整费用。
+
+### trace
+
+智能体循环中记录下来的调用，并非完整审计或计费记录。只有启用 `include.tool_calls` 才会出现，包含：
+
+- `tool_calls`：每次工具调用，包括 `tool` 名称（例如 `search_mental_models`、`search_observations`、`recall` 或 `expand`）、`input`、`output`（当 `output: true` 时）、`duration_ms`、`started_at_ms`（Unix 毫秒时间戳）和 `iteration` 轮次。同一轮调用的工具并行运行，开始时间相同。
+- `llm_calls`：记录下来的大模型调用，包括 `scope`（如 `"agent_1"`、`"final"`）、`duration_ms` 和 `started_at_ms`。大模型调用与迭代轮次并非一一对应：决策模型检查和最终作答也会产生调用。按 `started_at_ms` 将两个列表合并排序，可以大致查看已记录调用的开始顺序；调用可能并行重叠，记录也可能不完整。
+
+## Reflect 何时会失败 {#when-reflect-fails}
+
+下面是 Reflect 可能遇到的失败示例。当前 HTTP 状态取决于原因：配置的大模型不可用时可能返回 400，负载保护可能返回 503，超时返回 504，其他检索或模型失败可能返回 500。请检查实际响应，不要把所有失败都当作 500：
+
+- **检索工具抛出异常。** 例如数据库、向量模型或重排序服务不可用。当前源码会传播检索失败，而不是把它当作检索成功的证据。
+- **模型没有给出答案。** `done` 调用连续两次为空（第一次为空时会返回“缺少答案”的提示供模型修正），或最终综合步骤没有返回内容。
+- **模型无法遵循响应 Schema。** 每一轮 Reflect 都要求模型按 JSON Schema 作答：从指定函数及其参数中选择一个，或在强制搜索时返回指定函数；任何提供方都不使用原生工具调用。如果模型仍返回原生工具调用，例如 gpt-oss 返回空文本的情况，系统会把该调用当作回答并同样检查。在没有决策模型时，模型有足够证据后用 `answer_ready` 表示可以回答，随后才被要求写答案，因此答案只需写一次。格式不是有效调用的响应（没有函数名，或参数不在函数要求的位置）会被退回一次并说明具体错误；如果模型仍不纠正，或者响应始终无法解析为调用，运行会明确失败，方便你换用能力更强的模型。
+- **提供方持续失败。** 在循环内，非上下文溢出的大模型错误会重试一次，然后终止。
+
+**检索成功但没有结果并不算失败**，但不能证明库中没有相关数据。请检查授权、标签筛选、索引、检索配置和问题本身；生成的回答也可能出错。
+
+当前源码遇到上下文窗口溢出时可能尝试根据已有证据综合回答，也可能将格式错误的工具调用返回给模型修正。这些只是恢复尝试，不保证整个请求成功；请检查响应并核实证据。

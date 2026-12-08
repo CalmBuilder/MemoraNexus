@@ -1,0 +1,55 @@
+# Docker Compose file for MemoraNexus with PostgreSQL and pgvector
+#
+# Make sure to set the required environment variables before running:
+# - MEMORANEXUS_DB_PASSWORD: Password for the PostgreSQL user
+# - Configure LLM provider variables as needed (see below in the memoranexus service)
+#
+# Usage:
+# docker compose up -d
+#
+# Optional environment variables with defaults:
+# - MEMORANEXUS_VERSION: MemoraNexus application version (default: latest)
+# - MEMORANEXUS_DB_USER: PostgreSQL user (default: memoranexus_user)
+# - MEMORANEXUS_DB_NAME: PostgreSQL database name (default: memoranexus_db)
+# - MEMORANEXUS_DB_VERSION: PostgreSQL version (default: 18)
+
+services:
+  db:
+    # Use a PostgreSQL-Image with pgvector extension pre-installed
+    # see https://hub.docker.com/r/pgvector/pgvector 
+    image: pgvector/pgvector:pg${MEMORANEXUS_DB_VERSION:-18}
+    container_name: memoranexus-db
+    restart: always
+    # Expose PostgreSQL port
+    # ports:
+      # - "5432:5432"
+    environment:
+      POSTGRES_USER: ${MEMORANEXUS_DB_USER:-memoranexus_user}
+      POSTGRES_PASSWORD: ${MEMORANEXUS_DB_PASSWORD:?Please set the MEMORANEXUS_DB_PASSWORD env variable}
+      POSTGRES_DB: ${MEMORANEXUS_DB_NAME:-memoranexus_db}
+    volumes:
+      - pg_data:/var/lib/postgresql/${MEMORANEXUS_DB_VERSION:-18}/docker
+    networks:
+      - memoranexus-net
+
+  memoranexus:
+    image: "${MEMORANEXUS_IMAGE:?Set MEMORANEXUS_IMAGE to a local or published image}"
+    stop_grace_period: 75s  # outlasts start-all.sh's 60s shutdown wait
+    container_name: memoranexus-app
+    ports:
+      - "8888:8888"
+      - "9999:9999"
+    environment:
+      - MEMORANEXUS_API_LLM_API_KEY=${MEMORANEXUS_API_LLM_API_KEY:?Please set the MEMORANEXUS_API_LLM_API_KEY env variable}
+      - MEMORANEXUS_API_DATABASE_URL=postgresql://${MEMORANEXUS_DB_USER:-memoranexus_user}:${MEMORANEXUS_DB_PASSWORD:?Please set the MEMORANEXUS_DB_PASSWORD env variable}@db:5432/${MEMORANEXUS_DB_NAME:-memoranexus_db}
+    depends_on:
+      - db
+    networks:
+      - memoranexus-net
+
+networks:
+  memoranexus-net:
+    driver: bridge
+
+volumes:
+  pg_data:

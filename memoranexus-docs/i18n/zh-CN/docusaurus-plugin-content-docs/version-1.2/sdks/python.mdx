@@ -1,0 +1,80 @@
+---
+sidebar_position: 1
+---
+
+> **软件包来源：** [GitHub v1.0.0 Release](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.0.0) 提供 Python wheel 和源码包。本项目尚未配置可信的公共 PyPI 或 npm 仓库。页面中的包管理器示例可能需要另行配置可信索引，或准备本地构建的软件包及其依赖。在受支持的 Linux 系统上，可以从源码目录使用 `./app.sh start` 启动服务。请分别验证各项集成。
+
+import CodeSnippet from '@site/src/components/CodeSnippet';
+import pythonSdkPy from '!!raw-loader!@site/examples/api/python-sdk.py';
+
+# Python 客户端 {#python-client}
+
+这是 MemoraNexus API 的官方 HTTP 客户端。如果 MemoraNexus 服务已经在本地、Docker 或托管环境中运行，你可以使用这个带类型定义的 Python 客户端访问它。
+
+如果你希望 **使用 Python 代码启动并管理本地 MemoraNexus 服务**，无需另行部署服务器，请参阅 [嵌入式 Python（memoranexus-all）](./memoranexus-all)。`MemoraNexusServer` 在当前 Python 进程的后台线程运行 API 服务；`MemoraNexusEmbedded` 管理独立的本地守护进程。
+
+## 安装 {#installation}
+
+```bash
+pip install memoranexus-sdk
+```
+
+## 快速入门 {#quick-start}
+
+这些示例使用当前共享的 SDK 示例。运行 Retain 或 Reflect 前，请先配置大语言模型；如果 API 要求身份验证，请添加相应凭据。示例会创建一个随机命名的演示记忆库；后续代码片段在同一个 Python 会话中复用 `bank_id`、`MEMORANEXUS_URL` 和 `client`。`create_bank` 可能更新同 ID 的已有记忆库，默认重复写入同一 `document_id` 也会替换原文档，因此请使用生成的 ID，而非业务记忆库。示例不会删除记忆库；确认 ID 后，请新建已认证的客户端，显式调用 `client.delete_bank(bank_id=bank_id)` 进行清理。上下文管理器示例会关闭其客户端。
+
+<CodeSnippet code={pythonSdkPy} section="quickstart" language="python" />
+
+## 客户端初始化 {#client-initialization}
+
+<CodeSnippet code={pythonSdkPy} section="client-init" language="python" />
+
+对于辅助方法尚未覆盖的操作，客户端还通过异步命名空间提供完整生成的 API（`client.banks`、`client.memory`、`client.documents`、`client.mental_models`、`client.directives` 等）。调用这些方法时需要使用 `await`。
+
+## 核心操作 {#core-operations}
+
+### 版本和功能检查 {#version-and-feature-checks}
+
+<CodeSnippet code={pythonSdkPy} section="get-version" language="python" />
+
+异步客户端可调用 `await client.aget_version()`。
+
+### Retain（存储记忆） {#retain-store-memory}
+
+<CodeSnippet code={pythonSdkPy} section="retain" language="python" />
+
+### 批量写入记忆（Retain） {#retain-batch}
+
+<CodeSnippet code={pythonSdkPy} section="retain-batch" language="python" />
+
+### Recall（搜索） {#recall-search}
+
+<CodeSnippet code={pythonSdkPy} section="recall" language="python" />
+
+### 召回并返回分块（Recall） {#recall-with-chunks}
+
+<CodeSnippet code={pythonSdkPy} section="recall-chunks" language="python" />
+
+### Reflect（生成响应） {#reflect-generate-response}
+
+<CodeSnippet code={pythonSdkPy} section="reflect" language="python" />
+
+## 记忆库管理 {#bank-management}
+
+### 创建记忆库 {#create-bank}
+
+<CodeSnippet code={pythonSdkPy} section="create-bank" language="python" />
+
+### 列出记忆 {#list-memories}
+
+<CodeSnippet code={pythonSdkPy} section="list-memories" language="python" />
+
+## 异步支持 {#async-support}
+
+核心操作提供以 `a` 为前缀的异步版本：
+
+<CodeSnippet code={pythonSdkPy} section="async" language="python" />
+
+## 上下文管理器 {#context-manager}
+
+<CodeSnippet code={pythonSdkPy} section="context-manager" language="python" />

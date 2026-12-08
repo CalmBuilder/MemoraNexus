@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">Historical Chat SDK integration</title><desc id="desc">Reconstructed illustration · third-party integration not verified</desc>
+<rect width="1200" height="630" fill="#0a2035"/>
+<text x="54" y="49" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#f4fbff" text-anchor="start">MemoraNexus</text>
+<path d="M54 66 H1146" stroke="#33516c"/>
+<text x="600" y="112" font-family="system-ui,sans-serif" font-size="36" font-weight="700" fill="#f4fbff" text-anchor="middle">Historical Chat SDK integration</text>
+<text x="600" y="144" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#b5d4e6" text-anchor="middle">Reconstructed illustration · third-party integration not verified</text>
+<text x="600" y="185" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#ffd997" text-anchor="middle">The @memoranexus/chat package is not currently published.</text>
+<rect x="65" y="240" width="310" height="180" rx="14" fill="#102d43" stroke="#345875"/>
+<text x="220" y="303" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#f4fbff" text-anchor="middle">Chat SDK</text>
+<text x="220" y="347" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#65d4cb" text-anchor="middle">Message handler</text>
+<rect x="445" y="240" width="310" height="180" rx="14" fill="#102d43" stroke="#345875"/>
+<text x="600" y="303" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#f4fbff" text-anchor="middle">Memory adapter</text>
+<text x="600" y="347" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#65d4cb" text-anchor="middle">@memoranexus/chat</text>
+<rect x="825" y="240" width="310" height="180" rx="14" fill="#102d43" stroke="#345875"/>
+<text x="980" y="303" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#f4fbff" text-anchor="middle">Memory bank</text>
+<text x="980" y="347" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#65d4cb" text-anchor="middle">Recall and retain</text>
+<path d="M385 328 H435 M420 315 L435 328 L420 341 M765 328 H815 M800 315 L815 328 L800 341" fill="none" stroke="#65cfc8" stroke-width="4"/>
+<path d="M54 575 H1146" stroke="#33516c"/>
+<text x="54" y="606" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#b5d4e6" text-anchor="start">Historical source describes the upstream adapter · no install command is supplied</text>
+<text x="1146" y="606" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#b5d4e6" text-anchor="end">Remember. Reflect. Evolve.</text>
+</svg>

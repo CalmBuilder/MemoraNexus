@@ -1,0 +1,464 @@
+---
+sidebar_position: 5
+---
+
+# 页面 {#pages}
+
+:::note 历史版本说明
+本页继承自 1.2 文档，我们尚未验证 1.2 版本及其实际行为。以下解释和共享代码片段依据当前源码整理，不能保证适用于 1.2；使用前请核对所部署的版本和配置。
+:::
+
+页面是按目录树组织的 Markdown 文档，由心智模型提供内容。示例使用固定 ID；创建、移动或删除节点前，请在隔离测试库中换成唯一 ID。页面展示的代码片段不包含完整示例脚本的保护条件和初始化：运行前需要自行初始化客户端、库及所需的文件夹或页面 ID。选择记忆库和标签本身不授予权限。完整示例可能删除固定资源，应使用可销毁的服务、数据库和工作目录。
+
+页面由[心智模型](./mental-models)支持，但按文档配置。保持内置默认设置时，它读取记忆库的[观察结果](../observations)、排除其他心智模型，并可在整理后增量刷新。服务端、租户、记忆库或请求中的触发器配置可以改变这些默认值。API 背后的概念见[页面介绍](../pages)。
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import CodeSnippet from '@site/src/components/CodeSnippet';
+
+{/* Import raw source files */}
+import pagesPy from '!!raw-loader!@site/examples/api/pages.py';
+import pagesMjs from '!!raw-loader!@site/examples/api/pages.mjs';
+import pagesSh from '!!raw-loader!@site/examples/api/pages.sh';
+import pagesGo from '!!raw-loader!@site/examples/api/pages.go';
+
+下列接口路径均相对于某个记忆库：
+
+```
+/v1/default/banks/{bank_id}/pages
+```
+
+---
+
+## 获取目录树 {#get-the-tree}
+
+返回调用者可见的文件夹与页面目录树，结果受授权范围及请求过滤条件影响。响应**不包含**页面正文；需要读取正文时，请单独获取页面。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={pagesPy} section="get-tree" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={pagesMjs} section="get-tree" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={pagesSh} section="get-tree" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={pagesGo} section="get-tree" language="go" />
+</TabItem>
+</Tabs>
+
+```json
+{
+  "roots": [
+    {
+      "id": "kf-9f2c...",
+      "kind": "folder",
+      "name": "Operations",
+      "parent_id": null,
+      "mental_model_id": null,
+      "managed": false,
+      "description": null,
+      "tags": [],
+      "timestamp": "2026-08-01T11:04:02+00:00",
+      "is_stale": null,
+      "children": [
+        {
+          "id": "kp-2e85...",
+          "kind": "page",
+          "name": "Deploying the API",
+          "parent_id": "kf-9f2c...",
+          "mental_model_id": "mm-77ab...",
+          "managed": false,
+          "description": "How is the API deployed?",
+          "tags": ["ops"],
+          "timestamp": "2026-08-03T09:12:44+00:00",
+          "is_stale": true,
+          "children": []
+        }
+      ]
+    }
+  ]
+}
+```
+
+| 字段 | 说明 |
+|---|---|
+| `kind` | `folder`（文件夹）或 `page`（页面）。 |
+| `mental_model_id` | 页面背后的心智模型 ID；文件夹没有此值。 |
+| `description` | 页面来源问题，即每次重建时使用的问题。 |
+| `timestamp` | 页面最近刷新时间，或文件夹最近更新时间。 |
+| `is_stale` | 仅页面有此值。目录树批量检查范围内的写入：先用 `last_memory_seen_at`，缺失时回退到 `last_refreshed_at`；两者均无时标记为过时。该信号不保证正文状态，见下文。 |
+| `last_refresh_failed_at` | 仅页面有此值。若成功记录，则为一次刷新失败时间。当该值存在且背后模型的 `last_refreshed_at`（页面的 `timestamp`）为空或严格早于失败时间时，自动刷新暂停；直接编辑正文也可能更新该时间。记录本身可能失败，应查看操作和日志；仍可尝试手动刷新，成功刷新可清除失败记录。 |
+| `managed` | 为 `true` 表示节点标记为系统管理，而非手工创建。 |
+
+当前源码中，目录树默认使用 `detail=metadata` 并计算 `is_stale`；`detail=basic` 跳过计算，因此页面字段可能为 `null`。
+
+### 如何判断 `is_stale` {#how-is_stale-is-decided}
+
+目录树按每个页面的标签、`tag_groups` 和 `fact_types` 等范围检查写入，见[新旧检查](./mental-models#staleness-gating)。当前过期检查对普通标签过滤及分组叶子使用严格匹配：即使配置为 `any` 或 `all` 的刷新可以读取无标签记忆，单独写入无标签记忆也未必会使带标签页面显示过时。过时标记提示需要检查，并不保证下一次刷新会改写正文。
+
+当前源码中，目录树批量检查写入水位；以完整详情读取页面背后模型的 [`GET /mental-models/{id}`](./mental-models) 还会检查被引用的事实是否已经不存在，因此两者结果可能不同。删除引用证据不一定改变目录树标记；符合条件的自动模型可能安排撤回处理，但处理可能延迟或失败。应核查当前内容、依据与操作状态，不能把目录树当作内容最新的证明。
+
+---
+
+## 创建页面 {#create-a-page}
+
+当前源码会先保存空正文，再提交后台首次生成。提交可能在页面创建后失败；重试前先检查目录树，避免重复创建。若返回 `operation_id`，可通过[操作 API](./operations) 轮询，再读取页面并核对依据。操作完成也不保证页面已有内容：没有符合条件的证据时，正文仍可能为空。首次由 `app.sh` 生成的配置使用 `MEMORANEXUS_API_LLM_PROVIDER=none`；基于模型生成页面需要生效的模型配置，也可能产生费用。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={pagesPy} section="create-page" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={pagesMjs} section="create-page" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={pagesSh} section="create-page" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={pagesGo} section="create-page" language="go" />
+</TabItem>
+</Tabs>
+
+```json
+{
+  "page_id": "kp-2e85...",
+  "mental_model_id": "mm-77ab...",
+  "operation_id": "op-1d0f..."
+}
+```
+
+### 参数 {#parameters}
+
+| 参数 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `name` | string | 是 | 页面名称。同一文件夹内不能有不区分大小写后相同的页面名，否则返回 `409`；该限制仅在 PostgreSQL 上强制执行。 |
+| `source_query` | string | 是 | 页面要回答的问题，每次刷新都会重新使用。 |
+| `parent_id` | string | 否 | 页面所属文件夹；省略或传 `null` 表示根目录。 |
+| `tags` | list | 否 | 页面标签可限制刷新范围，见[标签是过滤条件](#tags-are-a-filter)。`type:<x>` 也会设置渲染类型；使用普通标签过滤时，它同样参与过滤。 |
+| `max_tokens` | int | 否 | 内容 token 预算，默认为 `4096`；普通心智模型默认 `2048`。 |
+| `trigger` | object | 否 | 刷新配置，见下文。 |
+
+### 标签是过滤条件 {#tags-are-a-filter}
+
+页面 `tags` 也可限制刷新读取的记忆范围。当没有 `trigger.tag_groups` 覆盖、也没有配置其他 `tags_match` 时，带标签页面默认使用 **`all_strict`**：记忆须包含页面的全部标签，无标签记忆会被排除。显式提供 `trigger.tag_groups` 时，其优先于普通标签，空列表也如此；独立的授权范围仍然生效。
+
+例如创建：
+
+```json
+{
+  "name": "Homelab Infrastructure",
+  "source_query": "NAS, ThinkPad, docker containers, jellyfin",
+  "tags": ["type:runbook", "homelab", "infrastructure"]
+}
+```
+
+默认普通标签匹配生效时，只使用同时带 `type:runbook`、`homelab` 和 `infrastructure` 的记忆。如果写入时没有给记忆添加这些标签，刷新可能找不到符合条件的证据，原有正文仍为空。不带相同过滤条件直接执行 [Recall](./recall) 时，仍可能找到其他记忆。
+
+使用普通标签过滤时，`type:<x>` 除设置页面渲染类型外，也会像其他标签一样缩小检索范围。
+
+以下选项假设没有 `trigger.tag_groups` 覆盖。
+
+| 期望 | 做法 |
+|---|---|
+| 页面不使用普通标签过滤 | 将 `tags` 设为 `[]` 并将 `trigger.tags_match` 设为 `any`；其他分组过滤与授权范围仍然生效。若为 `exact`，空标签会选择无标签记忆。 |
+| 通过标签限制页面，但仍包含无标签记忆 | 保留 `tags`，并添加 `"trigger": {"tags_match": "all"}`。 |
+| 只读取包含全部标签的记忆 | 保留 `tags` 和默认的 `all_strict`；用户或租户授权仍须单独实施。 |
+
+如果普通标签导致页面为空，可用 `{"tags": [], "trigger": {"tags_match": "any"}}` 或其他合适的过滤条件执行 `PATCH`，**然后手动刷新**：仅修改标签不会安排刷新。标签保存在背后的心智模型上；清空普通标签不会清除单独设置的 `tag_groups` 或调用者的授权范围。
+
+`any`、`all`、`any_strict`、`all_strict` 和 `exact` 的完整语义见[标签匹配模式](./recall#tags)。
+
+### 默认触发器 {#default-trigger}
+
+下面是内置的文档型触发器默认值。创建页面时，先叠加服务端、租户、记忆库实际解析出的 `page_default_trigger` 设置，再叠加请求中明确提供的字段：
+
+```json
+{
+  "mode": "delta",
+  "fact_types": ["observation"],
+  "exclude_mental_models": true,
+  "refresh_after_consolidation": true
+}
+```
+
+内置默认值保持不变时，页面使用整理后的观察结果、排除其他心智模型；整理后可以触发增量刷新，仍受新旧检查、频率限制和失败处理规则影响。
+
+| 设置 | 作用 |
+|---|---|
+| `fact_types: ["observation"]` | 读取已整理的观察结果，而不是下层原始对话事实。只有 `observation` 在范围内时，刷新智能体不会获得原始记忆 Recall 工具。 |
+| `exclude_mental_models: true` | 不从同级页面生成内容，避免页面互相引用、错误在页面间循环传播。 |
+| `mode: "delta"` | 刷新可以尝试使用新信息编辑已有文档，也可能跳过、失败或回退为全量重建；不能保证保留手工修改，也不能保证内容已更新。见[刷新模式](./mental-models#refresh-mode)。 |
+| `refresh_after_consolidation: true` | 整理后可以触发刷新；按与其他心智模型相同的[新旧检查](./mental-models#staleness-gating)判断自身范围，其他范围的活动不会触发重建。 |
+
+### 页面生命周期 {#page-lifecycle}
+
+1. **创建**：先保存空页面，再提交后台刷新；提交成功时响应包含 `operation_id`。
+2. **首次生成**：可尝试全量生成，也可能失败或保持空正文。
+3. **整理**：根据配置，新记忆可整理为观察结果。
+4. **新旧检查**：自动触发时可检查页面解析后的范围。
+5. **增量刷新**：符合条件的任务可尝试增量编辑，也可能跳过、失败、回退全量生成或处理被撤回的依据。请核对操作和最终内容。
+
+使用内置观察结果范围时，刷新可能在配置允许且证据可用时读取底层证据，包括保留的分块或已存文档。关闭 `store_document_text` 不会清除已有文档，也不保证没有分块。如果启用默认关闭的 `MEMORANEXUS_API_REFLECT_SOURCE_FACTS_MAX_TOKENS`，观察结果搜索也可能返回来源事实。
+
+:::info
+请求中的 `trigger` 是**局部更新**：只应用明确发送的字段，其他字段保留解析后的默认值，包括服务端、租户或库级覆盖。例如，在没有 `tag_groups` 覆盖时，`{"trigger": {"tags_match": "all"}}` 会改变普通标签匹配方式，`mode`、`fact_types`、`exclude_mental_models` 和 `refresh_after_consolidation` 等其他设置保持解析后的原值。两个刷新触发器仍互斥：设置 `refresh_cron` 会清除 `refresh_after_consolidation`，反之亦然。
+:::
+
+这里接受所有[心智模型触发器设置](./mental-models)，包括用于定时重建的 `refresh_cron` 和组合标签范围的 `tag_groups`。
+
+---
+
+## 创建文件夹 {#create-a-folder}
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={pagesPy} section="create-folder" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={pagesMjs} section="create-folder" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={pagesSh} section="create-folder" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={pagesGo} section="create-folder" language="go" />
+</TabItem>
+</Tabs>
+
+| 参数 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `name` | string | 是 | 文件夹名称。 |
+| `parent_id` | string | 否 | 父文件夹；省略或传入 `null` 表示根目录。 |
+
+如果 `parent_id` 不存在，或它指向页面而不是文件夹，接口返回 `400`。
+
+---
+
+## 读取页面 {#read-a-page}
+
+将页面渲染为 Markdown 文档返回。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={pagesPy} section="get-page" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={pagesMjs} section="get-page" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={pagesSh} section="get-page" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={pagesGo} section="get-page" language="go" />
+</TabItem>
+</Tabs>
+
+```json
+{
+  "id": "kp-2e85...",
+  "name": "Deploying the API",
+  "type": "runbook",
+  "description": "How is the API deployed?",
+  "tags": ["ops"],
+  "timestamp": "2026-08-03T09:12:44+00:00",
+  "body": "# Deploying the API\n\n...",
+  "markdown": "---\nid: \"kp-2e85...\"\ntype: \"runbook\"\n...\n---\n\n# Deploying the API\n\n..."
+}
+```
+
+- `body` 是单独的生成后 Markdown 正文。当前源码中正文可能为空，而 `markdown` 可显示 `No content yet.` 作为展示占位。
+- `markdown` 是完整文档：YAML frontmatter（`id`、`type`、`title`、`description`、`tags`、`timestamp`）后接正文。
+- `type` 来自 `type:<x>` 标签，默认为 `page`；返回的 `tags` 会移除 `type:` 标签。
+
+---
+
+## 搜索页面 {#search-pages}
+
+页面搜索取决于配置的后端。当前源码中的 PostgreSQL 路径可用 Reciprocal Rank Fusion 融合关键词与向量排序，也可能只使用可用且已启用的一路。原生关键词后端使用 `ts_rank_cd`；不要假定所有后端都使用 BM25 或相同搜索流程。其他存储后端可能采用不同排序。返回的 `score` 是本次查询的排序信号，不保证结果准确。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={pagesPy} section="search-pages" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={pagesMjs} section="search-pages" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={pagesSh} section="search-pages" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={pagesGo} section="search-pages" language="go" />
+</TabItem>
+</Tabs>
+
+```json
+{
+  "results": [
+    {
+      "id": "kp-2e85...",
+      "name": "Deploying the API",
+      "mental_model_id": "mm-77ab...",
+      "snippet": "The API is deployed via ...",
+      "score": 0.032,
+      "updated_at": "2026-08-03T09:12:44+00:00"
+    }
+  ],
+  "total": 1
+}
+```
+
+| 参数 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `q` | string | — | 必填的搜索内容，最短 1 个字符。 |
+| `limit` | int | `10` | 返回结果上限，范围 1–50。 |
+| `tags` | string[] | — | 按 `tags_match` 过滤页面标签；`any` 和 `all` 也可能包含无标签页面。见[按标签过滤](#filter-by-tags)。 |
+| `tags_match` | string | `any` | `any`、`all`、`any_strict`、`all_strict` 或 `exact`。 |
+| `tag_groups` | string | — | JSON 编码的组合过滤条件，结构与 Recall 的 `tag_groups` 相同。 |
+
+这里搜索的是整篇页面；要搜索单条记忆，请使用 [Recall](./recall)。
+
+### 按标签过滤 {#filter-by-tags}
+
+目录树和页面搜索使用与 [Recall](./recall) 相同的标签过滤：`tags` 配合 `tags_match`，也可使用组合条件 `tag_groups`。同时提供时，两种条件都会限制结果。两者都是 `GET` 请求，因此 `tag_groups` 在查询字符串中使用 JSON 编码。
+
+过滤针对页面自身的标签。内置搜索路径在排序前应用过滤；外部存储可能先对候选排序，再应用标签和授权过滤，因此结果可能少于 `limit`。启用查询过滤时，目录树保留匹配页面及其祖先文件夹，没有匹配页面的文件夹会被过滤掉。
+
+与 Recall 一样，`any` 和 `all` 也可能返回**无标签**页面。`tags` 非空时，`any_strict`、`all_strict` 和 `exact` 会排除无标签页面；`tags` 为空时，`exact` 反而匹配无标签页面。查询过滤不能代替调用者授权。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={pagesPy} section="filter-by-tags" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={pagesMjs} section="filter-by-tags" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={pagesSh} section="filter-by-tags" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={pagesGo} section="filter-by-tags" language="go" />
+</TabItem>
+</Tabs>
+
+---
+
+## 更新或移动节点 {#update-or-move-a-node}
+
+一次 `PATCH` 可以重命名节点、移动节点和／或更新页面选项。每个字段只有在请求体提供时才会应用。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={pagesPy} section="update-node" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={pagesMjs} section="update-node" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={pagesSh} section="update-node" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={pagesGo} section="update-node" language="go" />
+</TabItem>
+</Tabs>
+
+| 参数 | 类型 | 适用对象 | 说明 |
+|---|---|---|---|
+| `name` | string | 两者 | 新名称。 |
+| `parent_id` | string \| null | 两者 | 新的父文件夹。显式传 `null` 可移动到根目录；省略表示保持原位置。 |
+| `source_query` | string | 页面 | 新问题。当前 API 先提交修改，再安排异步刷新；刷新提交可能失败。遇到错误后，请先检查节点和后台操作，再决定是否重试。 |
+| `tags` | list | 页面 | 替换页面标签，从而改变[来源范围](#tags-are-a-filter)。传 `[]` 可清除普通标签，但独立 `tag_groups` 和授权范围仍生效。只改标签不会自动安排刷新，需要时请手动触发。 |
+| `max_tokens` | int | 页面 | 新的内容预算。 |
+| `trigger` | object | 页面 | 要修改的刷新设置，按局部更新应用。没有 `tag_groups` 覆盖时，`{"tags_match": "all"}` 保留普通标签，也允许无标签记忆。 |
+
+空请求体返回 `400`；未知节点返回 `404`。不能把节点移动到自身或其子目录内。重命名或移动页面导致同一文件夹内出现不区分大小写的同名页面时，接口返回 `409`，本次修改全部回滚；该同名约束仅在 PostgreSQL 上强制执行。
+
+---
+
+## 删除节点 {#delete-a-node}
+
+删除文件夹或页面**及其全部子节点**，还会删除被删页面背后的心智模型；此操作不删除来源记忆。当前源码中，不可读取的目标节点可能表现为不存在（`404`）；可见文件夹如果包含超出调用者读取或写入范围的页面，可能被拒绝（`403`）。执行前请确认目标与授权。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={pagesPy} section="delete-node" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={pagesMjs} section="delete-node" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={pagesSh} section="delete-node" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={pagesGo} section="delete-node" language="go" />
+</TabItem>
+</Tabs>
+
+```json
+{"status": "deleted"}
+```
+
+---
+
+## 导出为 Markdown 包 {#export-as-a-markdown-bundle}
+
+将调用者授权范围内可见的页面导出为可移植的 Markdown 文件集合：包含嵌套目录结构的 `index.md`、每个页面的 `<page-id>.md`，以及已重建页面的 `<page-id>.log.md` 刷新历史。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={pagesPy} section="export" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={pagesMjs} section="export" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={pagesSh} section="export" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={pagesGo} section="export" language="go" />
+</TabItem>
+</Tabs>
+
+```json
+{
+  "files": [
+    {"path": "index.md", "content": "---\ntype: \"index\"\n..."},
+    {"path": "kp-2e85....md", "content": "---\nid: \"kp-2e85...\"\n..."},
+    {"path": "kp-2e85....log.md", "content": "---\ntype: \"log\"\n..."}
+  ]
+}
+```
+
+:::tip 同步到本地磁盘
+`memoranexus fs mount --bank my-bank` 可将文件包镜像到本地目录。当前源码中的同步可能覆盖同路径文件，也可能删除之前镜像但页面已消失的文件；控制目录可能明文保存 bearer token。未指定目录时，会使用 `MEMORANEXUS_FS_DIR` 或默认的 `./memoranexus-fs`。请先核对记忆库与目录，使用空的隔离目录并限制访问。即使用 `--writable`，本地修改也不会写回服务端，后续同步可能覆盖修改。
+:::
+
+---
+
+## 存储 {#storage}
+
+| 表 | 保存的内容 |
+|---|---|
+| `knowledge_pages`（在功能更名之前命名） | 文件夹和页面的树结构，包括名称、父节点和顺序。页面行引用背后的心智模型，文件夹行没有此引用。 |
+| `mental_models` | 页面正文、来源问题、标签、token 预算、触发器及刷新历史。 |
+
+页面层只负责树结构，内容相关信息存放在背后的心智模型，因此[心智模型](./mental-models)的能力也适用于页面。
+
+---
+
+## 接口汇总 {#endpoint-summary}
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| `GET` | `/pages/tree` | 获取含新旧状态的目录树。 |
+| `POST` | `/pages/folders` | 创建文件夹。 |
+| `POST` | `/pages` | 创建页面，首次内容异步生成。 |
+| `GET` | `/pages/{page_id}` | 以 Markdown 读取页面。 |
+| `GET` | `/pages/search` | 按配置的后端搜索页面。 |
+| `PATCH` | `/pages/nodes/{node_id}` | 重命名、移动或重新配置节点。 |
+| `DELETE` | `/pages/nodes/{node_id}` | 删除节点及其全部子节点。 |
+| `GET` | `/pages/export` | 将授权范围内可见页面导出为 Markdown 文件。 |
+
+旧的 `/knowledge-base/...` 路径仍可使用，但已弃用，并计划在 2.x 移除。

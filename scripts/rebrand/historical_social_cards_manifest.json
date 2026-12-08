@@ -1,0 +1,896 @@
+{
+  "renderer": {
+    "chromium_version": "Google Chrome for Testing 156.0.8078.4",
+    "pillow_version": "12.2.0",
+    "device_scale_factor": 1,
+    "transparent_background": true
+  },
+  "rendered": [
+    {
+      "image": "/img/blog/2026-03-19/nemoclaw-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-03-19-nemoclaw-memory.md"
+      ],
+      "png": "/img/blog/2026-03-19/nemoclaw-memory-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "80ab4c8e6e88e0504fdfce323691db15f057d34d06265dd3429b48ba3bb5f68b",
+      "png_sha256": "0c1883561710a1c93ccfed9f7983619dba3eb1f9fe649c2afdf860316bcc302b"
+    },
+    {
+      "image": "/img/blog/agent-memory-consolidation-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-05-21-agent-memory-consolidation.md"
+      ],
+      "png": "/img/blog/agent-memory-consolidation-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "a4dca18111b81c065a56085be43579c121cdfe51d48b409063236aa1eceadb32",
+      "png_sha256": "cc8501f9ef9550b6b85f85be9b85a6a2bd65d856db4b819f5198c5a7c2cdf479"
+    },
+    {
+      "image": "/img/blog/agent-memory-use-cases-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-07-27-agent-memory-use-cases.md"
+      ],
+      "png": "/img/blog/agent-memory-use-cases-brand.png",
+      "width": 1536,
+      "height": 864,
+      "source_sha256": "58933bbf14377a9dd9a893e96965866c2837b709d3db19a6063c697fe5f76dd8",
+      "png_sha256": "ffe5bae91b355df20fcb468ebea5dfc364ffc310bbba83cb9168ee5181fb9d6d"
+    },
+    {
+      "image": "/img/blog/agent-plugins-persistent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-08-12-agent-plugins-persistent-memory.md"
+      ],
+      "png": "/img/blog/agent-plugins-persistent-memory-brand.png",
+      "width": 1536,
+      "height": 864,
+      "source_sha256": "7047d0c3f3e82f78df63c310a15268f7a07b1d81ce90a88aa98de611abd5d58c",
+      "png_sha256": "fa5b30a0a3a21dbc245519c570bb0f07e7a125a658297f2b1b24e29bce28d618"
+    },
+    {
+      "image": "/img/blog/aider-persistent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-07-09-aider-persistent-memory.md"
+      ],
+      "png": "/img/blog/aider-persistent-memory-brand.png",
+      "width": 1536,
+      "height": 864,
+      "source_sha256": "11d04fa15722fd66100072d3d9fd5249e73a9a50259f4ce3ed7a5d950cdb2a09",
+      "png_sha256": "5a0d6db4a37d662b8aa69fe2f92f8f3ce2c799ea82caade22be6d6134e5d2ee2"
+    },
+    {
+      "image": "/img/blog/beam-benchmark-chart-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-04-02-beam-sota.md"
+      ],
+      "png": "/img/blog/beam-benchmark-chart-brand.png",
+      "width": 1536,
+      "height": 864,
+      "source_sha256": "e6ad91aa5a590018e74da18655b8f6a3682a1f4e1d1b3c90b52ae1782110f986",
+      "png_sha256": "282361bf57e89aefcde650763fd3411aa8824d97847a848d991a91a7bc7f2c8f"
+    },
+    {
+      "image": "/img/blog/bring-facts-not-beliefs-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-09-23-bring-facts-not-beliefs.md"
+      ],
+      "png": "/img/blog/bring-facts-not-beliefs-brand.png",
+      "width": 1536,
+      "height": 864,
+      "source_sha256": "bcc2196f896126658f533ecab59243a9d80062b7e8c057b462787279d8638ec6",
+      "png_sha256": "e10583fbc0cdc95fc954c25aa9e8487e1ab7c1a05c328361c75b1562dadb1e60"
+    },
+    {
+      "image": "/img/blog/claude-code-subagents-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-05-06-claude-code-subagents-shared-memory.md"
+      ],
+      "png": "/img/blog/claude-code-subagents-memory-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "7573cbd92cf0764b1e8d1997b7cd0aa1333cdf01a2d5bbd8b1d3e40575e45ccd",
+      "png_sha256": "1b80b1d2e31fa6fcd4c6f79e9c4223fa907e484e251905f1ce8a41348d92a4f0"
+    },
+    {
+      "image": "/img/blog/coding-agents-050-four-harnesses-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-09-02-coding-agents-050-four-new-harnesses.md",
+        "memoranexus-docs/blog/2026-11-30-coding-agents-090.md"
+      ],
+      "png": "/img/blog/coding-agents-050-four-harnesses-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "d8f3e9f420f14b75d48a7f83283379158b9849fe9c955e836159f92f0142412a",
+      "png_sha256": "c660b770059d3f1232fd145d0b82a720209432ebe0e17263a362d7d222e0e961"
+    },
+    {
+      "image": "/img/blog/context-window-is-not-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-07-22-context-window-is-not-memory.md"
+      ],
+      "png": "/img/blog/context-window-is-not-memory-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "2e4aa82ca2f52c009313affd4334e360dcae4f4f1de13df790b818cad3bfb3e6",
+      "png_sha256": "2418403d67d33faa4abbcdf23ee8a5d4f243b144975de907682f80c3850aa5df"
+    },
+    {
+      "image": "/img/blog/cross-encoder-reranking-agent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-08-28-cross-encoder-reranking-agent-memory.md"
+      ],
+      "png": "/img/blog/cross-encoder-reranking-agent-memory-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "4eb98b19d6e013cb584c5eb4dda9f0b2ca3b4bc1b5e5a8cb9039af7c9e12c811",
+      "png_sha256": "1cd87b9cdd9ccc85c8e51dc7aa6782e24f990d0578fede7d5743c23dba729b4c"
+    },
+    {
+      "image": "/img/blog/deepseek-harness-memory-cover-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-08-14-deepseek-harness-memory.md"
+      ],
+      "png": "/img/blog/deepseek-harness-memory-cover-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "6d9cd787783e441d3d9d0278c9933cc80379af31ef8b5dbc2dac849b12bf55b1",
+      "png_sha256": "168e3f4ed91b045d674c25a857a665dfcff91158f8bcfdfb30998c68155b5402"
+    },
+    {
+      "image": "/img/blog/disposition-aware-agents-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-03-13-disposition-aware-agents.md"
+      ],
+      "png": "/img/blog/disposition-aware-agents-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "d6493393cb8ea76f7cf0c187d8bf05600b8c91324e9c6c6856a9dee7d02f347d",
+      "png_sha256": "4e31a96a705303e088d46cb166a8a7b4f40564a54508b0554edf3907d52c6ede"
+    },
+    {
+      "image": "/img/blog/eliza-agent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-08-21-eliza-agent-memory.md"
+      ],
+      "png": "/img/blog/eliza-agent-memory-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "c57beff6169d3c6277dd2cf4fa037ac57ba7d234a0ce490ca038db7bcf0cef8a",
+      "png_sha256": "63ff8a519a217f7f8cb0b5418991c60fe4ce1d319b3394138bc599f72cb77ca7"
+    },
+    {
+      "image": "/img/blog/entity-resolution-agent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-06-29-entity-resolution-agent-memory.md"
+      ],
+      "png": "/img/blog/entity-resolution-agent-memory-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "ab7d3d387a19f274627bdd451b004d286f4e47464964d9bd5f00ccbb8bbef051",
+      "png_sha256": "b9ec7f72df128a700dfc1acb23c9f0a1df7d5dfb22ce38f5579ff50e1d5c5173"
+    },
+    {
+      "image": "/img/blog/evaluate-agent-memory-system-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-07-31-evaluate-agent-memory-system.md"
+      ],
+      "png": "/img/blog/evaluate-agent-memory-system-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "cb655ccf74dcc1a1943ff79438aede77fef0d409d28032c0440c733cb9f3ec85",
+      "png_sha256": "eebe15546579082700a2dd8895c2d9eeaed99bee71b50658baeea56b904e5d40"
+    },
+    {
+      "image": "/img/blog/eve-persistent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-07-06-eve-persistent-memory.md"
+      ],
+      "png": "/img/blog/eve-persistent-memory-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "76254ca4f284bd5ce75061db187a0f4c45884e32161eac05a19d639a9f02598a",
+      "png_sha256": "d1e8df8b640d5995d1b9ab9a242e9eefb8a6feba0b0a1f46abca98cfa4960cc9"
+    },
+    {
+      "image": "/img/blog/flowise-persistent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-06-10-flowise-persistent-memory.md"
+      ],
+      "png": "/img/blog/flowise-persistent-memory-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "09d8ab0ccf77c1f09ece9a0b9c5b83b53775cd43adff64fa5b514e7e345cb8ad",
+      "png_sha256": "937fc72667aa2bf10408baea154b861effb0476a73c2c8d09e6ef550a09435ae"
+    },
+    {
+      "image": "/img/blog/gemini-spark-persistent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-06-15-gemini-spark-persistent-memory.md"
+      ],
+      "png": "/img/blog/gemini-spark-persistent-memory-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "1f71082ce7bfe18dba143567f8931a3f5100120af8e8fe9fd35a4ea15d7521c1",
+      "png_sha256": "17aad41489721901fca433f80cf8dc3398a0a7d80086ccfe71f778594b6c3951"
+    },
+    {
+      "image": "/img/blog/github-copilot-persistent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-07-30-github-copilot-persistent-memory.md"
+      ],
+      "png": "/img/blog/github-copilot-persistent-memory-brand.png",
+      "width": 1536,
+      "height": 864,
+      "source_sha256": "f0901c1ddab3e81b6aaa6afbbab06305be34b2d8a687a49ed1af97c995b1e243",
+      "png_sha256": "20013613792ab80d5501a4874eb2ddf61a84754b3534f560409e34251506b325"
+    },
+    {
+      "image": "/img/blog/google-adk-persistent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-06-04-google-adk-persistent-memory.md"
+      ],
+      "png": "/img/blog/google-adk-persistent-memory-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "b7e052cc88c9b4418de55a5430e300d9b71c0c84d41035d032c94da1d4467abe",
+      "png_sha256": "eb0e8125910db753f1194555b6ba919175e732fe49429ad19d1a1ce787592890"
+    },
+    {
+      "image": "/img/blog/haystack-persistent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-06-11-haystack-persistent-memory.md"
+      ],
+      "png": "/img/blog/haystack-persistent-memory-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "b3865d970b66ae028a0a914bc44e695f15e1776efc230db4734fd856d0869552",
+      "png_sha256": "ce8d7c82fd40772d72ba0b08eda5763d57c02e02d9f2bbc70d5af6dbf3553e17"
+    },
+    {
+      "image": "/img/blog/hermes-bot-mode-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-08-18-hermes-bot-mode-memory.md"
+      ],
+      "png": "/img/blog/hermes-bot-mode-memory-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "58519ba3127c7829e7517dddd29dffab04f3be94b96d782d7b0e7b9d013535b0",
+      "png_sha256": "3d19fed3e252ac10f29c46c93aaef72bdfe6ae2ce04388aa36767fd6c278c06b"
+    },
+    {
+      "image": "/img/blog/hermes-memoranexus-windows-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-06-01-hermes-memoranexus-windows.md"
+      ],
+      "png": "/img/blog/hermes-memoranexus-windows-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "05289e3950a54f2efd5f44f49c825383efa4e4adf9453284df355b16c7733ec8",
+      "png_sha256": "56bbb5ec160d1ae1963bffce9f5163897a6698a56499b643becf41749f94f48a"
+    },
+    {
+      "image": "/img/blog/hermes-memoranexus-windows-setup-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-06-01-hermes-memoranexus-windows-setup.md"
+      ],
+      "png": "/img/blog/hermes-memoranexus-windows-setup-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "226e75afbcd7b9ad70fa8d124f38001dc2b20ad41534fdcc2b0c09688d968e0d",
+      "png_sha256": "51a3f3c49e6b5361ac766a20c8a988b9692305f4c8e61bcf447f234ab95166a0"
+    },
+    {
+      "image": "/img/blog/hermes-native-memory-provider-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-04-06-hermes-native-memory-provider.md"
+      ],
+      "png": "/img/blog/hermes-native-memory-provider-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "303696ebf8d3db92f29dabf7116c89f13986470c03ad74fe634d3ae28db8231c",
+      "png_sha256": "3bd27afbf3748e3b9dea2d25b515ee380cbfbe91d45cc19b46adc074bbedd7c5"
+    },
+    {
+      "image": "/img/blog/inkling-agent-memory-memoranexus-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-07-21-inkling-agent-memory-memoranexus.md"
+      ],
+      "png": "/img/blog/inkling-agent-memory-memoranexus-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "6ccab1a545e84903c712615215f4ab4d6bca905f55443ad21cfac8e8a31cc869",
+      "png_sha256": "82cab38426e8b30d3da64a405f9a0f62f83cc3a946af3af15e93aed7f0dadd2f",
+      "render_method": "sharp",
+      "render_check": "node scripts/graphics/render-archival-social.cjs --check"
+    },
+    {
+      "image": "/img/blog/inside-retain-agent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-07-13-inside-retain-agent-memory.md"
+      ],
+      "png": "/img/blog/inside-retain-agent-memory-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "0a86e4277f589c7ba4159197d0482780972e6bd51dd683de8316b77c6ddd1078",
+      "png_sha256": "1716c3b6bf3a56bfb658d66bfb92fe2d3da54a947956cccc09d98d465fc57f7e"
+    },
+    {
+      "image": "/img/blog/jev-reranking-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-09-24-adding-jev-reranker-what-we-learned.md"
+      ],
+      "png": "/img/blog/jev-reranking-brand.png",
+      "width": 1536,
+      "height": 864,
+      "source_sha256": "342be457e746df32ab6f83a80e2cd77b72369032733cfc60e3803aeaa7bde0e1",
+      "png_sha256": "bac223e1e9a1cf84ecd2e5d0d37f0137bcda993b91fc15b69db73ba45f9c1406"
+    },
+    {
+      "image": "/img/blog/knowledge-banks/cover-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-11-24-knowledge-banks.md"
+      ],
+      "png": "/img/blog/knowledge-banks/cover-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "f347f67f63cfd1ba4ceccd474779ae8e90094d02c96ac6f4ff5400aaae3675ed",
+      "png_sha256": "e53badca0683cdaa5bba2e7740ef5fbdfcdcac74c28478ad315d7f3cdeeec356"
+    },
+    {
+      "image": "/img/blog/knowledge-base-mcp-tools-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-08-26-knowledge-base-mcp-tools.md"
+      ],
+      "png": "/img/blog/knowledge-base-mcp-tools-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "7e0b29454b9dca79e300ce7eb6871b2fdc428d2f060a6ec3d507f7bdfee8123a",
+      "png_sha256": "101d6ae8a26a574f7bf222d50589a0ff021d98f25a1dbdd70a67335866a7cfc1"
+    },
+    {
+      "image": "/img/blog/knowledge-graphs-vs-vector-search-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-08-24-knowledge-graphs-vs-vector-search.md"
+      ],
+      "png": "/img/blog/knowledge-graphs-vs-vector-search-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "068376042a8c5d46c2e7882e2aea3a265d8752ee5db3e76650c7e43c740c9a96",
+      "png_sha256": "937cc07787406ba8f0b6addb3d78351205a1260d3479b6836469724384439469"
+    },
+    {
+      "image": "/img/blog/memlake/cover-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-10-13-memlake.md"
+      ],
+      "png": "/img/blog/memlake/cover-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "fad75cf3fcf691bacd94fd7aadf2bb9281013d67c1fb88d251727214f8f7deaf",
+      "png_sha256": "94f52569deaa19eb1fdf5f9522181c6a2bd7cd7799d7488addbe193d27298fd1"
+    },
+    {
+      "image": "/img/blog/memoranexus-20k-stars-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-08-14-memoranexus-20k-stars.md"
+      ],
+      "png": "/img/blog/memoranexus-20k-stars-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "7aab7bfabc0f0b642d7971c78abc1e21f3913f1bd47ee0759d1bb096cc6f3fa1",
+      "png_sha256": "094b8e4d8ed234e478793c6f2d1515299b3d4a366cf9942531817ab9ebca0748"
+    },
+    {
+      "image": "/img/blog/memoranexus-40k-stars-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-09-28-memoranexus-40k-stars.md"
+      ],
+      "png": "/img/blog/memoranexus-40k-stars-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "036e79048bd46d051b2fa2bfd0ed9055082b58e3383bd7bcfd1070fab2e2a95f",
+      "png_sha256": "c9dc18860aab3edbbc6e345ccde23a27a37d3ced79626d86dd02f4ca138b774b"
+    },
+    {
+      "image": "/img/blog/memoranexus-academy-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-08-20-memoranexus-academy.md"
+      ],
+      "png": "/img/blog/memoranexus-academy-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "8075123f87b631a53d5937ff9fecb8bf7a7e5b610df4bcc2c120076a22d58739",
+      "png_sha256": "cf50c701ac168fe633e1c289c2171eb2cab35cf92727e37a802e2b7d95abcabf"
+    },
+    {
+      "image": "/img/blog/memoranexus-cloud-0-10-0-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-09-21-memoranexus-cloud-0-10-0.md"
+      ],
+      "png": "/img/blog/memoranexus-cloud-0-10-0-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "9f5a94ffed437e31a426b3f7997817170dbb5b72ff548d78ec0fe2afb54ce7a7",
+      "png_sha256": "1d3f08c6d3d01ff7eb9d950a41cd6018d037d9bccc4521c0583c323d4f2bba2d"
+    },
+    {
+      "image": "/img/blog/memoranexus-cloud-enterprise-features-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-09-03-memoranexus-cloud-enterprise-features.md"
+      ],
+      "png": "/img/blog/memoranexus-cloud-enterprise-features-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "e2696f28e4404d09591c085d076e62357e52f0f82eb1f2b8caec81218167a745",
+      "png_sha256": "cb74f853e32af1948ea878926edec3be3eac035265b304ad7600d2596f575e96"
+    },
+    {
+      "image": "/img/blog/memoranexus-cloud-june-august-updates-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-09-01-cloud-june-august-updates.md"
+      ],
+      "png": "/img/blog/memoranexus-cloud-june-august-updates-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "9bbd41356f1e15c8b9fbc1ebd1286b7fa77b9b420eb7ed1f8b8d85c93ce5fef0",
+      "png_sha256": "361350a1a7841f3352f6d17a10e450da472ed086c1bd83b3579572c4e88ae3f4"
+    },
+    {
+      "image": "/img/blog/memoranexus-cloud-mcp-oauth-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-03-30-mcp-oauth-native.md"
+      ],
+      "png": "/img/blog/memoranexus-cloud-mcp-oauth-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "d7b4ecb77f9143ff7545541ad128173200631278f8a23fc281e64c89482fe578",
+      "png_sha256": "0457edb05d36ab5a8e7579919c42088775dec80a9bb0672aa78beb9075a8b728"
+    },
+    {
+      "image": "/img/blog/memoranexus-cloud-october-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-10-27-memoranexus-cloud-october.md"
+      ],
+      "png": "/img/blog/memoranexus-cloud-october-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "94731116f63dc6fb6f8de2de546428aa0661844e74b85faf6da95a18dcd8a8b8",
+      "png_sha256": "047c2d569494d217e655282746bc5639a75da986c803766f95c2be715420436f"
+    },
+    {
+      "image": "/img/blog/memoranexus-hermes-agi-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-09-25-memoranexus-hermes-plugin-catalog.md"
+      ],
+      "png": "/img/blog/memoranexus-hermes-agi-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "1ae534adb93215e4d6391764f6890a8d5d4651ca37a37e82d776892552bfb88d",
+      "png_sha256": "8002f04398d8a65e265e4ac0703f7c796d3da007ad29d4d744495570b1d67115"
+    },
+    {
+      "image": "/img/blog/mental-models-deep-dive-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-06-05-mental-models-deep-dive.md"
+      ],
+      "png": "/img/blog/mental-models-deep-dive-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "3d805631ee523ea52acb9b4d984503ba385ea72868cbea7405c750a4c805948e",
+      "png_sha256": "e085fdb195c8d48c51c797b82a2d8802bfde5391e6be19f394b9576e3406348e"
+    },
+    {
+      "image": "/img/blog/microsoft-agent-framework-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-06-18-microsoft-agent-framework-memory.md"
+      ],
+      "png": "/img/blog/microsoft-agent-framework-memory-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "69593cd14c789c038c81facaed5828f2afaccf5fca2214b0e02bcefd4488d66d",
+      "png_sha256": "e65f0c9f259dd67f2f1191eb354bab76caf3b4b2b575d0538af2d450c45e6d50"
+    },
+    {
+      "image": "/img/blog/migrate-agent-memory-vector-database-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-07-28-migrate-agent-memory-off-vector-database.md"
+      ],
+      "png": "/img/blog/migrate-agent-memory-vector-database-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "38513247a167b708840ba2ba47699d8aa44b23634fbf96ed40177f383109dfb0",
+      "png_sha256": "9c0446dcd1edbfc04f0c2c00b94c786b70b8d357e559a0c96ca5b32c162c2b79"
+    },
+    {
+      "image": "/img/blog/migrate-memoranexus-hermes-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-10-01-memoranexus-hermes-plugin-what-changed.md"
+      ],
+      "png": "/img/blog/migrate-memoranexus-hermes-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "d9f31793a271fcf549a5969b83e929746e900e7abce25aa3cfdd84ea71e7b18b",
+      "png_sha256": "69ce887217f3ede898874c1207d4434e827e96c3d1c5a614c9ffa286ae31685e"
+    },
+    {
+      "image": "/img/blog/move-a-memory-bank-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-09-22-move-a-memory-bank.md"
+      ],
+      "png": "/img/blog/move-a-memory-bank-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "8580cd060c952a051014ce1104393623c0b254d725abc4dc256647996a9dd048",
+      "png_sha256": "37827c7e844659625a9b48464757f112ad6c8eaff8d1cc2ef817252d33f804ee"
+    },
+    {
+      "image": "/img/blog/n8n-persistent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-05-07-n8n-persistent-memory.md"
+      ],
+      "png": "/img/blog/n8n-persistent-memory-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "4d26c13e3d2ccafe5deee2bb5aac9a27ebb05994a57738625779696e3985e6e2",
+      "png_sha256": "0a47334d36ac5e469f8bba52adc62abe83be6a02fee8bc1004c506eb6a3a1ee6"
+    },
+    {
+      "image": "/img/blog/nemotron-3-5-embed-locomo-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-10-21-nemotron-3-5-embed-in-memoranexus.md"
+      ],
+      "png": "/img/blog/nemotron-3-5-embed-locomo-brand.png",
+      "width": 1152,
+      "height": 672,
+      "source_sha256": "0e639a66e29afa9a66435e65d93b07980c5dec0abd3a5c6abb9cfa0e47106b8d",
+      "png_sha256": "562196aa70b62489b7d53e000752c9aedb7f2d5e7e414e6c8398bbfe27711da7"
+    },
+    {
+      "image": "/img/blog/oh-my-pi-memoranexus-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-06-08-oh-my-pi-memoranexus-memory.md"
+      ],
+      "png": "/img/blog/oh-my-pi-memoranexus-memory-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "8fe200d203f07abe93b691b5ae877569ae2ae03219a05b51987219d6c9fed724",
+      "png_sha256": "9206c7a5bfeddd1b4614c9c01021e4bed12d5006899873089060ebd4861e9c38"
+    },
+    {
+      "image": "/img/blog/omnigent-persistent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-07-14-omnigent-persistent-memory.md"
+      ],
+      "png": "/img/blog/omnigent-persistent-memory-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "f651b4ab68b36d41c4981e7d45a12d2ed482b31b9a043d2a8a610f4ad40edb24",
+      "png_sha256": "89116bf4af0f0e200e3de20918d4651f0efbba870ffc1907e5149eb66160c9ad"
+    },
+    {
+      "image": "/img/blog/onboarding-engineer-vs-agent-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-09-14-onboarding-engineer-vs-agent.md"
+      ],
+      "png": "/img/blog/onboarding-engineer-vs-agent-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "86aa7e9618c82307de8328181edf49df3f7facb3b023de2f85bd09bb54bfe6ef",
+      "png_sha256": "5852fccd2fd9dcdf75eff39529c22190eb43e1b8c591fb812a50f52b2014c979"
+    },
+    {
+      "image": "/img/blog/open-source-agent-memory-systems-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-08-11-open-source-agent-memory-systems.md"
+      ],
+      "png": "/img/blog/open-source-agent-memory-systems-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "afb98eaf2ea17e1d48098cd3b0ad6c827707d8f75ea1f70c110271a8023d1ed0",
+      "png_sha256": "aa4282c3e4bbe5546e4ff440ddc01205c346cf750ee41d251b079768eb0cb732"
+    },
+    {
+      "image": "/img/blog/openai-perplexity-mcp-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-04-24-openai-perplexity-mcp-memory.md"
+      ],
+      "png": "/img/blog/openai-perplexity-mcp-memory-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "14ec280c9f374cd6a8afcb302238c42ee9d46142e44e269ecab94bfbaaa4f612",
+      "png_sha256": "1f295acc341c5f2c0fb56f38e1a80b1a74728bc53bd7b3cf79cb31c01dadab9c"
+    },
+    {
+      "image": "/img/blog/openbot-persistent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-10-29-openbot-persistent-memory.md"
+      ],
+      "png": "/img/blog/openbot-persistent-memory-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "ddae0f34ed1640aa0d60954696204c2feb172acb6fd19c962df1a116e61aa474",
+      "png_sha256": "0d65cf85974f1c9009547eb70566593abeca490365872ed8ed65aad0e0b8ab08"
+    },
+    {
+      "image": "/img/blog/openclaw-plugin-06-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-04-13-openclaw-plugin-06.md"
+      ],
+      "png": "/img/blog/openclaw-plugin-06-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "3f2671affe7d543db2c0bee43fb4f781c4d352d078e32f2ae591c7be50cb1ec6",
+      "png_sha256": "a95ba1c18eaf780ebf4c15bfea15121e8154f9164e90676c61cd306f8f141444"
+    },
+    {
+      "image": "/img/blog/opencode-onboarding-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-05-14-onboarding-new-engineer-opencode-memory.md"
+      ],
+      "png": "/img/blog/opencode-onboarding-memory-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "d3a3e6d92fed4c80ea25f76131ed52b53bf7831199540c3076f47faf6cd4b24c",
+      "png_sha256": "73716f5054ffb5b73e374d515cb77296f1794b23999c9700f32f72538d960a8b"
+    },
+    {
+      "image": "/img/blog/openhands-persistent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-06-19-openhands-persistent-memory.md"
+      ],
+      "png": "/img/blog/openhands-persistent-memory-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "526a04e872cc476494dc0148d710b6174022f10def6b934c8db81b6338c1220f",
+      "png_sha256": "1003edc08a549dbcb00c03c16d67704a975d09fd413b64bffa0e1dc2455249eb"
+    },
+    {
+      "image": "/img/blog/per-scope-consolidation-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-09-30-per-scope-consolidation-strategies.md"
+      ],
+      "png": "/img/blog/per-scope-consolidation-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "4a147a46e5e099d804aeee7e6c58573dbee781d9d10aefec2b90dce02b4d3737",
+      "png_sha256": "310bf5a6ae07ad25157151f3127f9dcada79c2c783f42a069f4474680a4a2974"
+    },
+    {
+      "image": "/img/blog/per-user-multi-tenant-agent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-08-04-per-user-multi-tenant-agent-memory.md"
+      ],
+      "png": "/img/blog/per-user-multi-tenant-agent-memory-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "cc7b8aab91d9b8936b461bf2ce2ada8d9901cfa452f92593f51cb428f7247b79",
+      "png_sha256": "f432b02292ea2570521ab6167091f41111d363c26304a24ef45d8f666c062314"
+    },
+    {
+      "image": "/img/blog/pipecat-voice-ai-persistent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-04-28-pipecat-voice-ai-persistent-memory.md"
+      ],
+      "png": "/img/blog/pipecat-voice-ai-persistent-memory-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "fd2f356c8ca63d4d5e48980995f89dd85f6da644d508357e1a2497821a5384b2",
+      "png_sha256": "0d8343f7a8ec70b47ad88c109b357cafebd9cf41af9e5deb9df7d485fc31e81a"
+    },
+    {
+      "image": "/img/blog/prompt-preview-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-09-17-prompt-preview.md"
+      ],
+      "png": "/img/blog/prompt-preview-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "a24d2b4d993d4f5dd945b8b56346c1e06189f0e3b53999eecc42ed2f4363d55c",
+      "png_sha256": "5ce17fd5626f948bac21b7d85607c03c76b618766ef706c096ad6baf7b7910b4"
+    },
+    {
+      "image": "/img/blog/recall-vs-reflect-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-07-24-recall-vs-reflect.md"
+      ],
+      "png": "/img/blog/recall-vs-reflect-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "69f0ae8736556ca15f097f9b96f8fb1547e76e039968d4405f777d30664ff50b",
+      "png_sha256": "f5fb53282621b93562103007b47215e308b46888f31f14491f2b7a0fc518b336"
+    },
+    {
+      "image": "/img/blog/retain-memory-budget-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-08-27-retain-memory-budget.md"
+      ],
+      "png": "/img/blog/retain-memory-budget-brand.png",
+      "width": 1536,
+      "height": 864,
+      "source_sha256": "9a926430fdb1761a69077615bf8f2f0c0de868a5d1fbcb06104928845439da2f",
+      "png_sha256": "b16fafc53e88985706a8a0ca6ee31bbb0cf1322a3198cf4b2ff47b44e9ddd23a"
+    },
+    {
+      "image": "/img/blog/roo-code-persistent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-07-23-roo-code-persistent-memory.md"
+      ],
+      "png": "/img/blog/roo-code-persistent-memory-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "38e0fc28fa574ef232dced060b35697b98e4cf990133c4720dbdee7bacf8a4e4",
+      "png_sha256": "1ff6e6c73a83385a38a781264a3bd3889b2c055700daa4d3bd46195e8d6b3b5b"
+    },
+    {
+      "image": "/img/blog/screenshot-agent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-09-16-screenshot-agent-memory.md"
+      ],
+      "png": "/img/blog/screenshot-agent-memory-brand.png",
+      "width": 1536,
+      "height": 864,
+      "source_sha256": "9d9c70cf2c7e77a14f6b16f7f1c8ed2084f14939580b24d63abb3182ace4a5ed",
+      "png_sha256": "5b42fc8a02b44715c39d3ff003667bea9347d63fea9b27207a1abb2ed4c920ef"
+    },
+    {
+      "image": "/img/blog/shared-memory-across-ai-tools-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-07-10-shared-memory-across-ai-tools.md"
+      ],
+      "png": "/img/blog/shared-memory-across-ai-tools-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "5d7c837632d5f9412ecb1024508a44d0a9c1cef2d3f74a7b7b8b8e18a63ee354",
+      "png_sha256": "2f2e5690593b57d49129759b8c7e90ee17d6651b31f88cf559b75eddf00443a5"
+    },
+    {
+      "image": "/img/blog/spreading-activation-memory-graphs-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-03-12-spreading-activation-memory-graphs.md"
+      ],
+      "png": "/img/blog/spreading-activation-memory-graphs-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "f1c20c36d458712064401e02047faf4d764a001d2596e26ef4d6f8b85feab9bc",
+      "png_sha256": "7c869ed3f8335f167806d6046512bea7800142aea59622072817de378d65ba3b"
+    },
+    {
+      "image": "/img/blog/stop-growing-your-system-prompt-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-09-16-stop-growing-your-system-prompt.md"
+      ],
+      "png": "/img/blog/stop-growing-your-system-prompt-brand.png",
+      "width": 1536,
+      "height": 864,
+      "source_sha256": "643604245dccd0295dc699c3a1ab0e1f5b68ca1fc549052a2a741c54fa219c29",
+      "png_sha256": "1102cb83e8836163f4b5ed3fa68bc3a0c9158645b50ca314ea26e9f7054ec567"
+    },
+    {
+      "image": "/img/blog/strands-stash-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-12-01-strands-stash.md"
+      ],
+      "png": "/img/blog/strands-stash-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "907ef5e6b7b9cc9ee60f4efff73b2ba7aab667340d06fdf70b8979732174a07b",
+      "png_sha256": "a14923e3a6c36e665127c452ab62230c257da9c631a504294c869b1c2bfbd871"
+    },
+    {
+      "image": "/img/blog/vercel-chat-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-02-26-chat.md"
+      ],
+      "png": "/img/blog/vercel-chat-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "e39c7f5bffff2e8ee5cceba32309623987a1bde99b58851b8dd254e87ad63cea",
+      "png_sha256": "ade7ea563ec4be63628479a667c8dcc85ac23399dad19b83c998392a4e8bbc70",
+      "render_method": "sharp",
+      "render_check": "node scripts/graphics/render-archival-social.cjs --check"
+    },
+    {
+      "image": "/img/blog/what-memoranexus-learned-this-summer-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-09-18-what-memoranexus-learned-this-summer.md"
+      ],
+      "png": "/img/blog/what-memoranexus-learned-this-summer-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "532a8031be58142ac2b919db2692c821e43dc3d5f20d6fc24665e0dffc6e0ffa",
+      "png_sha256": "bcd0ba45dd5a7d1ddd5e2a35fa150ea174f4038db193ac65be92e2dff3d0e72b"
+    },
+    {
+      "image": "/img/blog/your-agent-is-not-forgetful-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-04-23-your-agent-is-not-forgetful.md"
+      ],
+      "png": "/img/blog/your-agent-is-not-forgetful-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "f4c374a0d51def80e9df1b095bb557d62584cde2e3c563c18f081f49b2646bb5",
+      "png_sha256": "3a6672c85c5f6d1e0e4898de8bba10c9ed9a13078f200fae96bffb8597f83d4c"
+    },
+    {
+      "image": "/img/blog/zapier-persistent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-06-25-zapier-persistent-memory.md"
+      ],
+      "png": "/img/blog/zapier-persistent-memory-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "dc2875f04fbe7fae99d67274d0c006a5d79f39d33785d1fcb5b4f8d64f50e9b3",
+      "png_sha256": "5fb195180e0d547e64825ba7f81b684bf1f124a081d39e54d04c8cedaec56ecd"
+    },
+    {
+      "image": "/img/blog/zcode-persistent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-07-20-zcode-persistent-memory.md"
+      ],
+      "png": "/img/blog/zcode-persistent-memory-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "4e71600c15707f22300d729175266cf11b4cd5da796add4e2cfdc7ec80e6e623",
+      "png_sha256": "822b61290f7834bda1caa262216bb706d0e9e3c18583f98a417a31085dc92e72"
+    },
+    {
+      "image": "/img/blog/zed-persistent-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-07-07-zed-persistent-memory.md"
+      ],
+      "png": "/img/blog/zed-persistent-memory-brand.png",
+      "width": 1200,
+      "height": 630,
+      "source_sha256": "5aa0207f654fd64ce09cc02de231ce16404f231ee31d176b1ea9bff061348063",
+      "png_sha256": "612040f619959cb82a9c4a33f284f5c204326cbfab1e5942025690307b93c460"
+    },
+    {
+      "image": "/img/blog/fastest-growing-oss-ai-memory-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-06-09-fastest-growing-oss-ai-memory.md"
+      ],
+      "png": "/img/blog/fastest-growing-oss-ai-memory-brand.png",
+      "width": 1536,
+      "height": 864,
+      "source_sha256": "da419e66f266b6bf2002619b001e9927317211eded37e177c9fb30f9b92f2cd8",
+      "png_sha256": "e67754b73c61b6e91c4d864cdf40411f6590c1c9e2832d3fbf09df495976e80c"
+    },
+    {
+      "image": "/img/blog/memoranexus-10k-stars-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-04-21-memoranexus-10k-stars.md"
+      ],
+      "png": "/img/blog/memoranexus-10k-stars-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "68f6eaf529af9281fa6dc45a4b0359aeefa079816a23af4a6e438ec229476ce7",
+      "png_sha256": "b3741590d2686964989375e6dd190af747f08924f6c70156e7fa2caae3049ce1"
+    },
+    {
+      "image": "/img/blog/memoranexus-15k-stars-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-05-29-memoranexus-15k-stars.md"
+      ],
+      "png": "/img/blog/memoranexus-15k-stars-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "ac879907f9774ffc63e210b48c856ace9993dc2b76d152887cdb4576323f8486",
+      "png_sha256": "9b2d026300cbd7d447d20b53f9fe3ddf2c7ffeadd344fc66089ec8b44c0ac3aa"
+    },
+    {
+      "image": "/img/blog/memoranexus-one-million-downloads-brand.svg",
+      "articles": [
+        "memoranexus-docs/blog/2026-06-11-one-million-downloads.md"
+      ],
+      "png": "/img/blog/memoranexus-one-million-downloads-brand.png",
+      "width": 1200,
+      "height": 675,
+      "source_sha256": "1f06b4c7d4c887aef5c26890ec818665748d2ba3b30db800292f27114dfaaa48",
+      "png_sha256": "5d179ed0a91d8f9431063a57b8fd4e3c2aa52bfcec93e6b5ed20f24e9161f3ea"
+    }
+  ],
+  "skipped": []
+}

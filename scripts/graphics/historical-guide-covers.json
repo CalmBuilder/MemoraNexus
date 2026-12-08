@@ -1,0 +1,442 @@
+[
+  {
+    "file": "memoranexus-docs/static/img/guides/comparison-memoranexus-vs-rag-for-ai-agents-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-21-comparison-memoranexus-vs-rag-for-ai-agents.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "MemoraNexus vs RAG for AI",
+      "Agents, and When to Use Each"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-what-makes-agent-memory-actually-useful-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-what-makes-agent-memory-actually-useful.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "What Makes Agent Memory",
+      "Actually Useful"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-the-hidden-cost-of-memoryless-ai-agents-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-the-hidden-cost-of-memoryless-ai-agents.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "The Hidden Cost of",
+      "Memoryless AI Agents"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-how-persistent-memory-changes-agent-behavior-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-how-persistent-memory-changes-agent-behavior.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "How Persistent Memory",
+      "Changes Agent Behavior"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-context-windows-are-not-memory-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-context-windows-are-not-memory.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Context Windows Are Not",
+      "Memory"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-use-mental-model-tags-in-memoranexus-list-view-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-28-guide-use-mental-model-tags-in-memoranexus-list-view.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Use Mental Model Tags",
+      "in MemoraNexus's",
+      "New List View"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-why-ai-agents-forget-and-what-to-do-about-it-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-why-ai-agents-forget-and-what-to-do-about-it.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Why AI Agents Forget, and",
+      "What to Do About It"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-crewai-memory-with-memoranexus-brand.svg",
+    "source": "memoranexus-docs/guides/2026-05-04-guide-crewai-memory-with-memoranexus.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Guide: Add CrewAI Persistent",
+      "Memory with MemoraNexus"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-why-your-ai-agent-needs-memory-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-why-your-ai-agent-needs-memory.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Why Your AI Agent Needs",
+      "Memory"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-agentcore-memory-with-memoranexus-brand.svg",
+    "source": "memoranexus-docs/guides/2026-05-04-guide-agentcore-memory-with-memoranexus.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Guide: Add AgentCore",
+      "Runtime Memory with",
+      "MemoraNexus"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-stateless-agents-vs-memory-powered-agents-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-stateless-agents-vs-memory-powered-agents.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Stateless Agents vs Memory-",
+      "Powered Agents"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-connect-chatgpt-and-perplexity-to-memoranexus-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-28-guide-connect-chatgpt-and-perplexity-to-memoranexus.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Connect ChatGPT and",
+      "Perplexity to MemoraNexus",
+      "Memory"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-when-do-ai-agents-need-memory-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-when-do-ai-agents-need-memory.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "When Do AI Agents Need",
+      "Memory?"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-the-difference-between-memory-retrieval-and-context-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-the-difference-between-memory-retrieval-and-context.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "The Difference Between",
+      "Memory, Retrieval, and",
+      "Context"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-what-agent-memory-really-means-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-what-agent-memory-really-means.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "What Agent Memory Really",
+      "Means"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-short-term-vs-long-term-memory-for-ai-agents-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-short-term-vs-long-term-memory-for-ai-agents.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Short-Term vs Long-Term",
+      "Memory for AI Agents"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-how-ai-agents-learn-across-sessions-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-how-ai-agents-learn-across-sessions.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "How AI Agents Learn Across",
+      "Sessions"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-claude-code-memory-with-memoranexus-brand.svg",
+    "source": "memoranexus-docs/guides/2026-05-04-guide-claude-code-memory-with-memoranexus.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Guide: Add Claude Code",
+      "Persistent Memory with",
+      "MemoraNexus"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-share-memoranexus-memory-across-chatgpt-and-perplexity-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-28-guide-share-memoranexus-memory-across-chatgpt-and-perplexity.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Share MemoraNexus Memory",
+      "Across ChatGPT and",
+      "Perplexity"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-how-agent-memory-reduces-repetition-and-rework-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-how-agent-memory-reduces-repetition-and-rework.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "How Agent Memory Reduces",
+      "Repetition and Rework"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-strands-memory-with-memoranexus-brand.svg",
+    "source": "memoranexus-docs/guides/2026-05-04-guide-strands-memory-with-memoranexus.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Guide: Add Strands",
+      "Persistent Memory with",
+      "MemoraNexus"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-designing-ai-agents-that-remember-what-matters-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-designing-ai-agents-that-remember-what-matters.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Designing AI Agents That",
+      "Remember What Matters"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/comparison-agent-memory-benchmark-memoranexus-vs-alternatives-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-21-comparison-agent-memory-benchmark-memoranexus-vs-alternatives.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Agent Memory Benchmark:",
+      "Historical Comparison"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-smolagents-memory-with-memoranexus-brand.svg",
+    "source": "memoranexus-docs/guides/2026-05-04-guide-smolagents-memory-with-memoranexus.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Guide: Add SmolAgents",
+      "Persistent Memory with",
+      "MemoraNexus"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-why-reliable-ai-agents-need-more-than-prompts-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-why-reliable-ai-agents-need-more-than-prompts.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Why Reliable AI Agents Need",
+      "More Than Prompts"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-why-chat-history-is-not-enough-for-ai-agents-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-why-chat-history-is-not-enough-for-ai-agents.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Why Chat History Is Not",
+      "Enough for AI Agents"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-building-multi-agent-systems-with-shared-memory-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-21-guide-building-multi-agent-systems-with-shared-memory.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Building Multi-Agent Systems",
+      "with Shared Memory Guide"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-run-memoranexus-cli-on-linux-arm64-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-28-guide-run-memoranexus-cli-on-linux-arm64.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Run MemoraNexus CLI",
+      "on Linux ARM64",
+      "Without Workarounds"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-why-multi-step-tasks-break-without-memory-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-why-multi-step-tasks-break-without-memory.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Why Multi-Step Tasks Break",
+      "Without Memory"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-fix-openclaw-retention-and-recall-on-default-main-sessions-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-28-guide-fix-openclaw-retention-and-recall-on-default-main-sessions.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Fix OpenClaw Retention and",
+      "Recall on Default Main",
+      "Sessions"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-reduce-memoranexus-consolidation-memory-fan-out-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-28-guide-reduce-memoranexus-consolidation-memory-fan-out.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Reduce MemoraNexus",
+      "Consolidation Memory",
+      "Fan-Out Safely"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-size-memoranexus-memory-footprint-for-deployments-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-28-guide-size-memoranexus-memory-footprint-for-deployments.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Size MemoraNexus Memory",
+      "Footprint for Real",
+      "Deployments"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-codex-memory-with-memoranexus-brand.svg",
+    "source": "memoranexus-docs/guides/2026-05-04-guide-codex-memory-with-memoranexus.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Guide: Add Codex CLI",
+      "Persistent Memory with",
+      "MemoraNexus"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-how-memory-helps-ai-agents-stay-consistent-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-how-memory-helps-ai-agents-stay-consistent.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "How Memory Helps AI Agents",
+      "Stay Consistent"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-why-ai-agents-lose-context-and-how-memoranexus-fixes-it-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-21-guide-why-ai-agents-lose-context-and-how-memoranexus-fixes-it.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Why AI Agents Lose Context,",
+      "and How MemoraNexus",
+      "Fixes It"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-hermes-agent-holographic-memory-technical-deep-dive-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-21-guide-hermes-agent-holographic-memory-technical-deep-dive.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Hermes Agent Holographic",
+      "Memory: A Technical Deep",
+      "Dive"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-why-tool-using-agents-need-shared-memory-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-why-tool-using-agents-need-shared-memory.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Why Tool-Using Agents Need",
+      "Shared Memory"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-beginners-guide-to-persistent-memory-for-ai-agents-brand.svg",
+    "source": "memoranexus-docs/guides/2026-04-23-guide-beginners-guide-to-persistent-memory-for-ai-agents.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Beginner's Guide to",
+      "Persistent Memory for AI",
+      "Agents"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-pydantic-ai-memory-with-memoranexus-brand.svg",
+    "source": "memoranexus-docs/guides/2026-05-04-guide-pydantic-ai-memory-with-memoranexus.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Guide: Add Pydantic AI",
+      "Persistent Memory with",
+      "MemoraNexus"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-pipecat-memory-with-memoranexus-brand.svg",
+    "source": "memoranexus-docs/guides/2026-05-04-guide-pipecat-memory-with-memoranexus.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Guide: Add Pipecat Voice",
+      "Agent Memory with",
+      "MemoraNexus"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-llamaindex-memory-with-memoranexus-brand.svg",
+    "source": "memoranexus-docs/guides/2026-05-04-guide-llamaindex-memory-with-memoranexus.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Guide: Add LlamaIndex",
+      "Persistent Memory with",
+      "MemoraNexus"
+    ],
+    "tag": "MEMORY GUIDES"
+  },
+  {
+    "file": "memoranexus-docs/static/img/guides/guide-langgraph-memory-with-memoranexus-brand.svg",
+    "source": "memoranexus-docs/guides/2026-05-04-guide-langgraph-memory-with-memoranexus.md",
+    "kind": "HISTORICAL GUIDE",
+    "lines": [
+      "Guide: Add LangGraph",
+      "Persistent Memory with",
+      "MemoraNexus"
+    ],
+    "tag": "MEMORY GUIDES"
+  }
+]

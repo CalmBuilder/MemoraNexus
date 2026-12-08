@@ -1,0 +1,267 @@
+---
+sidebar_position: 4
+---
+
+# CLI Reference
+
+import CodeSnippet from '@site/src/components/CodeSnippet';
+import cliSh from '!!raw-loader!@site/examples/api/cli-reference.sh';
+
+:::caution Historical version and current shared examples
+This is historical documentation. Its command snippets are loaded from the current checkout's shared `cli-reference.sh`, so they do not establish that an older CLI or server supports the same commands. Verify against the actual versions you operate. Release and implementation notes below refer to the current repository, not a claim that this historical release provided those artifacts.
+:::
+
+The MemoraNexus CLI provides command-line access to memory operations and bank management. All commands follow the [OpenAPI specification](/api-reference), so you can use `--help` on any command to see all available options.
+
+## Installation
+
+The [GitHub v1.0.0 Release](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.0.0) for the current repository provides CLI binaries for Linux and macOS on x86-64 and ARM64, and for Windows on x86-64, with checksum files. You can also build the CLI from a repository checkout with a Rust toolchain; this requires access to Rust dependencies. Building the current checkout does not recreate this historical release.
+
+```bash
+# Run from the repository root with the Rust toolchain installed.
+cargo build --release --manifest-path memoranexus-cli/Cargo.toml
+```
+
+### Windows (x64)
+
+For the current repository, the GitHub Release linked above provides a Windows x86-64 binary and checksum. You can alternatively build from the current source with a compatible Rust toolchain and validate it in your Windows environment. This does not establish that this historical release published the same binary.
+
+Configuration and profiles work the same as on Linux and macOS. `memoranexus fs mount` works in the foreground; background mounts (`fs start`, `mount --detach`) are Unix-only. Windows ARM64 is not built.
+
+## Configuration
+
+:::caution Use a disposable environment
+The examples include writes, configuration changes, observation clearing, document and page deletion, and operation cancellation. Use an isolated disposable server, database, and working directory with synthetic data; check the target URL, bank and IDs before each command. Some operations can invoke configured models and incur charges. If `MEMORANEXUS_API_RETAIN_BATCH_ENABLED=true`, synchronous Retain examples are rejected; use the supported async form and check its operation status. New `./app.sh` configurations start with `MEMORANEXUS_API_LLM_PROVIDER=none`; factual extraction and Reflect require an appropriately configured model, and existing deployments may differ.
+:::
+
+The configuration and profile commands below modify the current user's CLI settings when copied into a terminal. Review existing settings first. The full `cli-reference.sh` script does not run those commands.
+
+Configure the API URL:
+
+<CodeSnippet code={cliSh} section="cli-configure" language="bash" />
+
+You can also run `memoranexus configure` with no flags to be prompted interactively, or use environment variables (highest priority):
+
+```bash
+export MEMORANEXUS_API_URL=http://localhost:8888
+export MEMORANEXUS_API_KEY=your-api-key
+```
+
+### Named Profiles
+
+When you need to switch between multiple MemoraNexus deployments (e.g. local,
+staging, production) without constantly rewriting `~/.memoranexus/config`, use
+named profiles. Each profile is a TOML file at
+`~/.memoranexus/cli-profiles/<name>.toml` and is selected per-invocation with
+`-p/--profile` (or by setting `$MEMORANEXUS_PROFILE`).
+
+<CodeSnippet code={cliSh} section="cli-profiles" language="bash" />
+
+The historical documentation described Unix profile permissions as `0600`, but that historical release has not been verified. CLI configuration files may contain API keys in plaintext. With a CLI built from current source **including the private-config fix**, Unix creates new configuration directories with permissions at most `0700` and new shared-config or profile files with permissions at most `0600`. When an existing regular, single-link configuration file is saved, its permissions are reduced to at most `0600` before writing; existing directory permissions are not changed. A final configuration directory symlink, credential-file symlink, or hard-linked credential file is rejected on Unix. Existing files are not changed until saved with the fix. Protect the directory and its ownership, including any writable ancestors; these files are not encrypted. Windows uses inherited ACLs and the fix does not create a private ACL. The published GitHub v1.0.0 binaries predate this fix and keep their original behavior.
+
+**Configuration precedence** (highest first):
+
+1. Environment variables (`MEMORANEXUS_API_URL`, `MEMORANEXUS_API_KEY`)
+2. Named profile — explicit `-p <name>`, otherwise `$MEMORANEXUS_PROFILE`
+3. Shared config file (`~/.memoranexus/config`, written by `memoranexus configure`)
+4. Default (`http://localhost:8888`)
+
+`MEMORANEXUS_API_URL` / `MEMORANEXUS_API_KEY` always override profile values, which
+makes it safe to use `-p` in scripts while letting CI inject credentials via
+environment. If `MEMORANEXUS_API_URL` is set, the main CLI config does not load a key from the profile or shared file; set `MEMORANEXUS_API_KEY` separately when needed. The `fs` commands also have their own saved mount configuration, which may contain a token; inspect it independently.
+
+### Prepare the examples
+
+Run this setup once in the same shell session before the examples below. It selects the API address, generates and prints randomly named example banks, and requires Python 3. It does not automatically delete the banks; verify the printed IDs before any manual cleanup.
+
+<CodeSnippet code={cliSh} section="cli-example-setup" language="bash" />
+
+The setup defines bank names only. Examples using `MEMORY_ID`, `DOCUMENT_ID`, `ENTITY_ID`, `OPERATION_ID`, `WEBHOOK_ID`, `FOLDER_ID`, `PAGE_ID` or `NODE_ID` require you to obtain and verify the appropriate ID from your disposable environment. Do not execute a command with an unset or unverified ID. The file-ingestion snippets also assume sample paths and, for `--strategy conversations`, a corresponding server-side strategy; prepare these separately. Webhook URLs are placeholders, not configured endpoints; before running create or update examples, substitute an authorized receiver. Those commands create, change or delete subscriptions. The displayed snippets do not include the full script's disposable-environment guard.
+
+## Core Commands
+
+### Retain (Store Memory)
+
+Store a single memory:
+
+<CodeSnippet code={cliSh} section="cli-retain" language="bash" />
+
+### Retain Files
+
+Bulk import from files:
+
+<CodeSnippet code={cliSh} section="cli-retain-files" language="bash" />
+
+### Recall (Search)
+
+Search memories using semantic similarity:
+
+<CodeSnippet code={cliSh} section="cli-recall" language="bash" />
+
+### Reflect (Generate Response)
+
+Generate a response using memories and bank disposition:
+
+<CodeSnippet code={cliSh} section="cli-reflect" language="bash" />
+
+### Memory History
+
+View the observation history for a specific memory unit:
+
+<CodeSnippet code={cliSh} section="cli-memory-history" language="bash" />
+
+### Clear Observations
+
+Remove all observations for a memory unit, keeping the core fact:
+
+<CodeSnippet code={cliSh} section="cli-memory-clear-observations" language="bash" />
+
+## Bank Management
+
+### List Banks
+
+<CodeSnippet code={cliSh} section="cli-bank-list" language="bash" />
+
+### View Disposition
+
+<CodeSnippet code={cliSh} section="cli-bank-disposition" language="bash" />
+
+### Set Disposition
+
+<CodeSnippet code={cliSh} section="cli-bank-set-disposition" language="bash" />
+
+### View Statistics
+
+<CodeSnippet code={cliSh} section="cli-bank-stats" language="bash" />
+
+### Set Bank Name
+
+<CodeSnippet code={cliSh} section="cli-bank-name" language="bash" />
+
+### Set Mission
+
+<CodeSnippet code={cliSh} section="cli-bank-mission" language="bash" />
+
+### Clear Observations (Bank-wide)
+
+Remove all observations across the entire bank:
+
+<CodeSnippet code={cliSh} section="cli-bank-clear-observations" language="bash" />
+
+### Recover Consolidation
+
+Recover from a failed or stuck consolidation:
+
+<CodeSnippet code={cliSh} section="cli-bank-consolidation-recover" language="bash" />
+
+## Document Management
+
+<CodeSnippet code={cliSh} section="cli-documents" language="bash" />
+
+## Entity Management
+
+<CodeSnippet code={cliSh} section="cli-entities" language="bash" />
+
+## Operation Management
+
+Track and manage async operations (retain-files, consolidation, etc.):
+
+<CodeSnippet code={cliSh} section="cli-operations" language="bash" />
+
+## Webhook Management
+
+Configure event delivery hooks for bank activity:
+
+<CodeSnippet code={cliSh} section="cli-webhooks" language="bash" />
+
+## Pages
+
+Manage a bank's pages — living documents organized in a folder tree. See [Pages](../developer/api/pages) for what they are and how they refresh.
+
+<CodeSnippet code={cliSh} section="cli-kb-tree" language="bash" />
+
+<CodeSnippet code={cliSh} section="cli-kb-create-folder" language="bash" />
+
+<CodeSnippet code={cliSh} section="cli-kb-create-subfolder" language="bash" />
+
+<CodeSnippet code={cliSh} section="cli-kb-create-page" language="bash" />
+
+<CodeSnippet code={cliSh} section="cli-kb-manage" language="bash" />
+
+:::tip
+`memoranexus fs mount --bank <bank_id>` mirrors pages as Markdown files and periodically attempts to refresh them; failures can leave the mirror stale. It writes to a local directory, so inspect the chosen path and use a disposable directory for experiments. The current implementation may store the API token in plaintext in `<mount>/.memoranexus-fs/config.json`; protect that directory and do not share or commit its credentials.
+:::
+
+## Audit Logs
+
+Inspect the audit trail for a bank:
+
+<CodeSnippet code={cliSh} section="cli-audit" language="bash" />
+
+The list shows each entry without its request and response, which can be large. To see them, pass an entry's id from the list to `memoranexus audit get <bank_id> <log_id>`.
+
+## Output Formats
+
+<CodeSnippet code={cliSh} section="cli-output" language="bash" />
+
+## Global Options
+
+| Flag | Description |
+|------|-------------|
+| `-v, --verbose` | Show detailed output including request/response |
+| `-o, --output <format>` | Output format: pretty, json, yaml |
+| `-p, --profile <name>` | Use a named profile (see [Named Profiles](#named-profiles)) |
+| `--help` | Show help |
+| `--version` | Show version |
+
+## Control Plane UI
+
+For the current source checkout, `./app.sh start` starts the console. The CLI also provides the following command, which relies on a separately available npm package:
+
+```bash
+memoranexus ui
+```
+
+With the current source package entry point, the console defaults to port 9999 (the `PORT` environment variable can override it) and uses the configured API URL. The UI provides:
+
+- **Memory bank management** — Browse and manage all your banks
+- **Entity explorer** — Visualize the knowledge graph
+- **Query testing** — Interactive recall and reflect testing
+- **Operation history** — View ingestion and processing logs
+
+:::tip
+The UI command requires Node.js and a trusted registry containing `memoranexus-console`. The current project has no configured public npm registry; unless you have separately supplied that package, use `./app.sh start`.
+:::
+
+## Interactive Explorer
+
+Launch the TUI explorer for visual navigation of your memory banks:
+
+```bash
+memoranexus explore
+```
+
+The explorer provides an interactive terminal interface to:
+
+- **Browse memory banks** — View all banks and their statistics
+- **Search memories** — Run recall queries with real-time results
+- **Inspect memory details** — Open a memory to view its text, metadata, entities, and full JSON fields
+- **Inspect entities** — Explore the knowledge graph and entity relationships
+- **View facts** — Browse world facts, experiences, and observations
+- **Navigate documents** — See source documents and their extracted memories
+
+### Keyboard Shortcuts
+
+| Key | Action |
+|-----|--------|
+| `↑/↓` | Navigate items |
+| `Enter` | Select item / view details |
+| `Tab` | Switch panels |
+| `/` | Search |
+| `q` | Quit |
+
+{/* Screenshot placeholder: explore command TUI */}
+
+## Example Workflow
+
+<CodeSnippet code={cliSh} section="cli-workflow" language="bash" />

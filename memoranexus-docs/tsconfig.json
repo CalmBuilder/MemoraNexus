@@ -1,0 +1,9 @@
+{
+  // This file is not used in compilation. It is here just for a nice editor experience.
+  "extends": "@docusaurus/tsconfig",
+  "compilerOptions": {
+    "baseUrl": "."
+  },
+  // Raw-loader examples contain standalone snippets and optional third-party dependencies.
+  "exclude": [".docusaurus", "build", "examples"]
+}

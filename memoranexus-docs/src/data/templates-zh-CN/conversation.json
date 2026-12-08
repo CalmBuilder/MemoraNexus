@@ -1,0 +1,28 @@
+{
+  "version": "1",
+  "bank": {
+    "retain_mission": "提取用户偏好、用户陈述的个人事实、提出过的请求、关心的话题，以及承诺或待跟进事项。忽略寒暄和填充内容。",
+    "enable_observations": true,
+    "observations_mission": "跟踪稳定的用户偏好、沟通方式、反复出现的话题，以及用户需求随时间的变化。"
+  },
+  "mental_models": [
+    {
+      "id": "user-profile",
+      "name": "用户画像",
+      "source_query": "我们对这位用户了解哪些信息？他们的偏好、背景以及喜欢的互动方式是什么？",
+      "max_tokens": 2048,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    },
+    {
+      "id": "open-threads",
+      "name": "待跟进事项",
+      "source_query": "过去的对话中，还有哪些话题、任务或后续事项尚未完成或解决？",
+      "max_tokens": 1024,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    }
+  ]
+}

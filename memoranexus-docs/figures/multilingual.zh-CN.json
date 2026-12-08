@@ -1,0 +1,701 @@
+{
+  "title": "多语言支持",
+  "speed": 2200,
+  "elements": [
+    {
+      "id": "agent",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "你的 AI 智能体"
+        }
+      ],
+      "minCardHeight": 148,
+      "width": 200
+    },
+    {
+      "id": "retain",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "Retain"
+        },
+        {
+          "type": "subtitle",
+          "text": "大模型提取"
+        }
+      ],
+      "minCardHeight": 58,
+      "width": 210
+    },
+    {
+      "id": "recall",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "Recall"
+        },
+        {
+          "type": "subtitle",
+          "text": "检索"
+        }
+      ],
+      "minCardHeight": 43,
+      "width": 210
+    },
+    {
+      "id": "reflect",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "Reflect"
+        },
+        {
+          "type": "subtitle",
+          "text": "智能体循环"
+        }
+      ],
+      "minCardHeight": 58,
+      "width": 210
+    },
+    {
+      "id": "g1",
+      "type": "group",
+      "label": {
+        "title": "MemoraNexus API"
+      },
+      "children": [
+        "retain",
+        "recall",
+        "reflect"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 24,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "vectors",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "向量"
+        },
+        {
+          "type": "subtitle",
+          "text": "嵌入模型"
+        }
+      ],
+      "minCardHeight": 58
+    },
+    {
+      "id": "fulltext",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "全文"
+        },
+        {
+          "type": "subtitle",
+          "text": "分词器"
+        }
+      ],
+      "minCardHeight": 58
+    },
+    {
+      "id": "indexes",
+      "type": "group",
+      "label": {
+        "title": "索引"
+      },
+      "children": [
+        "vectors",
+        "fulltext"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 12,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "facts",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "事实"
+        }
+      ],
+      "minCardHeight": 103,
+      "width": 250
+    },
+    {
+      "id": "entities",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "实体"
+        },
+        {
+          "type": "subtitle",
+          "text": "名称（示例）"
+        }
+      ],
+      "minCardHeight": 73,
+      "width": 250
+    },
+    {
+      "id": "g3",
+      "type": "group",
+      "children": [
+        "facts",
+        "entities"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 24,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "g2",
+      "type": "group",
+      "label": {
+        "title": "记忆库"
+      },
+      "children": [
+        "indexes",
+        "g3"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 40,
+        "align": "center"
+      }
+    },
+    {
+      "id": "g0",
+      "type": "group",
+      "children": [
+        "agent",
+        "g1",
+        "g2"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 40,
+        "align": "center"
+      }
+    },
+    {
+      "id": "call-retain",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "agent"
+      },
+      "end": {
+        "id": "retain"
+      },
+      "label": {
+        "text": "retain()"
+      }
+    },
+    {
+      "id": "call-recall",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "agent"
+      },
+      "end": {
+        "id": "recall"
+      },
+      "label": {
+        "text": "recall()"
+      }
+    },
+    {
+      "id": "call-reflect",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "agent"
+      },
+      "end": {
+        "id": "reflect"
+      },
+      "label": {
+        "text": "reflect()"
+      }
+    },
+    {
+      "id": "r-facts",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "retain"
+      },
+      "end": {
+        "id": "facts"
+      },
+      "quiet": true
+    },
+    {
+      "id": "r-ent",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "retain"
+      },
+      "end": {
+        "id": "entities"
+      },
+      "quiet": true
+    },
+    {
+      "id": "r-idx",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "retain"
+      },
+      "end": {
+        "id": "indexes"
+      },
+      "label": {
+        "text": "索引"
+      }
+    },
+    {
+      "id": "q-vec",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "recall"
+      },
+      "end": {
+        "id": "vectors"
+      }
+    },
+    {
+      "id": "q-ft",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "recall"
+      },
+      "end": {
+        "id": "fulltext"
+      }
+    },
+    {
+      "id": "idx-facts",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "indexes"
+      },
+      "end": {
+        "id": "facts"
+      },
+      "label": {
+        "text": "指向"
+      }
+    },
+    {
+      "id": "reflect-recall",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "reflect"
+      },
+      "end": {
+        "id": "recall"
+      },
+      "label": {
+        "text": "使用"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "label": "retain()",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "call-retain",
+            "data": "中文内容"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "content",
+                "tone": "gray",
+                "text": "“王芳在 Google\n北京办公室工作，\n她是高级产品经理。\n曾在 Microsoft 和\nAmazon 工作过。”"
+              },
+              {
+                "tag": "context",
+                "tone": "gray",
+                "text": "员工资料"
+              }
+            ]
+          },
+          "say": "示例智能体写入提及英文公司名的中文文本。"
+        },
+        {
+          "show": {
+            "retain": [
+              {
+                "text": "输入语言：中文"
+              },
+              {
+                "text": "请求中文事实",
+                "mark": "✓"
+              },
+              {
+                "text": "请求保留原名",
+                "mark": "✓"
+              }
+            ]
+          },
+          "light": [
+            "retain"
+          ],
+          "say": "当前提示词请求源语言和原始名称，但模型仍可能输出其他结果。",
+          "ms": 3400
+        },
+        {
+          "edges": [
+            "r-facts",
+            "r-ent"
+          ],
+          "show": {
+            "facts": [
+              {
+                "tag": "world",
+                "tone": "blue",
+                "text": "王芳在 Google\n北京办公室工作，\n担任高级产品经理",
+                "mark": "新"
+              },
+              {
+                "tag": "world",
+                "tone": "blue",
+                "text": "王芳曾在 Microsoft\n和 Amazon 工作过",
+                "mark": "新"
+              }
+            ],
+            "entities": [
+              {
+                "type": "graph",
+                "nodes": [
+                  "王芳",
+                  "Google",
+                  "Microsoft",
+                  "Amazon"
+                ],
+                "links": [
+                  [
+                    "王芳",
+                    "Google"
+                  ],
+                  [
+                    "王芳",
+                    "Microsoft"
+                  ],
+                  [
+                    "王芳",
+                    "Amazon"
+                  ]
+                ],
+                "lit": [
+                  "王芳",
+                  "Google",
+                  "Microsoft",
+                  "Amazon"
+                ]
+              }
+            ]
+          },
+          "say": "这个虚构示例按图保存中文事实和名称；实际提取可能不同或失败。",
+          "ms": 3400
+        },
+        {
+          "edges": "r-idx",
+          "show": {
+            "vectors": [
+              {
+                "text": "bge-m3",
+                "mono": true,
+                "meta": "视模型",
+                "mark": "✓"
+              }
+            ],
+            "fulltext": [
+              {
+                "text": "pgroonga",
+                "mono": true,
+                "meta": "已配置",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "本例配置了多语言嵌入模型与分词器；默认值和搜索质量取决于部署。",
+          "ms": 3800
+        },
+        {
+          "edges": {
+            "edge": "call-retain",
+            "back": true,
+            "data": "✓ 2 条事实"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "content",
+                "tone": "gray",
+                "text": "“王芳在 Google\n北京办公室工作，\n她是高级产品经理。\n曾在 Microsoft 和\nAmazon 工作过。”"
+              },
+              {
+                "tag": "context",
+                "tone": "gray",
+                "text": "员工资料"
+              },
+              {
+                "tag": "结果",
+                "tone": "green",
+                "text": "已保存 2 条事实",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "本例保存了两条事实；请检查实际语言与操作结果。",
+          "ms": 1800
+        }
+      ]
+    },
+    {
+      "label": "recall()",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "call-recall",
+            "data": "“王芳在哪里工作？”"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "query",
+                "tone": "gray",
+                "text": "“王芳在哪里工作？”"
+              }
+            ]
+          },
+          "say": "一个中文查询。"
+        },
+        {
+          "edges": [
+            {
+              "edge": "q-vec",
+              "data": "≈ 在哪里工作"
+            },
+            {
+              "edge": "q-ft",
+              "data": "“王芳”"
+            }
+          ],
+          "show": {
+            "vectors": [
+              {
+                "text": "语义匹配",
+                "meta": "工作≈任职",
+                "mark": "✓"
+              }
+            ],
+            "fulltext": [
+              {
+                "text": "匹配姓名",
+                "meta": "2 条含王芳",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "本例中已配置的向量与关键词检索找到候选；实际结果可能不同。",
+          "ms": 3200
+        },
+        {
+          "edges": "idx-facts",
+          "show": {
+            "facts": [
+              {
+                "tag": "world",
+                "tone": "blue",
+                "text": "王芳在 Google\n北京办公室工作，\n担任高级产品经理",
+                "mark": "✓"
+              },
+              {
+                "tag": "world",
+                "tone": "blue",
+                "text": "王芳曾在 Microsoft\n和 Amazon 工作过",
+                "mark": "✓"
+              }
+            ]
+          },
+          "say": "本例找到两条事实；重排序和语言支持取决于实际生效的设置。",
+          "ms": 2000
+        },
+        {
+          "edges": {
+            "edge": "call-recall",
+            "back": true,
+            "data": "2 条事实"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "query",
+                "tone": "gray",
+                "text": "“王芳在哪里工作？”"
+              },
+              {
+                "tag": "1",
+                "tone": "green",
+                "text": "王芳在 Google\n北京办公室工作，\n担任高级产品经理"
+              },
+              {
+                "tag": "2",
+                "tone": "green",
+                "text": "王芳曾在 Microsoft\n和 Amazon 工作过"
+              }
+            ]
+          },
+          "say": "本例返回已保存的事实；检索、访问和输出取决于配置。",
+          "ms": 2800
+        }
+      ]
+    },
+    {
+      "label": "reflect()",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "call-reflect",
+            "data": "“王芳有哪些工作经历？”"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "问题",
+                "tone": "gray",
+                "text": "“王芳有哪些工作经历？”"
+              }
+            ]
+          },
+          "say": "一个中文问题。"
+        },
+        {
+          "edges": {
+            "edge": "reflect-recall",
+            "data": "recall"
+          },
+          "show": {
+            "reflect": [
+              {
+                "text": "问题语言：中文"
+              },
+              {
+                "text": "正在检索……"
+              }
+            ]
+          },
+          "say": "Reflect 在记忆库中检索……"
+        },
+        {
+          "edges": [
+            "q-vec",
+            "q-ft"
+          ],
+          "ms": 1600,
+          "say": "……可使用已配置的索引……"
+        },
+        {
+          "edges": "idx-facts",
+          "show": {
+            "facts": [
+              {
+                "tag": "world",
+                "tone": "blue",
+                "text": "王芳在 Google\n北京办公室工作，\n担任高级产品经理",
+                "mark": "引用"
+              },
+              {
+                "tag": "world",
+                "tone": "blue",
+                "text": "王芳曾在 Microsoft\n和 Amazon 工作过",
+                "mark": "引用"
+              }
+            ]
+          },
+          "ms": 2000,
+          "say": "……本例找到两条事实；其他结果可能不同。"
+        },
+        {
+          "show": {
+            "reflect": [
+              {
+                "text": "问题语言：中文"
+              },
+              {
+                "text": "引用 2 条事实"
+              },
+              {
+                "text": "中文回答（示例）",
+                "mark": "✓"
+              }
+            ]
+          },
+          "light": [
+            "reflect"
+          ],
+          "say": "本例使用中文回答；实际模型可能输出其他语言。",
+          "ms": 2400
+        },
+        {
+          "edges": {
+            "edge": "call-reflect",
+            "back": true,
+            "data": "中文回答"
+          },
+          "show": {
+            "agent": [
+              {
+                "tag": "问题",
+                "tone": "gray",
+                "text": "“王芳有哪些工作经历？”"
+              },
+              {
+                "tag": "回答",
+                "tone": "green",
+                "text": "“王芳目前在 Google\n北京办公室担任\n高级产品经理，\n之前在 Microsoft 和\nAmazon 工作过。”"
+              }
+            ]
+          },
+          "say": "MEMORANEXUS_API_LLM_OUTPUT_LANGUAGE 通过提示词请求输出语言，不构成保证。",
+          "ms": 3200
+        }
+      ]
+    }
+  ]
+}

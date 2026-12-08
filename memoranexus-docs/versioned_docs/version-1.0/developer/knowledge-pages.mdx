@@ -1,0 +1,63 @@
+---
+sidebar_position: 7
+---
+
+import Figure from '@site/src/components/Figure';
+import knowledgePagesFigure from '@site/figures/pages.json';
+
+# Knowledge Pages
+
+> **Historical documentation:** This page preserves the 1.0/1.1 structure and includes corrections based on the current repository. Those corrections do not establish the behavior of a historical release; check the code and configuration of the version you deploy.
+
+A **knowledge page** is a saved document associated with a question about a memory bank. Pages can be organized in folders, searched, and mirrored to disk. Generation and refresh depend on configuration and can fail, so a saved page may be empty, stale, or inaccurate. The illustration shows a configured example, not a guarantee.
+
+<Figure doc={knowledgePagesFigure} />
+
+---
+
+## Mental Models, Simplified
+
+A page uses a backing [mental model](./mental-models). In the current implementation, built-in page defaults select [observations](./observations), `delta` refresh after consolidation, exclusion of other mental models, and a larger content budget. Bank settings or the request can override those defaults. A trigger does not guarantee that consolidation or refresh succeeds, and `delta` may fall back to a full refresh.
+
+A newly created `app.sh` configuration uses LLM provider `none`; generating model-based content requires an effective, working model configuration and may incur charges. Check the [Knowledge Pages API](./api/knowledge-pages), operation status, saved document, and evidence for your deployed version.
+
+---
+
+## Organized Like a Wiki
+
+Pages can be grouped into folders such as `Architecture/`, `Runbooks/`, and `Decisions/`. Deleting a folder also deletes its subtree; back up needed content first. Folder organization and a refresh trigger do not guarantee that content remains current.
+
+---
+
+## Projected as Real Files
+
+The CLI can mirror a bank's pages to a private local directory:
+
+```bash
+memoranexus fs mount --bank my-bank
+```
+
+In the current implementation, synchronization can overwrite a same-path file and remove previously mirrored files whose pages disappeared. The control directory may store a configured bearer token, so restrict its access. The mirror runs in the foreground, is one-way and is read-only by default. Local edits are not sent back and may be overwritten even with `--writable`; a failed sync can leave a stale snapshot. A Markdown bundle can also be exported through the API. Verify behavior against your deployed version before using an existing directory.
+
+---
+
+## Searchable
+
+Page search returns document-level matches and snippets; availability and results depend on configuration, permissions, and the data. It differs from [recall](./retrieval), which searches individual memories. An agent may choose to call the available search tool; calling it does not guarantee a complete or accurate answer.
+
+---
+
+## Why Not Just Raw Files?
+
+Pages can summarize processed memory in a navigable document, while original documents and memory records provide evidence about what was supplied. Consolidation and model output may miss, misinterpret, or retain conflicting information; verify important conclusions and their sources.
+
+Deleting a page also deletes its backing mental model in the current implementation. It does not guarantee automatic recreation or recovery of its content and history. Retained memories may help create a new page, but an identical result is not guaranteed; export or back up what you need first.
+
+---
+
+## Working With Pages
+
+- **Console** — inspect the page tree and saved content where the feature is available.
+- **HTTP API** — see [Knowledge Pages API](./api/knowledge-pages) for operations and version-specific defaults.
+- **CLI** — `memoranexus fs` mirrors pages locally subject to the limitations above.
+- **Agent tools** — current Coding Agents source includes page search, list, and read tools; actual availability and permissions depend on the installed client and configuration.

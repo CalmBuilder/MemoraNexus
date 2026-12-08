@@ -1,0 +1,53 @@
+{
+  "version": "1",
+  "bank": {
+    "reflect_mission": "你是研究与知识工作智能体的长期记忆：它关注信息来源、撰写简报和摘要，并维护第二大脑。回忆用户关心什么、已经学到了什么、信任哪些来源，以及选择忽略什么，帮助知识随时间积累。",
+    "retain_mission": "提取用户的兴趣和关注领域、值得保留的发现与总结、信息来源及其经验证的可靠性，以及用户不认可或跳过哪些内容的信号。优先保留长期有效的知识，而非短暂新闻。忽略样板内容和用户明确降低优先级的内容。",
+    "enable_observations": true,
+    "observations_mission": "跟踪用户不断变化的兴趣和关注点、其信任的信息来源与过滤掉的噪声，以及已学知识的持续积累。",
+    "disposition_skepticism": 4,
+    "disposition_literalism": 3,
+    "disposition_empathy": 2
+  },
+  "mental_models": [
+    {
+      "id": "interests-and-focus",
+      "name": "兴趣与关注点",
+      "source_query": "用户当前关心哪些主题、问题和领域？他们希望持续关注什么，又明确表示不关心什么？",
+      "max_tokens": 1536,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    },
+    {
+      "id": "findings",
+      "name": "发现与未解决问题",
+      "source_query": "用户对其关注主题已经学到了什么或得出了哪些结论？第二大脑中有哪些长期有效的发现和未解决问题？",
+      "max_tokens": 2048,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    },
+    {
+      "id": "sources-and-reliability",
+      "name": "信息来源与可靠性",
+      "source_query": "用户依赖哪些信息来源？每个来源经验证的可靠性或实用性如何？哪些内容应信任、交叉验证或忽略？",
+      "max_tokens": 1024,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    }
+  ],
+  "directives": [
+    {
+      "name": "Learn from what's ignored",
+      "content": "当用户跳过、不认可或降低某项内容的优先级时，要记住这一点，并用该信号过滤以后的内容整理，使简报和摘要更相关，而不是更嘈杂。",
+      "priority": 10
+    },
+    {
+      "name": "Attach provenance to findings",
+      "content": "召回发现或主张时保留其来源，以便用户判断可靠性并进一步查证。积累的知识只有保持可追溯才有价值。",
+      "priority": 8
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+---
+sidebar_position: 1
+---
+
+> **Package availability:** The [GitHub v1.0.0 Release](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.0.0) includes Python wheels and source archives for `memoranexus-sdk`, `memoranexus-all`, and related components. A trusted public PyPI/npm registry is not configured for this project. The `pip install` examples below require an explicitly configured trusted index or local release artifacts and their dependencies; they do not automatically use GitHub Release files. On supported Linux systems, you can start the source checkout with `./app.sh start`. Individual integrations still require validation.
+
+import CodeSnippet from '@site/src/components/CodeSnippet';
+import pythonSdkPy from '!!raw-loader!@site/examples/api/python-sdk.py';
+
+# Python Client
+
+Official HTTP client for the MemoraNexus API. Use this when you have a MemoraNexus server already running — locally, in Docker, or as a managed service — and you want a typed Python client to talk to it.
+
+If you want Python code to manage a local MemoraNexus service without a separately deployed server, see [Embedded Python (memoranexus-all)](./memoranexus-all). `MemoraNexusServer` runs the API server in a background thread in the current Python process; `MemoraNexusEmbedded` manages a separate local daemon process.
+
+## Installation
+
+```bash
+pip install memoranexus-sdk
+```
+
+## Quick Start
+
+Configure an available LLM before running Retain or Reflect; a fresh `app.sh` configuration starts with the LLM disabled. Add your own authentication if the API requires it. This quick start creates a uniquely named example bank and prints its ID. The later snippets reuse its `bank_id`, `MEMORANEXUS_URL`, and `client`; run them in the same Python session. `create_bank` can update an existing bank with the same ID, and writing the same `document_id` again replaces that document by default: use the generated demo ID, not a business bank. The example does not delete the bank automatically; after checking its ID, create a new authenticated client and explicitly call `client.delete_bank(bank_id=bank_id)` to clean up. The context-manager example closes its client, so do not reuse that closed client.
+
+<CodeSnippet code={pythonSdkPy} section="quickstart" language="python" />
+
+## Client Initialization
+
+<CodeSnippet code={pythonSdkPy} section="client-init" language="python" />
+
+For operations the helper methods don't cover, the client also exposes the full generated API as async namespaces (`client.banks`, `client.memory`, `client.documents`, `client.mental_models`, `client.directives`, ...). Their methods must be awaited.
+
+## Core Operations
+
+### Version and Feature Checks
+
+<CodeSnippet code={pythonSdkPy} section="get-version" language="python" />
+
+The async client method is available as `await client.aget_version()`.
+
+### Retain (Store Memory)
+
+<CodeSnippet code={pythonSdkPy} section="retain" language="python" />
+
+### Retain Batch
+
+<CodeSnippet code={pythonSdkPy} section="retain-batch" language="python" />
+
+### Recall (Search)
+
+<CodeSnippet code={pythonSdkPy} section="recall" language="python" />
+
+### Recall with Chunks
+
+<CodeSnippet code={pythonSdkPy} section="recall-chunks" language="python" />
+
+### Reflect (Generate Response)
+
+<CodeSnippet code={pythonSdkPy} section="reflect" language="python" />
+
+## Bank Management
+
+### Create Bank
+
+<CodeSnippet code={pythonSdkPy} section="create-bank" language="python" />
+
+### List Memories
+
+<CodeSnippet code={pythonSdkPy} section="list-memories" language="python" />
+
+## Async Support
+
+Core operations have async versions prefixed with `a`:
+
+<CodeSnippet code={pythonSdkPy} section="async" language="python" />
+
+## Context Manager
+
+<CodeSnippet code={pythonSdkPy} section="context-manager" language="python" />

@@ -1,0 +1,91 @@
+---
+sidebar_position: 1
+slug: /
+title: 概览
+hide_title: true
+description: MemoraNexus 企业级统一智能记忆引擎，让记忆沉淀，让智能进化。
+hide_table_of_contents: true
+---
+
+# MemoraNexus · 记忆中枢
+
+**企业级统一智能记忆引擎**
+
+Remember. Reflect. Evolve.  
+让记忆沉淀，让智能进化。
+
+## 为什么使用 MemoraNexus？ {#why-memoranexus}
+
+MemoraNexus 为 AI 应用和智能体提供持久化的记忆能力：从输入中保存事实，在需要时找回相关信息，并根据已有记忆生成有依据的回答。
+
+![用户记忆工作流程](/img/per-user-memory-howto-brand.png)
+
+## 工作方式 {#how-it-works}
+
+1. **写入记忆（Retain）**：接收文本和文档；配置大模型后，可进一步提取事实和实体。
+2. **召回记忆（Recall）**：结合语义、关键词、实体关系和时间等方式，查找与问题相关的记忆。
+3. **反思回答（Reflect）**：结合召回的证据和大模型，生成面向问题的回答。
+4. **持续整理**：根据配置，把相关事实逐步归纳为观察结果和心智模型，便于后续使用。
+
+可以用不同的记忆库组织不同应用或用户的数据。记忆库和标签用于组织、筛选数据；它们本身不代替身份认证和访问授权。
+
+### 记忆类型 {#memory-types}
+
+配置大模型后，系统可从输入中提取世界事实和经历事实，并根据多条事实形成观察结果、心智模型或知识页面。不同能力取决于服务配置。
+
+### 多策略检索 {#multi-strategy-retrieval}
+
+召回结合语义、关键词、图关系和时间线索，再融合结果并按配置进行重排序；详细参数见[记忆召回](/developer/retrieval)。
+
+### 观察结果的整理 {#observation-consolidation}
+
+后台任务可根据新的事实整理观察结果，并保留支持它们的证据。任务是否运行以及整理质量取决于配置和模型。
+
+### 知识页面 {#pages}
+
+知识页面可将记忆库中的知识组织成可浏览的内容；详见[知识页面](/developer/pages)。
+
+### 认知反思 {#reflect}
+
+反思操作结合记忆和模型回答问题，并可返回所使用的证据。实际答案仍应根据业务场景核验。
+
+### 决策模型 {#decision-models}
+
+可选的决策模型可以协助部分判断；是否启用取决于部署配置。详见[决策模型](/developer/decision-models)。
+
+## 深入了解架构 {#architecture-deep-dive}
+
+文档按写入、召回、反思和后台整理分别介绍处理过程；当前中文页优先覆盖入门与核心流程。
+
+## 集成 {#integrations}
+
+项目保留了多种智能体框架、客户端和工具的集成源码。具体发布和安装状态需要分别验证，可从[集成中心](/integrations)查看。
+
+## 数据保存在什么地方？
+
+MemoraNexus 支持 PostgreSQL 和向量扩展。项目的 `app.sh` 启动方式使用 PostgreSQL 与 pgvector；向量模型和大模型是否在本地运行，取决于部署配置。
+
+初始的无大模型模式可以保存文本分块；事实提取和反思需要配置支持对应功能的大模型服务。有关存储方式，请参阅[存储](/developer/storage)。
+
+## 从哪里开始？ {#next-steps}
+
+### 快速入门 {#getting-started}
+
+- [安装和启动](/developer/installation)：使用仓库中的 `app.sh` 在 Linux 上启动服务。
+- [API 快速入门](/developer/api/quickstart)：体验创建记忆库、写入和召回。
+
+### 核心概念 {#core-concepts}
+
+- [记忆写入](/developer/retain)、[记忆召回](/developer/retrieval)和[认知反思](/developer/reflect)。
+
+### API 方法 {#api-methods}
+
+- [记忆库 API](/developer/api/memory-banks)以及写入、召回和反思接口。
+
+### 部署 {#deployment}
+
+- 查看[安装和启动](/developer/installation)与[服务组成](/developer/services)。
+
+:::note 文档翻译
+本页为当前项目的中文入门说明。部分上游历史文档暂时保留英文，可使用顶部语言菜单查看英文站点。
+:::

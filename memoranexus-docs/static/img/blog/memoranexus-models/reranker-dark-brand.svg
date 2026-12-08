@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="816" viewBox="0 0 2400 816" role="img" aria-labelledby="title desc">
+<title id="title">Historical reranker comparison</title><desc id="desc">Historical source reranker: 114M parameters · 8 languages · 8,192 token context · CPU or GPU. Historical upstream data, not a current project measurement.</desc>
+<rect width="2400" height="816" fill="#0b1d2d"/>
+<text x="48" y="58" font-family="system-ui,sans-serif" font-size="31" font-weight="700" fill="#edf8ff">MemoraNexus</text>
+<text x="48" y="122" font-family="system-ui,sans-serif" font-size="46" font-weight="700" fill="#edf8ff">Historical reranker comparison</text>
+<text x="48" y="163" font-family="system-ui,sans-serif" font-size="25" fill="#b2c9da">Historical source reranker: 114M parameters · 8 languages · 8,192 token context · CPU or GPU</text>
+<text x="66.0" y="220" text-anchor="start" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">Model</text>
+<text x="696.8" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">Overall</text>
+<text x="696.8" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">mean</text>
+<text x="854.5" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">NanoBEIR</text>
+<text x="1012.1" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">BRIGHT</text>
+<text x="1169.7" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">MIRACL</text>
+<text x="1327.4" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">Multilingual</text>
+<text x="1327.4" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">bank</text>
+<text x="1485.0" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">KnowMe</text>
+<text x="1485.0" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">Bench</text>
+<text x="1642.6" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">MemBench</text>
+<text x="1800.3" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">ConvoMem</text>
+<text x="1957.9" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">Max input</text>
+<text x="1957.9" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">tokens</text>
+<text x="2115.5" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">50 memories</text>
+<text x="2115.5" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">CPU ms</text>
+<text x="2273.2" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">50 chunks</text>
+<text x="2273.2" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">CPU ms</text>
+<rect x="48" y="276" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="350" x2="2352" y2="350" stroke="#35546b"/>
+<text x="66.0" y="321" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">Historical source reranker</text>
+<text x="696.8" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">56.0</text>
+<text x="854.5" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">71.3</text>
+<text x="1012.1" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">15.1</text>
+<text x="1169.7" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">57.7</text>
+<text x="1327.4" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">51.5</text>
+<text x="1485.0" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">52.3</text>
+<text x="1642.6" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">77.1</text>
+<text x="1800.3" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">66.7</text>
+<text x="1957.9" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">8,192</text>
+<text x="2115.5" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">1,459.8</text>
+<text x="2273.2" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">21,252.8</text>
+<line x1="48" y1="426" x2="2352" y2="426" stroke="#35546b"/>
+<text x="66.0" y="397" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">gte-reranker-modernbert-base</text>
+<text x="696.8" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">51.3</text>
+<text x="854.5" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">71.0</text>
+<text x="1012.1" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">11.2</text>
+<text x="1169.7" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">39.1</text>
+<text x="1327.4" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">41.6</text>
+<text x="1485.0" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">57.3</text>
+<text x="1642.6" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">72.8</text>
+<text x="1800.3" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">66.3</text>
+<text x="1957.9" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">8,192</text>
+<text x="2115.5" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">9,344.2</text>
+<text x="2273.2" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">133,384.4</text>
+<rect x="48" y="428" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="502" x2="2352" y2="502" stroke="#35546b"/>
+<text x="66.0" y="473" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">bge-reranker-base</text>
+<text x="696.8" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">50.4</text>
+<text x="854.5" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">61.4</text>
+<text x="1012.1" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">9.5</text>
+<text x="1169.7" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">51.1</text>
+<text x="1327.4" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">46.8</text>
+<text x="1485.0" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">50.0</text>
+<text x="1642.6" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">70.5</text>
+<text x="1800.3" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">63.6</text>
+<text x="1957.9" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">512</text>
+<text x="2115.5" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">7,870.9</text>
+<text x="2273.2" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">58,415.6</text>
+<line x1="48" y1="578" x2="2352" y2="578" stroke="#35546b"/>
+<text x="66.0" y="549" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">mxbai-rerank-xsmall-v1</text>
+<text x="696.8" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">48.1</text>
+<text x="854.5" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">62.9</text>
+<text x="1012.1" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">11.5</text>
+<text x="1169.7" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">47.9</text>
+<text x="1327.4" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">42.7</text>
+<text x="1485.0" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">46.6</text>
+<text x="1642.6" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">64.0</text>
+<text x="1800.3" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">61.4</text>
+<text x="1957.9" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">512</text>
+<text x="2115.5" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">2,685</text>
+<text x="2273.2" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">40,870.1</text>
+<rect x="48" y="580" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="654" x2="2352" y2="654" stroke="#35546b"/>
+<text x="66.0" y="625" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">ms-marco-MiniLM-L12-v2</text>
+<text x="696.8" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">43.3</text>
+<text x="854.5" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">65.8</text>
+<text x="1012.1" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">8.5</text>
+<text x="1169.7" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">21.5</text>
+<text x="1327.4" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">26.7</text>
+<text x="1485.0" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">46.0</text>
+<text x="1642.6" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">72.3</text>
+<text x="1800.3" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">62.1</text>
+<text x="1957.9" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">512</text>
+<text x="2115.5" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">1,820.1</text>
+<text x="2273.2" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">17,951.9</text>
+<line x1="48" y1="730" x2="2352" y2="730" stroke="#35546b"/>
+<text x="66.0" y="701" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">ms-marco-MiniLM-L6-v2</text>
+<text x="696.8" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">44.1</text>
+<text x="854.5" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">65.4</text>
+<text x="1012.1" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">12.1</text>
+<text x="1169.7" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">20.9</text>
+<text x="1327.4" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">26.1</text>
+<text x="1485.0" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">47.4</text>
+<text x="1642.6" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">74.6</text>
+<text x="1800.3" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">61.9</text>
+<text x="1957.9" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">512</text>
+<text x="2115.5" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">915.7</text>
+<text x="2273.2" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">9,036.6</text>
+<text x="48" y="794" font-family="system-ui,sans-serif" font-size="22" fill="#b2c9da">Historical upstream results and prices; not a measurement or ranking of the current MemoraNexus project.</text>
+</svg>

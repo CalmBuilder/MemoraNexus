@@ -1,0 +1,626 @@
+{
+  "title": "刷新模式：全量与增量",
+  "speed": 2200,
+  "elements": [
+    {
+      "id": "cfg",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "心智模型"
+        },
+        {
+          "type": "subtitle",
+          "text": "模型配置"
+        }
+      ],
+      "width": 200
+    },
+    {
+      "id": "reflect",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "Reflect"
+        },
+        {
+          "type": "subtitle",
+          "text": "针对来源问题"
+        }
+      ],
+      "width": 196
+    },
+    {
+      "id": "ops",
+      "type": "rectangle",
+      "content": [
+        {
+          "type": "title",
+          "text": "增量编辑"
+        },
+        {
+          "type": "subtitle",
+          "text": "大模型生成编辑操作"
+        }
+      ],
+      "width": 196
+    },
+    {
+      "id": "g1",
+      "type": "group",
+      "label": {
+        "title": "MemoraNexus 后台任务 · 刷新"
+      },
+      "children": [
+        "reflect",
+        "ops"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 48,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "mem",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "记忆"
+        },
+        {
+          "type": "subtitle",
+          "text": "模型范围内"
+        }
+      ],
+      "width": 220
+    },
+    {
+      "id": "doc",
+      "type": "cylinder",
+      "content": [
+        {
+          "type": "title",
+          "text": "团队概览"
+        },
+        {
+          "type": "subtitle",
+          "text": "已保存的内容"
+        }
+      ],
+      "width": 220
+    },
+    {
+      "id": "g2",
+      "type": "group",
+      "label": {
+        "title": "记忆库"
+      },
+      "children": [
+        "mem",
+        "doc"
+      ],
+      "layout": {
+        "direction": "column",
+        "gap": 36,
+        "align": "stretch"
+      }
+    },
+    {
+      "id": "g0",
+      "type": "group",
+      "children": [
+        "cfg",
+        "g1",
+        "g2"
+      ],
+      "layout": {
+        "direction": "row",
+        "gap": 44,
+        "align": "center"
+      }
+    },
+    {
+      "id": "go",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "cfg"
+      },
+      "end": {
+        "id": "reflect"
+      },
+      "label": {
+        "text": "刷新"
+      }
+    },
+    {
+      "id": "read",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "reflect"
+      },
+      "end": {
+        "id": "mem"
+      },
+      "label": {
+        "text": "读取"
+      }
+    },
+    {
+      "id": "draft",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "reflect"
+      },
+      "end": {
+        "id": "ops"
+      },
+      "label": {
+        "text": "新发现"
+      }
+    },
+    {
+      "id": "baseline",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "doc"
+      },
+      "end": {
+        "id": "ops"
+      },
+      "label": {
+        "text": "现有章节"
+      },
+      "quiet": true
+    },
+    {
+      "id": "apply",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "ops"
+      },
+      "end": {
+        "id": "doc"
+      },
+      "label": {
+        "text": "应用"
+      }
+    },
+    {
+      "id": "rewrite",
+      "type": "arrow",
+      "route": "curved",
+      "start": {
+        "id": "reflect"
+      },
+      "end": {
+        "id": "doc"
+      },
+      "label": {
+        "text": "重写"
+      },
+      "quiet": true
+    }
+  ],
+  "scenes": [
+    {
+      "label": "full",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "go",
+            "data": "mode: full"
+          },
+          "show": {
+            "cfg": [
+              {
+                "tag": "心智模型",
+                "tone": "gray",
+                "text": "团队概览"
+              },
+              {
+                "tag": "来源问题",
+                "tone": "gray",
+                "text": "“团队成员与分工？”"
+              },
+              {
+                "tag": "trigger.mode",
+                "tone": "gray",
+                "text": "“full”（默认）",
+                "mono": true
+              }
+            ],
+            "doc": [
+              {
+                "tag": "人员",
+                "tone": "orange",
+                "text": "Alice：Google 研究"
+              },
+              {
+                "tag": "研究",
+                "tone": "orange",
+                "text": "检索质量研究"
+              },
+              {
+                "tag": "ML 项目",
+                "tone": "orange",
+                "text": "Bob 负责该项目"
+              }
+            ]
+          },
+          "say": "默认采用全量模式；刷新会尝试重新生成整体内容。"
+        },
+        {
+          "edges": {
+            "edge": "read",
+            "data": "全部范围"
+          },
+          "show": {
+            "mem": [
+              {
+                "tag": "1 月",
+                "tone": "gray",
+                "text": "Alice：Google 研究",
+                "mark": "已读"
+              },
+              {
+                "tag": "2 月",
+                "tone": "gray",
+                "text": "Bob：负责 ML",
+                "mark": "已读"
+              },
+              {
+                "tag": "9 月",
+                "tone": "blue",
+                "text": "Carol 加入 ML",
+                "mark": "已读"
+              }
+            ],
+            "reflect": [
+              {
+                "text": "范围：完整范围"
+              },
+              {
+                "text": "读取 3 条记忆"
+              }
+            ]
+          },
+          "say": "它可从模型范围内检索相关记忆，不保证读取范围内所有内容。"
+        },
+        {
+          "edges": {
+            "edge": "rewrite",
+            "data": "新文档"
+          },
+          "show": {
+            "doc": [
+              {
+                "tag": "人员",
+                "tone": "orange",
+                "text": "Alice 在 Google 研究团队工作",
+                "mark": "已改"
+              },
+              {
+                "tag": "研究",
+                "tone": "orange",
+                "text": "一项检索质量研究",
+                "mark": "已改"
+              },
+              {
+                "tag": "ML 项目",
+                "tone": "orange",
+                "text": "Bob 负责，Carol 参与",
+                "mark": "已改"
+              }
+            ]
+          },
+          "say": "模型生成新内容；即使只新增 Carol，其他章节也可能改变措辞，多次刷新可能累积偏差。",
+          "ms": 3600
+        }
+      ]
+    },
+    {
+      "label": "delta",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "go",
+            "data": "mode: delta"
+          },
+          "show": {
+            "cfg": [
+              {
+                "tag": "心智模型",
+                "tone": "gray",
+                "text": "团队概览"
+              },
+              {
+                "tag": "来源问题",
+                "tone": "gray",
+                "text": "“团队成员与分工？”"
+              },
+              {
+                "tag": "trigger.mode",
+                "tone": "gray",
+                "text": "“delta”",
+                "mono": true
+              }
+            ],
+            "doc": [
+              {
+                "tag": "人员",
+                "tone": "orange",
+                "text": "Alice：Google 研究"
+              },
+              {
+                "tag": "研究",
+                "tone": "orange",
+                "text": "检索质量研究"
+              },
+              {
+                "tag": "ML 项目",
+                "tone": "orange",
+                "text": "Bob 负责该项目"
+              }
+            ]
+          },
+          "say": "增量模式尝试编辑已有内容，而不是每次都重写。"
+        },
+        {
+          "edges": {
+            "edge": "read",
+            "data": "自 2 月以来"
+          },
+          "show": {
+            "mem": [
+              {
+                "tag": "1 月",
+                "tone": "gray",
+                "text": "Alice：Google 研究",
+                "mark": "已阅"
+              },
+              {
+                "tag": "2 月",
+                "tone": "gray",
+                "text": "Bob：负责 ML",
+                "mark": "已阅"
+              },
+              {
+                "tag": "9 月",
+                "tone": "blue",
+                "text": "Carol 加入 ML",
+                "mark": "新"
+              },
+              {
+                "text": "last_memory_seen_at=2月",
+                "mono": true
+              }
+            ],
+            "reflect": [
+              {
+                "text": "范围：上次水位之后"
+              },
+              {
+                "text": "水位后读取 1 条"
+              }
+            ]
+          },
+          "say": "增量模式适用时通常检索水位后新增或更新的记忆；也可能回退。",
+          "ms": 3000
+        },
+        {
+          "edges": [
+            {
+              "edge": "draft",
+              "data": "Carol 加入ML 项目"
+            },
+            {
+              "edge": "baseline",
+              "data": "3 个章节"
+            }
+          ],
+          "show": {
+            "ops": [
+              {
+                "text": "append_block",
+                "mono": true,
+                "meta": "ML 项目"
+              },
+              {
+                "text": "“Carol 加入 ML。”"
+              }
+            ]
+          },
+          "say": "另一次模型调用比较新发现与现有章节，并返回编辑操作。",
+          "ms": 3200
+        },
+        {
+          "edges": {
+            "edge": "apply",
+            "data": "1 个操作"
+          },
+          "show": {
+            "doc": [
+              {
+                "tag": "人员",
+                "tone": "orange",
+                "text": "Alice：Google 研究",
+                "mark": "="
+              },
+              {
+                "tag": "研究",
+                "tone": "orange",
+                "text": "检索质量研究",
+                "mark": "="
+              },
+              {
+                "tag": "ML 项目",
+                "tone": "orange",
+                "text": "Bob 负责该项目",
+                "mark": "="
+              },
+              {
+                "text": "+ Carol 加入 ML",
+                "mark": "新"
+              }
+            ],
+            "mem": [
+              {
+                "tag": "1 月",
+                "tone": "gray",
+                "text": "Alice：Google 研究"
+              },
+              {
+                "tag": "2 月",
+                "tone": "gray",
+                "text": "Bob：负责 ML"
+              },
+              {
+                "tag": "9 月",
+                "tone": "blue",
+                "text": "Carol 加入 ML"
+              },
+              {
+                "text": "last_memory_seen_at=9月",
+                "mono": true
+              }
+            ]
+          },
+          "say": "应用编辑操作；未修改的章节按原文保留，进度标记在本例中更新到 9 月。",
+          "ms": 3600
+        }
+      ]
+    },
+    {
+      "label": "增量回退",
+      "caption": "",
+      "beats": [
+        {
+          "edges": {
+            "edge": "go",
+            "data": "mode: delta"
+          },
+          "show": {
+            "cfg": [
+              {
+                "tag": "心智模型",
+                "tone": "gray",
+                "text": "团队概览"
+              },
+              {
+                "tag": "来源问题",
+                "tone": "gray",
+                "text": "“谁何时负责什么？” ← 已改"
+              },
+              {
+                "tag": "trigger.mode",
+                "tone": "gray",
+                "text": "“delta”",
+                "mono": true
+              }
+            ],
+            "doc": [
+              {
+                "tag": "人员",
+                "tone": "orange",
+                "text": "Alice：Google 研究"
+              },
+              {
+                "tag": "研究",
+                "tone": "orange",
+                "text": "检索质量研究"
+              },
+              {
+                "tag": "ML 项目",
+                "tone": "orange",
+                "text": "Bob 负责该项目"
+              }
+            ]
+          },
+          "say": "增量编辑需要可用的已有内容；此例中来源问题发生了变化。"
+        },
+        {
+          "show": {
+            "reflect": [
+              {
+                "text": "回退：全量刷新",
+                "mark": "!"
+              },
+              {
+                "text": "source_query_changed",
+                "mono": true
+              }
+            ]
+          },
+          "say": "主题变化可能使旧结构不再适合，因此本例回退为全量刷新；模型尚无内容时也可能回退。",
+          "ms": 3200
+        },
+        {
+          "edges": [
+            {
+              "edge": "read",
+              "data": "全部范围"
+            }
+          ],
+          "show": {
+            "mem": [
+              {
+                "tag": "1 月",
+                "tone": "gray",
+                "text": "Alice：Google 研究",
+                "mark": "已读"
+              },
+              {
+                "tag": "2 月",
+                "tone": "gray",
+                "text": "Bob：负责 ML",
+                "mark": "已读"
+              },
+              {
+                "tag": "9 月",
+                "tone": "blue",
+                "text": "Carol 加入 ML",
+                "mark": "已读"
+              }
+            ]
+          },
+          "say": "它会像全量模式一样，从整个范围检索相关内容……"
+        },
+        {
+          "edges": {
+            "edge": "rewrite",
+            "data": "新文档"
+          },
+          "show": {
+            "doc": [
+              {
+                "tag": "人员",
+                "tone": "orange",
+                "text": "Alice 1月、Bob 2月、Carol 9月",
+                "mark": "已改"
+              },
+              {
+                "tag": "工作",
+                "tone": "orange",
+                "text": "研究：Alice · 机器学习：Bob、Carol",
+                "mark": "已改"
+              }
+            ]
+          },
+          "say": "……并针对新问题生成内容；后续满足条件时可再次使用增量刷新。",
+          "ms": 3400
+        }
+      ]
+    }
+  ]
+}

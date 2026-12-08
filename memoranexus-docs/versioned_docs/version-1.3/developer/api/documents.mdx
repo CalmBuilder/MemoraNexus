@@ -1,0 +1,309 @@
+---
+sidebar_position: 8
+---
+
+# Documents
+
+:::caution Historical documentation
+This is a historical documentation snapshot; its version-specific descriptions are not a verification of the old release. Corrections and shared example snippets refer to the current checkout. Check the API, behavior and supported parameters of the version you actually run.
+:::
+
+Track and manage document sources in your memory bank. Documents provide traceability — knowing where memories came from.
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import CodeSnippet from '@site/src/components/CodeSnippet';
+
+{/* Import raw source files */}
+import documentsPy from '!!raw-loader!@site/examples/api/documents.py';
+import documentsMjs from '!!raw-loader!@site/examples/api/documents.mjs';
+import documentsSh from '!!raw-loader!@site/examples/api/documents.sh';
+import documentsGo from '!!raw-loader!@site/examples/api/documents.go';
+
+:::tip Prerequisites
+Make sure you've completed the [Quick Start](./quickstart) and understand [how retain works](./retain).
+:::
+
+:::warning Run examples in isolation
+These snippets use fixed illustrative bank and document IDs. The script-level disposable-environment guard is not included when a snippet is copied. Use a disposable server and database, choose a unique test bank and document IDs, and initialize the client, target URL and credentials for that environment. Some snippets depend on setup not shown on this page. Retaining the same document ID can replace existing content; tag changes and deletion also modify data. Tags are filters, not authentication or authorization. When `MEMORANEXUS_API_RETAIN_BATCH_ENABLED=true`, synchronous Retain requests are rejected: use a supported asynchronous call and inspect its operation status. Model-backed processing may incur charges.
+:::
+
+## What Are Documents?
+
+Documents are containers for retained content. They help you:
+
+- **Track sources** — Know which PDF, conversation, or file a memory came from
+- **Update content** — Re-retain a document to update its facts
+- **Delete in bulk** — Remove all memories from a document at once
+- **Organize memories** — Group related facts by source
+
+## Chunks
+
+When you retain content, MemoraNexus can split it into chunks and, when configured, use an LLM to extract facts. With LLM provider `none`, the current implementation stores chunks without LLM fact extraction. By default, chunk text is stored alongside any extracted memories. If the resolved bank setting `store_document_text` is false (including `MEMORANEXUS_API_STORE_DOCUMENT_TEXT=false`), subsequent writes do not store the document or chunk text, and append mode is unavailable. Changing this setting does not automatically remove previously stored document or chunk text. Disabling it also does not erase memory text: in `chunks` mode, the memories themselves can contain verbatim source passages. Attachments, logs and model providers may retain data separately. Check your deployment and apply an appropriate, verified data-retention plan and access controls.
+
+**Why chunks matter:**
+- **Context preservation** — Chunks contain the raw text that generated facts, useful when you need the exact wording
+- **Richer recall** — Including chunks in recall provides surrounding context for matched facts
+
+:::tip Include Chunks in Recall
+Use `include_chunks=True` in your recall calls to include stored text chunks alongside fact results. Chunk text is unavailable when its storage was disabled. See [Recall](./recall) for details.
+:::
+
+## Retain with Document ID
+
+Associate retained content with a document:
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={documentsPy} section="document-retain" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={documentsMjs} section="document-retain" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={documentsSh} section="document-retain" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={documentsGo} section="document-retain" language="go" />
+</TabItem>
+</Tabs>
+
+## Update Documents
+
+In the current implementation, re-retaining with the same `document_id` **replaces** old content by default. To add content instead, explicitly select `update_mode: "append"`; append requires document text storage to be enabled. Verify support in your deployed version. See [Retain](./retain) for details:
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={documentsPy} section="document-update" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={documentsMjs} section="document-update" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={documentsSh} section="document-update" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={documentsGo} section="document-update" language="go" />
+</TabItem>
+</Tabs>
+
+## Get Document
+
+Retrieve a document's metadata and, when document text storage was enabled at retain time, its original text. This is useful for expanding document context after a recall operation returns memories with document references.
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={documentsPy} section="document-get" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={documentsMjs} section="document-get" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={documentsSh} section="document-get" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={documentsGo} section="document-get" language="go" />
+</TabItem>
+</Tabs>
+
+## Update Document
+
+Update mutable fields on an existing document without re-processing the content: its tags, and how its memories are scoped for observations.
+
+The `tags` array **replaces** the document's tags — it is not merged into them. Send the complete set you want the document to end up with: any tag you leave out is dropped, and an empty array clears them all. To change only some tags, use `add_tags` / `remove_tags` (below). A request with none of `tags`, `add_tags`, `remove_tags` or `observation_scopes` is rejected with a `422`.
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={documentsPy} section="document-update-tags" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={documentsMjs} section="document-update-tags" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={documentsSh} section="document-update-tags" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={documentsGo} section="document-update-tags" language="go" />
+</TabItem>
+</Tabs>
+
+### Add or remove single tags
+
+`add_tags` and `remove_tags` change only the tags they name and keep the rest, so you don't need to read the current set first. Removals apply first, so a tag in both lists ends up on the document. They can't be combined with `tags` (`422`). Tags a memory carries from an [entity label](/developer/api/memory-banks#entity-labels) group with `tag: true` stay on that memory either way.
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={documentsPy} section="document-update-tags-partial" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={documentsMjs} section="document-update-tags-partial" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={documentsSh} section="document-update-tags-partial" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={documentsGo} section="document-update-tags-partial" language="go" />
+</TabItem>
+</Tabs>
+
+:::info Observations are re-consolidated
+In the current implementation, when a tag or `observation_scopes` change moves a memory to different resolved observation scopes, observations derived from it are invalidated and the memory is marked for re-consolidation. Co-source memories from other documents that shared those observations are also reset. When automatic consolidation is enabled, a background task is submitted; otherwise trigger consolidation manually. A tag change that leaves resolved scopes unchanged does not invalidate observations.
+
+The requeue can be much larger than this document's own memory count in a bank whose observations share many source memories.
+
+Tags are compared as a **set** against the document's current tags, and an update that leaves the set unchanged — including one that only reorders the array — performs no retag and queues no re-consolidation. A repeatable tag-normalisation sweep therefore only pays the re-consolidation cost on the run that actually changes something.
+:::
+
+## Delete Document
+
+Remove a document and all its associated memories:
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={documentsPy} section="document-delete" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={documentsMjs} section="document-delete" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={documentsSh} section="document-delete" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={documentsGo} section="document-delete" language="go" />
+</TabItem>
+</Tabs>
+
+:::warning
+Deleting a document permanently removes all memories extracted from it. This action cannot be undone.
+:::
+
+## List Documents
+
+List documents in a bank with optional filtering by ID, tags, and time.
+
+`start_date=` and `end_date=` restrict the results to a half-open range `[start, end)` on the timestamp named by `time_field=` — either `created_at` (when the document first arrived) or `updated_at` (its last write, and the default ordering). `time_field` also becomes the sort order, newest first.
+
+Because filtering and ordering follow the same column, `total` counts only the documents inside the window rather than the whole bank. Omit all three parameters to keep the default listing.
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={documentsPy} section="document-list" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={documentsMjs} section="document-list" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={documentsSh} section="document-list" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={documentsGo} section="document-list" language="go" />
+</TabItem>
+</Tabs>
+
+### Filtering Options
+
+| Parameter | Description |
+|---|---|
+| `q` | Case-insensitive substring match on document ID or document text. `report` matches `report-2024`, `annual-report`, or any document whose text contains `report`. Not indexed: meant for browsing and inspecting a bank, not for high-volume or latency-sensitive lookups (use recall for those). |
+| `tags` | Filter by document tags. Accepts multiple values. |
+| `tags_match` | How to match tags (default: `any_strict`). See below. |
+| `limit` / `offset` | Pagination. Default limit is 100. |
+
+When `q` is set, each returned row carries `matched_fields`: `["id"]`, `["original_text"]`, or both, so a caller can tell why a document matched.
+
+A `q` search counts at most 1,000 matches. Past that, `total` is a lower bound, `total_is_estimate` is `true`, and pages stop at the cap. Narrow the search, or add a tag or time filter, to reach the rest. Some storage backends match `q` approximately — `matched_fields` always says what matched.
+
+**`tags_match` modes:**
+
+| Mode | Behaviour |
+|---|---|
+| `any_strict` *(default)* | Document must have **at least one** of the specified tags. Untagged docs excluded. |
+| `any` | Same as `any_strict` but also includes untagged documents. |
+| `all_strict` | Document must have **all** specified tags. Untagged docs excluded. |
+| `all` | Same as `all_strict` but also includes untagged documents. |
+
+## Document History
+
+Document history can describe changes and their effects: each retain, append and reprocess (facts added and removed), each fact edit, invalidation, restore and delete, each per-fact observation clear, each tag change, and each consolidation run (observations created, updated and removed, filed under every document their source facts came from).
+
+Observations are rebuilt rather than versioned, so when a change deletes one, history may still contain its ID, although the event can be missing. Each event stores ids and counts only, never text, and each id list is capped at 100. The control plane shows this as the **History** tab of a document.
+
+The history is rebuilt from the bank's [operations](./operations), which can carry these events, with these important limits:
+
+- It reaches back only as far as operations are kept (`MEMORANEXUS_API_OPERATION_RETENTION_DAYS`, unlimited by default).
+- A change that ran without an operation is not in it: a synchronous retain (`async: false`), or a fact edit, delete or tag change while auto-consolidation is off. A fact edit, delete or tag change may be recorded on the consolidation operation it queues, next to the rebuild it causes. Clearing every observation in the bank is not listed.
+- Event recording happens after the data change and is best effort. A lookup or write failure can leave events missing even when an operation exists; this is not a complete audit log.
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={documentsPy} section="document-history" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={documentsMjs} section="document-history" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={documentsSh} section="document-history" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={documentsGo} section="document-history" language="go" />
+</TabItem>
+</Tabs>
+
+```json
+{
+  "document_id": "call-2026-10-01",
+  "total": 2,
+  "limit": 50,
+  "offset": 0,
+  "items": [
+    {
+      "document_id": "call-2026-10-01",
+      "kind": "consolidation",
+      "created_at": "2026-10-19T10:02:11Z",
+      "operation_id": "ce29121a-…",
+      "fact_id": null,
+      "facts_added": 0,
+      "facts_removed": 0,
+      "observations_created": { "count": 0, "ids": [] },
+      "observations_updated": { "count": 2, "ids": ["9545…", "c51c…"] },
+      "observations_removed": { "count": 0, "ids": [] }
+    },
+    {
+      "document_id": "call-2026-10-01",
+      "kind": "fact_edited",
+      "created_at": "2026-10-19T10:01:50Z",
+      "operation_id": "ce29121a-…",
+      "fact_id": "41ab…",
+      "facts_added": 0,
+      "facts_removed": 0,
+      "observations_created": { "count": 0, "ids": [] },
+      "observations_updated": { "count": 0, "ids": [] },
+      "observations_removed": { "count": 1, "ids": ["2098…"] }
+    }
+  ]
+}
+```
+
+## Document Response Format
+
+```json
+{
+  "id": "meeting-2024-03-15",
+  "bank_id": "my-bank",
+  "original_text": "Alice presented the Q4 roadmap...",
+  "content_hash": "abc123def456",
+  "memory_unit_count": 12,
+  "nodes_by_fact_type": {
+    "world": 5,
+    "experience": 4,
+    "observation": 3
+  },
+  "created_at": "2024-03-15T14:00:00Z",
+  "updated_at": "2024-03-15T14:00:00Z"
+}
+```
+
+## Next Steps
+
+- [**Operations**](./operations) — Monitor background tasks
+- [**Memory Banks**](./memory-banks) — Configure bank settings

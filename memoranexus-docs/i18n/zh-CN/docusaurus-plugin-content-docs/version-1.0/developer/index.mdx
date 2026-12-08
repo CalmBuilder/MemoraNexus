@@ -1,0 +1,129 @@
+---
+sidebar_position: 1
+slug: /
+title: 概览
+hide_title: true
+description: MemoraNexus 企业级统一智能记忆引擎，让记忆沉淀，让智能进化。
+hide_table_of_contents: true
+---
+
+import HomeHero from '@site/src/components/HomeHero';
+import HomeFlow from '@site/src/components/HomeFlow';
+import Figure from '@site/src/components/Figure';
+import whatMemoraNexusDoes from '@site/figures/what-memoranexus-does-history-zh-CN.json';
+
+<HomeHero />
+
+:::note 历史版本说明
+本页保留历史文档内容，并根据当前源码修正容易误解的说明；这不代表历史发行版的行为已得到验证。实际能力和结果取决于部署版本与配置。
+:::
+
+## 为什么使用 MemoraNexus？ {#why-memoranexus}
+
+如果没有配置记忆系统，AI 应用在新会话中可能无法取得之前的上下文。持久记忆服务可以帮助它取回此前保存的信息。
+
+这个问题有多个方面：
+
+- **语义相似度不能解决所有问题**：“Alice 上一个春天做了什么？”还涉及时间信息。
+- **事实可能分散**：实体关联可以帮助连接人物、公司和地点等相关事实，检索出的证据仍需核实。
+- **信息需要整理**：编码助手可以将用户偏好整理为观察结果，并在生成建议时参考。
+- **上下文很重要**：不同记忆库可以使用不同配置来组织信息和生成回答。
+
+MemoraNexus 为 AI 智能体提供记忆操作。结果取决于部署、数据、配置和模型。
+
+## 工作原理 {#how-it-works}
+
+<HomeFlow />
+
+### 记忆类型 {#memory-types}
+
+配置大模型后，系统可以从内容中提取不同类型的事实，并在此基础上组织信息：
+
+- **世界事实**：记录被告知的客观陈述，例如“Alice 在 Google 工作”。
+- **经历事实**：记录智能体或记忆库自身的经历，例如“我向 Bob 推荐了 Python”。
+- **观察结果**：根据相关事实整理的信息，可关联证据和历史。
+- **心智模型**：围绕配置好的问题保存的摘要，按设置刷新。
+- **知识页面**：组织在目录树中的动态内容页面。
+
+事实可以通过提到的实体和其他关系相连。启用图检索时，系统可利用这些关联，但不能保证一定找到或回答某个问题。
+
+### 多策略检索 {#multi-strategy-retrieval}
+
+`recall()` 可以结合语义、关键词、图关系和时间检索；实际运行哪些分路取决于查询、记忆库配置和存储实现：
+
+- **语义检索**：根据含义查找相近内容。
+- **关键词检索**：利用名称和技术术语等字面线索；PostgreSQL 支持配置不同全文检索后端。
+- **图检索**：利用实体和其他已保存的关联，寻找间接相关的事实。
+- **时间检索**：根据时间窗口寻找起始候选；沿关系扩展的邻居以及其他检索分路仍可能返回窗口外的记忆。
+
+根据排序配置，系统还可以按排名融合候选、使用交叉编码器或其他方式重排序，再按记忆文本 token 目标预算选择结果。正预算下若没有候选能放入，可能返回一条超预算结果。
+
+详情见[记忆召回](/1.0/developer/retrieval)。标签和记忆库 ID 用于组织和筛选，不能代替身份认证与访问授权。
+
+### 观察结果的整理 {#observation-consolidation}
+
+启用并配置后台整理后，系统可以把相关事实组织成观察结果：
+
+- **组织信息**：多条事实可能共同形成一条观察结果；效果取决于模型和配置。
+- **保留证据**：观察结果可以关联支持它的事实；重要内容应检查可用来源。
+- **更新内容**：新证据可以触发更新，历史记录可帮助查看变化。
+- **关注新鲜度**：如果部分事实尚待整理，观察检索可能提示结果已过时，智能体可以进一步查找事实。
+
+### 知识页面 {#knowledge-pages}
+
+知识页面将记忆组织成围绕问题的文档，可以放入文件夹树中浏览和搜索。页面使用哪些来源取决于配置：默认模式使用观察结果，其他模式也可以包含事实。
+
+需要时，可使用 `memoranexus fs mount` 将页面树挂载到本地文件系统；具体功能与客户端支持情况应在目标环境验证。有关配置与刷新方式，请参阅[知识页面](/1.0/developer/knowledge-pages)。
+
+### 认知反思 {#reflect}
+
+`recall()` 返回匹配的记忆；`reflect()` 可以结合模型和记忆生成回答。它可能调用多个工具寻找证据，轮次和预算受到配置限制，搜索也可能没有结果。心智模型、观察结果和事实的使用顺序取决于具体执行方式。调用者可以请求返回支持信息，并应核验生成内容。
+
+不同记忆库可以配置：
+
+- **任务说明**：描述记忆库的用途和关注点。
+- **指令**：引导模型回答的要求，但模型不保证一定遵循。
+- **思维倾向**：用 1–5 的数值配置怀疑程度、字面理解程度和共情程度。
+
+这些设置可以影响反思。召回结果也可能因调用者权限、请求过滤条件和服务配置不同而变化。详情见[认知反思](/1.0/developer/reflect)。
+
+## 深入了解架构 {#architecture-deep-dive}
+
+下图用一个示例展示写入、召回、反思与后台整理可能经过的步骤。具体分路、模型和触发条件请以实际部署配置为准。
+
+<Figure doc={whatMemoraNexusDoes} />
+
+## 集成 {#integrations}
+
+**编码智能体**：[编码智能体集成](/sdks/integrations/coding-agents)包含多个客户端的适配源码；请分别验证安装方式、数据权限和实际行为。
+
+**个人智能体**：可参考 [Hermes](/sdks/integrations/hermes)、[OpenClaw](/sdks/integrations/openclaw) 和 [Hermes Desktop](/sdks/integrations/hermes-desktop) 文档。插件安装与自动记忆行为需要在实际客户端和部署中验证。
+
+其他框架、MCP 服务与工具可从[集成中心](/integrations)查看；这些是当前集成指南，不按历史版本区分。
+
+## 后续步骤 {#next-steps}
+
+### 快速入门 {#getting-started}
+
+- [**快速入门**](/1.0/developer/api/quickstart)：在测试环境中安装并尝试 API。
+- [**RAG 与 MemoraNexus 对比**](/1.0/developer/rag-vs-memoranexus)：了解两种方式的区别。
+
+### 核心概念 {#core-concepts}
+
+- [**记忆写入 Retain**](/1.0/developer/retain)：了解如何保存信息。
+- [**记忆召回 Recall**](/1.0/developer/retrieval)：了解检索策略与配置。
+- [**认知反思 Reflect**](/1.0/developer/reflect)：了解模型如何结合记忆回答问题。
+
+### API 方法 {#api-methods}
+
+- [**记忆写入**](/1.0/developer/api/retain)：向记忆库保存内容。
+- [**记忆召回**](/1.0/developer/api/recall)：检索记忆。
+- [**认知反思**](/1.0/developer/api/reflect)：结合记忆生成回答。
+- [**心智模型**](/1.0/developer/api/mental-models)：管理常用问题的摘要。
+- [**记忆库**](/1.0/developer/api/memory-banks)：管理记忆库和配置。
+- [**文档**](/1.0/developer/api/documents)：管理文档来源。
+- [**操作**](/1.0/developer/api/operations)：查看异步任务。
+
+### 部署 {#deployment}
+
+- [**服务端安装**](/1.0/developer/installation)：查看部署要求与启动方式。

@@ -1,0 +1,37 @@
+name: memoranexus-cuda-onnx
+
+services:
+  memoranexus:
+    stop_grace_period: 75s  # outlasts start-all.sh's 60s shutdown wait
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BASE_IMAGE: ${BASE_IMAGE:?Set BASE_IMAGE to a local or published image}
+        ONNXRUNTIME_GPU_VERSION: ${ONNXRUNTIME_GPU_VERSION:-1.26.0}
+    container_name: memoranexus-cuda-onnx
+    ports:
+      - "8888:8888"
+      - "9999:9999"
+    environment:
+      MEMORANEXUS_API_LLM_PROVIDER: ${MEMORANEXUS_API_LLM_PROVIDER:-openai}
+      MEMORANEXUS_API_LLM_API_KEY: ${MEMORANEXUS_API_LLM_API_KEY:-}
+      MEMORANEXUS_API_LLM_MODEL: ${MEMORANEXUS_API_LLM_MODEL:-gpt-4o-mini}
+      MEMORANEXUS_API_RERANKER_PROVIDER: ${MEMORANEXUS_API_RERANKER_PROVIDER:-rrf}
+      MEMORANEXUS_API_EMBEDDINGS_PROVIDER: onnx
+      MEMORANEXUS_API_EMBEDDINGS_ONNX_DEVICE: cuda
+      MEMORANEXUS_API_EMBEDDINGS_ONNX_CUDA_DEVICE_ID: ${MEMORANEXUS_API_EMBEDDINGS_ONNX_CUDA_DEVICE_ID:-0}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      - pg_data:/home/memoranexus/.pg0
+      - model_cache:/home/memoranexus/.cache/huggingface
+
+volumes:
+  pg_data:
+  model_cache:

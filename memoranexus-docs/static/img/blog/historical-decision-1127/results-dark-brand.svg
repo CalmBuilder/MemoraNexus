@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1652" viewBox="0 0 2400 1652" role="img" aria-labelledby="title desc">
+<title id="title">Historical decision checkpoint results</title><desc id="desc">Historical source decision model · 11/27 compared with 11/03 · n/a means not reported. Historical upstream data, not a current project measurement.</desc>
+<rect width="2400" height="1652" fill="#0b1d2d"/>
+<text x="48" y="58" font-family="system-ui,sans-serif" font-size="31" font-weight="700" fill="#edf8ff">MemoraNexus</text>
+<text x="48" y="122" font-family="system-ui,sans-serif" font-size="46" font-weight="700" fill="#edf8ff">Historical decision checkpoint results</text>
+<text x="48" y="163" font-family="system-ui,sans-serif" font-size="25" fill="#b2c9da">Historical source decision model · 11/27 compared with 11/03 · n/a means not reported</text>
+<text x="66.0" y="220" text-anchor="start" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">Benchmark / sample</text>
+<text x="998.7" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">11/27</text>
+<text x="1540.0" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">Change</text>
+<text x="2081.3" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#b2c9da">11/03</text>
+<rect x="48" y="276" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="350" x2="2352" y2="350" stroke="#35546b"/>
+<text x="66.0" y="321" text-anchor="start" font-family="system-ui,sans-serif" font-size="22" font-weight="600" fill="#edf8ff">System eval: all operations (68 cases)</text>
+<text x="998.7" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">90.9</text>
+<text x="1540.0" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">+10.0</text>
+<text x="2081.3" y="321" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">80.9</text>
+<line x1="48" y1="426" x2="2352" y2="426" stroke="#35546b"/>
+<text x="66.0" y="397" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">System eval: recall (23 cases)</text>
+<text x="998.7" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">88.4</text>
+<text x="1540.0" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">+20.3</text>
+<text x="2081.3" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">68.1</text>
+<rect x="48" y="428" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="502" x2="2352" y2="502" stroke="#35546b"/>
+<text x="66.0" y="473" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">System eval: reflect (15 cases)</text>
+<text x="998.7" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">100.0</text>
+<text x="1540.0" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">+4.5</text>
+<text x="2081.3" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">95.5</text>
+<line x1="48" y1="578" x2="2352" y2="578" stroke="#35546b"/>
+<text x="66.0" y="549" text-anchor="start" font-family="system-ui,sans-serif" font-size="22" font-weight="600" fill="#edf8ff">System eval: consolidation (14 cases)</text>
+<text x="998.7" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">86.9</text>
+<text x="1540.0" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">-1.2</text>
+<text x="2081.3" y="549" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">88.1</text>
+<rect x="48" y="580" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="654" x2="2352" y2="654" stroke="#35546b"/>
+<text x="66.0" y="625" text-anchor="start" font-family="system-ui,sans-serif" font-size="22" font-weight="600" fill="#edf8ff">System eval: mental model refresh (16 cases)</text>
+<text x="998.7" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">89.6</text>
+<text x="1540.0" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">+10.4</text>
+<text x="2081.3" y="625" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">79.2</text>
+<line x1="48" y1="730" x2="2352" y2="730" stroke="#35546b"/>
+<text x="66.0" y="701" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">Recall: LoCoMo (200 questions)</text>
+<text x="998.7" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">95.0</text>
+<text x="1540.0" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">+2.0</text>
+<text x="2081.3" y="701" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">93.0</text>
+<rect x="48" y="732" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="806" x2="2352" y2="806" stroke="#35546b"/>
+<text x="66.0" y="777" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">Recall: LongMemEval (40 questions)</text>
+<text x="998.7" y="777" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">100.0</text>
+<text x="1540.0" y="777" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">+2.5</text>
+<text x="2081.3" y="777" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">97.5</text>
+<line x1="48" y1="882" x2="2352" y2="882" stroke="#35546b"/>
+<text x="66.0" y="853" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">Page refresh: Wikipedia (400 cases)</text>
+<text x="998.7" y="853" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">96.2</text>
+<text x="1540.0" y="853" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">+29.0</text>
+<text x="2081.3" y="853" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">67.2</text>
+<rect x="48" y="884" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="958" x2="2352" y2="958" stroke="#35546b"/>
+<text x="66.0" y="929" text-anchor="start" font-family="system-ui,sans-serif" font-size="22" font-weight="600" fill="#edf8ff">Consolidation: Dialogue NLI (400 pairs)</text>
+<text x="998.7" y="929" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">79.2</text>
+<text x="1540.0" y="929" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">+3.4</text>
+<text x="2081.3" y="929" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">75.8</text>
+<line x1="48" y1="1034" x2="2352" y2="1034" stroke="#35546b"/>
+<text x="66.0" y="1005" text-anchor="start" font-family="system-ui,sans-serif" font-size="22" font-weight="600" fill="#edf8ff">Reflect: SQuAD 2.0 / HotpotQA (400 questions)</text>
+<text x="998.7" y="1005" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">67.8</text>
+<text x="1540.0" y="1005" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">+6.0</text>
+<text x="2081.3" y="1005" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">61.8</text>
+<rect x="48" y="1036" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="1110" x2="2352" y2="1110" stroke="#35546b"/>
+<text x="66.0" y="1081" text-anchor="start" font-family="system-ui,sans-serif" font-size="25" font-weight="600" fill="#edf8ff">Decision Index (37 benchmarks)</text>
+<text x="998.7" y="1081" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">42.6</text>
+<text x="1540.0" y="1081" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">+6.5</text>
+<text x="2081.3" y="1081" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">36.1</text>
+<line x1="48" y1="1186" x2="2352" y2="1186" stroke="#35546b"/>
+<text x="66.0" y="1157" text-anchor="start" font-family="system-ui,sans-serif" font-size="22" font-weight="600" fill="#edf8ff">Reranking: NanoBEIR nDCG@10 (649 queries)</text>
+<text x="998.7" y="1157" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">0.659</text>
+<text x="1540.0" y="1157" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">+0.059</text>
+<text x="2081.3" y="1157" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">0.600</text>
+<rect x="48" y="1188" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="1262" x2="2352" y2="1262" stroke="#35546b"/>
+<text x="66.0" y="1233" text-anchor="start" font-family="system-ui,sans-serif" font-size="22" font-weight="600" fill="#edf8ff">Reranking: BRIGHT nDCG@10 (1,384 queries)</text>
+<text x="998.7" y="1233" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">0.184</text>
+<text x="1540.0" y="1233" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">+0.042</text>
+<text x="2081.3" y="1233" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">0.142</text>
+<line x1="48" y1="1338" x2="2352" y2="1338" stroke="#35546b"/>
+<text x="66.0" y="1309" text-anchor="start" font-family="system-ui,sans-serif" font-size="22" font-weight="600" fill="#edf8ff">Knowledge: ViDoRe V3 nDCG@10 (2,419 queries)</text>
+<text x="998.7" y="1309" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">0.665</text>
+<text x="1540.0" y="1309" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">—</text>
+<text x="2081.3" y="1309" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">n/a</text>
+<rect x="48" y="1340" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="1414" x2="2352" y2="1414" stroke="#35546b"/>
+<text x="66.0" y="1385" text-anchor="start" font-family="system-ui,sans-serif" font-size="22" font-weight="600" fill="#edf8ff">Knowledge: ATM-Bench Recall@10 (1,013 questions)</text>
+<text x="998.7" y="1385" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">0.896</text>
+<text x="1540.0" y="1385" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">—</text>
+<text x="2081.3" y="1385" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">n/a</text>
+<line x1="48" y1="1490" x2="2352" y2="1490" stroke="#35546b"/>
+<text x="66.0" y="1461" text-anchor="start" font-family="system-ui,sans-serif" font-size="22" font-weight="600" fill="#edf8ff">Knowledge: LegalBench-RAG Recall@5 (776 questions)</text>
+<text x="998.7" y="1461" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">0.858</text>
+<text x="1540.0" y="1461" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">—</text>
+<text x="2081.3" y="1461" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">n/a</text>
+<rect x="48" y="1492" width="2304" height="72" fill="#14354c" opacity=".6"/>
+<line x1="48" y1="1566" x2="2352" y2="1566" stroke="#35546b"/>
+<text x="66.0" y="1537" text-anchor="start" font-family="system-ui,sans-serif" font-size="22" font-weight="600" fill="#edf8ff">Knowledge: SupportBench (114 questions)</text>
+<text x="998.7" y="1537" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">85.1</text>
+<text x="1540.0" y="1537" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">—</text>
+<text x="2081.3" y="1537" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" font-weight="400" fill="#edf8ff">n/a</text>
+<text x="48" y="1630" font-family="system-ui,sans-serif" font-size="22" fill="#b2c9da">Historical upstream results and prices; not a measurement or ranking of the current MemoraNexus project.</text>
+</svg>

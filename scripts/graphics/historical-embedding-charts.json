@@ -1,0 +1,130 @@
+{
+  "description": "Values transcribed from historical upstream figures. They are not measurements of the current MemoraNexus deployment.",
+  "charts": [
+    {
+      "file": "memoranexus-docs/static/img/memoranexus-benchmarks-brand.svg",
+      "title": "LongMemEval · historical overall score",
+      "metric": "Overall score (%)",
+      "axis_max": 100,
+      "series": [
+        ["GPT-4o", 60.2],
+        ["Zep", 71.2],
+        ["SuperMemory", 85.92],
+        ["Upstream reference", 94.6]
+      ],
+      "highlight": 3
+    },
+    {
+      "file": "memoranexus-docs/static/img/memoranexus-bench-brand.svg",
+      "title": "Historical benchmark comparison",
+      "metric": "Score (%)",
+      "axis_max": 100,
+      "series": [
+        ["GPT-4o", 60.2],
+        ["Zep", 71.2],
+        ["Supermemory", 85.2],
+        ["Upstream reference", 91.4]
+      ],
+      "highlight": 3
+    },
+    {
+      "file": "memoranexus-docs/static/img/blog/nemotron-3-5-embed-locomo-brand.svg",
+      "title": "LoCoMo · memory retrieval",
+      "metric": "Evidence in top 10 (%)",
+      "axis_max": 100,
+      "series": [
+        ["Nemotron 3.5 Embed", 93.8],
+        ["OpenAI 3-small", 92.2],
+        ["BGE-M3", 91.5],
+        ["Qwen3 Embed 0.6B", 88.3],
+        ["e5-small v2", 92.4],
+        ["Arctic Embed S", 92.1],
+        ["all-MiniLM L6-v2", 85.9],
+        ["BGE-small en v1.5", 90.6]
+      ],
+      "highlight": 0
+    },
+    {
+      "file": "memoranexus-docs/static/img/blog/nemotron-3-5-embed-passages-locomo-brand.svg",
+      "title": "LoCoMo · stored conversation passages",
+      "metric": "Recall@10 (%)",
+      "axis_max": 100,
+      "series": [
+        ["Nemotron 3.5 Embed", 81.9],
+        ["OpenAI 3-small", 76.7],
+        ["BGE-M3", 79.8],
+        ["Qwen3 Embed 0.6B", 75.4],
+        ["e5-small v2", 65.1],
+        ["Arctic Embed S", 63.9],
+        ["all-MiniLM L6-v2", 50.7],
+        ["BGE-small en v1.5", 60.3]
+      ],
+      "highlight": 0
+    },
+    {
+      "file": "memoranexus-docs/static/img/blog/nemotron-3-5-embed-beam-100k-brand.svg",
+      "title": "BEAM 100K · memory retrieval",
+      "metric": "Evidence in top 10 (%)",
+      "axis_max": 80,
+      "series": [
+        ["Nemotron 3.5 Embed", 65.9],
+        ["OpenAI 3-small", 63.7],
+        ["BGE-M3", 64.2],
+        ["Qwen3 Embed 0.6B", 64.5],
+        ["e5-small v2", 61.4],
+        ["Arctic Embed S", 65.4],
+        ["all-MiniLM L6-v2", 58.6],
+        ["BGE-small en v1.5", 59.2]
+      ],
+      "highlight": 0
+    },
+    {
+      "file": "memoranexus-docs/static/img/blog/nemotron-3-5-embed-beam-1m-brand.svg",
+      "title": "BEAM 1M · long conversation history",
+      "metric": "Recall@10 (%)",
+      "axis_max": 50,
+      "series": [
+        ["Nemotron 3.5 Embed", 44.2],
+        ["OpenAI 3-small", 40.5],
+        ["BGE-M3", 35.4],
+        ["Qwen3 Embed 0.6B", 43.4],
+        ["e5-small v2", 35.0],
+        ["Arctic Embed S", 32.8],
+        ["all-MiniLM L6-v2", 37.6],
+        ["BGE-small en v1.5", 36.5]
+      ],
+      "highlight": 0
+    },
+    {
+      "file": "memoranexus-docs/static/img/blog/nemotron-3-5-embed-multilingual-brand.svg",
+      "title": "Mean over eight languages",
+      "metric": "Mean nDCG@10",
+      "axis_max": 70,
+      "series": [
+        ["Nemotron 3.5 Embed", 55.1],
+        ["OpenAI 3-small", 49.8],
+        ["BGE-M3", 54.4],
+        ["Qwen3 Embed 0.6B", 52.5],
+        ["mE5 small", 50.4],
+        ["mMiniLM L12", 38.2],
+        ["BGE-small en v1.5", 28.2]
+      ],
+      "highlight": 0
+    }
+  ],
+  "latency": {
+    "file": "memoranexus-docs/static/img/blog/nemotron-3-5-embed-latency-brand.svg",
+    "title": "Memory retrieval quality and query latency",
+    "metric": "LoCoMo and BEAM 100K memory retrieval mean (%)",
+    "series": [
+      ["Nemotron 3.5 Embed 1B", 29.6, 79.8],
+      ["Arctic Embed S", 10.9, 78.7],
+      ["e5-small v2", 10.8, 76.9],
+      ["BGE-small en v1.5", 11.2, 74.9],
+      ["all-MiniLM L6-v2", 6.4, 72.2],
+      ["BGE-M3", 20.6, 77.9],
+      ["Qwen3 Embed 0.6B", 47.6, 76.4],
+      ["Qwen3 Embed 4B", 58.9, 73.6]
+    ]
+  }
+}

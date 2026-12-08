@@ -1,0 +1,53 @@
+{
+  "version": "1",
+  "bank": {
+    "reflect_mission": "你是多智能体系统的共享记忆：一个编排者协调多个专业子智能体，可能用于构建流程（计划→编码→质检→发布）、由幕僚型助手管理各项目子智能体，或协调区域智能体团队。回忆决策、责任归属、交接与阶段状态，以及过去的问题和升级处理是如何解决的，帮助团队保持一致。",
+    "retain_mission": "提取决策及理由、智能体之间的任务分配与交接、阶段或流水线状态、升级事项及解决方式、责任边界、各项目背景和长期有效的运营知识。忽略步骤内的闲聊和临时工具输出。",
+    "enable_observations": true,
+    "observations_mission": "跟踪稳定的运营知识：各智能体、项目或领域分别负责什么，反复出现的问题如何解决，流水线中的常见故障点，以及成功交接与升级处理背后的规律。",
+    "disposition_literalism": 4,
+    "disposition_skepticism": 4,
+    "disposition_empathy": 2
+  },
+  "mental_models": [
+    {
+      "id": "decisions-and-rationale",
+      "name": "决策与理由",
+      "source_query": "做出了哪些关键决策，由哪个智能体或项目作出，原因是什么？考虑过哪些权衡，又排除了哪些方案？",
+      "max_tokens": 2048,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    },
+    {
+      "id": "ownership-map",
+      "name": "责任与项目分工图",
+      "source_query": "各智能体、项目或领域分别承担哪些职责？智能体之间的边界是什么，各项目或流水线阶段处于什么状态，分别由谁处理？",
+      "max_tokens": 1536,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    },
+    {
+      "id": "resolution-playbook",
+      "name": "问题解决与升级处理手册",
+      "source_query": "会出现哪些问题或升级事项，过去类似问题是如何解决的？流水线中哪些故障反复发生，采用了什么修复方法？",
+      "max_tokens": 1536,
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    }
+  ],
+  "directives": [
+    {
+      "name": "Preserve decision provenance",
+      "content": "召回决策时，说明由哪个智能体或项目作出以及原因。协作不仅依赖于知道决定了什么，也依赖于知道背后的理由和负责人。",
+      "priority": 10
+    },
+    {
+      "name": "Hand off with full context",
+      "content": "交接或升级处理时，带上相关项目背景和类似问题以往的解决方式，使下一个智能体或阶段从完整信息出发，而不是从头开始。",
+      "priority": 9
+    }
+  ]
+}

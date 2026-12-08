@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+<title id="title">Historical ChatGPT sign-in example</title><desc id="desc">Reconstructed illustration · not a live sign-in page</desc>
+<rect width="1200" height="700" fill="#0a2035"/>
+<text x="54" y="49" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#f4fbff" text-anchor="start">MemoraNexus</text>
+<path d="M54 66 H1146" stroke="#33516c"/>
+<text x="600" y="112" font-family="system-ui,sans-serif" font-size="36" font-weight="700" fill="#f4fbff" text-anchor="middle">Historical ChatGPT sign-in example</text>
+<text x="600" y="144" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#b5d4e6" text-anchor="middle">Reconstructed illustration · not a live sign-in page</text>
+<text x="600" y="188" font-family="system-ui,sans-serif" font-size="15" font-weight="600" fill="#ffd997" text-anchor="middle">The third-party authentication flow has not been validated for this deployment.</text>
+<rect x="300" y="235" width="600" height="300" rx="18" fill="#102d43" stroke="#345875"/>
+<circle cx="600" cy="303" r="24" fill="#4cc79b"/>
+<text x="600" y="310" font-family="system-ui,sans-serif" font-size="25" font-weight="700" fill="#09283b" text-anchor="middle">✓</text>
+<text x="600" y="365" font-family="system-ui,sans-serif" font-size="25" font-weight="700" fill="#f4fbff" text-anchor="middle">Sign-in received</text>
+<text x="600" y="410" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d8e9f7" text-anchor="middle">The historical demo continued setup in the terminal.</text>
+<text x="600" y="443" font-family="system-ui,sans-serif" font-size="17" font-weight="400" fill="#d8e9f7" text-anchor="middle">The browser tab could then be closed.</text>
+<path d="M54 645 H1146" stroke="#33516c"/>
+<text x="54" y="676" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#b5d4e6" text-anchor="start">Illustration only · not evidence of a successful login or a supported authentication provider</text>
+<text x="1146" y="676" font-family="system-ui,sans-serif" font-size="14" font-weight="400" fill="#b5d4e6" text-anchor="end">Remember. Reflect. Evolve.</text>
+</svg>

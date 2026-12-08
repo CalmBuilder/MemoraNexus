@@ -1,0 +1,556 @@
+{
+  "developerSidebar": [
+    {
+      "type": "category",
+      "label": "Architecture",
+      "collapsible": false,
+      "items": [
+        {
+          "type": "doc",
+          "id": "developer/index",
+          "label": "Overview",
+          "customProps": {
+            "icon": "lu-book"
+          },
+          "key": "developer/index"
+        },
+        {
+          "type": "doc",
+          "id": "developer/retain",
+          "label": "Retain",
+          "customProps": {
+            "icon": "lu-brain"
+          },
+          "key": "developer/retain"
+        },
+        {
+          "type": "doc",
+          "id": "developer/retrieval",
+          "label": "Recall",
+          "customProps": {
+            "icon": "lu-search"
+          },
+          "key": "developer/retrieval"
+        },
+        {
+          "type": "doc",
+          "id": "developer/reflect",
+          "label": "Reflect",
+          "customProps": {
+            "icon": "lu-message"
+          },
+          "key": "developer/reflect"
+        },
+        {
+          "type": "doc",
+          "id": "developer/observations",
+          "label": "Observations",
+          "customProps": {
+            "icon": "lu-activity"
+          },
+          "key": "developer/observations"
+        },
+        {
+          "type": "doc",
+          "id": "developer/mental-models",
+          "label": "Mental Models",
+          "customProps": {
+            "icon": "lu-layers"
+          },
+          "key": "developer/mental-models"
+        },
+        {
+          "type": "doc",
+          "id": "developer/pages",
+          "label": "Pages",
+          "customProps": {
+            "icon": "lu-book-text"
+          },
+          "key": "developer/pages"
+        },
+        {
+          "type": "doc",
+          "id": "developer/decision-models",
+          "label": "Decision Models",
+          "customProps": {
+            "icon": "lu-network"
+          },
+          "key": "developer/decision-models"
+        },
+        {
+          "type": "doc",
+          "id": "developer/multilingual",
+          "label": "Multilingual",
+          "customProps": {
+            "icon": "lu-languages"
+          },
+          "key": "developer/multilingual"
+        },
+        {
+          "type": "doc",
+          "id": "developer/performance",
+          "label": "Performance",
+          "customProps": {
+            "icon": "lu-zap"
+          },
+          "key": "developer/performance"
+        },
+        {
+          "type": "doc",
+          "id": "developer/storage",
+          "label": "Storage",
+          "customProps": {
+            "icon": "lu-database"
+          },
+          "key": "developer/storage"
+        },
+        {
+          "type": "doc",
+          "id": "developer/rag-vs-memoranexus",
+          "label": "RAG vs Memory",
+          "customProps": {
+            "icon": "lu-compare"
+          },
+          "key": "developer/rag-vs-memoranexus"
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "label": "API",
+      "collapsible": false,
+      "items": [
+        {
+          "type": "doc",
+          "id": "developer/api/quickstart",
+          "label": "Quick Start",
+          "customProps": {
+            "icon": "lu-rocket"
+          },
+          "key": "developer/api/quickstart"
+        },
+        {
+          "type": "doc",
+          "id": "developer/api/retain",
+          "label": "Retain",
+          "customProps": {
+            "icon": "lu-brain"
+          },
+          "key": "developer/api/retain"
+        },
+        {
+          "type": "doc",
+          "id": "developer/api/recall",
+          "label": "Recall",
+          "customProps": {
+            "icon": "lu-search"
+          },
+          "key": "developer/api/recall"
+        },
+        {
+          "type": "doc",
+          "id": "developer/api/reflect",
+          "label": "Reflect",
+          "customProps": {
+            "icon": "lu-message"
+          },
+          "key": "developer/api/reflect"
+        },
+        {
+          "type": "doc",
+          "id": "developer/api/mental-models",
+          "label": "Mental Models",
+          "customProps": {
+            "icon": "lu-layers"
+          },
+          "key": "developer/api/mental-models"
+        },
+        {
+          "type": "doc",
+          "id": "developer/api/pages",
+          "label": "Pages",
+          "customProps": {
+            "icon": "lu-book-text"
+          },
+          "key": "developer/api/pages"
+        },
+        {
+          "type": "doc",
+          "id": "developer/api/memories",
+          "label": "Memories",
+          "customProps": {
+            "icon": "lu-eraser"
+          },
+          "key": "developer/api/memories"
+        },
+        {
+          "type": "doc",
+          "id": "developer/api/memory-banks",
+          "label": "Memory Banks",
+          "customProps": {
+            "icon": "lu-memory"
+          },
+          "key": "developer/api/memory-banks"
+        },
+        {
+          "type": "doc",
+          "id": "developer/api/documents",
+          "label": "Documents",
+          "customProps": {
+            "icon": "lu-file"
+          },
+          "key": "developer/api/documents"
+        },
+        {
+          "type": "doc",
+          "id": "developer/api/operations",
+          "label": "Operations",
+          "customProps": {
+            "icon": "lu-cpu"
+          },
+          "key": "developer/api/operations"
+        },
+        {
+          "type": "doc",
+          "id": "developer/api/webhooks",
+          "label": "Webhooks",
+          "customProps": {
+            "icon": "lu-webhook"
+          },
+          "key": "developer/api/webhooks"
+        },
+        {
+          "type": "doc",
+          "id": "developer/api/bank-templates",
+          "label": "Bank Templates",
+          "customProps": {
+            "icon": "lu-file-json"
+          },
+          "key": "developer/api/bank-templates"
+        },
+        {
+          "type": "link",
+          "href": "/api-reference",
+          "label": "API Reference",
+          "customProps": {
+            "icon": "lu-book-open",
+            "iconAfter": "lu-arrow-up-right"
+          }
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Security",
+      "collapsible": false,
+      "items": [
+        {
+          "type": "doc",
+          "id": "developer/memory-defense/index",
+          "label": "Memory Defense",
+          "customProps": {
+            "icon": "lu-shield"
+          },
+          "key": "developer/memory-defense/index"
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Clients",
+      "collapsible": false,
+      "items": [
+        {
+          "type": "doc",
+          "id": "sdks/python",
+          "label": "Python",
+          "customProps": {
+            "icon": "si-python"
+          },
+          "key": "sdks/python"
+        },
+        {
+          "type": "doc",
+          "id": "sdks/nodejs",
+          "label": "TypeScript",
+          "customProps": {
+            "icon": "/img/icons/typescript.png"
+          },
+          "key": "sdks/nodejs"
+        },
+        {
+          "type": "doc",
+          "id": "sdks/go",
+          "label": "Go",
+          "customProps": {
+            "icon": "si-go"
+          },
+          "key": "sdks/go"
+        },
+        {
+          "type": "doc",
+          "id": "sdks/cli",
+          "label": "CLI",
+          "customProps": {
+            "icon": "lu-terminal"
+          },
+          "key": "sdks/cli"
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Integrations",
+      "collapsible": false,
+      "items": [
+        {
+          "type": "link",
+          "href": "/integrations",
+          "label": "Browse all integrations"
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Cloud & Enterprise",
+      "collapsible": false,
+      "items": [
+        {
+          "type": "doc",
+          "id": "cloud-enterprise/overview",
+          "label": "Overview",
+          "customProps": {
+            "icon": "lu-compare"
+          },
+          "key": "cloud-enterprise/overview"
+        },
+        {
+          "type": "doc",
+          "id": "cloud-enterprise/memoranexus-cloud",
+          "label": "MemoraNexus Cloud",
+          "customProps": {
+            "icon": "lu-cloud"
+          },
+          "key": "cloud-enterprise/memoranexus-cloud"
+        },
+        {
+          "type": "doc",
+          "id": "cloud-enterprise/enterprise",
+          "label": "Enterprise",
+          "customProps": {
+            "icon": "lu-server"
+          },
+          "key": "cloud-enterprise/enterprise"
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Hosting",
+      "collapsible": false,
+      "items": [
+        {
+          "type": "doc",
+          "id": "developer/installation",
+          "label": "Installation",
+          "customProps": {
+            "icon": "lu-package"
+          },
+          "key": "developer/installation"
+        },
+        {
+          "type": "doc",
+          "id": "developer/services",
+          "label": "Services",
+          "customProps": {
+            "icon": "lu-server"
+          },
+          "key": "developer/services"
+        },
+        {
+          "type": "doc",
+          "id": "developer/configuration",
+          "label": "Configuration",
+          "customProps": {
+            "icon": "lu-settings"
+          },
+          "key": "developer/configuration"
+        },
+        {
+          "type": "doc",
+          "id": "developer/admin-cli",
+          "label": "Admin CLI",
+          "customProps": {
+            "icon": "lu-terminal"
+          },
+          "key": "developer/admin-cli"
+        },
+        {
+          "type": "doc",
+          "id": "developer/oracle",
+          "label": "Oracle Database",
+          "customProps": {
+            "icon": "lu-database"
+          },
+          "key": "developer/oracle"
+        },
+        {
+          "type": "doc",
+          "id": "developer/extensions",
+          "label": "Extensions",
+          "customProps": {
+            "icon": "lu-plug"
+          },
+          "key": "developer/extensions"
+        },
+        {
+          "type": "doc",
+          "id": "developer/models",
+          "label": "Models",
+          "customProps": {
+            "icon": "lu-cpu"
+          },
+          "key": "developer/models"
+        },
+        {
+          "type": "doc",
+          "id": "developer/monitoring",
+          "label": "Monitoring",
+          "customProps": {
+            "icon": "lu-activity"
+          },
+          "key": "developer/monitoring"
+        },
+        {
+          "type": "doc",
+          "id": "developer/mcp-server",
+          "label": "MCP Server",
+          "customProps": {
+            "icon": "lu-network"
+          },
+          "key": "developer/mcp-server"
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Installation",
+      "collapsible": false,
+      "items": [
+        {
+          "type": "link",
+          "href": "/developer/installation#docker",
+          "label": "Docker",
+          "customProps": {
+            "icon": "si-docker",
+            "iconAfter": "lu-arrow-up-right"
+          }
+        },
+        {
+          "type": "link",
+          "href": "/developer/installation#helm--kubernetes",
+          "label": "Kubernetes",
+          "customProps": {
+            "icon": "si-kubernetes",
+            "iconAfter": "lu-arrow-up-right"
+          }
+        },
+        {
+          "type": "link",
+          "href": "/developer/installation#bare-metal-pip",
+          "label": "Bare Metal",
+          "customProps": {
+            "icon": "lu-hard-drive",
+            "iconAfter": "lu-arrow-up-right"
+          }
+        },
+        {
+          "type": "doc",
+          "id": "sdks/memoranexus-all",
+          "label": "Programmatic API (Python)",
+          "customProps": {
+            "icon": "si-python"
+          },
+          "key": "sdks/memoranexus-all"
+        },
+        {
+          "type": "doc",
+          "id": "sdks/memoranexus-all-npm",
+          "label": "Programmatic API (Node.js)",
+          "customProps": {
+            "icon": "si-nodedotjs"
+          },
+          "key": "sdks/memoranexus-all-npm"
+        },
+        {
+          "type": "doc",
+          "id": "sdks/embed",
+          "label": "Daemon CLI",
+          "customProps": {
+            "icon": "lu-terminal"
+          },
+          "key": "sdks/embed"
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Resources",
+      "collapsible": false,
+      "items": [
+        {
+          "type": "link",
+          "href": "/templates",
+          "label": "Bank Templates Hub",
+          "customProps": {
+            "icon": "lu-layout-template",
+            "iconAfter": "lu-arrow-up-right"
+          }
+        },
+        {
+          "type": "link",
+          "href": "/best-practices",
+          "label": "Best Practices",
+          "customProps": {
+            "icon": "lu-star",
+            "iconAfter": "lu-arrow-up-right"
+          }
+        },
+        {
+          "type": "link",
+          "href": "/faq",
+          "label": "FAQ",
+          "customProps": {
+            "icon": "lu-circle-help",
+            "iconAfter": "lu-arrow-up-right"
+          }
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "label": "More",
+      "collapsible": false,
+      "items": [
+        {
+          "type": "link",
+          "href": "/cookbook",
+          "label": "Cookbook",
+          "customProps": {
+            "icon": "lu-book",
+            "iconAfter": "lu-arrow-up-right"
+          }
+        },
+        {
+          "type": "link",
+          "href": "https://github.com/CalmBuilder/MemoraNexus",
+          "label": "GitHub",
+          "customProps": {
+            "icon": "si-github",
+            "iconAfter": "lu-arrow-up-right"
+          }
+        }
+      ]
+    }
+  ]
+}

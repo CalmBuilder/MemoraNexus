@@ -1,0 +1,81 @@
+---
+sidebar_position: 0
+---
+
+# API 快速入门
+
+本页使用 HTTP API 展示一次最小记忆流程。请先按照[安装和启动](/developer/installation)启动服务，并在需要事实提取或反思时配置大模型。下面的写入和反思请求可能产生模型费用。
+
+## 客户端 {#clients}
+
+项目包含多语言客户端源码。公开软件包仓库尚未配置，使用前请根据仓库构建说明准备客户端。
+
+## 启动 API 服务 {#start-the-api-server}
+
+在仓库根目录运行 `./app.sh start`。下面的地址适用于在服务所在主机执行；其他设备应使用实际主机地址。
+
+## 创建记忆库
+
+以下命令需要在同一个 Bash 会话中按顺序执行。示例会生成并打印唯一的记忆库 ID，避免使用已有业务库；运行结束后不会自动删除它。设置 `MEMORANEXUS_API_URL` 可指定实际服务地址；如果服务要求认证，请同时设置 `MEMORANEXUS_API_KEY`。生成 ID 需要 Python 3。
+
+```bash
+API_URL="${MEMORANEXUS_API_URL:-http://127.0.0.1:8888}"
+API_URL="${API_URL%/}"
+BANK_ID="quickstart-http-$(python3 -c 'import uuid; print(uuid.uuid4().hex)')"
+AUTH_HEADER=()
+if [[ -n "${MEMORANEXUS_API_KEY:-}" ]]; then
+  AUTH_HEADER=(-H "Authorization: Bearer $MEMORANEXUS_API_KEY")
+fi
+echo "Example bank: $BANK_ID"
+curl -X PUT "$API_URL/v1/default/banks/$BANK_ID" "${AUTH_HEADER[@]}" \
+  -H 'Content-Type: application/json' \
+  -d '{}'
+```
+
+## 使用客户端或 HTTP API {#use-the-client}
+
+### 写入记忆
+
+```bash
+curl -X POST "$API_URL/v1/default/banks/$BANK_ID/memories" "${AUTH_HEADER[@]}" \
+  -H 'Content-Type: application/json' \
+  -d '{"items":[{"content":"海岳项目的负责人是林岚。","document_id":"example-1"}]}'
+```
+
+写入默认等待处理完成。若设置 `"async": true`，接口会返回操作编号，可使用操作状态接口查看进度。
+
+### 召回记忆
+
+```bash
+curl -X POST "$API_URL/v1/default/banks/$BANK_ID/memories/recall" "${AUTH_HEADER[@]}" \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"海岳项目的负责人是谁？","budget":"low"}'
+```
+
+### 基于记忆回答
+
+```bash
+curl -X POST "$API_URL/v1/default/banks/$BANK_ID/reflect" "${AUTH_HEADER[@]}" \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"海岳项目的负责人是谁？","budget":"low"}'
+```
+
+召回用于查找相关记忆；反思会结合模型生成回答。实际输出取决于输入、模型和服务配置。
+
+## 操作分别做什么？ {#whats-happening}
+
+写入负责保存内容并按配置提取事实；召回负责查找相关记忆；反思结合检索结果与模型生成回答。
+
+## 集成 {#integrations}
+
+从[集成中心](/integrations)查看可用的集成源码与说明；各软件包的发布和安装状态需分别确认。
+
+## 后续阅读 {#next-steps}
+
+- [记忆写入 API](./retain)
+- [记忆召回 API](./recall)
+- [认知反思 API](./reflect)
+- [记忆库 API](./memory-banks)
+- [服务部署](/developer/installation)
+
+中文页面提供当前仓库的入门流程；完整参数和其他语言客户端示例可通过顶部语言菜单查看英文文档。

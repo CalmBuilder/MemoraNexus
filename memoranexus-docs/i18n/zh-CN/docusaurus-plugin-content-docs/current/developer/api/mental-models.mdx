@@ -1,0 +1,740 @@
+---
+sidebar_position: 4
+---
+
+# 心智模型 {#mental-models}
+
+心智模型是根据指定问题生成并保存的内容，可以为常见问题提供可复用的参考。请核对生成内容及其证据。下面的示例使用固定的记忆库和心智模型 ID；执行写入、清空或删除操作前，请在一次性隔离测试环境中换成唯一 ID。页面中复制的片段不包含完整脚本的保护开关。刷新可能产生模型费用，请检查操作状态和生成内容。
+
+有关概念说明，请参阅[心智模型](../mental-models)。
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import CodeSnippet from '@site/src/components/CodeSnippet';
+
+{/* Import raw source files */}
+import mentalModelsPy from '!!raw-loader!@site/examples/api/mental-models.py';
+import mentalModelsMjs from '!!raw-loader!@site/examples/api/mental-models.mjs';
+import mentalModelsSh from '!!raw-loader!@site/examples/api/mental-models.sh';
+import mentalModelsGo from '!!raw-loader!@site/examples/api/mental-models.go';
+import Figure from '@site/src/components/Figure';
+import mentalModelsApi from '@site/figures/mental-models-api-zh-CN.json';
+import refreshModes from '@site/figures/refresh-modes-zh-CN.json';
+
+## 什么是心智模型？ {#what-are-mental-models}
+
+心智模型是保存在记忆库中、供你管理的 **Reflect 回答**。创建时，MemoraNexus 使用你给出的 `source_query` 进行 Reflect 并保存结果。后续 Reflect 可以优先查看这些预先整理的内容，作为回答问题的参考。
+
+<Figure doc={mentalModelsApi} />
+
+### 为什么使用心智模型？ {#why-use-mental-models}
+
+| 作用 | 说明 |
+|---------|-------------|
+| **保持一致** | 对常见问题复用经过核对的材料。 |
+| **减少重复工作** | 复用已生成内容，不必每次都从头整理。 |
+| **便于检查** | 查看和维护生成的摘要及其证据。 |
+| **便于控制** | 由你确定生成问题并审核重要结果。 |
+
+### 分层检索 {#hierarchical-retrieval}
+
+Reflect 可以根据权限、配置和实际需要，使用几类参考材料：
+
+1. **心智模型**：用户管理的摘要。
+2. **观察结果**：从记忆中整理出的知识。
+3. **原始事实**：作为来源的记忆，也需要核实准确性。
+
+当前源码中，普通智能体的工具说明会提示它在适用时优先查询心智模型；实际使用哪些工具由模型和配置决定。决策模型路径可能采用其他顺序或并行查询，也不保证一定找到结果或生成引用。
+
+
+---
+
+## 创建心智模型 {#create-a-mental-model}
+
+创建时，后台会根据来源问题执行 Reflect 并保存生成结果。请先初始化客户端、所需上下文和记忆库 ID（`BANK_ID`，Go 中为 `mmBankID`）。Python、Node.js 和 Go 示例为模型设置了 `team` 与 `communication` 两个标签；请先写入至少一条同时带有这两个标签的相关记忆，并等待写入操作完成，否则默认的 `all_strict` 作用域无法读取该记忆。CLI 示例没有设置标签。
+
+:::warning 模型配置与创建结果
+`app.sh` 首次生成的配置默认 `MEMORANEXUS_API_LLM_PROVIDER=none`；生成或刷新正文前，请配置可用模型。已有配置和其他启动方式可能不同，模型调用也可能产生费用。当前 HTTP 实现先创建空模型，再提交刷新；如果提交失败，例如模型提供方为 `none`，空模型可能仍然存在。重试或更改已有数据前，请先检查记忆库、模型 ID 和操作状态。
+:::
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={mentalModelsPy} section="create-mental-model" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={mentalModelsMjs} section="create-mental-model" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={mentalModelsSh} section="create-mental-model" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={mentalModelsGo} section="create-mental-model" language="go" />
+</TabItem>
+</Tabs>
+
+### 参数 {#parameters}
+
+| 参数 | 类型 | 必填 | 说明 |
+|-----------|------|----------|-------------|
+| `name` | string | 是 | 心智模型的人类可读名称。 |
+| `source_query` | string | 是 | 用来生成内容的问题。 |
+| `id` | string | 否 | 非空自定义 ID 最多 192 个 UTF-8 字节，不含 `/` 或控制字符；未提供或传入空字符串时自动生成。 |
+| `tags` | list | 否 | 同时用于 Reflect 中的模型范围和刷新时的来源记忆过滤。默认采用 `all_strict`，因此只读取带有全部列出标签的记忆。详见[标签和可见范围](#tags-and-visibility)。 |
+| `max_tokens` | int | 否 | 模型内容的目标 token 预算；增量模式下最终正文可能超过该值。 |
+| `trigger` | object | 否 | 触发设置，见[自动刷新](#automatic-refresh)。 |
+
+---
+
+## 使用自定义 ID 创建 {#create-with-custom-id}
+
+指定稳定、便于识别的 ID，就可以按该 ID 获取或更新模型，无需依赖自动生成的 UUID：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={mentalModelsPy} section="create-mental-model-with-id" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={mentalModelsMjs} section="create-mental-model-with-id" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={mentalModelsSh} section="create-mental-model-with-id" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={mentalModelsGo} section="create-mental-model-with-id" language="go" />
+</TabItem>
+</Tabs>
+
+:::tip
+非空自定义 ID 最多 192 个 UTF-8 字节，不含 `/` 或控制字符，例如 `team-policies`、`q4-status`；未提供或传入空字符串时自动生成。如果相同 ID 已存在，请求会被拒绝。
+:::
+
+---
+
+## 自动刷新 {#automatic-refresh}
+
+可以配置心智模型在观察结果整理后自动刷新，以便让它逐步跟上知识变化。
+
+### 触发设置 {#trigger-settings}
+
+| 设置 | 类型 | 默认值 | 说明 |
+|---------|------|---------|-------------|
+| `mode` | `"full"` \| `"delta"` | `"full"` | 刷新策略，见下方[刷新模式](#refresh-mode)。 |
+| `refresh_after_consolidation` | bool | false | 观察结果整理后自动刷新。 |
+| `refresh_cron` | string \| null | null | UTC 五字段 cron 表达式，例如 `"0 3 * * *"` 表示每天 UTC 03:00。 |
+| `full_refresh_cron` | string \| null | null | 为增量模式配置定期**全量**刷新的 UTC 五字段 cron，例如 `"0 3 * * 0"` 表示每周日 UTC 03:00。可与上面任一触发方式配合，见[定时全量刷新](#scheduled-full-refresh)。 |
+| `min_refresh_interval_seconds` | int \| null | null | 此模型两次*自动*刷新之间的最短间隔秒数，`null` 使用记忆库或全局默认值。见[限制自动刷新频率](#rate-limiting-automatic-refreshes)。 |
+| `tags_match` | string \| null | null | 刷新时如何用模型的 `tags` 过滤来源记忆，可选 `any`、`all`、`any_strict`、`all_strict`、`exact`。为 `null` 且模型有标签时，默认 `all_strict`，要求记忆包含模型的全部标签。设为 `"any"` 可匹配任一标签，见[标签和可见范围](#tags-and-visibility)。 |
+| `tag_groups` | list \| null | null | 高级布尔标签表达式，会完全覆盖普通的 `tags` / `tags_match`。见 [Recall 标签参考](./recall#tags)。 |
+| `fact_types` | list \| null | null | 限制刷新读取的事实类型，可选 `world`、`experience`、`observation`。`null` 表示三种均包含；不能传空列表。 |
+| `exclude_mental_models` | bool | false | 对刷新隐藏所有其他心智模型，使其不从同级模型综合内容。 |
+| `exclude_mental_model_ids` | list \| null | null | 按 ID 隐藏指定心智模型；正在刷新的模型始终排除自身。 |
+| `include_chunks` | bool \| null | null | 覆盖刷新内部 recall 是否返回原始分块文本；`null` 使用记忆库或全局的 `recall_include_chunks`。 |
+| `recall_max_tokens` | int \| null | null | 覆盖刷新时检索事实的 token 预算；`null` 使用记忆库或全局默认值。 |
+| `recall_chunks_max_tokens` | int \| null | null | 覆盖刷新时检索原始分块的 token 预算；`null` 使用记忆库或全局默认值。 |
+| `reflect_search_observations_max_tokens` | int \| null | null | 覆盖刷新中 `search_observations` 的 token 预算。较小预算会舍弃排名较低的观察结果并缩小上下文；`null` 使用内置值 5000。刷新不读取记忆库的 `reflect_default_options`。 |
+| `reflect_search_observations_include_entities` | bool \| null | null | 覆盖 `search_observations` 是否附带解析后的实体名称；实体名称可能占工具返回内容的一半以上。`null` 表示启用。刷新不读取记忆库的 `reflect_default_options`。 |
+| `budget` | string \| null | null | 刷新智能体步骤数相对于服务端 `reflect_max_iterations` 的倍数：`low` 减半、`mid` 不变、`high` 加倍。`null` 表示 `mid`；刷新生成整篇文档，不继承普通 Reflect 默认的 `low`。 |
+| `response_schema` | object \| null | null | 结构化输出的 JSON Schema。设置后，每次刷新还会在 Markdown 之外保存 `structured_output`。见[结构化输出](#structured-output)。 |
+| `keep_trace` | bool | false | 在 `reflect_response.trace` 中记录每次刷新过程，见[排查刷新](#troubleshoot-a-refresh)。 |
+
+启用 `refresh_after_consolidation` 后，整理可以触发后台刷新，但仍受下文的新旧检查、频率限制和失败暂停规则影响；刷新时间和模型输出都不能保证结论准确。
+
+设置 `refresh_cron` 后，服务端按 UTC 时间表检查；当前源码中，范围内新写入或失效引用都可能使模型符合刷新条件，实际调度仍受其他设置影响。`refresh_cron` 与 `refresh_after_consolidation` 互斥。
+
+模型和页面树中的 `last_refresh_failed_at` 记录上次刷新失败的时间，列表页可以据此显示哪些模型已停止自动刷新，而不用逐个读取历史。
+
+**刷新失败与自动调度。** 非暂时性失败可由工作进程按 `MEMORANEXUS_API_WORKER_MAX_RETRIES` 重试（默认 3 次），也可能暂停自动刷新，直到手动刷新成功。当前源码对失败时间戳和[历史记录](#history)采用尽力写入；写入出错时，暂停或历史条目都不保证存在。供应商仅返回 HTTP 429 或 5xx 等限流或暂时不可用错误时，不会标记暂停。请检查操作状态和日志，排除原因后再核实后续刷新。
+
+若要不打开模型就发现暂停状态，可以监控 `GET /v1/default/banks/{bank_id}/stats` 中的 `paused_mental_models`。它统计当前已暂停的模型数，大于 0 时可触发告警。
+
+### 限制自动刷新频率 {#rate-limiting-automatic-refreshes}
+
+刷新可能根据范围和执行路径进行检索并调用模型。持续写入与自动刷新可能增加费用；`min_refresh_interval_seconds` 可以限制自动刷新频率：
+
+```json
+{
+  "trigger": {
+    "refresh_after_consolidation": true,
+    "min_refresh_interval_seconds": 1800
+  }
+}
+```
+
+正常调度时，间隔内的触发可以排队并在等待期间合并。工作进程积压、任务失败或取消、范围筛选以及数据变化都可能影响完成时间和覆盖内容；不能保证延迟最多一个间隔或每条写入都被读取。请检查操作状态与生成内容。
+
+此限制适用于 `refresh_after_consolidation`、`refresh_cron` 和 `full_refresh_cron` 等自动触发。手动调用 API、MCP 或界面刷新可以不受该最小间隔限制，并解除已有任务的等待；任务仍需后台工作进程执行，也可能合并或排队，请检查操作结果。
+
+可通过 `mental_model_min_refresh_interval_seconds` 或 `MEMORANEXUS_API_MENTAL_MODEL_MIN_REFRESH_INTERVAL_SECONDS` 设置记忆库或服务端默认值；单模型的 `min_refresh_interval_seconds` 优先。因此可为需要更及时刷新的模型设置 `min_refresh_interval_seconds: 0`，覆盖记忆库级限制。默认值为 `0`，即不限制。
+
+等待期间，操作状态为 `pending`，`next_retry_at` 是间隔结束时间，可通过 `GET /operations` 查看。
+
+### 结构化输出 {#structured-output}
+
+心智模型正文始终是 Markdown。设置 `trigger.response_schema` 后，还可以附加机器可读取的结构化结果。它应是具有非空 `properties` 的 [JSON Schema](https://json-schema.org/) **对象**，支持嵌套对象和数组。每次刷新会将 `structured_output` 存到模型的 `reflect_response` 中，与 Markdown 并存：
+
+```json
+{
+  "trigger": {
+    "response_schema": {
+      "type": "object",
+      "properties": {
+        "risk_level": { "type": "string" },
+        "open_questions": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["risk_level"]
+    }
+  }
+}
+```
+
+主要行为：
+
+- **从最终文档提取**：结构化结果基于实际保存的完整内容；`delta` 模式下也反映合并后的整篇文档，而不只是本次变化。
+- **失败会明确报错**：配置了 `response_schema` 却无法生成结构化结果时，刷新会失败，不会静默保存缺少结构化结果的新正文。此前的正文和 `structured_output` 保留，可重试。
+- **无效 schema 会被拒绝**：schema 必须是至少包含一个属性的对象，每个属性的 `type` 必须是 `string`、`number`、`integer`、`boolean`、`array` 或 `object`。
+
+相同 schema 在 Reflect 接口中的用法见 [Reflect → `response_schema`](./reflect#response_schema)。`structured_output` 位于模型的 `reflect_response` 中，见[响应字段](#response-fields)。
+
+### 是否需要刷新 {#staleness-gating}
+
+自动刷新会检查模型范围内的写入是否晚于上次读取的水位，标签、`tag_groups` 和 `fact_types` 会缩小这个范围；已保存但尚待整理的记忆也可能计入。当前源码的单模型检查还会考虑已不再存在的引用事实。定时全量刷新另有自己的时间规则；实际调度和内容仍取决于配置与任务结果。
+
+**无标签写入不会让带标签的模型变为过时。** 使用 `tags_match: "any"` 或 `"all"` 时，刷新虽然也会*读取*无标签记忆，但新旧检查只统计带有模型标签的写入。`tag_groups` 中采用这些模式的叶节点也是如此；如果分组明确选择无标签记忆（空标签的 `exact` 叶节点或 `not`），则仍会计入。无标签模型的范围是整个记忆库，任何写入都会使其过时。
+
+单个模型的完整读取会检查范围内的新写入以及已失效的引用事实。模型列表、Reflect 列表和[页面树](./pages)使用批量写入水位检查，因此删除被引用事实后，列表与单个模型的 `is_stale` 可能暂时不同。该标记提示需要检查，并不保证刷新一定改写内容。
+
+列表会批量判断模型。记忆库统计中的 `last_memory_write_at` 可能是缓存值，不能据此断言不存在更新的写入或已删除的引用；需要确认新旧程度时，请检查当前模型、操作状态与证据。
+
+**删除或失效的引用需要核查。** 当前源码的单模型检查可能因引用事实不再有效而标记过时，符合条件的自动模型也可能被安排刷新；批量列表和页面树不会执行这项引用检查。撤回处理可能延期或失败，请核对操作记录和最终正文，不能假定相关内容已删除。
+
+**两个时间戳回答不同问题。** `last_refreshed_at` 是刷新最近完成的实际时间；即使检查后没有新内容、正文保持不变，它也会前进。`last_memory_seen_at` 是上次刷新看到的范围内最新记忆位置；作用域没有变化时，即使多次刷新，它也保持不变。前者适合判断是否执行过刷新，后者适合判断数据是否有更新。
+
+### 刷新读取什么？ {#what-a-refresh-reads}
+
+- **某个时间点的快照**：以数据库时间为截止，只读取截止时已提交的记忆，避免一次刷新只读到写入的一部分。记录的水位是实际看到的最新范围内记忆，而不是 `now()` 当前时间；快照之后提交的内容留待下一轮。
+- **增量模式只读新增内容**：`delta` 使用自上次刷新以来的新记忆，而不重读整个库。
+- **证据可以累积**：`delta` 模式会按 ID 合并先前和本次使用的事实。撤回处理成功后，已失效事实的引用也可能被移除；请核对保存的证据和正文。
+- **没有新的相关证据**：流程可能保留已有内容；但已撤回证据会单独处理，仍可能产生编辑或重建。请检查操作结果与正文。
+- **没有可读来源时可跳过 Reflect 循环**：刷新会按模式、时间窗口、标签和类型检查可读记忆，并视配置检查可用的同级模型。没有来源时可以跳过 Reflect 循环，但后续撤回处理仍可能调用模型或修改正文；全部依据消失时重建可能清空内容。费用和结果以实际执行路径为准。
+- **检索失败不等于没有内容**：数据库、嵌入模型或重排器不可用导致检索抛错时，刷新会失败，不会凭空写入答案。正文、`structured_output` 和水位都保持不变，以便重试相同窗口。
+
+### 刷新模式 {#refresh-mode}
+
+- **`full`**（默认）：每次根据检索到的记忆从头生成完整内容。适合较短文档、希望每次可重新组织结构、或尚未确定最终结构的场景。
+- **`delta`**：生成针对现有文档结构的类型化操作，例如新增章节、追加条目、替换内容块或移除过时段落，再渲染结果。没有被操作触及的章节和块逐字节保留，不会被改写、调整空格或列表样式。适合长期维护的操作手册等文档。
+
+<Figure doc={refreshModes} />
+
+#### 增量模式如何工作 {#how-delta-mode-works}
+
+MemoraNexus 保存文档的权威**结构化**表示：按顺序排列的章节，每个章节包含多个块；每个块是一段原样保存的 Markdown，例如段落、列表、表格或代码块。显示的 Markdown 由该结构确定性渲染。增量刷新让模型生成操作，而不是要求模型重写全文：
+
+| 操作 | 效果 |
+|---|---|
+| `add_section` / `remove_section` | 增加或删除整个章节。 |
+| `rename_section` | 修改章节标题。 |
+| `replace_section_blocks` | 整体替换章节内容。 |
+| `append_block` / `insert_block` | 在章节末尾或某个指定块之后增加内容块。 |
+| `replace_block` / `remove_block` | 修改或删除一个内容块。 |
+
+未被操作提及的内容原样复制，不需要重新生成后再检查是否变化；仅用提示词要求模型保留原文，经过多轮生成仍可能产生措辞漂移。
+
+章节和块按 ID 定位，不按位置猜测。如果操作引用不存在的章节或块，或引用了另一个章节中的块，该操作会被跳过，其他操作仍可执行。如果所有操作都引用了不存在的对象，系统会把错误 ID 和现有章节告诉模型，再请求一次。刷新记录保留被跳过的操作及原因，方便发现部分新信息没有写入。
+
+以下两种情况会自动从增量模式回退到全量生成：
+
+1. 心智模型尚无已有内容，没有可编辑的基线。
+2. `source_query` 自上次刷新后发生变化，已有结构可能不再适用于新主题。
+
+**增量刷新不会拿局部内容替换整篇文档。** 增量检索只读取上次刷新之后的记忆，这部分只能作为编辑材料。如果供应商调用失败、响应无法读取或所有操作都被拒绝，已有内容保持不变且刷新**失败**，时间窗口不会推进，重试会再次读取相同记忆。空答案也不会覆盖已有正文。若增量刷新持续失败，可将 `mode` 切换到 `full`。
+
+**使用决策模型时，增量刷新可以跳过 Reflect。** 如果为 Reflect 配置了[决策模型](/developer/decision-models)，增量刷新会先判断新增记忆哪些可能改变文档，只把这些内容发送给负责生成编辑操作的模型；如果没有需要处理的内容，就不调用该模型。限制和回退方式见[页面](../pages#decision-model-refresh)。
+
+| 使用场景 | 推荐模式 | 原因 |
+|----------|-----------------|-----|
+| 技能文档／操作手册 | `delta` | 章节长期保留，只有个别规则变化。 |
+| 入职摘要 | `delta` | 增加成员信息时不必重排全文。 |
+| 实时看板 | `full` | 每次刷新重新生成当前快照。 |
+| 简短 FAQ 摘要 | `full` | 全文重新生成较简单。 |
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={mentalModelsPy} section="create-mental-model-with-trigger" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={mentalModelsMjs} section="create-mental-model-with-trigger" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={mentalModelsSh} section="create-mental-model-with-trigger" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={mentalModelsGo} section="create-mental-model-with-trigger" language="go" />
+</TabItem>
+</Tabs>
+
+### 定时全量刷新 {#scheduled-full-refresh}
+
+`delta` 会逐字节保留未修改部分，但长期小幅编辑后，措辞和结构可能逐渐偏离从头生成的结果。`full_refresh_cron` 可以增加独立时间表，在指定时间执行**全量**刷新，其他刷新仍按 `delta` 执行：
+
+```json
+{
+  "trigger": {
+    "mode": "delta",
+    "refresh_after_consolidation": true,
+    "min_refresh_interval_seconds": 21600,
+    "full_refresh_cron": "0 3 * * 0"
+  }
+}
+```
+
+此例在整理后原位编辑，最多每 6 小时一次；每周日 UTC 03:00 从头重写。之后仍继续使用 `delta`，时间表本身不会修改 `mode`。
+
+- **与其他触发独立**：可与 `refresh_after_consolidation` 或 `refresh_cron` 组合。如果两个 cron 在同一检查时都到期，只执行一次全量刷新。
+- **使用自己的时间戳**：根据 `last_full_refreshed_at` 而非 `last_refreshed_at` 判断到期，因此频繁增量刷新不会推迟它。
+- **无须处理时跳过**：上次全量刷新后没有任何刷新运行，则跳过。与 `refresh_cron` 不同，它不要求有新增记忆，因为旧的增量编辑仍可能造成偏移。
+- **遵守自动刷新限制**：受 `min_refresh_interval_seconds` 限制，刷新失败暂停期间不会触发；全量刷新失败时保留当前内容。
+
+如需立即执行一次全量刷新，向[刷新接口](#refresh-a-mental-model)发送 `{"mode": "full"}`。
+
+### 什么时候使用自动刷新？ {#when-to-use-automatic-refresh}
+
+| 使用场景 | 自动刷新建议 | 原因 |
+|----------|-------------------|-----|
+| **实时看板** | ✅ 启用 | 状态通常需要及时更新。 |
+| **政策摘要** | ❌ 关闭 | 政策变化较少，可能更适合手动刷新。 |
+| **用户偏好** | ✅ 启用 | 新互动可能改变偏好。 |
+| **FAQ 答案** | ❌ 关闭 | 经过维护的答案可能需要先审核再更新。 |
+
+:::tip
+需要持续更新的模型可启用自动刷新；对于上线前需要人工审查的内容，可关闭自动刷新。
+:::
+
+---
+
+## 列出心智模型 {#list-mental-models}
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={mentalModelsPy} section="list-mental-models" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={mentalModelsMjs} section="list-mental-models" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={mentalModelsSh} section="list-mental-models" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={mentalModelsGo} section="list-mental-models" language="go" />
+</TabItem>
+</Tabs>
+
+[页面](./pages)使用心智模型保存其内容，因此列表也包含页面背后的模型。每项的 `is_page` 可以区分二者；设置 `exclude_pages=true` 后，返回项和 `total` 均只统计独立心智模型。
+
+---
+
+## 获取心智模型 {#get-a-mental-model}
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={mentalModelsPy} section="get-mental-model" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={mentalModelsMjs} section="get-mental-model" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={mentalModelsSh} section="get-mental-model" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={mentalModelsGo} section="get-mental-model" language="go" />
+</TabItem>
+</Tabs>
+
+### 详情级别 {#detail-levels}
+
+HTTP **列表**和**获取单个模型**接口都支持可选的 `detail` 查询参数，决定返回多少数据。在智能体初始化或 MCP 客户端上下文预算有限时，这有助于缩小响应。
+
+| 级别 | 返回字段 | 使用场景 |
+|-------|----------------|----------|
+| `basic` | 名称、标签和时间等元数据；列表不计算过时状态。 | 轻量清点。 |
+| `metadata` | 相同元数据；列表还计算 `is_stale`。 | 清点并查看列表过时标记。 |
+| `content` | 元数据及 `source_query`、`content`、`max_tokens`、`trigger`。 | 读取正文和配置。 |
+| `full` | 正文以及 `reflect_response` 等完整字段。 | 深入查看证据。 |
+
+HTTP 列表在 `metadata`、`content` 和 `full` 级别批量计算 `is_stale`，`basic` 不计算；单个模型仅在 `full` 级别计算，较低级别返回 `null`。引用事实消失后，批量与单项检查的结果可能不同。
+
+两种接口的默认值不同：
+
+- **列表**默认为 `metadata`：列表主要用作索引，不会默认一次返回整个记忆库中所有模型的正文；需要时显式请求正文。
+- **获取单个模型**默认为 `full`：你已经指定了要查看的模型。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={mentalModelsPy} section="mental-model-detail" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={mentalModelsMjs} section="mental-model-detail" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={mentalModelsSh} section="mental-model-detail" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={mentalModelsGo} section="mental-model-detail" language="go" />
+</TabItem>
+</Tabs>
+
+当前源码的 MCP `get_mental_model` 接受 `basic`、`metadata`、`content` 和 `full`。`basic` 等同于 `metadata`，不返回正文；不支持的字符串值（包括内部使用的 `config`）返回包含 `error` 的 JSON。调用方需要检查 `error`：该工具返回错误载荷时，MCP 调用可能仍显示成功。旧部署对 `basic` 或未知值可能返回正文，请核对实际部署版本。详情级别不提供权限控制。MCP 的 `list_mental_models` 不接受 `detail`，返回带批量 `is_stale` 检查的元数据。
+
+:::tip
+智能体初始化确实需要所有模型正文时，可在列表接口使用 `detail=content`。它提供理解模型所需的内容，不包含较大的 `reflect_response` 证据链；模型较多时，后者可能超过 200KB。
+:::
+
+:::note 升级提示
+列表接口以前默认使用 `full`。现在，如果调用方省略 `detail`，列表项中的 `content`、`source_query`、`max_tokens` 或 `trigger` 会是 `null`；需要时请显式传入 `detail=content`。
+:::
+
+### 响应字段 {#response-fields}
+
+| 字段 | 类型 | 详情级别 | 说明 |
+|-------|------|-------------|-------------|
+| `id` | string | metadata | 心智模型唯一 ID。 |
+| `bank_id` | string | metadata | 所属记忆库 ID。 |
+| `name` | string | metadata | 便于人阅读的名称。 |
+| `tags` | list | metadata | 过滤标签。 |
+| `last_refreshed_at` | string | metadata | 上次刷新完成的实际时间。即使没有新内容，每次完成的刷新都会推进它；可用来判断是否已刷新。 |
+| `last_memory_seen_at` | string | metadata | 上次刷新看到的范围内最新记忆位置，可与统计接口的 `last_memory_write_at` 比较以判断是否落后于数据。 |
+| `last_full_refreshed_at` | string \| null | metadata | 上次以全量模式刷新完成的时间，包括手动、定时及增量回退；`full_refresh_cron` 根据它判断到期。 |
+| `created_at` | string | metadata | 创建时间。 |
+| `source_query` | string | content | 生成内容时使用的问题。 |
+| `content` | string | content | 生成的心智模型文本。 |
+| `max_tokens` | int | content | 模型内容的目标 token 预算；增量模式下最终正文可能超过该值。 |
+| `trigger` | object | content | 触发设置，见[自动刷新](#automatic-refresh)。 |
+| `reflect_response` | object | full | 完整 Reflect 响应，包括 `based_on` 来源事实。 |
+
+---
+
+## 刷新心智模型 {#refresh-a-mental-model}
+
+再次执行来源问题，让心智模型结合当前知识更新：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={mentalModelsPy} section="refresh-mental-model" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={mentalModelsMjs} section="refresh-mental-model" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={mentalModelsSh} section="refresh-mental-model" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={mentalModelsGo} section="refresh-mental-model" language="go" />
+</TabItem>
+</Tabs>
+
+适合刷新的情况包括：写入了影响该主题的新记忆、观察结果发生变化，或需要检查和更新现有内容。
+
+**立即全量刷新。** 无论模型原本设置的 `mode` 是什么，请求体传入 `{"mode": "full"}` 都会让这一次刷新尝试从头生成。模型自身的模式不变，`delta` 模型下次仍使用增量编辑。若要定期执行，可设置 [`full_refresh_cron`](#scheduled-full-refresh)。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={mentalModelsPy} section="full-refresh-mental-model" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={mentalModelsMjs} section="full-refresh-mental-model" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={mentalModelsSh} section="full-refresh-mental-model" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={mentalModelsGo} section="full-refresh-mental-model" language="go" />
+</TabItem>
+</Tabs>
+
+**相同刷新会合并。** 同一模型同时最多只有一个等待中的刷新：如果已有排队但尚未开始的任务，新请求会返回已有操作，而不是再排一个。排队任务执行时读取模型当时的状态；像平常一样轮询返回的 `operation_id`。已经*运行中*的刷新不会复用，因为它可能早于你的最新更改读取了模型；此时会在后面再排一个任务。全量刷新如果加入已有的普通排队任务，会将它改为全量刷新。
+
+**同一个模型的刷新串行运行。** 排在运行中任务后面的任务会等它完成后开始，避免并发写入同一个模型。不同模型之间仍可按工作进程数量并行刷新。
+
+---
+
+## 排查刷新 {#troubleshoot-a-refresh}
+
+刷新结果不符合预期时，例如内容没变、变错内容或增量编辑未生效，仅看保存后的正文通常无法解释原因。以下两种方式可以帮助你查看刷新过程。
+
+### 试运行：刷新前预览 {#dry-run-preview-a-refresh-before-it-happens}
+
+`POST /mental-models/{id}/dry-run-refresh` 运行实际刷新流程并报告*将会*发生什么，但不写入正文、结构化文档、水位或 `last_refreshed_at`。由于不保存结果，增量试运行与下一次真实刷新读取同一个窗口；重复试运行也会再次读取这个窗口。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={mentalModelsPy} section="dry-run-refresh" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={mentalModelsMjs} section="dry-run-refresh" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={mentalModelsSh} section="dry-run-refresh" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={mentalModelsGo} section="dry-run-refresh" language="go" />
+</TabItem>
+</Tabs>
+
+响应字段可以帮助回答：
+
+| 字段 | 说明 |
+|-------|-------------------|
+| `requested_mode` / `effective_mode` | 实际执行模式是否与配置模式一致。 |
+| `mode_fallback_reason` | 增量编辑未使用的原因：`no_baseline_content`、`source_query_changed`、`structured_doc_unreadable`、`delta_ops_failed`、`delta_ops_all_skipped`（全部操作被拒绝），或 `grounding_gone`（页面引用的事实全部消失，需从头重建）。 |
+| `scope` | 实际用于过滤记忆的标签、匹配模式和事实类型，而不只是模型中保存的配置。 |
+| `window` | 所读取的 `created_after` / `created_before` 边界，以及将要保存的水位。 |
+| `facts.retrieved` 与 `facts.used` | 检索返回了多少事实，以及 Reflect 智能体认为其中多少与主题有关。 |
+| `delta_operations` | 生成、应用和跳过的增量操作。 |
+| `diff` | 已保存正文与拟写入正文之间的 unified diff。 |
+| `outcome` / `would_persist` | 实际刷新将写入、保留内容还是失败。 |
+| `warnings` | 值得关注的文字提示。 |
+
+试运行故意不接受参数：它与生产刷新走同一流程，只跳过正文及其结构化文档、历史记录，以及推进 `last_refreshed_at` 的水位写入。允许额外配置会使预览不再对应真实刷新。要预览不同配置，请先用 `PATCH` 修改模型再试运行。
+
+:::warning
+试运行会执行真实刷新中相同的模型调用，因此也会消耗 token 和时间，并按刷新进行校验与计费。
+:::
+
+### 保留追踪：记录每次刷新 {#keep-traces-record-every-refresh-as-it-happens}
+
+试运行只能解释你手动发起的这一次预览。由 `refresh_after_consolidation`、`refresh_cron` 或 `full_refresh_cron` 自动触发的刷新可能在无人关注时运行，等发现问题时，产生该结果的过程已经结束。
+
+设置 `trigger.keep_trace` 后，每次刷新（包括定时刷新）都会在 `reflect_response.trace` 中记录过程：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={mentalModelsPy} section="keep-trace" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={mentalModelsMjs} section="keep-trace" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={mentalModelsSh} section="keep-trace" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={mentalModelsGo} section="keep-trace" language="go" />
+</TabItem>
+</Tabs>
+
+系统只保留最近一次刷新的追踪，失败时也会记录；这很有用，因为失败刷新不会留下其他可供检查的新正文。
+
+#### 追踪包含什么？ {#what-a-trace-contains}
+
+追踪的结构有意与 [Reflect](./reflect) 追踪相近，包含智能体调用和刷新特有的决策。它保存在心智模型记录中，每次获取模型都会读取，因此不重复保存可以从其他地方取得的信息。
+
+| 字段 | 内容 |
+|-------|----------|
+| `effective_mode` | 最终使用 `full` 还是 `delta`。 |
+| `mode_fallback_reason` | 请求增量但未应用的原因：`no_baseline_content`、`source_query_changed`、`structured_doc_unreadable`、`delta_ops_failed`、`delta_ops_all_skipped`、`grounding_gone`。 |
+| `outcome` | 可能为 `content_written`、`content_preserved_no_new_facts`、`refresh_failed_empty_candidate` 或 `refresh_failed_delta_not_applied`。操作记录还可能包含发生在执行器外的 `refresh_failed_structured_output`、`refresh_failed_candidate_rejected`（[操作校验器](../extensions)拒绝候选文档）和 `refresh_failed_error`（检索抛错、智能体无答案或其他未预期错误）。 |
+| `tool_calls[]` | 每次工具调用的 `tool`、智能体给出的 `reason`、完整 `input`、`result_count`、`duration_ms` 和所属 `iteration`。 |
+| `llm_calls[]` | 每次模型调用的 `scope`（`agent_1`、`agent_2`、…、`final`）及 `duration_ms`。 |
+| `delta_operations` | 增量模式生成的操作，以及 `applied`、`skipped` 情况。 |
+| `usage` | 本次模型调用的 token 统计。 |
+| `recorded_at`、`duration_ms`、`warnings[]` | 运行时间、耗时以及需要关注的信息。 |
+
+#### 追踪有意省略什么？ {#what-a-trace-deliberately-omits}
+
+- **工具输出**：只保存 `result_count`。Recall 返回内容可能很大，而每次获取模型都会读取追踪；仅记录数量足以判断工具是否返回空结果。需要查看原始提示和响应时，可使用单独存储并按自身保留策略过期的[大语言模型请求追踪](../monitoring)。
+- **来源证据**：刷新所依赖的事实已经保存在 `reflect_response.based_on` 中，结构与 Reflect 相同，追踪不会重复保存。
+- **解析后的范围和时间窗口**：它们描述模型当前配置会读取什么，而不是历史运行结果，因此由试运行返回，不会在每次刷新时写入。
+
+这样追踪通常只占几 KB，主要空间来自工具输入。
+
+---
+
+## 清空心智模型 {#clear-a-mental-model}
+
+清空心智模型正文，让下一次刷新从头执行**全量重建**，不受当前触发模式限制。
+
+增量模型经过多次刷新后可能逐渐产生偏移：每次增量只看新事实，小误差可能累积。清空再刷新可以基于所有事实重新建立基线。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={mentalModelsPy} section="clear-mental-model" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={mentalModelsMjs} section="clear-mental-model" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={mentalModelsSh} section="clear-mental-model" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={mentalModelsGo} section="clear-mental-model" language="go" />
+</TabItem>
+</Tabs>
+
+清空是同步操作，正文会变为空字符串；模型配置（名称、来源问题、触发设置）保留。由于正文为空，下一次 `/refresh` 会全量重新生成，即使触发模式是 `delta`。
+
+:::tip
+若只想消除增量偏移，优先使用[全量刷新](#refresh-a-mental-model)（`{"mode": "full"}`）或设置 [`full_refresh_cron`](#scheduled-full-refresh)。与先清空不同，全量刷新失败时会保留当前内容。
+:::
+
+---
+
+## 更新心智模型 {#update-a-mental-model}
+
+更新心智模型名称：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={mentalModelsPy} section="update-mental-model" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={mentalModelsMjs} section="update-mental-model" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={mentalModelsSh} section="update-mental-model" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={mentalModelsGo} section="update-mental-model" language="go" />
+</TabItem>
+</Tabs>
+
+---
+
+## 删除心智模型 {#delete-a-mental-model}
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={mentalModelsPy} section="delete-mental-model" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={mentalModelsMjs} section="delete-mental-model" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={mentalModelsSh} section="delete-mental-model" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={mentalModelsGo} section="delete-mental-model" language="go" />
+</TabItem>
+</Tabs>
+
+---
+
+## 标签和可见范围 {#tags-and-visibility}
+
+心智模型支持与记忆相同的标签体系。给模型设置标签会影响**刷新时读取哪些记忆**，也会影响 **Reflect 时能看到哪些模型**。标签用于过滤，不能代替访问授权。
+
+### 标签如何影响刷新 {#how-tags-affect-mental-model-refresh}
+
+:::warning
+给心智模型添加标签会缩小刷新时可读取的来源记忆范围。如果还没有记忆带这些标签，刷新可能找不到符合条件的证据并保留原有内容，而不受限制的直接 `reflect` 仍可能找到记忆。请先为相关记忆补充标签，或通过 `trigger.tags_match` / `trigger.tag_groups` 调整默认匹配方式。
+:::
+
+手动或自动刷新心智模型时，内部会执行 Reflect。模型带标签且未覆盖默认值时，使用 `all_strict` 匹配：只读取包含模型**全部**标签的记忆，排除无标签记忆。
+
+```
+Mental model tags: ["user:alice"]
+
+During refresh, it reads:
+  ✅ "Alice prefers async communication"     — has "user:alice"
+  ✅ "Team uses Slack for announcements"      — has "user:alice" (plus other tags)
+  ❌ "Company policy: no meetings on Fridays" — untagged, excluded
+  ❌ "Bob dislikes long meetings"             — no "user:alice" tag
+```
+
+例如，模型标签为 `["user:alice"]` 时，也能读取带 `["user:alice", "team"]` 的记忆；记忆有额外标签不会使其被排除，只要求包含模型自己的全部标签。
+
+#### 使用 `tags_match` 覆盖默认值 {#overriding-the-default-with-tags_match}
+
+例如，模型标签为 `["projects", "mental-model"]`，而记忆分别只带 `["projects"]` 或 `["mental-model"]` 时，两条记忆都不满足 `all_strict`。当前源码中，`any` 可以匹配任一标签，同时也可能包含无标签记忆；如果需要排除无标签记忆，可使用 `any_strict`。两者都不能代替访问授权。
+
+如果要匹配带有模型**任意一个**标签的记忆，可在创建时将 `trigger.tags_match` 设为 `"any"`，这也是 `recall` 和 `reflect` 的默认方式：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={mentalModelsPy} section="create-mental-model-tags-match" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={mentalModelsMjs} section="create-mental-model-tags-match" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={mentalModelsSh} section="create-mental-model-tags-match" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={mentalModelsGo} section="create-mental-model-tags-match" language="go" />
+</TabItem>
+</Tabs>
+
+MCP 的 `create_mental_model` 工具也通过顶层 `tags_match` 参数提供此选项。可选模式为 `any`、`all`、`any_strict`、`all_strict` 和 `exact`；准确语义见 [Recall 标签参考](./recall#tags)。
+
+### 标签如何影响 Reflect 中的模型查找 {#how-tags-affect-mental-model-lookup-during-reflect}
+
+调用 `reflect` 并传入标签时，这些标签及选定的匹配模式也用于过滤心智模型。默认 `any` 会包含与请求至少有一个共同标签的模型，也会包含无标签模型。需要排除无标签模型时，应选择合适的 strict 模式；标签过滤不能代替访问授权。关于标签匹配模式（`any`、`any_strict`、`all`、`all_strict`）和示例，参见 [Recall 标签参考](./recall#tags)。
+
+### 列出心智模型标签 {#listing-mental-model-tags}
+
+`GET /v1/default/banks/{bank_id}/tags` 接受 `source` 查询参数，用来选择枚举哪个标签空间：
+
+- `source=memories`（默认）：记忆单元上的标签。
+- `source=mental_models`：该记忆库中心智模型上的标签。
+
+可以用 `mental_models` 来源为心智模型标签的自动补全或筛选界面提供数据，与通常更大的记忆标签集合区分开。
+
+---
+
+## 历史 {#history}
+
+启用历史记录时，系统可以保存变化前的内容以及刷新失败记录，并通过本接口读取。条目受保留上限限制；失败记录采用尽力写入，可能缺失，因此这里不能作为完整审计日志。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={mentalModelsPy} section="get-mental-model-history" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={mentalModelsMjs} section="get-mental-model-history" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={mentalModelsSh} section="get-mental-model-history" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={mentalModelsGo} section="get-mental-model-history" language="go" />
+</TabItem>
+</Tabs>
+
+### 响应 {#response}
+
+接口按时间倒序返回历史条目：
+
+| 字段 | 类型 | 说明 |
+|-------|------|-------------|
+| `previous_content` | string \| null | 本次变化前的内容；没有可用内容时为 `null`，失败记录中始终为 `null`。 |
+| `changed_at` | string | 变更时间的 ISO 8601 时间戳。 |
+| `kind` | `"refresh_failed"` \| 不存在 | 只在拒绝写入的**失败记录**中存在；版本快照不带此字段。 |
+| `outcome` | string \| 不存在 | 失败记录中的操作结果，例如 `refresh_failed_error`。 |
+| `failure_reason` | string \| 不存在 | 失败原因：`retrieval_failed`、`no_answer`、`unexpected_error`、`empty_candidate`、`structured_doc_unreadable`、`delta_ops_failed`、`delta_ops_all_skipped`、`delta_not_applied`、`structured_output_failed`、`candidate_rejected`。 |
+| `error_message` | string \| 不存在 | 操作记录中的异常信息。 |
+
+版本记录保存的是**变化前的内容**及变化时间；当前内容通过标准[获取心智模型](#get-a-mental-model)接口返回。
+
+**失败记录。** 如果存在 `kind="refresh_failed"` 条目，它可以帮助判断刷新为何没有写入新版本。失败记录采用尽力写入，可能缺失；请同时检查操作和日志。保存的 `reflect_response` 仍可能描述上一次成功运行。
+
+版本与失败记录分别应用保留上限，连续失败不会挤掉版本历史；每类各自最多保留 `MEMORANEXUS_API_MENTAL_MODEL_HISTORY_MAX_ENTRIES` 条。记录成功时，一次刷新的每次重试可能各有一条记录。
+
+:::note
+历史记录默认启用。可设置 `MEMORANEXUS_API_ENABLE_MENTAL_MODEL_HISTORY=false` 关闭，通过 `MEMORANEXUS_API_MENTAL_MODEL_HISTORY_MAX_ENTRIES` 修改每个模型的版本保留数，默认 `50`。
+:::
+
+---
+
+## 使用场景 {#use-cases}
+
+| 场景 | 示例 |
+|----------|---------|
+| **FAQ 回答** | 预先整理常见客户问题的答案。 |
+| **入职摘要** | “新团队成员应该了解什么？” |
+| **状态报告** | “当前项目状态是什么？”，每周刷新。 |
+| **政策摘要** | “我们的安全政策有哪些？” |
+
+---
+
+## 下一步 {#next-steps}
+
+- [**Reflect**](./reflect)：智能体推理过程如何使用心智模型。
+- [**观察结果**](/developer/observations)：知识如何整理。
+- [**操作**](./operations)：跟踪异步心智模型创建。

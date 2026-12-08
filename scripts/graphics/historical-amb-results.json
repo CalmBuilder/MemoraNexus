@@ -1,0 +1,41 @@
+[
+  {
+    "file": "memoranexus-docs/static/img/blog/amb/results-lifebench-brand.svg",
+    "title": "LifeBench · historical comparison",
+    "subtitle": "Open-ended · 2,003 queries · 3,605 documents · 11.8M tokens",
+    "rows": [
+      ["Upstream reference", "rag", "2003", "1433", "71.5%", "4202 ms", "705 ms", "34,324"],
+      ["Qdrant", "rag", "2003", "1221", "61.0%", "3877 ms", "791 ms", "23,544"]
+    ]
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/amb/results-locomo-brand.svg",
+    "title": "LoCoMo · historical comparison",
+    "subtitle": "Open-ended · 1,540 queries · 272 documents · 380k tokens",
+    "note": "Cognee used 152 queries; compare scores only with the different sample sizes in mind.",
+    "rows": [
+      ["Upstream reference", "rag", "1540", "1417", "92.0%", "1214 ms", "964 ms", "36,235"],
+      ["Cognee", "rag", "152", "122", "80.3%", "15250 ms", "674 ms", "14,724"],
+      ["Qdrant", "rag", "1540", "1218", "79.1%", "2374 ms", "219 ms", "22,157"]
+    ]
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/amb/results-longmemeval-brand.svg",
+    "title": "LongMemEval · historical comparison",
+    "subtitle": "Open-ended · 500 queries · 23,867 documents · 56.6M tokens",
+    "rows": [
+      ["Upstream reference", "rag", "500", "473", "94.6%", "2662 ms", "675 ms", "43,625"],
+      ["Qdrant", "rag", "500", "370", "74.0%", "2422 ms", "1600 ms", "23,222"]
+    ]
+  },
+  {
+    "file": "memoranexus-docs/static/img/blog/amb/results-personamem-brand.svg",
+    "title": "PersonaMem 32k · historical comparison",
+    "subtitle": "Multiple choice · 589 queries · 195 documents · 996k tokens",
+    "rows": [
+      ["Upstream reference", "single-query", "589", "510", "86.6%", "5328 ms", "700 ms", "15,812"],
+      ["Hybrid search", "single-query", "589", "497", "84.4%", "5329 ms", "362 ms", "24,169"],
+      ["Cognee", "single-query", "589", "482", "81.8%", "11976 ms", "658 ms", "11,848"]
+    ]
+  }
+]

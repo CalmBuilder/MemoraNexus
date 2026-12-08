@@ -1,0 +1,11 @@
+{
+  "_comment": "Replace YOUR_MCP_HOST with the public HTTPS endpoint you operate. Set Authorization only if your gateway uses bearer authentication; never commit real credentials.",
+  "mcpServers": {
+    "memoranexus": {
+      "serverUrl": "https://YOUR_MCP_HOST/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_MEMORANEXUS_API_KEY"
+      }
+    }
+  }
+}

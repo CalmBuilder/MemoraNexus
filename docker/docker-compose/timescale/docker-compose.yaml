@@ -1,0 +1,110 @@
+name: memoranexus
+# Docker Compose file for MemoraNexus with Timescale extensions
+# - pgvectorscale: DiskANN vector search (disk-based, scalable)
+# - pg_textsearch: BM25 text search (high-performance keyword retrieval)
+#
+# Quick start:
+# docker compose -f docker/docker-compose/timescale/docker-compose.yaml up -d --build
+#
+# Required environment variables:
+# - MEMORANEXUS_DB_PASSWORD: Password for the PostgreSQL user
+# - MEMORANEXUS_API_LLM_API_KEY (pair it with MEMORANEXUS_API_LLM_PROVIDER to use
+#   a provider other than the default openai)
+#
+# Optional environment variables with defaults:
+# - MEMORANEXUS_VERSION: MemoraNexus application version (default: latest)
+# - MEMORANEXUS_DB_USER: PostgreSQL user (default: memoranexus_user)
+# - MEMORANEXUS_DB_NAME: PostgreSQL database name (default: memoranexus_db)
+
+services:
+  db:
+    # Custom PostgreSQL image with Timescale extensions (pgvectorscale + pg_textsearch)
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: memoranexus-db-timescale
+    restart: always
+    # Expose PostgreSQL port (using 5438 to avoid conflicts with other setups)
+    ports:
+      - "5438:5432"
+    environment:
+      POSTGRES_USER: ${MEMORANEXUS_DB_USER:-memoranexus_user}
+      POSTGRES_PASSWORD: ${MEMORANEXUS_DB_PASSWORD:-memoranexus_password}
+      POSTGRES_DB: ${MEMORANEXUS_DB_NAME:-memoranexus_db}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - memoranexus-net
+    # Health check to ensure database is ready
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U memoranexus_user"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  timescale-init:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - PGPASSWORD=${MEMORANEXUS_DB_PASSWORD:-memoranexus_password}
+    command: >
+      bash -c "
+        echo 'PostgreSQL is ready - creating memoranexus_db database';
+        psql -h memoranexus-db-timescale -p 5432 -U memoranexus_user -c 'CREATE DATABASE memoranexus_db;' 2>/dev/null || echo 'Database already exists';
+        echo 'Installing Timescale extensions...';
+        echo '1/3: Installing pgvector (required by pgvectorscale)...';
+        psql -h memoranexus-db-timescale -p 5432 -U memoranexus_user -d memoranexus_db -c 'CREATE EXTENSION IF NOT EXISTS vector CASCADE;';
+        echo '2/3: Installing pgvectorscale (DiskANN vector search)...';
+        psql -h memoranexus-db-timescale -p 5432 -U memoranexus_user -d memoranexus_db -c 'CREATE EXTENSION IF NOT EXISTS vectorscale CASCADE;';
+        echo '3/3: Installing pg_textsearch (BM25 text search)...';
+        psql -h memoranexus-db-timescale -p 5432 -U memoranexus_user -d memoranexus_db -c 'CREATE EXTENSION IF NOT EXISTS pg_textsearch CASCADE;';
+        echo '';
+        echo '✅ Timescale extensions installed successfully';
+        echo '';
+        echo 'Installed extensions:';
+        psql -h memoranexus-db-timescale -p 5432 -U memoranexus_user -d memoranexus_db -c \"\\dx\" | grep -E '(vector|vectorscale|pg_textsearch)';
+      "
+    restart: "no"
+    networks:
+      - memoranexus-net
+
+  memoranexus:
+    image: "${MEMORANEXUS_IMAGE:?Set MEMORANEXUS_IMAGE to a local or published image}"
+    stop_grace_period: 75s  # outlasts start-all.sh's 60s shutdown wait
+    container_name: memoranexus-app-timescale
+    ports:
+      - "8888:8888"
+      - "9999:9999"
+    environment:
+      # LLM Configuration
+      MEMORANEXUS_API_LLM_PROVIDER: ${MEMORANEXUS_API_LLM_PROVIDER:-openai}
+      MEMORANEXUS_API_LLM_API_KEY: ${MEMORANEXUS_API_LLM_API_KEY:-}
+
+      # Database Configuration
+      MEMORANEXUS_API_DATABASE_URL: postgresql://${MEMORANEXUS_DB_USER:-memoranexus_user}:${MEMORANEXUS_DB_PASSWORD:-memoranexus_password}@db:5432/${MEMORANEXUS_DB_NAME:-memoranexus_db}
+
+      # Timescale Extensions
+      # pgvectorscale: DiskANN algorithm for disk-based scalable vector search
+      MEMORANEXUS_API_VECTOR_EXTENSION: pgvectorscale
+      # pg_textsearch: High-performance BM25 text search
+      MEMORANEXUS_API_TEXT_SEARCH_EXTENSION: pg_textsearch
+
+    depends_on:
+      db:
+        condition: service_healthy
+      timescale-init:
+        condition: service_completed_successfully
+    networks:
+      - memoranexus-net
+
+
+networks:
+  memoranexus-net:
+    driver: bridge
+
+volumes:
+  pg_data:

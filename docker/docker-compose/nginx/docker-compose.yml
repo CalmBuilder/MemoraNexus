@@ -1,0 +1,91 @@
+# MemoraNexus API deployment with Nginx reverse proxy (API-only)
+#
+# This example deploys MemoraNexus API under the path /memoranexus with:
+# - MemoraNexus standalone image (API + Control Plane + embedded pg0)
+# - Nginx reverse proxy (API only)
+#
+# Quick Start:
+#   docker-compose -f docker/docker-compose/nginx/docker-compose.yml up
+#
+# Access:
+#   API (via nginx):         http://localhost:8080/memoranexus/docs
+#   Control Plane (direct):  http://localhost:9999
+#
+# For full stack deployment (API + Control Plane both under /memoranexus):
+#   See README.md in this directory for instructions on building with basePath.
+#
+# Note: This configuration uses the published image (no build required).
+#       Control Plane is served directly because Next.js basePath requires
+#       build-time configuration. See README.md for the full stack option.
+
+services:
+  # MemoraNexus (API + Control Plane + embedded pg0)
+  memoranexus:
+    image: "${MEMORANEXUS_IMAGE:?Set MEMORANEXUS_IMAGE to a local or published image}"
+    stop_grace_period: 75s  # outlasts start-all.sh's 60s shutdown wait
+    ports:
+      - "9999:9999"  # Control Plane (direct access, not proxied)
+    environment:
+      # API base path for reverse proxy
+      MEMORANEXUS_API_BASE_PATH: /memoranexus
+
+      # LLM configuration
+      # Using mock provider for testing (no API key needed)
+      # For production, set OPENAI_API_KEY or ANTHROPIC_API_KEY and use a real provider
+      MEMORANEXUS_API_LLM_PROVIDER: ${MEMORANEXUS_API_LLM_PROVIDER:-mock}
+      MEMORANEXUS_API_LLM_API_KEY: ${OPENAI_API_KEY:-not-needed-for-mock}
+      MEMORANEXUS_API_LLM_MODEL: ${MEMORANEXUS_API_LLM_MODEL:-mock-model}
+
+      # Production examples (uncomment and set appropriate API key):
+      # MEMORANEXUS_API_LLM_PROVIDER: openai
+      # MEMORANEXUS_API_LLM_API_KEY: ${OPENAI_API_KEY}
+      # MEMORANEXUS_API_LLM_MODEL: gpt-4o-mini
+
+      # MEMORANEXUS_API_LLM_PROVIDER: anthropic
+      # MEMORANEXUS_API_LLM_API_KEY: ${ANTHROPIC_API_KEY}
+      # MEMORANEXUS_API_LLM_MODEL: claude-sonnet-4-20250514
+
+      # Server config
+      MEMORANEXUS_API_HOST: 0.0.0.0
+      MEMORANEXUS_API_PORT: 8888
+      MEMORANEXUS_API_LOG_LEVEL: info
+
+      # Control Plane config
+      MEMORANEXUS_CP_DATAPLANE_API_URL: http://localhost:8888
+      # Optional: Require a shared access key for Control Plane UI access
+      # MEMORANEXUS_CP_ACCESS_KEY: your-secret-key
+    volumes:
+      # Persist embedded pg0 database
+      - memoranexus_data:/app/data
+    # Note: Ports not exposed - access via Nginx at localhost:8080/memoranexus/
+    # To debug directly, uncomment these ports:
+    # ports:
+    #   - "8888:8888"  # API
+    #   - "9999:9999"  # Control Plane
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8888/memoranexus/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - memoranexus
+
+  # Nginx reverse proxy
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      memoranexus:
+        condition: service_healthy
+    networks:
+      - memoranexus
+
+volumes:
+  memoranexus_data:
+
+networks:
+  memoranexus:

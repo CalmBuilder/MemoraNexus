@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">Hermes Coding Assistant Codebase Memory</title>
+<desc id="desc">MemoraNexus branded cover for historical upstream material. Check the article for current availability.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071527"/><stop offset="1" stop-color="#113454"/></linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b1a6ff"/><stop offset="1" stop-color="#48c8ce"/></linearGradient>
+  <style>
+    .brand { font: 700 27px system-ui, sans-serif; fill: #f4faff; }
+    .eyebrow { font: 700 15px system-ui, sans-serif; letter-spacing: 2px; fill: #b1a6ff; }
+    .heading { font: 700 53px system-ui, sans-serif; letter-spacing: -1px; fill: #f5f9ff; }
+    .foot { font: 500 16px system-ui, sans-serif; fill: #b5c9dc; }
+  </style>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<path d="M0 470 C250 382 430 585 700 470 S1000 270 1200 335 V630 H0Z" fill="#b1a6ff" opacity=".055"/>
+<circle cx="1018" cy="314" r="211" fill="none" stroke="#b1a6ff" opacity=".12"/>
+<circle cx="1018" cy="314" r="154" fill="none" stroke="#48c8ce" opacity=".17"/>
+<g transform="translate(78 57)" fill="none" stroke="url(#accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2 22 C2 2 26 1 38 22 C50 43 74 42 74 22 C74 2 50 1 38 22 C26 43 2 42 2 22Z"/>
+  <circle cx="38" cy="3" r="4" fill="#b1a6ff" stroke="none"/><circle cx="38" cy="41" r="4" fill="#48c8ce" stroke="none"/>
+</g>
+<text x="173" y="88" class="brand">MemoraNexus</text>
+<text x="76" y="177" class="eyebrow">HISTORICAL UPSTREAM</text>
+<text x="76" y="260" class="heading">Hermes Coding Assistant</text>
+<text x="76" y="332" class="heading">Codebase Memory</text>
+<rect x="76" y="444" width="5" height="52" rx="2" fill="url(#accent)"/>
+<text x="96" y="465" class="eyebrow">INTEGRATION NOT VERIFIED</text>
+<text x="96" y="493" class="foot">Historical source · availability depends on your deployment</text>
+<path d="M76 540 H1124" stroke="#cce8ff" opacity=".15"/>
+<text x="76" y="581" class="foot">Remember. Reflect. Evolve.</text>
+<text x="1124" y="581" text-anchor="end" class="foot">UNIFIED MEMORY ENGINE</text>
+<g aria-label="Illustrative diagram"><path d="M0 0" fill="none"/><path d="M909 229 C947 229 949 314 996 314" fill="none" stroke="#65cfc8" stroke-width="2" opacity=".85"/><rect x="785" y="211" width="124" height="37" rx="9" fill="#153a56" stroke="#69d4d1" stroke-opacity=".8"/><text x="847" y="235" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#e3f8ff">Code</text><path d="M909 281 C947 281 949 314 996 314" fill="none" stroke="#65cfc8" stroke-width="2" opacity=".85"/><rect x="785" y="263" width="124" height="37" rx="9" fill="#153a56" stroke="#69d4d1" stroke-opacity=".8"/><text x="847" y="287" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#e3f8ff">Conventions</text><path d="M909 333 C947 333 949 314 996 314" fill="none" stroke="#65cfc8" stroke-width="2" opacity=".85"/><rect x="785" y="315" width="124" height="37" rx="9" fill="#153a56" stroke="#69d4d1" stroke-opacity=".8"/><text x="847" y="339" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#e3f8ff">Known bugs</text><path d="M909 385 C947 385 949 314 996 314" fill="none" stroke="#65cfc8" stroke-width="2" opacity=".85"/><rect x="785" y="367" width="124" height="37" rx="9" fill="#153a56" stroke="#69d4d1" stroke-opacity=".8"/><text x="847" y="391" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#e3f8ff">Decisions</text><rect x="996" y="296" width="140" height="37" rx="9" fill="#153a56" stroke="#69d4d1" stroke-opacity=".8"/><text x="1066" y="320" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#e3f8ff">Memory bank</text></g>
+</svg>

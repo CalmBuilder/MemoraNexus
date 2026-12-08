@@ -1,0 +1,1109 @@
+---
+sidebar_position: 6
+---
+
+# 记忆库 {#memory-banks}
+
+记忆库按 ID 组织某个上下文或业务场景中的记忆数据。
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import CodeSnippet from '@site/src/components/CodeSnippet';
+
+{/* Import raw source files */}
+import memoryBanksPy from '!!raw-loader!@site/examples/api/memory-banks.py';
+import memoryBanksMjs from '!!raw-loader!@site/examples/api/memory-banks.mjs';
+import memoryBanksSh from '!!raw-loader!@site/examples/api/memory-banks.sh';
+import memoryBanksGo from '!!raw-loader!@site/examples/api/memory-banks.go';
+import directivesPy from '!!raw-loader!@site/examples/api/directives.py';
+import directivesMjs from '!!raw-loader!@site/examples/api/directives.mjs';
+import directivesSh from '!!raw-loader!@site/examples/api/directives.sh';
+import directivesGo from '!!raw-loader!@site/examples/api/directives.go';
+
+## 什么是记忆库？ {#what-is-a-memory-bank}
+
+一个记忆库是逻辑存储单元，包含：
+
+- **记忆**：从对话中写入的事实和信息。
+- **文档**：为检索而索引的文件和内容。
+- **实体**：从记忆中提取的人、地点、概念等。
+- **关系**：知识图谱中实体之间的连接。
+- **指令**：在 Reflect 过程中要求智能体遵守的说明。
+
+库 ID 用来选择数据范围；访问控制需要另行配置。不能把库 ID、别名或标签当作身份或权限证明。
+
+当前源码在某些操作中可能创建不存在的库，包括 Retain、资料或配置更新，以及启用模型时的 Reflect。创建取决于新库 ID 是否有效、配置的授权规则及 `validate_create_bank` 钩子；不要假设每次调用都会建库，也不能凭 ID 推断已有库归属。有些接口要求库已存在：例如，获得授权的调用者查询不存在库的 `GET .../stats` 会返回 `404`。请以实际接口和部署行为为准。
+
+:::caution 示例与授权安全
+库 ID 和标签用于选择数据，不提供认证或授权；请另外配置并验证服务端访问控制。连接的知识来源可能被多个库共享，提示词中的指令也不能保证模型一定遵守。
+
+共享示例使用固定库 ID，可能创建、修改或删除数据；页面片段不包含完整脚本的保护检查。其他导出片段及完整脚本仍可能在工作目录创建、覆盖或删除固定名称的 ZIP 文件。请仅使用虚构数据、可丢弃的隔离服务和数据库，以及单独的临时工作目录；运行前核对目标库与生效凭据。外部导入示例请求对已存在的文档 ID 使用 `skip`。修订后的源码会在内建 PostgreSQL 存储的写入事务中预留文档 ID：若普通 Retain 或另一项导入在初次检查之后创建了同 ID 文档，且预留时该文档仍存在，当前批次会失败，而不会用该批覆盖它。之前的批次或实体准备可能已经提交，请先检查目标再决定是否重试。Oracle、外部存储和其他未验证后端仍沿用原有的非原子冲突检查。已发布的 v1.0.0 不含这项保护，历史版本的行为也未验证。`skip` 不提供授权，也不会使整个导入成为原子操作。请使用没有其他写入者的可丢弃目标库。导入和克隆可能复制 webhook 或触发后台处理，远程模型可能产生费用。
+:::
+
+:::tip 准备工作
+请先完成[快速开始](./quickstart)，安装客户端并启动服务。
+:::
+
+## 创建记忆库 {#creating-a-memory-bank}
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoryBanksPy} section="create-bank" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoryBanksMjs} section="create-bank" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoryBanksSh} section="create-bank" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoryBanksGo} section="create-bank" language="go" />
+</TabItem>
+</Tabs>
+
+## 别名 {#aliases}
+
+**别名**是可以访问同一个记忆库的另一个 ID。所有接受记忆库 ID 的接口也接受它的别名；它只是另一个入口，不会复制、移动或重复数据。
+
+记忆库原始 ID 是其所有数据的关键标识，直接修改需要重写数据并同时切换客户端（[`rename-bank`](/developer/admin-cli#rename-bank) 需要停机）。别名允许分阶段迁移：添加新 ID，让两种 ID 暂时同时工作，逐批切换客户端，直到没有客户端再使用旧 ID。
+
+```
+POST   /v1/default/banks/{bank_id}/aliases             {"alias": "new-id"}
+GET    /v1/default/banks/{bank_id}/aliases
+PATCH  /v1/default/banks/{bank_id}/aliases/{alias}     {"primary": true}
+DELETE /v1/default/banks/{bank_id}/aliases/{alias}
+```
+
+### 使用别名显示记忆库 {#showing-a-bank-under-an-alias}
+
+客户端迁移完成后，管理界面可以用新 ID 显示记忆库。`PATCH` 设置 `primary: true` 将某个别名设为展示名；`primary: false` 恢复显示原始 ID，但不删除别名。
+
+这只是**显示方式**：`bank_id` 仍是库的真实身份。授权、计量、导出和审计日志继续使用真实 ID，所有响应也返回真实 ID。管理界面会同时显示真实 ID 和别名，避免混淆。
+
+- **可选且无默认别名**：库自身的 ID 不是别名，默认不使用别名展示。
+- **最多一个展示别名**：设置新的展示别名会在同一事务中取消原展示别名。
+- **展示别名删除后自动恢复**：显示库自身 ID。
+
+**使用时请注意：**
+
+- 一个记忆库可以有多个别名，便于同时迁移多个旧 ID。
+- 名称在记忆库和别名之间全局唯一。已指向其他库或别名的名称会返回 `409`；创建、克隆、导入（`/transfer/import`）或使用 `rename-bank` 时，也不能占用另一个库的别名。
+- 别名不会替换记忆库自身的 ID。真实 ID 始终可用，响应也始终返回真实 ID；若要变更真实 ID，需要使用 `rename-bank`。
+- 删除别名只关闭这个入口，不影响记忆库和记忆；继续使用被删除别名的调用方将得到别名创建之前的结果。
+- 删除记忆库时，其别名也会删除，这些名称可重新使用。
+- 导出、导入和克隆不会携带别名；它表示当前部署中可访问该库的 ID，需要在目标库按需重新添加。
+- 变更传播到所有 API 副本可能需要几秒，见 [`MEMORANEXUS_API_BANK_ALIAS_CACHE_TTL_SECONDS`](/developer/configuration#bank-alias-cache)。
+
+## 记忆库配置 {#bank-configuration}
+
+每个记忆库可以按操作独立配置。可使用[记忆库配置 API](#updating-configuration)、[管理界面](/)或[服务端环境变量](/developer/configuration)。
+
+### retain_mission {#retain-configuration}
+
+用自然语言描述提取时应关注什么。任务说明会与内置规则一起注入提取提示词，用于调整关注重点，不替换提取逻辑。
+
+```
+e.g. Always include technical decisions, API design choices, and architectural trade-offs.
+     Ignore meeting logistics, greetings, and social exchanges.
+```
+
+可与任何提取模式配合使用；留空时执行通用提取。
+
+### retain_extraction_mode {#retain_extraction_mode}
+
+控制事实提取方式：
+
+| 模式 | 说明 |
+|------|-------------|
+| `concise`（默认） | 有选择地提取值得长期记住的事实。 |
+| `verbose` | 每条事实保留更多细节，速度可能更慢、token 消耗更多。 |
+| `custom` | 通过 `retain_custom_instructions` 自定义提取规则。 |
+| `verbatim` | 将每个分块的原文作为一条记忆保存；模型仍会提取实体、日期等元数据。 |
+| `chunks` | 不调用大语言模型，直接将每个分块作为一条记忆；只能使用调用方提供的实体。 |
+
+### retain_custom_instructions {#retain_custom_instructions}
+
+仅在 `retain_extraction_mode` 为 `custom` 时生效，以自定义指令完全替换内置提取规则。
+
+### retain_chunk_size {#retain_chunk_size}
+
+为事实提取拆分内容时，每个分块的最大字符数。较大分块通常减少模型调用，但可能降低长内容的提取效果；较小分块粒度更细，但调用可能更多。
+
+默认：`3000`。
+
+### retain_structured_chunk_size {#retain_structured_chunk_size}
+
+单行 JSONL 或单轮对话超过 `retain_chunk_size` 时仍整体保留的最大字符数。未设置时等于 `retain_chunk_size`；对于拆开记录会丢失上下文的结构化日志或聊天记录，可以设置得更大。
+
+默认不设置，使用 `retain_chunk_size`。环境变量及默认值见 [Retain 配置](/developer/configuration#retain)。
+
+### entity_labels {#entity-labels}
+
+定义在 Retain 时提取的 `key:value` 分类标签受控词表，并将它们保存为实体。标签实体可以在知识图谱中连接相关记忆（例如两条 `pedagogy:scaffolding` 记忆），参与语义和 BM25 检索；当组设置 `tag: true` 时，也可以通过常规 `tags` / `tags_match` 过滤。
+
+`entity_labels` 的每一项是一个**标签组**，表示一个分类维度：
+
+```json
+{
+  "entity_labels": [
+    {
+      "key": "engagement",
+      "description": "Student engagement level during the session",
+      "type": "value",
+      "optional": true,
+      "values": [
+        { "value": "active",  "description": "Student is actively participating" },
+        { "value": "passive", "description": "Student is listening but not participating" }
+      ]
+    },
+    {
+      "key": "pedagogy",
+      "description": "Teaching strategies used",
+      "type": "multi-values",
+      "values": [
+        { "value": "scaffolding",          "description": "Breaking complex tasks into smaller steps" },
+        { "value": "direct_instruction",   "description": "Explicit explanation by the teacher" },
+        { "value": "socratic_questioning", "description": "Guiding through questions rather than answers" }
+      ]
+    }
+  ]
+}
+```
+
+| 字段 | 默认值 | 说明 |
+|-------|---------|-------------|
+| `key` | — | 标签组标识，是 `key:value` 实体的前缀；`"map"` 使用 `key:field:value`。 |
+| `description` | `""` | 提供给模型，指导如何分配标签。 |
+| `type` | `"value"` | `"value"` 选择一个枚举值；`"multi-values"` 选择多个；`"text"` 是自由文本；`"multi-text"` 是多个自由文本；`"map"` 是包含具名字段的结构。 |
+| `values` | `[]` | `"value"` 和 `"multi-values"` 的允许值；其他类型忽略。 |
+| `fields` | `{}` | `"map"` 的字段定义。字段本身也有类型：`"text"`、`"multi-text"`、`"value"`、`"multi-values"` 或嵌套 `"map"`；非 map 类型忽略。 |
+| `optional` | `true` | `true` 时模型可跳过不适用的标签；`false` 时要求模型始终赋值。对始终可选的 `"multi-values"` 和 `"multi-text"` 无效。 |
+| `tag` | `false` | 为 `true` 时，提取出的 `key:value` 标签也会写到记忆标签中，可供 Recall / Reflect 过滤。这些标签会保留到重新提取；删除标签组或关闭其 `tag` 只影响之后的新记忆，修改文档标签也不会移除它们。需要从已有记忆中移除时，应重新处理文档。 |
+
+:::warning 重新处理前
+当前文档重新处理可能替换派生记忆并影响观察结果。请先备份，核对记忆库、文档 ID 和生效的提取配置，在隔离环境验证影响；模型调用可能产生费用。
+:::
+
+**枚举组**（`type: "value"` 或 `type: "multi-values"`）：模型从预设 `values` 中选择，列表之外的值会被丢弃，词表和图谱关联较稳定。一个事实可同时属于多个值时使用 `"multi-values"`。
+
+**自由文本组**（`type: "text"`）：模型可以生成任意字符串，可用 `description` 提供示例和指导。由于不同会话可能使用不同措辞，图谱聚合通常不如枚举组稳定。
+
+```json
+{
+  "key": "topic",
+  "description": "Specific subject being discussed. Examples: algebra, quadratic equations, geometry.",
+  "type": "text",
+  "optional": true,
+  "values": []
+}
+```
+
+**开放词表组**（`type: "multi-text"`）：与 `"text"` 类似，但模型可以生成字符串列表，因此一个事实能携带多个未预先枚举的值。适合规范名称、简称、缩写、不同拼写、工单引用、产品代码或 SKU。每个值成为独立的 `key:value` 实体；设置 `tag: true` 时也写为标签，从而可按内容生成分类并在 Recall 时过滤。
+
+```json
+{
+  "key": "name",
+  "description": "Every name the subject of this fact is known by — canonical name plus abbreviations, acronyms, short forms and alternative spellings.",
+  "type": "multi-text",
+  "tag": true
+}
+```
+
+例如，写入一段说明团队把 Kubernetes 称作 k8s 或 kube 的内容，可能得到 `name:kubernetes`、`name:k8s`、`name:kube` 实体和标签，从而用 `{"tags": ["name:k8s"], "tags_match": "any_strict"}` 查找；`"text"` 组只保留其中一个值。
+
+**映射组**（`type: "map"`）：通过具名字段定义结构化实体，每个字段可以是 `"text"`、`"multi-text"`、`"value"`、`"multi-values"` 或嵌套 `"map"`。例如可描述包含姓名、角色、组织的人员。每个字段被保存为扁平的 `key:field:value` 实体字符串（例如 `person:name:Alice`），复用现有实体存储并参与图谱和检索。
+
+```json
+{
+  "key": "person",
+  "description": "A person mentioned in the text",
+  "type": "map",
+  "fields": {
+    "name":         { "type": "text", "description": "Full name of the person" },
+    "role":         { "type": "text", "description": "Job title or role" },
+    "organization": { "type": "text", "description": "Company or organization" }
+  }
+}
+```
+
+**标签实体如何解析。** 普通实体可能模糊匹配并合并相近名称（例如 “Alice” 和 “Alice Chen”）；标签实体的规范名称由用户定义，相近值（`use:use-001` / `use:use-002`）也需要区分，因此只进行**精确匹配**，并以 `entity_kind = "label"` 保存，不参与普通名称的模糊匹配。实体首次保存时确定分类，后来删除标签组不会重新分类已有实体。
+
+### entities_allow_free_form {#entities_allow_free_form}
+
+默认同时提取实体标签和普通命名实体（人、地点、概念）。设为 `false` 可关闭自由实体提取，仅保存标签实体：
+
+```json
+{
+  "entity_labels": [...],
+  "entities_allow_free_form": false
+}
+```
+
+### enable_observations {#observations-configuration}
+
+启用或关闭观察结果整理。为 `false` 时，该库的自动与手动整理都不会运行。服务端启用观察结果功能时默认 `true`。
+
+### enable_auto_consolidation {#enable_auto_consolidation}
+
+控制写入、删除、更新后是否自动整理。为 `false` 时，只能通过[整理接口](/developer/observations#trigger-consolidation)显式触发。默认 `true`。
+
+需要控制整理时间时可以关闭，例如先批量写入，再整理；也可以对指定范围执行[定向整理](/developer/observations#targeted-consolidation)。
+
+### default_observation_scopes {#default_observation_scopes}
+
+为未显式传入 [`observation_scopes`](./retain#observation_scopes) 的写入项提供默认值。默认为 `combined`，按每条记忆的完整标签集合分组。设为 `[["topic:*"]]` 可只按记忆自身的 `topic:` 标签分组，例如由[实体标签](#entity-labels)的 `tag: true` 添加的标签，从而在不修改客户端的情况下跨智能体或会话整理同一主题。
+
+该设置在写入时保存到记忆；修改默认值不会立即改变已写入记忆的作用域，直到其文档重新处理并应用新默认值。
+
+### observations_mission {#observations_mission}
+
+定义该库应整理哪些长期观察结果，完全替换内置整理规则；留空使用服务端默认值。
+
+```
+e.g. Observations are stable facts about people and projects.
+     Always include preferences, skills, and recurring patterns.
+     Ignore one-off events and ephemeral state.
+```
+
+### consolidation_llm_batch_size {#consolidation_llm_batch_size}
+
+一次整理模型调用中发送的事实数。值越大通常调用次数越少、吞吐更高，但提示词更长；设为 `1` 关闭批处理。留空使用服务端默认值 `8`。
+
+### consolidation_source_facts_max_tokens {#consolidation_source_facts_max_tokens}
+
+仅当 `consolidation_source_facts_max_tokens_per_observation` 为负数时，该值才限制单次内部 Recall 的来源事实总 token；总预算为负数时不限制。当前服务端配置默认值为 `4096`，可被覆盖。多次 Recall 可能合并，因此它不是整个整理批次的上限。
+
+### consolidation_source_facts_max_tokens_per_observation {#consolidation_source_facts_max_tokens_per_observation}
+
+非负值为每条观察结果选择来源事实时设置 token 预算，同时替代总预算；负数则改用总预算。当前服务端配置默认值为 `256`，可被覆盖。来源 ID 可能被不同观察结果共享，多次 Recall 也会合并，因此该值不是最终提示词或每条结果解析后内容的硬上限。
+
+环境变量及默认值见[观察结果配置](/developer/configuration#observations)。
+
+### reflect_source_facts_max_tokens {#reflect_source_facts_max_tokens}
+
+控制 Reflect 每次 `search_observations` 调用是否包含来源事实。`-1` 关闭（服务端配置默认值）；正数为该次调用设置来源事实 token 预算；`0` 和小于 `-1` 的值会启用来源事实，并使用内部 Recall 默认的 `4096` token 预算。一次 Reflect 可能执行多次搜索，因此它不是整个 Reflect 或最终回答的总上限。实际能返回哪些事实，还取决于匹配结果和数据是否可用。
+
+### reflect_mission {#reflect_mission}
+
+以第一人称提供 `reflect` 的身份和背景，帮助智能体以一致视角推理。
+
+```
+e.g. You are a senior engineering assistant.
+     Always ground answers in documented decisions and rationale.
+     Ignore speculation. Be direct and precise.
+```
+
+### disposition_skepticism {#disposition_skepticism}
+
+Reflect 时评估说法的怀疑或信任程度，范围 1–5。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoryBanksPy} section="bank-with-disposition" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoryBanksMjs} section="bank-with-disposition" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoryBanksSh} section="bank-with-disposition" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoryBanksGo} section="bank-with-disposition" language="go" />
+</TabItem>
+</Tabs>
+
+| 值 | 行为 |
+|-------|-----------|
+| `1` | 信任：按表面内容接受信息。 |
+| `3`（默认） | 平衡。 |
+| `5` | 怀疑：对说法提出质疑。 |
+
+### disposition_literalism {#disposition_literalism}
+
+Reflect 时按字面解释信息的程度，范围 1–5。
+
+| 值 | 行为 |
+|-------|-----------|
+| `1` | 灵活：考虑言外之意和上下文。 |
+| `3`（默认） | 平衡。 |
+| `5` | 字面：严格按表述理解。 |
+
+### disposition_empathy {#disposition_empathy}
+
+Reflect 推理时对情绪背景的重视程度，范围 1–5。
+
+| 值 | 行为 |
+|-------|-----------|
+| `1` | 客观疏离：关注事实和逻辑。 |
+| `3`（默认） | 平衡。 |
+| `5` | 富有同理心：考虑情绪背景。 |
+
+:::info
+这些倾向设置和 `reflect_mission` 只影响 `reflect`；`retain_mission` 与 `observations_mission` 是各自操作的独立设置。
+:::
+
+### mcp_enabled_tools {#mcp_enabled_tools}
+
+记忆库级别的 MCP 工具允许列表。当前源码在会话库已确定时按该库配置过滤 `tools/list`；每次调用还会检查实际目标库。多库端点中，目标库允许的工具也可能不在会话库列表里。`null` 表示不设置库级允许列表限制，不代表无限制访问。此过滤不能代替认证和授权：读取库配置发生数据库错误时可能回退默认值，扩展抛错时可能回退扩展处理前的候选集合，不能假设故障时一定关闭访问。请以实际部署版本和端点为准。
+
+```json
+["recall", "reflect"]
+```
+
+工具名称示例（并非完整清单，具体可见性取决于端点与配置）：`retain`、`recall`、`reflect`、`list_banks`、`create_bank`、`list_mental_models`、`get_mental_model`、`create_mental_model`、`update_mental_model`、`delete_mental_model`、`refresh_mental_model`、`list_directives`、`create_directive`、`delete_directive`、`list_memories`、`get_memory`、`list_documents`、`get_document`、`delete_document`、`list_operations`、`get_operation`、`cancel_operation`、`list_tags`、`get_bank`、`get_bank_stats`、`update_bank`、`delete_bank`、`clear_memories`、`get_page_tree`、`search_pages`、`get_page`、`create_page_folder`、`create_page`、`update_page_node`、`delete_page_node`。
+
+### mcp_server_instructions {#mcp_server_instructions}
+
+MCP 客户端连接该库的单库端点 `/mcp/{bank_id}/` 时，在 `initialize` 响应中发送的说明。例如可以告知每个智能体应先读哪个文档，或保存事实时使用哪些标签。最多 4,000 字符，默认 `null` 表示不发送。见[记忆库级服务端说明](../mcp-server)。
+
+```json
+"Read the document house-rules before anything else. Save new facts with the tag inbox."
+```
+
+### llm_gemini_safety_settings {#llm_gemini_safety_settings}
+
+控制 Gemini 和 VertexAI 供应商的内容过滤阈值，接受 [Google AI 安全设置格式](https://ai.google.dev/api/generate-content#v1beta.SafetySetting)的对象列表。为默认值 `null` 时使用 Gemini 内置安全设置。
+
+```json
+[
+  {"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_NONE"},
+  {"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_NONE"}
+]
+```
+
+仅在 `MEMORANEXUS_API_LLM_PROVIDER` 为 `gemini` 或 `vertexai` 时生效。
+
+### recall_budget_function {#recall-budget-configuration}
+
+决定 [`recall` 请求的 `budget` 参数](./recall)（`low` / `mid` / `high`）如何映射为所有检索方法（语义、BM25、图谱、时间）使用的内部 `thinking_budget` 整数。支持：
+
+| 函数 | 行为 |
+|----------|-----------|
+| `fixed`（默认） | `thinking_budget = recall_budget_fixed_<level>`，与 `max_tokens` 无关，保持原有行为。 |
+| `adaptive` | `thinking_budget = round(max_tokens * recall_budget_adaptive_<level>)`，并限制在 `[recall_budget_min, recall_budget_max]` 内；检索广度随请求输出大小变化。 |
+
+```json
+{
+  "recall_budget_function": "adaptive",
+  "recall_budget_adaptive_low": 0.05,
+  "recall_budget_adaptive_mid": 0.1,
+  "recall_budget_adaptive_high": 0.3,
+  "recall_budget_min": 30,
+  "recall_budget_max": 1500
+}
+```
+
+### recall_budget_fixed_low / recall_budget_fixed_mid / recall_budget_fixed_high {#recall_budget_fixed_low--recall_budget_fixed_mid--recall_budget_fixed_high}
+
+当 `recall_budget_function` 为 `fixed`（默认）时，这些正整数直接作为各 `budget` 级别下每种检索方法的限制。默认 `100` / `300` / `1000`，与旧版固定映射一致。
+
+### recall_budget_adaptive_low / recall_budget_adaptive_mid / recall_budget_adaptive_high {#recall_budget_adaptive_low--recall_budget_adaptive_mid--recall_budget_adaptive_high}
+
+当 `recall_budget_function` 为 `adaptive` 时，这些正数乘以请求的 `max_tokens` 得到每种检索方法的限制。默认 `0.025` / `0.075` / `0.25`，在 `max_tokens = 4096` 时大致对应固定模式的默认值。
+
+### recall_budget_min / recall_budget_max {#recall_budget_min--recall_budget_max}
+
+自适应函数乘以比例后的下限和上限，均为正整数且 `min ≤ max`。默认 `20` / `2000`。环境变量和完整默认值见 [Recall 预算映射](/developer/configuration#recall-budget-mapping)。
+
+### memory_defense {#memory_defense}
+
+记忆库级 Memory Defense 策略。默认不存在，即该库未启用 Memory Defense。
+
+| 字段 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `enabled` | bool | `false` | 总开关。 |
+| `default_action` | `allow`\|`redact`\|`quarantine`\|`block` | `allow` | 没有规则匹配时的默认动作。 |
+| `protected_tag_namespaces` | `list[str]` | `[]` | 写入带这些命名空间（`ns:*`）的标签时，接受 `protected_key` 检测。 |
+| `immutable_tag_namespaces` | `list[str]` | `[]` | 阻止写入这些命名空间。 |
+| `rules` | `list[Rule]` | `[]` | 检测器到动作的映射，见下文。 |
+| `detector_overrides` | `dict` | `{}` | 检测器单独配置，例如 `size_anomaly.max_size`。 |
+
+`Rule` 结构：
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `on` | 是 | 检测器名称（`prompt_injection`、`sensitive_data`、`protected_key`、`immutable_key`、`size_anomaly`），或使用 `*` 匹配任意检测器。 |
+| `action` | 是 | `allow`、`redact`、`quarantine`、`block` 之一。 |
+| `min_severity` | 否 | 规则触发的最低严重程度：`low`、`medium`、`high`、`critical`，默认 `low`。 |
+
+无效策略在 PATCH 时返回 HTTP 422。用法示例见 [Memory Defense 指南](../memory-defense)。
+
+---
+
+## 预览提示词 {#previewing-prompts}
+
+`POST /v1/default/banks/{bank_id}/prompts/preview` 为 `retain`、`consolidation` 或 `reflect` 渲染示例提示词，不调用大语言模型。它读取库的生效配置；Reflect 预览还会读取资料和所选指令。运行时数据使用占位符，因此预览不一定与每次实际请求完全一致。
+
+请求本身只指定操作类型。影响提示词的设置均从记忆库读取，包括解析后的配置、资料和指令；实际操作会收到的运行时数据以固定的带括号占位符表示：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoryBanksPy} section="prompts-preview" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoryBanksMjs} section="prompts-preview" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoryBanksSh} section="prompts-preview" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoryBanksGo} section="prompts-preview" language="go" />
+</TabItem>
+</Tabs>
+
+对 `retain` 可附加 `"strategy": "<name>"`，按某个具名 Retain 策略渲染；省略时使用库的 `retain_default_strategy`，与普通 Retain 未指定策略时一致。响应通过 `strategy` 回显生效策略，并在 `strategies` 中列出该库的策略名称，界面无需再调用一次接口。
+
+预览不提供临时覆盖：它回答的是“这个记忆库会发送什么”。若要尝试候选配置，先保存再预览；响应会标识哪些设置可编辑。
+
+响应按发送顺序列出消息，每条消息拆成组成块：
+
+```json
+{
+  "messages": [
+    {
+      "role": "system",
+      "blocks": [
+        {
+          "text": "Extract SIGNIFICANT facts from text...",
+          "source": "builtin",
+          "field": "retain_extraction_mode",
+          "section": "",
+          "heading": "Selectivity",
+          "active": true,
+          "value": "concise",
+          "kind": "choice",
+          "choices": ["concise", "verbose", "verbatim", "chunks", "custom"],
+          "editable": true
+        },
+        {
+          "text": "",
+          "source": "config",
+          "field": "retain_custom_instructions",
+          "section": "",
+          "heading": "",
+          "active": false,
+          "kind": "text",
+          "editable": true
+        }
+      ]
+    },
+    { "role": "user", "blocks": [] }
+  ],
+  "response_schema": { "type": "object", "properties": { "facts": {} } }
+}
+```
+
+- **`messages`**：发送给模型的请求，系统消息在前。
+- **`blocks`**：把消息的**有效**块按顺序拼接，即可得到完整文本，不丢失、重复或调整顺序。`source` 表示来源：`config` 是可修改设置，`builtin` 是 MemoraNexus 内置措辞。运行时数据不是块，而是正文中用 `«…»` 标识的空位。
+- **无效块**（`active: false`）：没有正文，标明某个关闭的设置原本会出现的位置；尚未编写的任务说明也能看到其位置。
+- **标识块**：依次使用适用的 `field`（对应配置字段）、`section`（不属于单个字段的部分，例如 `bank_identity`、`disposition`、`directives`）、`heading`（提示词自身的章节标题）。三者均为机器值；响应不提供显示文案，客户端应使用自己的语言描述块及开启效果。
+- **`editable`**：对 `llm_output_language` 等影响提示词、但不能按库覆盖的服务端字段为 false。
+
+**两条消息都会返回。** 对 `retain` 和 `consolidation`，任务说明位于*用户*消息而非系统提示词，使不同库可以复用相同系统提示词，便于供应商侧缓存；`reflect` 则把任务说明放在系统提示词中。
+
+### 没有提示词时 {#when-there-is-no-prompt}
+
+`chunks` 提取模式逐块原样保存记忆，不调用大语言模型，因此没有提示词可显示；`messages` 为空，`skipped_reason` 会说明原因：
+
+```json
+{
+  "operation": "retain",
+  "messages": [],
+  "skipped_reason": "Chunks mode stores each chunk verbatim as its own memory and never calls an LLM, ..."
+}
+```
+
+在管理界面记忆库的 **Configuration** 页，每个 Mission 字段都有 **Preview prompt** 按钮，可以编辑并保存对应设置。
+
+:::tip
+[试运行提取](/developer/api/memories) 是需要实际调用模型的一侧，用来展示相同配置真正会*提取*什么；它使用相同的配置解析方式，包括策略。管理界面的提示词测试器会把两者放在一起。
+:::
+
+## 更新配置 {#updating-configuration}
+
+记忆库操作配置（Retain 任务说明、提取模式、观察结果任务说明等）通过**单独的配置 API**管理，不在 `create_bank` 调用中设置，因此可独立修改业务设置与记忆库身份、倾向。
+
+### 设置配置覆盖项 {#setting-configuration-overrides}
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoryBanksPy} section="update-bank-config" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoryBanksMjs} section="update-bank-config" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoryBanksSh} section="update-bank-config" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoryBanksGo} section="update-bank-config" language="go" />
+</TabItem>
+</Tabs>
+
+可以只更新部分字段，只有请求中提供的键会改变。
+
+### 读取当前配置 {#reading-the-current-configuration}
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoryBanksPy} section="get-bank-config" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoryBanksMjs} section="get-bank-config" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoryBanksSh} section="get-bank-config" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoryBanksGo} section="get-bank-config" language="go" />
+</TabItem>
+</Tabs>
+
+响应区分：
+
+- **`config`**：解析后的完整配置，即服务端默认值与记忆库覆盖项合并后的结果。
+- **`overrides`**：仅包含此库显式设置的覆盖项。
+
+### 恢复默认值 {#resetting-to-defaults}
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoryBanksPy} section="reset-bank-config" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoryBanksMjs} section="reset-bank-config" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoryBanksSh} section="reset-bank-config" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoryBanksGo} section="reset-bank-config" language="go" />
+</TabItem>
+</Tabs>
+
+此操作删除该库的全部库级覆盖项，让其回退到服务端环境变量等提供的默认值。也可在[管理界面](/)中打开记忆库的 **Configuration** 标签进行修改。
+
+---
+
+## 指令 {#directives}
+
+指令是在适用范围内注入 [Reflect](./reflect) 提示词的说明，要求模型遵守明确规则，见[指令范围和标签](#directive-scope-and-tags)。它不能保证模型始终遵守，也不能代替独立的访问控制与输出校验。
+
+:::info
+指令只影响 `reflect`。它们被注入提示词，要求模型遵守；模型仍可能出错。
+:::
+
+### 什么时候使用指令？ {#when-to-use-directives}
+
+可以用指令表达希望始终遵守的要求，例如：
+
+- **语言与风格**：“始终使用正式英语回答”。
+- **隐私要求**：“不要向第三方分享个人数据”。
+- **领域限制**：“优先给出保守的投资建议”。
+- **行为约束**：“提出结论时始终引用来源”。
+
+重要规则应另行验证，不能只依赖模型指令。
+
+### 指令范围和标签 {#directive-scope-and-tags}
+
+当前 Reflect 使用指令标签进行选择，不把标签作为授权。默认 `apply_all_directives: false` 时，无标签指令和匹配请求范围的指令符合选择条件；不带请求范围时只选择无标签指令。设为 `true` 会跳过活跃指令的请求标签筛选，但仍受调用者配置的授权范围限制。当前加载使用第一页，最多 100 条，因此字段名称不保证纳入全部指令。指令进入提示词也不保证模型遵守；重要规则应独立强制执行。请核对部署版本和客户端是否支持。
+
+### 创建指令 {#creating-directives}
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={directivesPy} section="create-directive" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={directivesMjs} section="create-directive" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={directivesSh} section="create-directive" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={directivesGo} section="create-directive" language="go" />
+</TabItem>
+</Tabs>
+
+### 列出指令 {#listing-directives}
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={directivesPy} section="list-directives" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={directivesMjs} section="list-directives" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={directivesSh} section="list-directives" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={directivesGo} section="list-directives" language="go" />
+</TabItem>
+</Tabs>
+
+### 更新指令 {#updating-directives}
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={directivesPy} section="update-directive" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={directivesMjs} section="update-directive" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={directivesSh} section="update-directive" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={directivesGo} section="update-directive" language="go" />
+</TabItem>
+</Tabs>
+
+### 删除指令 {#deleting-directives}
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={directivesPy} section="delete-directive" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={directivesMjs} section="delete-directive" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={directivesSh} section="delete-directive" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={directivesGo} section="delete-directive" language="go" />
+</TabItem>
+</Tabs>
+
+### 指令与倾向设置 {#directives-vs-disposition}
+
+| 方面 | 指令 | 倾向设置 |
+|--------|------------|-------------|
+| **性质** | 提示模型遵守明确规则。 | 柔性影响推理风格。 |
+| **执行** | 属于提示词要求，重要回答需独立核验。 | 灵活影响理解方式。 |
+| **用途** | 表达合规、行为约束和限制。 | 个性、特征和语气。 |
+| **示例** | “不要推荐具体股票”。 | 高怀疑度：质疑说法。 |
+
+---
+
+## 记忆库迁移（导出与导入） {#bank-transfer-export--import}
+
+记忆库迁移可恢复已经提取的内容，无需重新进行大语言模型事实提取；重新嵌入及后续后台处理仍可能使用远程服务或模型。导出和恢复支持以下开关来选择携带内容：
+
+| 开关 | 默认值 | 携带内容 |
+|------|---------|-----------------|
+| `include_data` | `true` | 文档、原始分块、提取事实、整理出的观察结果、实体和关联、附件**及其字节内容**、失效事实的管理归档、操作日志、维护队列，以及基于这些数据生成的心智模型、刷新历史和页面树。 |
+| `include_bank_config` | `true` | 库配置覆盖项、指令和 webhooks。 |
+| `include_history` | `false` | `audit_log` 和 `llm_requests`。 |
+
+心智模型和页面属于**数据**，而非配置：心智模型是基于事实形成的认识，其 `based_on` 通过 ID 引用来源事实；若只携带模型而没有事实，证据就无法解析，因此其刷新历史也随数据一起迁移。
+
+归档不携带向量和数据库 ID。导入时会使用*目标*库的模型重新生成事实向量，并按目标库重新解析实体，因此可以迁移到使用不同嵌入模型、向量扩展或文本搜索后端的实例。
+
+`include_bank_config` 会携带 webhooks。如果源库的 webhook 指向专用接收方，复制时应设置 `include_bank_config=false`，或在副本中删除这些 webhook。
+
+### 导出 {#export}
+
+`POST /v1/default/banks/{bank_id}/transfer/export` 作为**后台操作**运行；整库导出需要加载数据并压缩大型归档。接口返回 `202` 和 `operation_id`；轮询该库的操作接口，再通过 `result_metadata` 中的 `download_url` 下载归档。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoryBanksPy} section="transfer-export" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoryBanksMjs} section="transfer-export" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoryBanksSh} section="transfer-export" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoryBanksGo} section="transfer-export" language="go" />
+</TabItem>
+</Tabs>
+
+导出文档子集时必须显式传入 `include_bank_config=false`，且不能启用 `include_history`。库级配置和历史无法限定在文档子集中；组合错误会返回 `400`。
+
+### 导入 {#import}
+
+`POST /v1/default/banks/{bank_id}/transfer/import` 使用 multipart 上传，`file` 是 ZIP 文件，同样作为后台操作运行。
+
+| 模式 | 行为 |
+|------|-----------|
+| `restore`（默认） | 将整库写入 `target_bank_id`，目标库**必须不存在**。适合迁移到其他实例或复制为新 ID。 |
+| `merge` | 将归档导入 `{bank_id}`。对检测到已存在的文档 ID，`document_conflict` 可选 `skip`（默认）、`replace`、`new-id`。当前源码也可能导入 ZIP 中的观察结果、心智模型和页面；请先检查归档与目标状态。 |
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoryBanksPy} section="transfer-import" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoryBanksMjs} section="transfer-import" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoryBanksSh} section="transfer-import" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoryBanksGo} section="transfer-import" language="go" />
+</TabItem>
+</Tabs>
+
+`include_data`、`include_bank_config` 和 `include_history` 适用于 `restore`；当前 `merge` 即使收到值为 `false` 的这些参数也会拒绝。普通文档子集导出不包含库级对象，但任意 ZIP 可能含有当前合并流程会尝试恢复的观察结果、心智模型或页面。同 ID 的已有目标模型，其嵌入等派生状态也可能被更新；导入前请备份并核对目标。
+
+`restore` 模式下，目标库尚不存在，因此操作记录挂在 URL 中的 `{bank_id}` 上；请轮询该库的操作接口以查看状态及各部分计数。
+
+恢复时操作日志作为历史携带，而不是重新执行的任务：导出时尚未结束的工作留在源库，副本不会重新执行原有等待中的 Retain，也不会重放原有 webhook。克隆本身运行在操作中，如果携带未完成任务，也会把克隆自己的未完成记录带进副本。
+
+### 导入外部提取的事实 {#import-facts-extracted-outside-memoranexus}
+
+归档可以由外部提取流水线构建，并以 `mode=merge` 导入。当前导入不重新进行大语言模型事实提取或分块，而是尝试重新嵌入事实并解析实体。重复事实可能被丢弃，图维护和整理取决于配置、worker 与失败情况；操作可能触发 `retain.completed` webhook，远程模型或后续后台处理可能收费。请核对导入内容及操作状态。
+
+归档为 ZIP，根目录包含 `manifest.json`，`documents/` 下每个文档有一个 JSON 文件：
+
+```text
+import.zip
+├── manifest.json            {"schema_version": 1, "source_bank_id": "external"}
+└── documents/
+    └── session-2026-09-22.json
+```
+
+文档文件示例：
+
+```json
+{
+  "id": "session-2026-09-22",
+  "original_text": "Full original session text...",
+  "tags": ["source:pi"],
+  "chunks": [{ "chunk_index": 0, "chunk_text": "Caller-defined source region..." }],
+  "facts": [
+    {
+      "text": "The user prefers lightweight local speech recognition models.",
+      "fact_type": "experience",
+      "chunk_index": 0,
+      "context": "Discussion of local speech recognition",
+      "mentioned_at": "2026-09-22T18:34:00Z",
+      "occurred_start": "2026-09-22T18:34:00Z",
+      "occurred_end": "2026-09-22T18:34:00Z",
+      "entities": ["Parakeet"],
+      "metadata": { "source_turn": "143" },
+      "tags": ["source:pi"],
+      "observation_scopes": "shared",
+      "causal_relations": []
+    }
+  ]
+}
+```
+
+| 事实字段 | 说明 |
+|------------|-------------|
+| `text` | 必填，召回时返回的记忆文本。 |
+| `fact_type` | 必填，`world` 或 `experience`。 |
+| `chunk_index` | 可选，该事实来自 `chunks` 中的哪个分块。 |
+| `context`、`metadata`、`tags`、`observation_scopes` | 可选，含义与 Retain 项相同，按事实分别设置。 |
+| `mentioned_at`、`occurred_start`、`occurred_end` | 可选 ISO 8601 日期；均未设置时，事实使用导入时间。 |
+| `entities` | 可选实体名称，按目标库已有实体进行解析。 |
+| `causal_relations` | 可选，形式为 `[{"relation_type": "caused_by", "target_fact_index": N}]`，其中 `N` 是同一文档 `facts` 列表中另一条事实的位置。 |
+
+元数据和日期保存在每条事实中，文档自身不携带元数据或时间戳。重复发送同一文档 ID 时按 `document_conflict` 处理，`replace` 会覆盖。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoryBanksPy} section="transfer-import-external" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoryBanksMjs} section="transfer-import-external" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoryBanksSh} section="transfer-import-external" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoryBanksGo} section="transfer-import-external" language="go" />
+</TabItem>
+</Tabs>
+
+### 克隆记忆库 {#clone-a-bank}
+
+`POST /v1/default/banks/{bank_id}/clone` 一次调用即可复制到新库，无须手工处理归档。它在同一实例上连续执行上述导出和导入，不重新提取、不调用大语言模型；事实按源库复制，并使用相同模型重新生成向量。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoryBanksPy} section="clone-bank" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoryBanksMjs} section="clone-bank" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoryBanksSh} section="clone-bank" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoryBanksGo} section="clone-bank" language="go" />
+</TabItem>
+</Tabs>
+
+| 查询参数 | 默认值 | 说明 |
+|-------------|---------|-------------|
+| `target_bank_id` | — | 必填，要创建的目标库，必须不存在。 |
+| `include_data` | `true` | 复制记忆及支撑数据，以及据此生成的心智模型和页面。 |
+| `include_bank_config` | `true` | 复制库配置覆盖项、指令和 webhooks。 |
+| `include_history` | `false` | 复制 `audit_log` 和 `llm_requests`。 |
+
+克隆完成后两库相互独立，之后在任意一边写入、整理或编辑都不会改变另一边。
+
+由于目标库尚不存在，操作记录挂在**源库**上；请轮询源库的操作接口以查看状态及各部分计数。
+
+:::warning 克隆会继承源库的 webhooks
+webhook 属于库配置，使用默认开关克隆后，新库会调用源库的 webhook 地址。若它们指向源库专用接收方，请传 `include_bank_config=false` 或在副本中删除对应 webhook。
+:::
+
+### 文档导出与导入（已被替代） {#document-export--import-superseded}
+
+下述接口继续提供文档归档能力；新集成建议使用上面的 `/transfer/export` 和 `/transfer/import`，它们还能携带记忆库自身配置。
+
+可以在不同库或实例间迁移文档及其已提取事实，**不重新运行大语言模型**。这适合测试不同嵌入模型，或避免重新提取的成本。归档包含文档、原始分块、提取事实、规范实体名和因果关联，但**不包含向量或数据库 ID**。导入时事实按*目标*模型重新生成向量，实体和关系按目标库重新计算。
+
+### 导出文档 {#export-documents}
+
+`POST /v1/default/banks/{bank_id}/document-transfer/export` 作为**后台操作**运行。整库导出可能加载大量数据并压缩归档，在大库中可能消耗较多内存和连接。接口返回 `202` 和 `operation_id`；轮询操作后，从 `result_metadata.download_url` 下载归档。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoryBanksPy} section="document-export" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoryBanksMjs} section="document-export" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoryBanksSh} section="document-export" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoryBanksGo} section="document-export" language="go" />
+</TabItem>
+</Tabs>
+
+| 查询参数 | 说明 |
+|-------------|-------------|
+| `document_id` | 可重复，只导出这些文档；省略时导出整个库。 |
+| `include_observations` | 是否同时导出观察结果，默认 `false`。只适用于**整库**；与 `document_id` 一起使用返回 `400`。 |
+
+:::note 同步 `GET …/document-transfer` 已移除
+该接口会把整库载入内存并在整个请求期间占用数据库连接，大库可能影响共享 API。现在它返回 `410`，请使用上述异步流程。下载接口 `GET /v1/default/files/download/{key}` 会按归档所属记忆库校验调用者。
+:::
+
+归档的生命周期与导出**操作记录**一致：默认无限期保留；设置 `MEMORANEXUS_API_OPERATION_RETENTION_DAYS` 后，操作被清理时归档同步删除。删除操作记录会立即删除归档。
+
+### 导入文档 {#import-documents}
+
+`POST /v1/default/banks/{bank_id}/document-transfer` 使用 multipart 上传 ZIP（`file`）。重新向量化和解析实体可能需要时间，因此它作为**后台操作**运行并返回 `202` 与 `operation_id`；通过该库操作接口查看状态及 `result_metadata` 中的结果计数。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoryBanksPy} section="document-import" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoryBanksMjs} section="document-import" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoryBanksSh} section="document-import" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoryBanksGo} section="document-import" language="go" />
+</TabItem>
+</Tabs>
+
+`on_conflict` 控制目标库中已经存在同 ID 文档时的行为：
+
+| 模式 | 行为 |
+|------|----------|
+| `skip`（默认） | 保留已有文档不变。 |
+| `replace` | 删除已有文档数据并重新导入。 |
+| `new-id` | 使用新生成的 ID 导入副本。 |
+
+### 观察结果 {#observations}
+
+默认不携带整理后的观察结果；目标库会在整理时基于导入事实重新生成。传 `include_observations=true` 可直接携带它们：无需模型调用，来源引用会映射到新导入事实，相关事实标记为已整理，目标库不会再次整理它们。
+
+一条观察结果可能来自多个文档，因此 `include_observations` 只支持**整库导出**，即省略 `document_id`；与文档子集一起使用返回 `400`。
+
+:::warning 导入的观察结果按原样插入，不合并
+它们不会与目标库中已有观察结果合并或去重。建议将观察结果导入全新或空库，或者省略 `include_observations`，让目标库自行整理导入的事实。
+:::
+
+### 启用／禁用 {#enabling--disabling}
+
+两个接口受服务端开关控制，默认均为 `true`。关闭后对应接口返回 `404`，`/version` 通过 `features.document_export_api` / `features.document_import_api` 报告状态；管理界面也会相应隐藏按钮。
+
+| 变量 | 控制范围 |
+|----------|-------|
+| `MEMORANEXUS_API_ENABLE_DOCUMENT_EXPORT_API` | `POST …/document-transfer/export` 和 `GET …/files/download/{key}`。 |
+| `MEMORANEXUS_API_ENABLE_DOCUMENT_IMPORT_API` | `POST …/document-transfer`。 |
+
+## 在当前实例拆分记忆库 {#splitting-a-bank-in-place}
+
+当一个库需要分成两个团队、租户或产品使用时，可按下述步骤在**同一实例**上把**部分文档**从一个库迁到另一个库。不重新调用模型提取或重新分块；事实会按目标库模型重新生成向量，实体按目标库重新解析，但不会让模型从文本重新提取。
+
+若要把整库迁到使用不同嵌入模型、向量扩展或文本搜索后端的实例，请改看[迁移记忆库到新实例](#migrating-a-bank-to-a-new-instance)。
+
+:::note 此场景不使用 Admin CLI
+`memoranexus-admin export-bank` / `import-bank` 处理的是**整个记忆库**，导入也不是合并：目标库已存在时会失败。因此蓝绿迁移步骤不适合直接用于拆分；请使用下面的 [`/transfer/export` 和 `/transfer/import`](#bank-transfer-export--import)。
+:::
+
+### 文档子集会携带什么？ {#what-a-document-subset-carries}
+
+子集归档比整库归档范围更小，这影响后续步骤：
+
+| 内容 | 文档子集是否携带 |
+|---|---|
+| 文档、原始分块 | 是。 |
+| 提取事实、实体名称、因果关联 | 是。 |
+| 整理后的观察结果 | **否**，目标库需要根据导入事实重新整理。 |
+| 心智模型、页面 | **否**，需要在目标库重新创建。 |
+| 库配置、指令、webhooks | **否**，`document_id` 与 `include_bank_config` 同时启用会返回 `400`。 |
+| `audit_log`、`llm_requests` | **否**，`document_id` 与 `include_history` 同时启用会返回 `400`。 |
+
+观察结果可能由跨多个文档的事实共同整理而成，其中可能包含子集之外的文档；因此子集导出不携带它们。事实的整理状态也不会随之携带，以便目标库从子集重新整理。
+
+### 操作步骤 {#the-runbook}
+
+:::danger 仅供理解格式，不要直接执行
+下面保留的历史命令只是未经验证的格式参考，不是安全的迁移步骤。它们使用 `/tmp/listing.json`、`move.txt` 和 `split.zip` 等固定文件名，可能覆盖本地文件、修改目标数据并删除源文档。所有命令行均已故意注释。实际迁移前，请制作并验证备份，确认授权范围、完整数据和依赖资源，并按部署版本在隔离的可丢弃环境中设计与演练方案。请求成功或数量一致不代表迁移完整。
+:::
+
+先设置 `MEMORANEXUS_URL` 和 `API_KEY`。`SOURCE` 是源记忆库，`TARGET` 是目标新库。以下命令涉及真实数据；操作前应确认备份、目标库身份以及需要迁移的完整文档列表。
+
+**1. 确定迁移范围并固定为文档 ID 列表。**
+
+在 1.0 中，可以通过 ID、标签或时间确定文档集合，例如：
+
+```text
+# FORMAT REFERENCE ONLY - DO NOT EXECUTE
+# curl -s -H "Authorization: Bearer $API_KEY" \
+#   "$MEMORANEXUS_URL/v1/default/banks/$SOURCE/documents?tags=project-x&tags_match=all_strict&limit=1000" \
+#   | tee /tmp/listing.json | jq -r '.items[].id' > move.txt
+# wc -l move.txt
+# jq .total /tmp/listing.json
+```
+
+响应支持分页（`items`、`total`、`limit`、`offset`）；请比较 `total` 与行数，超过一页时使用 `offset=` 继续读取。`tags_match` 可选 `any_strict`（默认）、`any`、`all_strict` 或 `all`；`start_date` / `end_date` 配合 `time_field=created_at|updated_at` 可按左闭右开时间区间进一步筛选。
+
+把列表保存到文件，后续步骤都使用同一份 `move.txt`，以便审计和中断后重试。
+
+:::warning 不要为了标记子集而修改文档标签
+这看起来便于整理，但如果标签变化导致解析后的观察结果作用域改变，就会使受影响的观察结果失效，**并**重置其他共同来源文档中相关记忆的 `consolidated_at`。在大量观察结果共用来源的库中，待整理数量可能远大于当前文档的记忆数；添加标签以及第 7 步删除文档都可能带来整理开销。固定 ID 列表可以避免为标记而付出这项代价。
+:::
+
+**2. 使用独立配置创建目标库。**
+
+```text
+# FORMAT REFERENCE ONLY - DO NOT EXECUTE
+# memoranexus bank create "$TARGET" --mission "Memory for project X"
+```
+
+请创建目标库，而不是[克隆](#clone-a-bank)源库：克隆会复制整个库及其 webhooks，可能让新库仍调用旧库的接收方。
+
+**3. 从源库导出子集。**
+
+`document_id` 可重复传入。由于 `include_bank_config` 默认是 true，必须显式设置 `include_bank_config=false`，并保持 `include_history` 关闭；文档子集不能携带这些库级部分。
+
+```text
+# FORMAT REFERENCE ONLY - DO NOT EXECUTE
+# ARGS=$(jq -sRr 'split("\n") | map(select(length > 0) | "document_id=" + @uri) | join("&")' move.txt)
+# [ -n "$ARGS" ] || { echo "No document IDs selected" >&2; exit 1; }
+# OPERATION_ID=$(curl -s -X POST -H "Authorization: Bearer $API_KEY" \
+#   "$MEMORANEXUS_URL/v1/default/banks/$SOURCE/transfer/export?include_bank_config=false&$ARGS" | jq -r .operation_id)
+```
+
+导出是后台操作。轮询完成后，从 `result_metadata` 的 `download_url` 下载归档：
+
+```text
+# FORMAT REFERENCE ONLY - DO NOT EXECUTE
+# curl -s -H "Authorization: Bearer $API_KEY" \
+#   "$MEMORANEXUS_URL/v1/default/banks/$SOURCE/operations/$OPERATION_ID" | jq .status
+# 
+# DOWNLOAD_URL=$(curl -s -H "Authorization: Bearer $API_KEY" \
+#   "$MEMORANEXUS_URL/v1/default/banks/$SOURCE/operations/$OPERATION_ID" \
+#   | jq -r .result_metadata.download_url)
+# curl -sf -H "Authorization: Bearer $API_KEY" "$MEMORANEXUS_URL$DOWNLOAD_URL" -o split.zip
+```
+
+导出可能创建操作记录和归档。它本身不能证明源库没有变化；请考虑其他写入者，并在继续前核实源库。
+
+**4. 将归档合并到目标库。**
+
+```text
+# FORMAT REFERENCE ONLY - DO NOT EXECUTE
+# curl --fail-with-body -H "Authorization: Bearer $API_KEY" -F "file=@split.zip" \
+#   "$MEMORANEXUS_URL/v1/default/banks/$TARGET/transfer/import?mode=merge&document_conflict=skip"
+```
+
+`mode=merge` 将归档内容导入 URL 指定的库；`document_conflict` 对检测到的文档冲突可选 `skip`（默认）、`replace` 或 `new-id`。合并模式不接受 `target_bank_id` 和包含开关，否则返回 `400`。普通文档子集导出不包含库级对象，但任意 ZIP 也可能包含当前合并流程会尝试恢复的观察结果、心智模型或页面；同 ID 目标模型的派生状态可能被更新。请先核对归档和目标并备份。
+
+请轮询**目标库**的操作接口，查看状态及 `result_metadata` 中各部分计数。
+
+**5. 删除源数据前先验证目标库。**
+
+删除任何源数据前，应核对源库和目标库，并确认存在可恢复的备份。目标库可能包含其他数据；只有另行核实归属、授权、范围和备份并制定清理方案后，才能决定是否清理。
+
+```text
+# FORMAT REFERENCE ONLY - DO NOT EXECUTE
+# curl -s -H "Authorization: Bearer $API_KEY" \
+#   "$MEMORANEXUS_URL/v1/default/banks/$TARGET/documents?limit=1000" | jq '{total, ids: [.items[].id]}'
+```
+
+逐页比较完整的预期 ID 和目标 ID 集合，再核对有代表性的内容与检索结果。分页不一定是同一个一致性快照，应停止并发变更或在核验时考虑其影响。总数相同或少量查询成功都不能证明迁移完整。
+
+**6. 重建子集未携带的内容。**
+
+检查观察结果与目标库配置。自动整理可能调度任务，但实际执行和结果仍取决于模型、队列和失败情况；请查看操作状态及实际数据。在隔离环境确认合适时，可以请求整理：
+
+```text
+# FORMAT REFERENCE ONLY - DO NOT EXECUTE
+# curl --fail-with-body -X POST -H "Authorization: Bearer $API_KEY" \
+#   "$MEMORANEXUS_URL/v1/default/banks/$TARGET/consolidate"
+```
+
+目标库可能原本已有其他观察结果，整理也可能等待或失败。Recall 结果取决于实际数据、筛选、权限和配置，不能保证观察结果层完整或回答正确。
+
+随后手工重建库级综合内容：心智模型、相关指令及页面树不会随文档子集迁移。
+
+**7. 从源库删除已迁移文档。**
+
+```text
+# FORMAT REFERENCE ONLY - DO NOT EXECUTE
+# while IFS= read -r DOC; do
+#   ENCODED_DOC=$(printf '%s' "$DOC" | jq -sRr @uri)
+#   curl --fail-with-body -X DELETE -H "Authorization: Bearer $API_KEY" \
+#     "$MEMORANEXUS_URL/v1/default/banks/$SOURCE/documents/$ENCODED_DOC"
+# done < move.txt
+```
+
+删除文档会移除其记忆单元和关联，删除引用这些记忆的观察结果，并重置其他共同来源文档相关记忆的 `consolidated_at`，以便源库重新整理。此删除不能直接撤销；恢复需要另行验证过的备份和方案。
+
+**8. 等待源库整理完成。**
+
+启用自动整理或显式请求时，重置后的共同来源可能进入整理；请检查失败情况及实际结果。继续使用源库心智模型前，应重新检查其 `based_on` 证据。刷新可能调用模型并产生费用。
+
+### 如何验证拆分完成？ {#verifying-the-split-was-clean}
+
+| 检查项 | 检查方式 |
+|---|---|
+| 所需文档全部到达 | 逐页比较完整的预期 ID 与目标 ID 集合，数量一致本身不足以证明完整。 |
+| 没有迁入额外文档 | 目标库每个 `.items[].id` 都在 `move.txt` 中。 |
+| 目标库有观察结果层 | 导入事实已形成观察结果，而不只是原始记忆。 |
+| 源库不再包含子集 | 使用有权查看的身份结合源库清单和审计记录核验；单独的 `404` 也可能表示当前调用者不可见。 |
+| 源库观察结果状态正常 | 没有仍处于 `consolidated_at` 重置状态且没有队列处理的记忆。 |
+| 心智模型已重建 | 目标库的模型存在，且引用目标事实。 |
+
+### 常见错误 {#common-wrong-turns}
+
+- **为了标记子集而修改标签**（第 1 步）：可能导致额外的共同来源重新整理，而固定 ID 列表无需这项开销。
+- **`document_id` 与 `include_bank_config=true` 一起传入**：返回 `400`；文档子集不是整个库。
+- **以为子集归档包含观察结果**：`include_observations` 仅用于整库，目标库需要重新整理。
+- **未验证目标就删除源数据**：删除不能直接撤销，应保留并验证独立备份与恢复方案。
+- **把导入完成当作全部完成**：目标库仍可能缺少预期观察结果或其他必要数据，应检查操作和实际内容。
+- **克隆源库作为目标**：可能携带源库 webhooks，新库后续活动也可能调用这些地址。
+
+## 迁移记忆库到新实例 {#migrating-a-bank-to-a-new-instance}
+
+迁移到使用不同**嵌入模型**、**向量扩展**或**文本搜索后端**的实例时，记忆库归档可以提供帮助。具体迁移能力取决于后端、已有索引、数据和版本。导出按照选项携带部分库数据和配置，不携带向量；配置中链接的独立知识库本身不包含在归档内。远程嵌入或后续后台整理可能产生模型费用。请备份并核对全部所需数据、权限、外部服务和 webhooks，先在隔离目标中验证恢复，再改动或删除源数据。
+
+请使用 `memoranexus-admin export-bank` / `import-bank`，并遵循 **[Admin CLI → 迁移记忆库到新实例](../admin-cli#migrating-a-bank-to-a-new-instance)** 中的蓝绿迁移步骤。

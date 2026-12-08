@@ -1,0 +1,170 @@
+---
+sidebar_position: 9
+---
+
+import Figure from '@site/src/components/Figure';
+import ingestFigure from '@site/figures/knowledge-bank-ingest.zh-CN.json';
+import searchFigure from '@site/figures/knowledge-bank-search.zh-CN.json';
+import CodeSnippet from '@site/src/components/CodeSnippet';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import kbSh from '!!raw-loader!@site/examples/api/knowledge-banks.sh';
+import kbPy from '!!raw-loader!@site/examples/api/knowledge-banks.py';
+import kbMjs from '!!raw-loader!@site/examples/api/knowledge-banks.mjs';
+import kbGo from '!!raw-loader!@site/examples/api/knowledge-banks.go';
+import kbHttpSh from '!!raw-loader!@site/examples/api/knowledge-banks-http.sh';
+import overviewFigure from '@site/figures/knowledge-bank-vs-memory-bank.zh-CN.json';
+
+# 知识库
+
+**知识库**保存文档内容，帮助你找出相关原文段落，例如制度中的一段话或 PDF 的某一页。你可以导入资料，再使用文字搜索；图片、音频和视频的处理能力取决于配置的向量模型。
+
+知识库的内置导入和搜索流程不需要大语言模型来总结或改写原文。搜索返回可追溯的文档片段；如果把知识库连接到记忆库并使用 Reflect 生成回答，Reflect 仍会调用其配置的大语言模型。自行编写的导入扩展也可能使用其他服务。
+
+:::note 当前启动方式
+通过 `app.sh` 新建配置时，默认使用项目现有的文本向量模型：支持文字及可提取文字层的文档，不具备图片、音频和视频的多模态向量能力。要搜索这些媒体，需要额外配置兼容的多模态模型及其依赖。复用已有知识库时，必须使用原来的向量模型；更换模型需要先备份并单独规划迁移，不能仅凭向量维度相同就认为结果兼容。
+:::
+
+---
+
+## 知识库与记忆库 {#knowledge-banks-and-memory-banks}
+
+[记忆库](./api/memory-banks)用于积累事实和经验：通常由 Retain 提取事实，再通过整理生成观察结果。知识库用于保留资料原文并找出相关片段，例如产品手册、制度、合同、论文和客服文章。
+
+<Figure doc={overviewFigure} />
+
+| 对比项 | 记忆库 | 知识库 |
+|---|---|---|
+| 输入 | 对话、笔记、事件等 | 文件和文档 |
+| 主要保存 | 提取的事实和整理后的观察结果 | 原文及拆分后的片段 |
+| 常见结果 | 带来源的事实 | 带文档、页码或时间信息的片段 |
+| 大语言模型 | 通常用于事实提取与反思，具体取决于配置 | 内置导入与搜索不要求大语言模型 |
+| 常用操作 | Retain 写入、Recall 召回、Reflect 反思 | 导入、搜索 |
+
+两者可以配合使用：[将知识库连接到记忆库](#linking-to-a-memory-bank)后，Reflect 可以同时查找记忆和知识库原文。两类库共用库 ID 命名空间，不能使用已经被另一类库占用的 ID。
+
+---
+
+## 导入文档 {#ingesting-documents}
+
+每个导入的文件会成为一篇**文档**，再拆分成若干**片段**；系统分别生成向量，搜索时返回匹配的片段。
+
+<Figure doc={ingestFigure} />
+
+支持哪些内容取决于所配置的嵌入模型。以下是项目支持的处理类型；仅文本模式不能直接对图片、音频或视频生成多模态向量。
+
+| 文件 | 处理方式 | 常见扩展名 |
+|---|---|---|
+| PDF | 每页一个片段；多模态模式可处理页面图像，文本模式使用可提取的文字层 | `.pdf` |
+| 图片 | 每张图片一个片段 | `.png` `.jpg` `.webp` `.gif` `.bmp` `.tiff` `.heic` |
+| 音频 | 默认按 60 秒切分，相邻片段重叠 5 秒 | `.mp3` `.wav` `.m4a` `.aac` `.flac` `.ogg` `.opus` `.wma` |
+| 视频 | 默认按 30 秒切分，相邻片段重叠 5 秒 | `.mp4` `.mov` `.mkv` `.webm` `.avi` `.m4v` `.mpeg` |
+| 文本 | 按文档结构拆分，默认每段约 512 token | `.txt` `.md` `.json` `.jsonl` `.csv` `.yaml` `.xml` `.rst` |
+| Office 和网页 | 先提取文本，再按文本拆分 | `.docx` `.pptx` `.xlsx` `.xls` `.html` `.epub` |
+
+音视频由 PyAV 在进程内切分和解码。扫描版 PDF 没有可用文字层时，文本模式不能自动识别其中的图片文字；如需 OCR，可配置自己的[导入策略](#ingestion-strategies)。各类切分参数可以在服务端或[单个知识库](#per-bank-settings)中调整。
+
+导入时需注意：
+
+- **文件导入是异步的。** 接口返回文档 ID 和操作 ID 后，还要检查操作或文档状态：`pending`、`processing`、`ready` 或 `failed`。
+- **JSON 文本导入默认同步。** 只有指定 `async` 才会排入后台。
+- **相同 ID、不同内容：** 新片段准备好之前，旧片段仍可搜索；准备完成后整体替换。
+- **相同 ID、相同内容：** 如果标签、文件名和知识库设置也相同，且原文档已就绪，系统会跳过处理，并在 `unchanged_document_ids` 返回该 ID。
+- 原始文件保存在服务端的[文件存储](./configuration#file-storage)中，可用于下载和按页、按时间读取。无法处理的文件可能在最终失败后被删除。
+
+同一提供方下更换向量模型后，简单重复导入相同文档不一定会重新生成向量；迁移前请先备份并制定完整的向量重建方案。文档标签可用于限制搜索范围，详见[知识库 API](./api/knowledge-banks#ingest-files)。
+
+### 文本如何拆分 {#how-text-is-split}
+
+文本以及 Office、网页中提取的文字，先按内容结构切分：
+
+- 标题会开启新片段，并与后续正文一起保存，不会单独成为片段。
+- 段落合并到约 512 token，具体由 `text_passage_tokens` 控制。
+- 超过该长度的段落再按句子切分；等待中的标题放在第一段之前。
+- 相邻片段之间默认没有重叠。
+
+片段保持原文顺序和内容，生成向量时会结合文档标题。标题来自文件名；没有合适名称时使用开头约 40 个词，因此清楚的文件名有助于检索。
+
+为了保留上下文，系统还会把相邻片段组成最多约 2048 token 的**窗口**并生成向量。搜索既可以匹配小片段的向量，也可以匹配其窗口的向量，返回时仍以片段为单位。
+
+---
+
+## 搜索 {#searching}
+
+使用文本，或在模型支持时使用图片、短视频及其组合发起搜索，系统会按相关程度返回片段。
+
+<Figure doc={searchFigure} />
+
+**第一步：寻找候选。** 系统并行使用语义匹配、关键词匹配和文档级匹配。语义搜索比较向量；PDF 文字可按短段及句子匹配，文本也可匹配上下文窗口。关键词搜索侧重知识库中较少出现的原词，不做词干还原，适合查找产品编码或名称。文档级匹配会进一步检查语义搜索排名最高的 3 篇文档中的文字片段。
+
+**第二步：计算顺序。** 系统综合候选片段的向量、文档相关性及关键词得分。对支持图片的 PDF 页面，文字占 70%、页面图像占 30%；文本片段取自身和上下文窗口得分中的较高值。片段得分还会与所在文档的最佳得分取平均，并混入 20% 的关键词匹配。具体能力由向量模型决定。
+
+**第三步：可选重排序。** 配置 `MEMORANEXUS_API_KB_RERANKER_URL` 和对应 `_MODEL` 后，候选片段会发送到兼容 Cohere 重排序 API 的服务，再结合原有文档顺序排列。当候选主要集中在少数长文档中时，原搜索的文档顺序权重更高；当每个候选都来自不同文档时，权重较低。
+
+- 候选深度由 `MEMORANEXUS_API_KB_RERANKER_MAX_TOKENS` 控制，默认 120,000 token；`low` 预算最多使用 26,000 token。未送入重排序的候选保留原顺序。
+- 文本候选最多发送 512 token，并附文档标题；重复内容会合并。图片或 PDF 页面可发送图像及文字；当 `MEMORANEXUS_API_KB_RERANKER_IMAGES=false`，或图片边长小于 280、大于 1568 像素时，只发送文字。视频不会发送给重排序服务，保留原位置。
+- 默认对包含文本的搜索进行重排序；图片查询是否发送图片由 `MEMORANEXUS_API_KB_RERANKER_QUERY_IMAGES` 控制，默认关闭。重排序服务不可用时，搜索返回 `503`。
+
+Reflect 搜索[关联知识库](#linking-to-a-memory-bank)时也使用相同的重排序配置。
+
+**第四步：控制返回量。** `budget` 可设为 `low`、`mid`、`high`，分别保留最多 50、200、500 个候选；`max_tokens` 控制返回文本总量，默认 4096。系统优先保留最佳结果，并按预算附带相邻片段。
+
+结果本身不返回可跨查询比较的分数，应主要参考排序。需要排查时传入 `trace: true`，查看候选、各步骤得分、关键词和耗时；管理界面也可展示搜索追踪。
+
+还可使用 `tags`、`tags_match`、`tag_groups`、`document_ids` 和 `media_types` 筛选结果。`tags_match` 支持 `any`、`all`、`any_strict`、`all_strict` 和 `exact`。`GET /knowledge-banks/{bank_id}/tags` 可列出标签及其文档数量。
+
+---
+
+## 连接到记忆库 {#linking-to-a-memory-bank}
+
+一个记忆库可以关联一个或多个知识库。将知识库 ID 加入记忆库配置：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={kbPy} section="link-memory-bank" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={kbMjs} section="link-memory-bank" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={kbSh} section="link-memory-bank" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={kbGo} section="link-memory-bank" language="go" />
+</TabItem>
+<TabItem value="http" label="HTTP">
+<CodeSnippet code={kbHttpSh} section="link-memory-bank" language="bash" />
+</TabItem>
+</Tabs>
+
+此后，[Reflect](./reflect) 搜索记忆时也会搜索关联知识库，并将原文片段作为文档资料提供给智能体；同样应用 Reflect 的标签过滤。当文档与记忆矛盾时，流程会优先参考文档，并提示记忆可能过时。模型生成仍可能出错，重要结论应核对原文。
+
+这种关联只影响 Reflect：Recall 不会因此返回知识库文档，整理过程也不会自动把手册内容转换为记忆。相关设置见[配置](./configuration#reflect)中的 `MEMORANEXUS_API_REFLECT_KB_SEARCH_*`。
+
+---
+
+## 图片、音频和视频 {#images-audio-and-video}
+
+配置兼容的多模态向量模型后，可以用文字查找图片或视频片段，也可以用图片或短视频搜索相似资料。PDF 结果可指向页码，音视频结果可指向时间；支持读取图片的 Reflect 模型还可接收关联知识库中的图片。
+
+这些能力需要对应的多模态嵌入提供方。`app.sh` 新配置默认是文本模式，不能因为接口提供媒体字段就假定本机已支持多模态。可选提供方及设置见[知识库配置](./configuration#knowledge-banks)。
+
+---
+
+## 通过 MCP 使用 {#over-mcp}
+
+让智能体连接 `/mcp/kb/{bank_id}/` 后，可以搜索该知识库、添加文本和读取文档。详见 [MCP 知识库工具](./mcp-server#knowledge-bank-tools)。
+
+---
+
+## 单个知识库的设置 {#per-bank-settings}
+
+每个知识库可以分别调整文本片段大小、PDF 页面分辨率、音视频片段长度及允许的文件类型；嵌入模型、搜索服务和服务端限制则由服务整体配置。字段列表见[知识库设置](./api/knowledge-banks#settings)。
+
+---
+
+## 导入策略 {#ingestion-strategies}
+
+导入策略允许你在知识库切分前用自己的代码预处理特定文件，例如解压、对扫描 PDF 进行 OCR，或读取其他格式。扩展可以返回多个文件，分别导入为文档，也可以返回已经拆好的片段。
+
+先在服务端[配置策略](./configuration#knowledge-banks)，再在导入时按名称选择。扩展是否调用外部服务、使用模型或产生费用，取决于你自己的实现。

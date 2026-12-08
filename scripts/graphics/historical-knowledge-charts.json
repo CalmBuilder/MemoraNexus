@@ -1,0 +1,75 @@
+{
+  "description": "Values and historical price annotations transcribed from upstream charts. They are not measurements or current pricing for MemoraNexus.",
+  "charts": [
+    {
+      "basename": "bench-vidore-pdf",
+      "title": "Enterprise PDFs · ViDoRe V3",
+      "subtitle": "Eight public sets of enterprise PDFs in English and French",
+      "metric": "nDCG@10",
+      "axis_max": 100,
+      "rows": [
+        ["Mixedbread + reranker", 69.5, "$7.50 / 1k searches"],
+        ["Upstream reference", 68.0, "$4.50 / 1k searches"],
+        ["Cohere Embed 4 + Rerank 4 Pro", 67.4, ""],
+        ["Mixedbread", 64.2, ""],
+        ["Voyage Multimodal 3.5", 57.5, ""],
+        ["Gemini Embedding 2", 48.5, ""]
+      ],
+      "highlight": [1]
+    },
+    {
+      "basename": "bench-vidore-text",
+      "title": "Enterprise documents as text · ViDoRe V3",
+      "subtitle": "The same eight public sets, using the page text supplied by the dataset",
+      "metric": "nDCG@10",
+      "axis_max": 100,
+      "rows": [
+        ["Mixedbread + reranker", 69.9, "$7.50 / 1k searches"],
+        ["Upstream reference", 66.2, "$4.50 / 1k searches"],
+        ["Mixedbread", 62.3, ""],
+        ["Voyage 4 Large", 60.6, ""],
+        ["Gemini Embedding 2", 58.7, ""],
+        ["Cohere Embed 4", 56.6, ""],
+        ["Qwen3 Embedding 8B", 54.2, ""],
+        ["OpenAI text-embedding-3…", 51.2, ""]
+      ],
+      "highlight": [1]
+    },
+    {
+      "basename": "bench-legalbench",
+      "title": "Contracts · LegalBench-RAG Mini",
+      "subtitle": "776 questions across 714 contracts · other systems used no file names",
+      "metric": "Recall@5",
+      "axis_max": 100,
+      "rows": [
+        ["Upstream reference · with file names", 95.0, ""],
+        ["Upstream reference · no file names", 87.2, ""],
+        ["Conare", 85.4, ""],
+        ["Voyage context-3", 63.7, ""],
+        ["Cohere Embed v5 + Rerank…", 49.4, ""],
+        ["OpenAI file search", 47.8, ""],
+        ["NVIDIA Nemotron 3.5 Embed…", 44.5, ""],
+        ["Qwen3 Embedding 8B", 42.5, ""]
+      ],
+      "highlight": [0, 1]
+    },
+    {
+      "basename": "bench-atm",
+      "title": "Photos, videos and emails · ATM-Bench",
+      "subtitle": "1,013 questions over four years of one person's media and email",
+      "metric": "Recall@10",
+      "axis_max": 100,
+      "rows": [
+        ["Upstream reference", 93.1, ""],
+        ["Memexa v2", 92.3, ""],
+        ["RE-call", 90.1, ""],
+        ["Graphon V1", 90.0, ""],
+        ["Memexa", 79.1, ""],
+        ["MediaFind", 77.8, ""],
+        ["MemPalace", 76.4, ""],
+        ["ATM-RAG (paper baseline)", 68.7, ""]
+      ],
+      "highlight": [0]
+    }
+  ]
+}

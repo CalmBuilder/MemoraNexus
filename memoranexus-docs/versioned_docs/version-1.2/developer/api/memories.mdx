@@ -1,0 +1,233 @@
+---
+sidebar_position: 5
+---
+
+# Memories
+
+> **Historical documentation:** This page preserves the historical documentation structure but includes corrections based on the current repository. Those corrections do not establish the behavior of a historical release; check the code and configuration of the version you deploy.
+
+A **memory unit** is a basic record stored by MemoraNexus. Depending on the configuration, it can contain an extracted fact, a text chunk stored in `chunks` mode, or a derived observation. This page covers the endpoints for working with individual memory units — reading and listing them, inspecting how a derived observation evolved, and **curating** them (correcting, retiring, or restoring). Ingesting and querying memories is covered separately in [Retain](./retain) and [Recall](./recall).
+
+:::warning Run examples only against disposable data
+The snippets use variables set up elsewhere; they are not complete programs. Edit, invalidate, restore, and DELETE operations change real data. Review the API URL, credentials, bank ID and memory ID before running them. The complete example files use a fixed `memories-demo-bank` and may delete that bank after the examples; their opt-in guard is outside the snippets. Run the complete files only against a disposable server and database. The full shell file explicitly uses the same `MEMORANEXUS_API_URL` and optional `MEMORANEXUS_API_KEY` for CLI and curl; copied snippets omit this setup and must be configured consistently. Some other raw HTTP examples omit authentication; supply credentials only to trusted addresses. Fixed sleeps do not prove background work is complete; check operations and reacquire observation IDs after changes.
+:::
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import CodeSnippet from '@site/src/components/CodeSnippet';
+
+{/* Import raw source files */}
+import memoriesPy from '!!raw-loader!@site/examples/api/memories.py';
+import memoriesMjs from '!!raw-loader!@site/examples/api/memories.mjs';
+import memoriesSh from '!!raw-loader!@site/examples/api/memories.sh';
+import memoriesGo from '!!raw-loader!@site/examples/api/memories.go';
+
+## Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/v1/default/banks/{bank}/memories/list` | List/filter memory units in a bank |
+| `GET` | `/v1/default/banks/{bank}/memories/{id}` | Fetch a single memory unit |
+| `GET` | `/v1/default/banks/{bank}/memories/{id}/history` | Refresh history of a derived observation |
+| `PATCH` | `/v1/default/banks/{bank}/memories/{id}` | Curate: edit / invalidate / restore |
+| `DELETE` | `/v1/default/banks/{bank}/memories/{id}/observations` | Clear a memory's derived observations |
+
+This DELETE can remove an entire observation and its recorded history even when it has other source facts; those remaining sources can be queued for rebuilding. Auto-consolidation must be enabled for the current implementation to submit a consolidation job. The underlying source fact is not deleted.
+
+## List memory units
+
+In the current PostgreSQL implementation, omitting `state` (or using `state=valid`) lists active memory units only. Use a separate `state=invalidated` request to list archived facts. The response can include `fact_type` (`world`, `experience`, or `observation`), state, metadata, entities and dates; edited facts can include `edited_at`. List each state separately and paginate; results are limited by the caller’s read permissions and scope.
+
+Narrow the results with query parameters: `type=` (fact type), `q=` (in current PostgreSQL, usually case-insensitive containment over text and context; `%` and `_` act as SQL LIKE wildcards, and it can scan the bank; it is not an authorization boundary), `document_id=` (a single source document), and `entity_id=` (memory units linked to a given entity). The `entity_id` filter is an exact reverse lookup over stored entity links — not a text or semantic match — so you can list an entity's evidence (e.g. its observations, with `type=observation`) without scanning every memory. Because entity links exist only for live units, combining `entity_id` with `state=invalidated` returns nothing.
+
+### Time window
+
+`start_date=` and `end_date=` restrict the results to a half-open range `[start, end)`, and `time_field=` chooses which timestamp they apply to:
+
+| `time_field` | Means |
+|---|---|
+| `created_at` (default when only date bounds are supplied) | When the memory was ingested |
+| `updated_at` | When it was last written |
+| `mentioned_at` | When the fact was mentioned |
+| `occurred_start` / `occurred_end` | When the fact itself occurred |
+
+`time_field` also becomes the sort order (newest first), and **memories with no value on that column are excluded** — so `total` counts only the memories carrying that timestamp, and can be `0` on a bank that is not empty. Omit all three parameters to keep the default listing, which orders by `mentioned_at` then `created_at` and drops nothing.
+
+The list endpoint filters by the selected time field. When temporal retrieval is enabled, Recall’s `temporal_window` selects seeds for that path; linked neighbors and candidates from other paths can fall outside that window. For a time-bounded list, paginate through the relevant state and access scope; concurrent changes can shift offset pages, so this is not a snapshot guarantee.
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoriesPy} section="list-memories" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoriesMjs} section="list-memories" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoriesSh} section="list-memories" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoriesGo} section="list-memories" language="go" />
+</TabItem>
+</Tabs>
+
+## Fetch a single memory unit
+
+Fetch a memory unit by ID, including its content, metadata, entities, timestamps, tags, and curation state.
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoriesPy} section="get-memory" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoriesMjs} section="get-memory" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoriesSh} section="get-memory" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoriesGo} section="get-memory" language="go" />
+</TabItem>
+</Tabs>
+
+For a **derived observation**, the history endpoint returns how it was refreshed over time as new source facts arrived:
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoriesPy} section="observation-history" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoriesMjs} section="observation-history" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoriesSh} section="observation-history" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoriesGo} section="observation-history" language="go" />
+</TabItem>
+</Tabs>
+
+## Curation: editing, invalidating & pruning
+
+Curation can edit or invalidate an individual `world` or `experience` fact. Invalidation archives the source fact, but can also delete dependent observations and their history. The archive is not a substitute for a backup; restore requires the archived fact and suitable permissions.
+
+### When to reach for what
+
+Not every "bad memory" needs the same tool. Pick by *why* it's bad:
+
+| The memory is… | Use | Why |
+|---|---|---|
+| **Wrong because the whole bank extracts badly** (e.g. consistently wrong subject) | Fix the bank's `retain_mission` / `observations_mission`, then **reprocess** the document | Systematic problems are best fixed at the source, then replayed — see [Retain](./retain) and [Observations](../observations.mdx). |
+| **Wrong as a one-off** (a single misextracted fact) | **Edit** the memory | Corrects the fact; derived information may need to be rebuilt and verified. |
+| **No longer true, with nothing to replace it** (decommissioned server, a tool that was fixed, a role that changed) | **Invalidate** the memory | Nothing in the pipeline knows the world changed, so you tell it explicitly. |
+| **A duplicate or superseded fact** | **Invalidate** the memory | Archives the selected fact; dependent observations and histories can be removed. |
+| **Superseded by a newer fact you're storing anyway** (e.g. "likes BMW" → "likes Toyota") | Just retain the new fact | When enabled, consolidation can attempt to reconcile new and existing facts; inspect the result. |
+
+Choose the operation based on the desired effect, and verify the result; consolidation does not guarantee a particular reconciliation.
+
+Only raw **world** and **experience** facts can be curated through this endpoint. Observations are derived: curate the underlying source facts instead. A `PATCH` on an observation returns `400`; any later consolidation depends on configuration and successful background execution.
+
+### Edit a memory
+
+You can correct **text**, **context**, **occurred dates**, **mention time** (`mentioned_at`), **fact type**, and **entities**. Edited facts can carry an `edited_at` timestamp. Archived facts must be restored to `valid` before their fields can be edited.
+
+An edit re-embeds the fact and may delete derived observations and their observation-history entries, including an observation shared with other facts. Its recorded causal edges are preserved by the current PostgreSQL curation path, but a restored edge needs both endpoints to be active; this is not a backup or a guarantee that every association survives. Explicit entity input replaces its old entity set; changing text alone does not re-extract entities. Editing or restoring can call the configured embedding provider and may incur charges.
+
+After committing a change, the server attempts to enqueue graph maintenance. It submits consolidation only when auto-consolidation is enabled; scheduling or background work can fail, and the PATCH response does not prove that derived knowledge is rebuilt. Inspect operation status and logs. Back up important data and validate the effect in an isolated bank before making changes.
+
+
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoriesPy} section="edit-memory" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoriesMjs} section="edit-memory" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoriesSh} section="edit-memory" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoriesGo} section="edit-memory" language="go" />
+</TabItem>
+</Tabs>
+
+You can correct the dates, fact type, and entities the same way. For `context`, `occurred_start`, `occurred_end`, and `mentioned_at`, an empty string `""` clears the field and omitting it leaves it unchanged. For `entities`, a list **replaces** the fact's entity set and `[]` detaches them all; omitting it leaves them unchanged.
+
+### Resolving entity names
+
+`resolve_entities` controls how the names in `entities` are matched to entities in the bank:
+
+| Value | Behaviour |
+| --- | --- |
+| `true` (default) | What retain does. Each name is resolved against the bank, so a name close to one already there may resolve to that existing entity instead, based on name similarity plus how strongly it co-occurs with the other names you sent. |
+| `false` | The names are taken literally. An existing entity is reused only when its name matches case-insensitively, any other name creates a new entity, and names in the same request are never merged with each other. |
+
+**Pass `false` when you are correcting a fact by hand.** With resolution on, a name that is close to one already in the bank can be matched onto that neighbour rather than the entity you named — `Dr. Waller` onto a `Dr Wall` typo, `Alice Smith` onto `Alice` — and because the edit succeeds normally the substitution is not obvious from the response. Resolution is right for names that came out of extraction, where spelling varies and the bank's existing entity is usually the one meant; it is wrong when you already know which entity you want. The default stays `true` so existing callers are unaffected.
+
+The same flag exists on [retain](./retain#resolve_entities) for the entities you supply there.
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoriesPy} section="edit-memory-fields" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoriesMjs} section="edit-memory-fields" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoriesSh} section="edit-memory-fields" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoriesGo} section="edit-memory-fields" language="go" />
+</TabItem>
+</Tabs>
+
+### Invalidate a memory (reversible)
+
+Soft-retire a fact. An invalidated memory:
+
+- **disappears from recall**, consolidation, and the knowledge graph,
+- has relevant links pruned; dependent observations and their history can be deleted, including observations supported by other facts,
+- keeps the fact in the archive until it is removed; query `state=invalidated` to inspect it, and
+- can be restored while the archived fact remains available and the caller has permission.
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoriesPy} section="invalidate-memory" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoriesMjs} section="invalidate-memory" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoriesSh} section="invalidate-memory" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoriesGo} section="invalidate-memory" language="go" />
+</TabItem>
+</Tabs>
+
+Restoring moves the fact back to the active set. On the current PostgreSQL path, a recorded causal link is recreated when both endpoints are active; entities removed while the fact was archived may not return. Graph maintenance and enabled consolidation are attempted asynchronously:
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoriesPy} section="restore-memory" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoriesMjs} section="restore-memory" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoriesSh} section="restore-memory" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoriesGo} section="restore-memory" language="go" />
+</TabItem>
+</Tabs>
+
+In the current PostgreSQL implementation, invalidation moves the row from `memory_units` into a separate archive. Other stores and historical versions may implement the state transition differently.
+
+:::note Documents are the source of truth
+Editing or invalidating a fact does not change its source document. Explicit reprocessing re-extracts from the stored original with the current configuration and can replace previously curated facts and IDs. It requires retained original content and may call a configured model. Review its effects and back up important data first.
+:::
+
+### A pruning workflow
+
+To review duplicates, list and paginate active facts, inspect each one, then invalidate only the confirmed target. Dependent observations and their histories may be deleted; verify the resulting state and background work.

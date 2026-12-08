@@ -1,0 +1,390 @@
+---
+sidebar_position: 2
+---
+
+# 写入数据 {#ingest-data}
+
+:::note 历史版本
+本页保留继承的 1.0 版章节，尚未实测原历史版本。下文对原说明的修订依据当前源码；页面引用的示例也来自当前仓库，不能证明历史版本具有相同行为。请核对实际部署版本、权限和配置。
+:::
+
+:::caution 示例会写入数据
+页面片段使用固定的 `my-bank` 和文档 ID，复用 ID 可能替换已有数据。请使用隔离测试服务和经授权、唯一的测试库及文档 ID；片段不包含完整脚本的保护和初始化。当前完整示例不会自动删除测试库。
+:::
+
+使用 Retain 将文档、对话和其他原始内容写入 MemoraNexus，提取可查询的记忆。
+
+Retain 在启用模型提取时可以分析内容、提取事实和实体并构建关联。模型提取结果并不保证完全准确，重要事实仍应验证。当前 `app.sh` 首次生成的配置默认 LLM 提供方为 `none`，此时按文本块保存，不自动提取结构化事实；实际行为以部署配置为准。
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import CodeSnippet from '@site/src/components/CodeSnippet';
+
+{/* Import raw source files */}
+import retainPy from '!!raw-loader!@site/examples/api/retain.py';
+import retainMjs from '!!raw-loader!@site/examples/api/retain.mjs';
+import retainSh from '!!raw-loader!@site/examples/api/retain.sh';
+import retainGo from '!!raw-loader!@site/examples/api/retain.go';
+
+:::info Retain 如何工作
+事实提取、实体消歧和关系构建的过程，参见 [Retain 架构](/1.0/developer/retain)。
+:::
+
+:::tip 准备工作
+请先完成[快速开始](./quickstart)，安装客户端并启动服务。
+:::
+
+## 写入文档 {#store-a-document}
+
+一次 Retain 可接收一个或多个**内容项**；每项可以是一段对话、一份文档或一条笔记。MemoraNexus 会分析并拆分内容，生成一条或多条记忆。
+
+默认会单独保存文档和分块原文；如果配置并启用模型事实提取，还会保存提取的事实。可将 `MEMORANEXUS_API_STORE_DOCUMENT_TEXT` 或相应记忆库配置设为 `false`，不再单独保存文档和分块原文；此时不能使用 `update_mode: "append"`。这不保证记忆或附件中没有原文：`chunks` 模式会将原始分块作为记忆事实保存，模型提取结果也可能包含原文。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={retainPy} section="retain-basic" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={retainMjs} section="retain-basic" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={retainSh} section="retain-basic" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={retainGo} section="retain-basic" language="go" />
+</TabItem>
+</Tabs>
+
+### 写入对话 {#retaining-a-conversation}
+
+完整对话建议作为一个内容项写入。只要能清楚表达谁在何时说了什么，可以使用纯文本、JSON、Markdown 等格式。下面的示例使用 `Name (timestamp): text` 格式。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={retainPy} section="retain-conversation" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={retainMjs} section="retain-conversation" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={retainSh} section="retain-conversation" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={retainGo} section="retain-conversation" language="go" />
+</TabItem>
+</Tabs>
+
+对话新增消息后，可使用相同 `document_id` 再次提交完整的新内容。默认 `replace` 模式会更新同 ID 文档及关联记忆，符合条件时可能复用未变化部分；实际提取结果应检查。
+
+---
+
+## 参数 {#parameters}
+
+### content {#content}
+
+需要处理的内容是必填字段。当前 HTTP API 接受纯文本字符串或受支持内容块的有序列表；处理图片需要兼容的模型和配置。启用模型提取时，系统可将分块交给 LLM 提取事实；文档和分块原文默认也会单独保存，除非关闭该存储。一个 `content` 可根据所含信息生成多条记忆。
+
+### timestamp {#timestamp}
+
+内容中描述的事件实际发生时间，支持以下三种形式：
+
+| 值 | 行为 |
+| --- | --- |
+| 未提供或 `null` | 默认使用写入时的当前时间。 |
+| ISO 8601 字符串，例如 `"2024-01-15T10:30:00Z"` | 使用给定的日期时间。 |
+| `"unset"` | 不指定内容的事件时间，适合参考资料、书籍或不存在真实事件时间的虚构内容；这不等于记录没有创建时间等其他时间字段。 |
+
+时间会加入事实提取提示词，供模型将“上周一”等相对时间换算成具体日期。传入 `"unset"` 时提示词显示 `Event Date: Unknown`，模型可将事实的 `when` 返回为 `N/A`。提供真实时间也有助于“去年春天发生了什么”等按时间召回的查询。
+
+### context {#context}
+
+简短描述来源或情境，例如 `"team meeting"`、`"slack"` 或 `"support ticket"`。该值直接进入 LLM 提示词，会影响事实提取；同一句“项目终止了”，处在绩效评估与产品路线讨论中，含义可能不同。稳定、准确地提供上下文有助于提高记忆质量。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={retainPy} section="retain-with-context" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={retainMjs} section="retain-with-context" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={retainSh} section="retain-with-context" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={retainGo} section="retain-with-context" language="go" />
+</TabItem>
+</Tabs>
+
+### metadata {#metadata}
+
+提供与内容项相关的任意字符串键值对，例如 `{"source": "slack", "channel": "engineering", "thread_id": "T123"}`。它会加入事实提取提示词，作为文档标题、来源等补充上下文；可与提取的事实一起保存，部分 Recall 结果可能返回；派生观察结果等的元数据可能缺失或为 `null`，客户端应处理这种情况。
+
+当前 HTTP `MemoryItem` 的 `metadata` 必须是字符串到字符串的对象，或者整个字段为 `null`；单个键的值不能传 `null` 或数字，否则校验会拒绝。无需保存的键请直接省略，需保留时请传字符串；文件上传的元数据使用另一套请求模型。
+
+### document_id {#document_id}
+
+由调用方提供的字符串，将一个或多个内容项归为一份逻辑文档，是实现 Retain **幂等写入**的关键。
+
+指定 `document_id` 时，MemoraNexus 执行 upsert：同一记忆库内存在同 ID 文档时，默认替换原文档及其关联记忆，再处理新内容。因此可以用更新后的内容重复写入，而不会因每次更新而不断累积重复记忆。复用 ID 会替换同库中的现有文档；请使用能正确区分业务对象的 ID。
+
+不指定时，系统生成随机 UUID；再次写入相同内容会生成新的记忆。无 ID 内容项如何归组取决于请求：
+
+| 请求 | 结果 |
+| --- | --- |
+| 所有内容项都没有 `document_id` | 每个策略组内的内容项合并为**一份**新文档。若超过 `MEMORANEXUS_API_RETAIN_BATCH_TOKENS`、无法一次处理，请求会拆成多份，每份形成独立文档。 |
+| 一部分内容项有 ID，另一部分没有 | 每个策略组内的无 ID 项各自形成**一份**新文档，不会并入其他项的文档；替换或删除其他文档不影响它。 |
+| 多个内容项使用相同 ID | 同一策略组的同步批次可按请求顺序合并到同一文档，仍受分批条件影响；异步队列会拒绝组内重复 ID。不同策略组不能保证合并，重复 ID 还可能被多个组分别更新。 |
+
+带附件且没有 `document_id` 的内容项总是独占文档，在上表的分组判断中按已有 ID 的项处理。要让每项独立，请为每项指定不同 ID；要合并到一份文档，请在同一策略组的同步批次使用相同 ID，并核对分批条件和实际部署版本。
+
+### update_mode {#update_mode}
+
+当指定的 `document_id` 已存在时，此项决定如何更新：
+
+| 值 | 行为 |
+| --- | --- |
+| `"replace"`（默认） | 用新内容更新同 ID 文档及关联记忆；符合条件时可能复用未变化的分块或事实，但不保证保留旧事实。 |
+| `"append"` | 将新内容追加到已保存的原文，再处理合并后的文档；满足增量处理条件时可复用未变化的分块；分块边界变化、配置或其他情况可能导致额外提取，不保证只处理新增部分。 |
+
+追加需要指定 `document_id`，也要求启用文档原文存储；关闭 `store_document_text` 时系统会拒绝追加。
+
+**适用场景：**对于逐渐增长的日志、日记或聊天记录，可只发送新增内容并使用 `update_mode: "append"`，无需每次重发全部历史。
+
+```json
+{
+  "items": [
+    {
+      "content": "New entry to add to the existing document.",
+      "document_id": "my-growing-doc",
+      "update_mode": "append"
+    }
+  ]
+}
+```
+
+### entities {#entities}
+
+显式提供需要识别的实体列表，系统会将其与 LLM 自动提取的实体合并。每项包含名称字段 `text` 和可选的 `type`，例如 `"PERSON"`、`"ORG"`、`"CONCEPT"`；省略类型时默认为 `"CONCEPT"`。
+
+当你已知某些实体重要，但模型可能漏识别或在不同位置使用不一致名称时，可以显式提供，使其关联到知识图谱。
+
+### resolve_entities {#resolve_entities}
+
+默认情况下，`entities` 中给出的名称会与库内已有实体进行消歧：系统结合名称相似度和它与同一内容项中其他名称的共现程度，决定是否复用已有实体。例如 `Dr. Waller` 和 `Dr Waller` 可能合并为同一实体。
+
+如果输入名称是权威名称，必须按原样保留，可设 `resolve_entities: false`。此时只有名称忽略大小写后完全一致才复用已有实体；其他名称创建新实体，输入名称之间也不会互相合并，例如 `Alice` 和 `Alice Smith` 保持为两个实体。
+
+该开关**只影响调用方显式提供的实体**；自动提取的实体仍会执行消歧，以减少近似重复。编辑记忆时也有同名选项，详见[编辑记忆的实体名称消歧](./memories#resolving-entity-names)。
+
+### tags 和 document_tags {#tags-and-document_tags}
+
+标签用于筛选 Recall 返回的记忆。提供非空标签时，默认 `tags_match: "any"` 会返回匹配标签的记忆，**也会包含无标签记忆**；严格匹配模式可排除无标签记忆。空标签列表的行为因模式而异，空标签的 `all_strict` 不做标签过滤。不传 `tag_groups` 时，使用默认 `any` 且不传标签，Recall 不按标签过滤；显式使用空标签的 `exact` 时，只匹配无标签记忆。
+
+可使用一致的命名方式，例如 `user:<id>`、`session:<id>`、`room:<id>`、`topic:<name>`。记忆库还提供列出标签及各标签记忆数量的接口，供界面自动补全等场景使用。筛选方式详见 [Recall API](./recall#tags)。标签是检索过滤条件，**不是权限控制**；多个用户或租户共用服务时，仍需分别落实认证和授权，必要时使用独立记忆库。
+
+### observation_scopes {#observation_scopes}
+
+决定此记忆在整理过程中参与哪些[观察结果](../observations)。每个请求的范围会分别整理；可能创建或更新观察结果，也可能没有新结果。匹配到的已有观察结果可能带有额外标签。
+
+:::info 范围匹配
+有标签的范围使用 `all_strict` 查找已有观察结果：候选结果必须包含范围中的全部标签，且排除无标签结果，但仍可能带有**额外标签**。无标签范围的查询不按标签限制。不要把整理范围当作授权或严格的数据隔离边界；需要严格隔离时，应使用独立记忆库并配置访问控制。
+:::
+
+以下示例假设一段课程记录写入时使用 `tags: ["student:alice", "teacher:bob", "session-id:s1"]`。示例展示请求的整理范围，不保证一定生成观察结果或回答。
+
+#### combined（默认） {#combined-default}
+
+使用全部标签作为一个范围执行一次整理；匹配到的已有观察结果可能带有额外标签。
+
+- 创建范围：`["student:alice", "teacher:bob", "session-id:s1"]`。
+- 不会单独请求只含 `student:alice` 或 `teacher:bob` 的范围。
+- 完整范围包含这三个标签；实际查询仍可能匹配已有观察结果，是否返回要看数据和过滤条件。
+
+适合内容只有整体才有意义、无需单独按某个标签维护观察结果的情况。
+
+#### shared {#shared}
+
+对单个全局**无标签**范围执行一次整理。源事实自身的标签仍然保留，可用于 Recall 过滤；但它们不再划分观察结果的整理范围，因此不同标签的记忆可能在同一无标签范围内整理，观察结果的数量不保证。
+
+- 创建一个无标签范围：`[]`。
+- 提供非空标签时，非严格模式可能包含无标签观察结果，严格模式会排除它们；空标签列表的行为因模式而异。
+- 当每个会话都带不同的 `session-id:…` 标签时，`combined` 和 `per_tag` 会不断创建新范围；`shared` 可将其汇总，减少按易变标签产生的重复范围。
+
+适合标签用于来源追踪和调试、无需作为整理边界的场景：保留原始 `tags`，并设 `observation_scopes: "shared"`。
+
+:::caution `shared`、`[[]]` 与 `[]` 的区别
+`shared` 等价于 `[[]]`，即列表中包含一个空范围。不要与 `[]` 混淆：空列表表示零个范围，会回退到 `combined`。
+:::
+
+#### per_tag {#per_tag}
+
+每个标签分别作为一个范围执行整理；是否创建或更新观察结果取决于已有数据和整理过程。
+
+- 创建范围：`["student:alice"]`、`["teacher:bob"]`、`["session-id:s1"]`。
+- 这些范围可用于关注 Alice、Bob 或 s1，实际结果取决于记忆、整理过程和查询过滤条件。
+- 不会额外请求 `["student:alice", "teacher:bob"]` 或 `["teacher:bob", "session-id:s1"]` 组合范围；已有观察结果即使带额外标签也可能匹配。
+
+适合多个标签分别代表独立主体的对话、课程或支持会话。
+
+#### all_combinations {#all_combinations}
+
+为每个标签子集分别执行整理，包括单个标签、两两组合及更大的组合。3 个标签会产生 7 个范围。
+
+- 除上述 `per_tag` 的单标签范围，还包括 `["student:alice", "teacher:bob"]`、`["student:alice", "session-id:s1"]`、`["teacher:bob", "session-id:s1"]` 和三个标签的完整组合。
+- 这些范围可用于探索前述单标签问题或“Alice 在 Bob 的课上表现如何？”，但不保证有匹配结果或答案。
+
+适合确实需要按单个标签、标签对和群组等全部粒度整理的情况；范围数量随标签数增长，LLM 成本也可能增加。
+
+#### custom {#custom}
+
+直接传入标签集合列表；每个内层列表是一个范围：
+
+```json
+[["student:alice"], ["teacher:bob"], ["teacher:bob", "session-id:s1"]]
+```
+
+- 请求上述三个范围，可用于关注 Alice、Bob 和 s1，但不保证一定得到结果。
+- 没有单独请求 `["session-id:s1"]` 范围；带额外标签的已有观察结果仍可能匹配。
+
+适合明确知道哪些组合有意义，并希望避免不必要整理次数的情况。
+
+### 响应 {#response}
+
+同步 Retain 响应包括：
+
+- `success`：操作是否无错误完成。
+- `bank_id`：接收内容的记忆库。
+- `items_count`：处理的内容项数量。
+- `async`：是否异步处理。
+- `usage`：LLM 调用的 token 用量，包括 `input_tokens`、`output_tokens`、`total_tokens`；仅同步操作提供。
+
+---
+
+## 批量写入 {#batch-ingestion}
+
+一次请求可提交多个内容项。批量写入可减少网络开销，并使系统有机会优化相关内容的提取。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={retainPy} section="retain-batch" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={retainMjs} section="retain-batch" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={retainSh} section="retain-batch" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={retainGo} section="retain-batch" language="go" />
+</TabItem>
+</Tabs>
+
+---
+
+## 文件 {#files}
+
+可以直接上传文件，由 MemoraNexus 转换为文本并提取记忆。文件处理总是异步执行，并返回操作 ID 以便跟踪。
+
+以下解析器名称和配置使用当前项目的约定，历史版本可能不同。
+
+当前项目默认解析器为 `markitdown`。可选的 `remote_extraction` 需要明确配置服务地址、token 和组织 ID；项目不默认指定外部服务地址。文件会上传到所选服务返回的预签名存储地址，可能位于另一台主机；详细设置见[文件处理配置](../configuration#file-processing)。
+
+remote extraction 未配置时，若解析器链包含其他已注册且允许使用的解析器，系统会跳过 remote extraction 并记录警告；没有可用备选时返回 HTTP 400。若管理员的允许列表明确禁止 remote extraction，包含 remote extraction 的请求同样返回 HTTP 400。
+
+**支持的格式：**PDF、DOCX、DOC、PPTX、PPT、XLSX、XLS；图片（JPG、PNG、GIF 等，OCR 能力取决于配置的解析器）；音频（MP3、WAV、FLAC 等，需转写）；HTML 和纯文本格式（TXT、MD、CSV、JSON、YAML 等）。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={retainPy} section="retain-files" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={retainMjs} section="retain-files" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={retainSh} section="retain-files" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={retainGo} section="retain-files" language="go" />
+</TabItem>
+</Tabs>
+
+文件写入接口总是异步返回。响应的 `operation_ids` 中每个文件对应一个转换操作 ID，可通过 `GET /v1/default/banks/{bank_id}/operations` 查看进度。转换完成后会提交单独的 Retain 操作，因此转换完成不等于记忆已处理完成；还应核对后续操作及文档结果。
+
+默认每次最多上传 10 个文件，总大小不超过 100 MB；这两个上限均可配置。每个文件成为独立文档，并可附加各自的元数据：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={retainPy} section="retain-files-batch" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={retainMjs} section="retain-files-batch" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={retainSh} section="retain-files" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={retainGo} section="retain-files" language="go" />
+</TabItem>
+</Tabs>
+
+:::info 文件存储
+处理期间文件原件存放在服务端，默认使用 PostgreSQL，也可配置 S3、GCS 或 Azure；使用 `MEMORANEXUS_API_FILE_STORAGE_TYPE` 选择后端。默认仅在转换成功并提交 Retain 后尝试删除上传的文件字节；转换或删除失败时原件可能仍在。设 `MEMORANEXUS_API_FILE_DELETE_AFTER_RETAIN=false` 可关闭该清理，外部解析服务的留存还取决于其自身策略。该设置与文档文本保存是两回事。详见[配置](../configuration#file-processing)。
+:::
+
+---
+
+## 异步写入 {#async-ingestion}
+
+对于大批量内容，可使用异步写入，避免应用持续等待：
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={retainPy} section="retain-async" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={retainMjs} section="retain-async" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={retainSh} section="retain-async" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={retainGo} section="retain-async" language="go" />
+</TabItem>
+</Tabs>
+
+设置 `async: true` 后，请求立即返回 `operation_id`，由后台 worker 处理。如果各内容项使用不同策略，`operation_ids` 包含所有分组的操作 ID，`operation_id` 为其中第一个以保持兼容；异步响应不包含 `usage`。
+
+### 使用 `operation_id` 安全重试 {#safe-retries-with-operation_id}
+
+异步请求的响应丢失或超时时，调用方可能无法判断任务是否已创建。直接重试可能重复排队，重复产生提取、向量化和模型费用。
+
+可在发送前自行生成 UUID 作为 `operation_id`，并在重试时继续使用同一个值：
+
+```json
+{
+  "items": [{ "content": "Alice works at Google", "document_id": "conv_123" }],
+  "async": true,
+  "operation_id": "3f2b8c1a-9d4e-4a7b-9c2f-1e6d5a4b3c2d"
+}
+```
+
+- 操作记录仍存在时，用相同 `operation_id` 重试原请求，同库同类型会返回原操作，不创建新任务。服务端不比较请求内容；复用 ID 发送不同内容也会返回旧操作，新内容不会入队。
+- 如果该 ID 属于其他库或其他操作类型，返回 HTTP `409`；如果原操作记录已不存在，相同 ID 可能创建新任务。
+- 省略 `operation_id` 时，每次请求都会创建新操作。
+- ID 必须在首次发送前生成，所有重试复用；同步 Retain 忽略此字段。带自定义 ID 的异步请求中，所有内容项的 `strategy` 字段必须全部省略或为 `null`，或全部使用同一个显式值；即使省略后默认策略与显式值相同，两者也会被分成不同组。
+
+### 使用服务商 Batch API 降低成本 {#cut-costs-50-with-provider-batch-apis}
+
+异步 Retain 可以使用兼容服务商的 Batch API 处理事实提取。原有文档提及 OpenAI、Groq、Gemini 的批处理可能提供约 50% 折扣，但需要允许最长约 24 小时处理窗口；可用性、价格和时限请以服务商当前政策为准。
+
+```bash
+export MEMORANEXUS_API_RETAIN_BATCH_ENABLED=true
+```
+
+当前 HTTP Retain 接口在服务端开启该选项后会以 HTTP 400 拒绝同步请求；调用时需使用 `async: true`。
+
+系统会向服务商提交批处理任务、轮询并处理结果，应用侧的 API 调用无需改变。
+
+:::note
+批处理节省费用需要请求中设置 `async=true`，并使用兼容的服务商。
+:::
