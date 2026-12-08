@@ -1667,7 +1667,7 @@ Webhook 投递是例外，会有意忽略上述代理设置：其 SSRF 防护需
 | `MEMORANEXUS_API_ADMISSION_KB_SEARCH_MAX_IN_FLIGHT` | 知识库搜索对应的并发准入设置。 | `0`（自动推算） |
 | `MEMORANEXUS_API_ADMISSION_KB_SEARCH_MAX_WAIT_MS` | 知识库搜索对应的最长排队毫秒数。 | `30000` |
 | `MEMORANEXUS_API_RECALL_MAX_QUERY_TOKENS` | Recall 查询最大 token 长度。超长查询会截断到上限而不是失败；`0` 关闭限制。 | `500` |
-| `MEMORANEXUS_API_QUERY_ANALYZER` | Recall 如何识别问题中的日期，例如“last week”“上个月”“since March”。`text2date` 使用随软件包提供的小型日期模型，支持 16 种语言、仅依赖 numpy，原文标注相关模型服务未配置；`dateparser` 使用旧版 dateparser 和手写规则，可作为回退。 | `text2date` |
+| `MEMORANEXUS_API_QUERY_ANALYZER` | Recall 如何识别问题中的日期，例如“last week”或“上个月”。`text2date` 在本地运行随软件包提供的小型模型，支持 16 种语言、依赖 NumPy，无需单独配置模型服务；`dateparser` 使用原有解析器和手写规则，可作为回退。 | `text2date` |
 | `MEMORANEXUS_API_QUERY_ANALYZER_LANGUAGES` | 在 `MEMORANEXUS_API_QUERY_ANALYZER=dateparser` 时，以逗号分隔语言代码限制 dateparser 检测范围，例如 `en` 或 `en,zh`。留空自动检测全部支持语言。限制语言可以降低自动检测开销、减少已知语料的语言误判，但其他语言写出的明确日期可能被误解析，而不是简单地不产生约束。中文在运行 `dateparser` 前单独处理，不受此设置影响。 | 空 |
 | `MEMORANEXUS_API_RERANKER_MAX_CANDIDATES` | 每次 Recall 最多重排的候选数，RRF 会预先过滤其余候选。 | `300` |
 | `MEMORANEXUS_API_RERANKER_MAX_CANDIDATES_LOW` | 覆盖 `budget=low` 时重排候选上限。降低上限可用检索深度换延迟；`0` 回退到 `MEMORANEXUS_API_RERANKER_MAX_CANDIDATES`。 | `0` |

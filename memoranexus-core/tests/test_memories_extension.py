@@ -2549,6 +2549,56 @@ async def test_import_writes_a_document_to_the_store_and_nothing_to_postgres(res
     assert [p.chunk_texts for p in store.session_parts if p.chunk_texts] == [[text]]
 
 
+async def test_import_batch_keeps_each_documents_facts_and_creation_time(restore_default_store):
+    """Exercise the batch through the in-memory store's real retain session."""
+    from types import SimpleNamespace
+
+    from memoranexus_api.engine.transfer.importer import _import_document_batch, _prepare_documents
+    from memoranexus_api.engine.transfer.schema import TransferChunk, TransferDocument, TransferFact
+
+    store = InMemoryMemories({})
+    set_memories(store)
+    dates = [datetime(2025, 5, 5, tzinfo=timezone.utc), datetime(2025, 6, 6, tzinfo=timezone.utc)]
+    documents = [
+        TransferDocument(
+            id="doc-a",
+            original_text="First document.",
+            tags=["alpha"],
+            created_at=dates[0],
+            chunks=[TransferChunk(chunk_index=0, chunk_text="First document.")],
+            facts=[TransferFact(text="First fact", fact_type="world", chunk_index=0)],
+        ),
+        TransferDocument(
+            id="doc-b",
+            original_text="Second document without chunks.",
+            tags=["beta"],
+            created_at=dates[1],
+            chunks=[],
+            facts=[TransferFact(text="Second fact", fact_type="world")],
+        ),
+    ]
+
+    class _Embedder:
+        async def embed_documents_async(self, texts):
+            return [[0.1, 0.2] for _ in texts]
+
+    batches = await _import_document_batch(
+        backend=None,
+        entity_resolver=None,
+        config=SimpleNamespace(store_document_text=True),
+        bank_id="bank-x",
+        prepared=await _prepare_documents(_Embedder(), str, [(doc, doc.id) for doc in documents]),
+        ops=None,
+    )
+
+    assert store.calls.count("begin_retain") == store.calls.count("session.commit") == 1
+    assert [store.rows[batch.unit_ids[0]].text for batch in batches] == ["First fact", "Second fact"]
+    assert [store.rows[batch.unit_ids[0]].document_id for batch in batches] == ["doc-a", "doc-b"]
+    assert [store.documents[doc.id]["created_at"] for doc in documents] == dates
+    assert [store.documents[doc.id]["tags"] for doc in documents] == [["alpha"], ["beta"]]
+    assert store.documents["doc-b"]["chunk_texts"] == []
+
+
 async def test_a_store_gets_the_same_entity_names_the_sql_resolver_would_keep(restore_default_store):
     """The SQL resolver drops a blank or oversized name and collapses whitespace before it writes
     (#3275); a store that resolves names itself was handed the raw extraction, so an encoded blob

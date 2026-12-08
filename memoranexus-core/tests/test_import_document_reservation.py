@@ -51,6 +51,7 @@ def harness(monkeypatch):
 
     store = SimpleNamespace(
         store_owned_for=lambda _bank: False,
+        begin_retain=AsyncMock(return_value=object()),
         supports_atomic_import_reservation=lambda _bank: True,
         try_reserve_import_document=reserve,
         lock_document_for_write=lock,
@@ -133,19 +134,33 @@ async def test_duplicate_targets_refused_before_batch_transaction(harness):
 
 @pytest.mark.asyncio
 async def test_existing_document_is_skipped_during_initial_precheck(monkeypatch):
-    store = SimpleNamespace(transfer_document_exists=AsyncMock(return_value=True))
+    store = SimpleNamespace(transfer_documents_existing=AsyncMock(return_value={"existing"}))
     monkeypatch.setattr(memories, "get_memories", lambda: store)
-    assert await importer._resolve_target_id(object(), "synthetic-bank", "existing", "skip") is None
+    existing = await importer._existing_document_ids(object(), "synthetic-bank", ["existing", "new"])
+    assert importer._target_id_given("existing", "existing" in existing, "skip") is None
+    assert importer._target_id_given("new", "new" in existing, "skip") == "new"
+    store.transfer_documents_existing.assert_awaited_once()
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("mode", ["skip", "new-id", "replace"])
 async def test_store_owned_modes_keep_their_existing_write_path(harness, monkeypatch, mode):
     harness.store.store_owned_for = lambda _bank: True
-    write = AsyncMock(return_value=[])
-    monkeypatch.setattr(importer, "_write_document_to_store", write)
+    write = AsyncMock(return_value=[[]])
+    monkeypatch.setattr(importer, "_write_documents_to_store", write)
     await harness.run(["existing"], mode)
     write.assert_awaited_once()
+    assert harness.events == []
+
+
+@pytest.mark.asyncio
+async def test_store_owned_duplicate_targets_are_refused_before_writing(harness, monkeypatch):
+    harness.store.store_owned_for = lambda _bank: True
+    write = AsyncMock()
+    monkeypatch.setattr(importer, "_write_documents_to_store", write)
+    with pytest.raises(importer.DocumentImportRefusedError, match="duplicate"):
+        await harness.run(["same", "same"])
+    write.assert_not_awaited()
     assert harness.events == []
 
 

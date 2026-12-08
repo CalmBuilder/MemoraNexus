@@ -29,6 +29,7 @@ from typing import IO, TYPE_CHECKING, Any, Literal, cast
 
 import asyncpg
 
+from ...cancellation import OperationCancelledError
 from ...schema_context import get_current_schema
 from .. import bank_aliases
 from ..causal_links import CANONICAL_CAUSAL_LINK_TYPE, LEGACY_CAUSAL_LINK_TYPES
@@ -509,8 +510,9 @@ async def _replay_documents(
     result = ImportResult()
     for batch in _document_batches(_iter_documents(zf)):
         to_import: list[tuple[TransferDocument, str]] = []
+        existing = await _existing_document_ids(backend, bank_id, [document.id for document in batch])
         for document in batch:
-            target_id = await _resolve_target_id(backend, bank_id, document.id, on_conflict)
+            target_id = _target_id_given(document.id, document.id in existing, on_conflict)
             if target_id is None:
                 result.documents_skipped += 1
                 result.skipped_document_ids.append(document.id)
@@ -1595,23 +1597,8 @@ async def _restore_bank(
     return result
 
 
-async def _resolve_target_id(backend: Any, bank_id: str, document_id: str, on_conflict: OnConflict) -> str | None:
-    """Decide the document id to write under, or ``None`` to skip.
-
-    Returns the original id when there is no conflict, a fresh id under
-    ``new-id``, the original id under ``replace`` (the insert path cascades the
-    old data away), or ``None`` under ``skip`` when the document already exists.
-    """
-    # Ask whichever store actually holds the document. A bank whose document store is external
-    # leaves the SQL `documents` table empty, so a query there would find nothing and EVERY conflict
-    # mode would go inert: `skip` re-importing the document it was asked to leave alone, `new-id`
-    # keeping the original id instead of duplicating under a fresh one, and `replace` degenerating
-    # to a plain insert — silently, the import reporting success either way.
-    from ..memories import get_memories
-
-    exists = await get_memories().transfer_document_exists(
-        backend=backend, fq_table=fq_table, bank_id=bank_id, document_id=document_id
-    )
+def _target_id_given(document_id: str, exists: bool, on_conflict: OnConflict) -> str | None:
+    """Choose the target ID using the owning store's conflict result."""
     if not exists:
         return document_id
     if on_conflict == "skip":
@@ -1619,6 +1606,15 @@ async def _resolve_target_id(backend: Any, bank_id: str, document_id: str, on_co
     if on_conflict == "new-id":
         return str(uuid.uuid4())
     return document_id  # replace
+
+
+async def _existing_document_ids(backend: Any, bank_id: str, document_ids: list[str]) -> set[str]:
+    """Ask the owning store which IDs already exist, without assuming SQL owns them."""
+    from ..memories import get_memories
+
+    return await get_memories().transfer_documents_existing(
+        backend=backend, fq_table=fq_table, bank_id=bank_id, document_ids=document_ids
+    )
 
 
 @dataclass
@@ -1694,50 +1690,38 @@ async def _import_document_batch(
     from ..memories import get_memories
 
     store = get_memories()
+    store_owned = store.store_owned_for(bank_id)
     protect_import = _supports_atomic_import_reservation(backend, store, bank_id)
     target_ids = [doc.target_id for doc in prepared]
-    if protect_import and len(set(target_ids)) != len(target_ids):
+    if (protect_import or store_owned) and len(set(target_ids)) != len(target_ids):
         raise DocumentImportRefusedError(
             "The import batch contains duplicate target document IDs; earlier batches may have committed. "
             "Inspect the target and archive before retrying."
         )
-    if store.store_owned_for(bank_id):
-        # A store's retain session is per document, so a store-owned bank keeps one write each.
-        imported: list[_ImportedFactBatch] = []
-        for doc in prepared:
-            # Fire the same retain.completed webhook retain emits. Factory returns None when no
-            # webhook manager exists.
-            outbox_callback = (
-                outbox_callback_factory([{"document_id": doc.target_id, "tags": list(doc.document.tags)}])
-                if outbox_callback_factory
-                else None
-            )
-            result_unit_ids = await _write_document_to_store(
+    if store_owned:
+        # No document has been handed to the store yet, so a failure opening
+        # the session retains its normal retry behaviour.
+        session = await store.begin_retain(bank_id=bank_id, config=config)
+        try:
+            return await _import_store_owned_batch(
                 store=store,
+                session=session,
                 backend=backend,
                 entity_resolver=entity_resolver,
-                config=config,
                 bank_id=bank_id,
-                document=doc.document,
-                target_id=doc.target_id,
-                contents=[RetainContent(content=doc.document.original_text or "")],
-                extracted_facts=doc.extracted_facts,
-                processed_facts=doc.processed_facts,
-                chunk_meta=doc.chunk_meta,
-                legacy_causal_relations=doc.legacy_causal_relations,
+                prepared=prepared,
                 log_buffer=log_buffer,
-                outbox_callback=outbox_callback,
+                outbox_callback_factory=outbox_callback_factory,
             )
-            if result_unit_ids:
-                await store.restore_fact_lifecycle(
-                    conn=None,
-                    fq_table=fq_table,
-                    bank_id=bank_id,
-                    rows=_fact_lifecycle_rows(doc.document.facts, doc.retained_index_by_original, result_unit_ids[0]),
-                )
-            imported.append(_imported_fact_batch(result_unit_ids, doc.retained_index_by_original))
-        logger.debug("[transfer] Imported %d document(s):\n%s", len(prepared), "\n".join(log_buffer))
-        return imported
+        except (DocumentImportRefusedError, OperationCancelledError):
+            raise
+        except Exception as exc:
+            # A retain session may have flushed before failing; retrying skip/new-id
+            # could silently keep a partial document or create a duplicate.
+            raise DocumentImportRefusedError(
+                "The store-owned import may have partially written this batch; automatic retry was stopped. "
+                "Inspect the target and archive before resubmitting."
+            ) from exc
 
     # One content item per document. Each fact is tagged with its document's position, and its
     # causal targets — ordinals within its own document — are shifted to positions in the batch.
@@ -1923,103 +1907,142 @@ def _imported_fact_batch(
     )
 
 
-async def _write_document_to_store(
+async def _import_store_owned_batch(
     *,
     store: MemoriesExtension,
+    session: Any,
     backend: Any,
     entity_resolver: Any,
-    config: Any,
     bank_id: str,
-    document: TransferDocument,
-    target_id: str,
-    contents: list[RetainContent],
-    extracted_facts: list[ExtractedFact],
-    processed_facts: list[ProcessedFact],
-    chunk_meta: list[ChunkMetadata],
-    legacy_causal_relations: list[list[CausalRelation]],
+    prepared: list[_PreparedDocument],
     log_buffer: list[str],
-    outbox_callback: Any,
-) -> list[list[str]]:
-    """Write one imported document into a store that owns the bank's memories, the way retain does.
+    outbox_callback_factory: Any,
+) -> list[_ImportedFactBatch]:
+    ids_per_doc = await _write_documents_to_store(
+        session=session,
+        entity_resolver=entity_resolver,
+        bank_id=bank_id,
+        prepared=prepared,
+        log_buffer=log_buffer,
+    )
+    created = {doc.target_id: doc.document.created_at for doc in prepared if doc.document.created_at is not None}
+    if created:
+        await _restore_created_at(store, bank_id, created)
 
-    One retain session, one part: the store replaces any prior version of the document, resolves
-    the facts' entity NAMES against its own registry and writes the memories with their causal
-    edges inline. Nothing is written to Postgres. The Postgres steps this replaced left a stray
-    `documents` row (with the carried `created_at` on it), stray `chunks` rows and `entities` rows
-    minted by Postgres and handed to the store as ids, and wrote the archive's legacy causal edges
-    to `memory_links`, where the store never reads them (#4969).
+    # The SQL outbox cannot share the external store's commit. Preserve the
+    # existing ordering: enqueue before restoring the lifecycle markers.
+    if outbox_callback_factory:
+        outbox_callback = outbox_callback_factory(
+            [{"document_id": doc.target_id, "tags": list(doc.document.tags)} for doc in prepared]
+        )
+        if outbox_callback is not None:
+            async with acquire_with_retry(backend) as conn:
+                async with conn.transaction():
+                    await outbox_callback(conn)
+
+    rows = [
+        row
+        for doc, result_unit_ids in zip(prepared, ids_per_doc, strict=True)
+        if result_unit_ids
+        for row in _fact_lifecycle_rows(doc.document.facts, doc.retained_index_by_original, result_unit_ids[0])
+    ]
+    if rows:
+        await store.restore_fact_lifecycle(conn=None, fq_table=fq_table, bank_id=bank_id, rows=rows)
+
+    imported = [
+        _imported_fact_batch(result_unit_ids, doc.retained_index_by_original)
+        for doc, result_unit_ids in zip(prepared, ids_per_doc, strict=True)
+    ]
+    logger.debug("[transfer] Imported %d document(s):\n%s", len(prepared), "\n".join(log_buffer))
+    return imported
+
+
+async def _write_documents_to_store(
+    *,
+    session: Any,
+    entity_resolver: Any,
+    bank_id: str,
+    prepared: list[_PreparedDocument],
+    log_buffer: list[str],
+) -> list[list[list[str]]]:
+    """Write one bounded import batch through the owning store's retain session.
+
+    Each document's body precedes its facts, including a body part for a chunkless
+    document. A store may flush before commit, so abort only discards what it still
+    buffers; it does not promise to roll back already-flushed data.
     """
-    # The archive's legacy edge types ride the facts' own causal relations: a store keeps causal
-    # edges on the memory, and `build_fact_records` carries any relation type through.
-    for processed, legacy in zip(processed_facts, legacy_causal_relations):
-        if legacy:
-            processed.causal_relations = [*processed.causal_relations, *legacy]
-
     from ..memories.base import RetainDocumentPart, document_record_metadata
 
-    text = document.original_text or ""
-    content_hash = hashlib.sha256((fact_extraction._sanitize_text(text) or "").encode()).hexdigest()
-    session = await store.begin_retain(bank_id=bank_id, config=config)
+    out: list[list[list[str]]] = []
     try:
-        # The document body rides the session, as it does on retain: a session owns the body and
-        # commits it in the same entry as the facts. A store may write facts only once it holds
-        # their document's chunks, so a session handed facts alone can drop them. Sent even when the
-        # archive has no chunks for the document: the empty part is what says it has none (see
-        # `RetainDocumentPart.chunk_texts`).
-        await session.add(
-            RetainDocumentPart(
-                document_id=target_id,
-                document_body=text,
-                content_hash=content_hash,
-                chunk_offset=0,
-                chunk_texts=[c.chunk_text for c in sorted(document.chunks, key=lambda c: c.chunk_index)],
-                facts=[],
-                tags=list(document.tags or []),
-                metadata=document_record_metadata(document.retain_params, None),
+        for doc in prepared:
+            document = doc.document
+            for processed, legacy in zip(doc.processed_facts, doc.legacy_causal_relations):
+                if legacy:
+                    processed.causal_relations = [*processed.causal_relations, *legacy]
+            text = document.original_text or ""
+            content_hash = hashlib.sha256((fact_extraction._sanitize_text(text) or "").encode()).hexdigest()
+            await session.add(
+                RetainDocumentPart(
+                    document_id=doc.target_id,
+                    document_body=text,
+                    content_hash=content_hash,
+                    chunk_offset=0,
+                    chunk_texts=[c.chunk_text for c in sorted(document.chunks, key=lambda c: c.chunk_index)],
+                    facts=[],
+                    tags=list(document.tags or []),
+                    metadata=document_record_metadata(document.retain_params, None),
+                )
             )
-        )
-        result_unit_ids = await orchestrator._streaming_session_retain(
-            session=session,
-            bank_id=bank_id,
-            batch_contents=contents,
-            batch_extracted=extracted_facts,
-            batch_processed=processed_facts,
-            batch_chunk_meta=chunk_meta,
-            chunk_index_offset=0,
-            effective_doc_id=target_id,
-            combined_content=text,
-            content_hash=content_hash,
-            merged_tags=list(document.tags or []),
-            retain_params=document.retain_params,
-            is_first_batch=True,
-            doc_tracking_done=[False],
-            doc_replace_done=[False],
-            entity_resolver=entity_resolver,
-            log_buffer=log_buffer,
-        )
+            out.append(
+                await orchestrator._streaming_session_retain(
+                    session=session,
+                    bank_id=bank_id,
+                    batch_contents=[RetainContent(content=text)],
+                    batch_extracted=doc.extracted_facts,
+                    batch_processed=doc.processed_facts,
+                    batch_chunk_meta=doc.chunk_meta,
+                    chunk_index_offset=0,
+                    effective_doc_id=doc.target_id,
+                    combined_content=text,
+                    content_hash=content_hash,
+                    merged_tags=list(document.tags or []),
+                    retain_params=document.retain_params,
+                    is_first_batch=True,
+                    doc_tracking_done=[False],
+                    doc_replace_done=[False],
+                    entity_resolver=entity_resolver,
+                    log_buffer=log_buffer,
+                )
+            )
         await session.commit()
     except BaseException:
         await session.abort()
         raise
+    return out
 
-    if document.created_at is not None:
-        try:
-            await store.restore_document_created_at(
-                conn=None, fq_table=fq_table, bank_id=bank_id, document_id=target_id, created_at=document.created_at
-            )
-        except NotImplementedError:
+
+async def _restore_created_at(store: MemoriesExtension, bank_id: str, created: dict[str, datetime]) -> None:
+    """Restore source times in bulk, retaining the per-document fallback for older stores."""
+    try:
+        await store.restore_documents_created_at(
+            conn=None, fq_table=fq_table, bank_id=bank_id, created_at_by_document=created
+        )
+    except NotImplementedError:
+        unsupported = 0
+        for document_id, created_at in created.items():
+            try:
+                await store.restore_document_created_at(
+                    conn=None, fq_table=fq_table, bank_id=bank_id, document_id=document_id, created_at=created_at
+                )
+            except NotImplementedError:
+                unsupported += 1
+        if unsupported:
             logger.info(
-                "[transfer] The memories store keeps no document creation time; document %s shows its import time",
-                target_id,
+                "[transfer] The memories store keeps no document creation time for %d document(s); "
+                "those documents show their import time",
+                unsupported,
             )
-
-    # The retain.completed webhook, after the store has committed — the same deferral retain
-    # makes (#4189): the outbox is SQL and cannot share a transaction with the store's commit.
-    if outbox_callback is not None:
-        async with acquire_with_retry(backend) as conn:
-            async with conn.transaction():
-                await outbox_callback(conn)
-    return result_unit_ids
 
 
 def _fact_lifecycle_rows(

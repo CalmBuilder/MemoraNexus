@@ -23,7 +23,6 @@ async def test_a_chunkless_document_sends_an_empty_body_part_ahead_of_its_facts(
         commit=AsyncMock(),
         abort=AsyncMock(),
     )
-    store = MagicMock(begin_retain=AsyncMock(return_value=session))
 
     async def facts_part(*, session, effective_doc_id, **_kwargs):
         # Stands in for the facts the real streaming retain hands over: a facts-only part.
@@ -41,21 +40,22 @@ async def test_a_chunkless_document_sends_an_empty_body_part_ahead_of_its_facts(
 
     monkeypatch.setattr(orchestrator, "_streaming_session_retain", facts_part)
 
-    await importer._write_document_to_store(
-        store=store,
-        backend=None,
+    await importer._write_documents_to_store(
+        session=session,
         entity_resolver=None,
-        config=None,
         bank_id="bank",
-        document=TransferDocument(id="src", original_text="body", chunks=[]),
-        target_id="doc",
-        contents=[],
-        extracted_facts=[],
-        processed_facts=[],
-        chunk_meta=[],
-        legacy_causal_relations=[],
+        prepared=[
+            importer._PreparedDocument(
+                document=TransferDocument(id="src", original_text="body", chunks=[]),
+                target_id="doc",
+                extracted_facts=[],
+                processed_facts=[],
+                retained_index_by_original=[],
+                legacy_causal_relations=[],
+                chunk_meta=[],
+            )
+        ],
         log_buffer=[],
-        outbox_callback=None,
     )
 
     body = [p for p in parts if not p.facts]

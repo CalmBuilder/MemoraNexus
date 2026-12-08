@@ -4652,6 +4652,31 @@ class MemoriesExtension(Extension, ABC):
         """
         return await self.get_document_record(bank_id=bank_id, document_id=document_id) is not None
 
+    async def transfer_documents_existing(
+        self, *, backend: Any, fq_table: Any, bank_id: str, document_ids: list[str]
+    ) -> set[str]:
+        """Return the existing IDs in an import batch.
+
+        Stores may override this to use one read; the default keeps older stores
+        compatible by asking their existing single-document method.
+        """
+        found: set[str] = set()
+        for document_id in document_ids:
+            if await self.transfer_document_exists(
+                backend=backend, fq_table=fq_table, bank_id=bank_id, document_id=document_id
+            ):
+                found.add(document_id)
+        return found
+
+    async def restore_documents_created_at(
+        self, *, conn: Any, fq_table: Any, bank_id: str, created_at_by_document: dict[str, datetime]
+    ) -> None:
+        """Restore source creation times, falling back to the single-document method."""
+        for document_id, created_at in created_at_by_document.items():
+            await self.restore_document_created_at(
+                conn=conn, fq_table=fq_table, bank_id=bank_id, document_id=document_id, created_at=created_at
+            )
+
     async def restore_document_created_at(
         self, *, conn, fq_table, bank_id: str, document_id: str, created_at: datetime
     ) -> None:
