@@ -539,7 +539,9 @@ export function AuditLogsView() {
                 </div>
                 <div>
                   <span className="text-muted-foreground">{t("detailStarted")}</span>{" "}
-                  <span className="font-mono">{formatDateTime(selectedLog.started_at, locale)}</span>
+                  <span className="font-mono">
+                    {formatDateTime(selectedLog.started_at, locale)}
+                  </span>
                 </div>
                 <div>
                   <span className="text-muted-foreground">{t("detailDuration")}</span>{" "}

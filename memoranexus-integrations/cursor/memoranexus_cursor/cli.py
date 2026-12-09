@@ -93,8 +93,9 @@ def _scaffold_config(api_url: str | None, api_token: str | None, bank_id: str) -
             existing = json.loads(_USER_CONFIG_FILE.read_text(encoding="utf-8"))
             if not isinstance(existing, dict):
                 raise ValueError("config is not an object")
-            if ((api_url is not None and api_url != existing.get("memoranexusApiUrl"))
-                    or (api_token is not None and api_token != existing.get("memoranexusApiToken"))):
+            if (api_url is not None and api_url != existing.get("memoranexusApiUrl")) or (
+                api_token is not None and api_token != existing.get("memoranexusApiToken")
+            ):
                 raise ValueError("requested API settings differ from the existing config")
         except (OSError, ValueError):
             print(
@@ -192,7 +193,9 @@ def _setup_mcp(project: Path, api_url: str | None, api_token: str | None, bank_i
         helper = _load_rules_helper()
         owner_file = helper._ownership_file(str(project), create=True) + ".mcp"
         if "memoranexus" in servers and helper._read_ownership(owner_file) != _mcp_signature(servers["memoranexus"]):
-            print(f"  Preserved existing memoranexus MCP entry in {mcp_file}; ownership is unverified.", file=sys.stderr)
+            print(
+                f"  Preserved existing memoranexus MCP entry in {mcp_file}; ownership is unverified.", file=sys.stderr
+            )
             return
     except (ImportError, OSError, TypeError, ValueError) as e:
         print(f"  MCP setup skipped: cannot verify entry ownership: {e}", file=sys.stderr)
@@ -386,8 +389,12 @@ def _remove_session_rules(project: Path) -> None:
     index = 0
     removed = False
     while index < len(lines):
-        if (not removed and lines[index].strip() == _GITIGNORE_COMMENT.encode("utf-8") and index + 1 < len(lines)
-                and lines[index + 1].strip() == _GITIGNORE_LINE.encode("utf-8")):
+        if (
+            not removed
+            and lines[index].strip() == _GITIGNORE_COMMENT.encode("utf-8")
+            and index + 1 < len(lines)
+            and lines[index + 1].strip() == _GITIGNORE_LINE.encode("utf-8")
+        ):
             removed = True
             index += 2
         else:

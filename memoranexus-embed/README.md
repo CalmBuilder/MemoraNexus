@@ -158,7 +158,7 @@ Run `memoranexus-embed configure` for a guided setup that saves to `~/.memoranex
 | `MEMORANEXUS_EMBED_PROFILE` | Profile name to use (overrides active profile) | None (uses default profile) |
 | `MEMORANEXUS_API_LLM_API_KEY` | LLM API key (or use `OPENAI_API_KEY`); required only when the selected provider uses an API key | Provider-dependent |
 | `MEMORANEXUS_API_LLM_PROVIDER` | LLM provider (`openai`, `groq`, `gemini`, `ollama`, `github-copilot`) | `openai` |
-| `MEMORANEXUS_API_LLM_MODEL` | LLM model | `gpt-4o-mini` |
+| `MEMORANEXUS_API_LLM_MODEL` | LLM model | `gpt-6-luna` |
 | `MEMORANEXUS_EMBED_API_URL` | Use external API server instead of starting local daemon | None (starts local daemon) |
 | `MEMORANEXUS_EMBED_API_TOKEN` | Authentication token for external API (sent as Bearer token) | None |
 | `MEMORANEXUS_EMBED_API_DATABASE_URL` | Database URL for daemon (`MEMORANEXUS_API_DATABASE_URL` is used when this is unset) | `pg0://memoranexus-embed` |

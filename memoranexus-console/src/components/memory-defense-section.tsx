@@ -15,6 +15,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Spinner } from "@/components/ui/spinner";
 import { client } from "@/lib/api";
+import { FEATURE_ICONS } from "@/lib/feature-icons";
 
 const DETECTORS = {
   SENSITIVE_DATA: "sensitive_data",

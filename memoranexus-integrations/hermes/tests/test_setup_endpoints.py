@@ -10,8 +10,12 @@ from memoranexus_hermes import setup
 
 @pytest.mark.parametrize(
     "url,key,saved",
-    [("", "unused", False), ("file:///tmp/server", "unused", False),
-     ("https://memory.example.test", "", False), ("https://memory.example.test", "test-key", True)],
+    [
+        ("", "unused", False),
+        ("file:///tmp/server", "unused", False),
+        ("https://memory.example.test", "", False),
+        ("https://memory.example.test", "test-key", True),
+    ],
 )
 def test_cloud_setup_requires_endpoint_and_key(hermes_env, monkeypatch, url, key, saved):
     writes = []

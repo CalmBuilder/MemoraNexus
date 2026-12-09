@@ -15,7 +15,7 @@ MemoraNexus 使用四类模型：大语言模型、向量嵌入模型、重排�
 
 | 模型 | 作用 | 核心默认值 |
 |---|---|---|
-| [**大语言模型**](#llm) | 在 Retain 时提取事实、整理观察结果，为 Reflect 和页面生成内容。 | `openai` 服务商，`gpt-5-nano` |
+| [**大语言模型**](#llm) | 在 Retain 时提取事实、整理观察结果，为 Reflect 和页面生成内容。 | `openai` 服务商，`gpt-6-luna` |
 | [**向量嵌入模型**](/) | 将文本转换为向量，供语义搜索使用。 | `BAAI/bge-small-en-v1.5`，`local` |
 | [**重排序模型**](/) | 按相关性重排 Recall 候选结果。 | `BAAI/bge-reranker-v2-m3`，`local` |
 | [**决策模型**](/) | 对简短问题作类型化判断，在适用环节减少 LLM 调用。 | 默认关闭。参见[决策模型](./decision-models)。 |
@@ -118,7 +118,7 @@ export MEMORANEXUS_API_CONSOLIDATION_LLM_MODEL='<mid-model>'
 ```bash
 export MEMORANEXUS_API_LLM_PROVIDER=openai
 export MEMORANEXUS_API_LLM_API_KEY=sk-xxxxxxxxxxxx
-export MEMORANEXUS_API_LLM_MODEL=gpt-5.6-luna   # default: gpt-5-nano
+export MEMORANEXUS_API_LLM_MODEL=gpt-5.6-luna   # default: gpt-6-luna
 ```
 
 `openai` 提供方调用 Chat Completions API（`/v1/chat/completions`）。使用兼容服务时，将 `MEMORANEXUS_API_LLM_BASE_URL` 设置为提供 `/chat/completions` 的基础 URL；多数服务使用以 `/v1` 结尾的地址，而不是账号或资源根地址。Azure OpenAI 的 `https://<resource>.openai.azure.com` 根地址不能直接作为该接口地址，可能返回 `404 Resource not found`；详见 [Azure OpenAI 配置](/)。
@@ -293,14 +293,14 @@ export MEMORANEXUS_API_LLM_EXTRA_BODY='{"provider":{"only":["deepinfra","novita"
 
 ### Requesty {#llm-requesty}
 
-通过 Requesty 路由器使用带服务商前缀的模型名，例如 `openai/gpt-5-nano`。
+通过 Requesty 路由器使用带服务商前缀的模型名，例如 `openai/gpt-6-luna`。
 
 <ProviderSetup>
 
 ```bash
 export MEMORANEXUS_API_LLM_PROVIDER=requesty
 export MEMORANEXUS_API_LLM_API_KEY=your-api-key
-# export MEMORANEXUS_API_LLM_MODEL=openai/gpt-5-nano   # the default
+# export MEMORANEXUS_API_LLM_MODEL=openai/gpt-6-luna   # the default
 ```
 
 </ProviderSetup>

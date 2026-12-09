@@ -7,9 +7,7 @@ function normalizeHost(value: string): string | null {
   const trimmed = value.trim().toLowerCase();
   // Browsers use the literal "null" for opaque origins; it is not a host.
   if (trimmed === "null") return null;
-  const address = trimmed.startsWith("[") && trimmed.endsWith("]")
-    ? trimmed.slice(1, -1)
-    : trimmed;
+  const address = trimmed.startsWith("[") && trimmed.endsWith("]") ? trimmed.slice(1, -1) : trimmed;
   const version = isIP(address);
   if (version === 6) {
     try {
@@ -22,7 +20,8 @@ function normalizeHost(value: string): string | null {
   if (version === 4) return address;
 
   // Next compares hostnames, not URLs or ports. Do not accept wildcard origins.
-  const dnsName = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+  const dnsName =
+    /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
   return dnsName.test(trimmed) ? trimmed : null;
 }
 

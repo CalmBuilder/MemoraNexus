@@ -91,10 +91,14 @@ class TestLoadConfig:
     def test_address_override_does_not_reuse_user_token(self, monkeypatch, tmp_path, capsys):
         user_dir = tmp_path / "home" / ".memoranexus"
         user_dir.mkdir(parents=True)
-        (user_dir / "cursor.json").write_text(json.dumps({
-            "memoranexusApiUrl": "https://old.example",
-            "memoranexusApiToken": "old-secret",
-        }))
+        (user_dir / "cursor.json").write_text(
+            json.dumps(
+                {
+                    "memoranexusApiUrl": "https://old.example",
+                    "memoranexusApiToken": "old-secret",
+                }
+            )
+        )
         monkeypatch.setattr("os.path.expanduser", lambda _: str(tmp_path / "home"))
         monkeypatch.setenv("CURSOR_PLUGIN_ROOT", "/nonexistent")
         monkeypatch.setenv("MEMORANEXUS_API_URL", "https://new.example")
@@ -106,9 +110,9 @@ class TestLoadConfig:
     def test_address_and_token_in_same_override_work(self, monkeypatch, tmp_path):
         user_dir = tmp_path / "home" / ".memoranexus"
         user_dir.mkdir(parents=True)
-        (user_dir / "cursor.json").write_text(json.dumps({
-            "memoranexusApiUrl": "https://old.example", "memoranexusApiToken": "old-secret"
-        }))
+        (user_dir / "cursor.json").write_text(
+            json.dumps({"memoranexusApiUrl": "https://old.example", "memoranexusApiToken": "old-secret"})
+        )
         monkeypatch.setattr("os.path.expanduser", lambda _: str(tmp_path / "home"))
         monkeypatch.setenv("CURSOR_PLUGIN_ROOT", "/nonexistent")
         monkeypatch.setenv("MEMORANEXUS_API_URL", "https://new.example/")
@@ -119,14 +123,12 @@ class TestLoadConfig:
     def test_user_url_does_not_inherit_plugin_token(self, monkeypatch, tmp_path):
         plugin = tmp_path / "plugin"
         plugin.mkdir()
-        (plugin / "settings.json").write_text(json.dumps({
-            "memoranexusApiUrl": "https://old.example", "memoranexusApiToken": "old-secret"
-        }))
+        (plugin / "settings.json").write_text(
+            json.dumps({"memoranexusApiUrl": "https://old.example", "memoranexusApiToken": "old-secret"})
+        )
         home = tmp_path / "home"
         (home / ".memoranexus").mkdir(parents=True)
-        (home / ".memoranexus" / "cursor.json").write_text(json.dumps({
-            "memoranexusApiUrl": "https://new.example"
-        }))
+        (home / ".memoranexus" / "cursor.json").write_text(json.dumps({"memoranexusApiUrl": "https://new.example"}))
         monkeypatch.setenv("CURSOR_PLUGIN_ROOT", str(plugin))
         monkeypatch.setattr("os.path.expanduser", lambda _: str(home))
         config = load_config()
@@ -145,9 +147,7 @@ class TestLoadConfig:
     def test_token_only_env_uses_explicit_user_address(self, monkeypatch, tmp_path):
         home = tmp_path / "home"
         (home / ".memoranexus").mkdir(parents=True)
-        (home / ".memoranexus" / "cursor.json").write_text(json.dumps({
-            "memoranexusApiUrl": "https://api.example"
-        }))
+        (home / ".memoranexus" / "cursor.json").write_text(json.dumps({"memoranexusApiUrl": "https://api.example"}))
         monkeypatch.setenv("CURSOR_PLUGIN_ROOT", "/nonexistent")
         monkeypatch.setattr("os.path.expanduser", lambda _: str(home))
         monkeypatch.setenv("MEMORANEXUS_API_TOKEN", "token")

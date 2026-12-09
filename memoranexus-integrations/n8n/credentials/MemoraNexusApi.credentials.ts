@@ -14,7 +14,8 @@ import type {
 export class MemoraNexusApi implements ICredentialType {
   name = "memoranexusApi";
   displayName = "MemoraNexus API";
-  documentationUrl = "https://github.com/CalmBuilder/MemoraNexus/blob/main/memoranexus-docs/docs/developer/api/quickstart.mdx";
+  documentationUrl =
+    "https://github.com/CalmBuilder/MemoraNexus/blob/main/memoranexus-docs/docs/developer/api/quickstart.mdx";
   properties: INodeProperties[] = [
     {
       displayName: "API URL",

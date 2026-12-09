@@ -272,13 +272,13 @@ async def arecall(
     """
     return await run_in_worker(
         recall,
-            query=query,
-            bank_id=bank_id,
-            fact_types=fact_types,
-            budget=budget,
-            max_tokens=max_tokens,
-            memoranexus_api_url=memoranexus_api_url,
-            api_key=api_key,
+        query=query,
+        bank_id=bank_id,
+        fact_types=fact_types,
+        budget=budget,
+        max_tokens=max_tokens,
+        memoranexus_api_url=memoranexus_api_url,
+        api_key=api_key,
     )
 
 
@@ -423,13 +423,13 @@ async def areflect(
     """
     return await run_in_worker(
         reflect,
-            query=query,
-            bank_id=bank_id,
-            budget=budget,
-            context=context,
-            response_schema=response_schema,
-            memoranexus_api_url=memoranexus_api_url,
-            api_key=api_key,
+        query=query,
+        bank_id=bank_id,
+        budget=budget,
+        context=context,
+        response_schema=response_schema,
+        memoranexus_api_url=memoranexus_api_url,
+        api_key=api_key,
     )
 
 
@@ -710,16 +710,16 @@ async def aretain(
     """
     return await run_in_worker(
         retain,
-            content=content,
-            bank_id=bank_id,
-            context=context,
-            document_id=document_id,
-            tags=tags,
-            metadata=metadata,
-            memoranexus_api_url=memoranexus_api_url,
-            sync=sync,
-            update_mode=update_mode,
-            api_key=api_key,
+        content=content,
+        bank_id=bank_id,
+        context=context,
+        document_id=document_id,
+        tags=tags,
+        metadata=metadata,
+        memoranexus_api_url=memoranexus_api_url,
+        sync=sync,
+        update_mode=update_mode,
+        api_key=api_key,
     )
 
 

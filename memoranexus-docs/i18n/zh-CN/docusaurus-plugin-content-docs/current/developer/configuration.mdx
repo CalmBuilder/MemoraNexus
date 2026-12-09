@@ -220,7 +220,7 @@ MemoraNexus 支持五种 BM25 关键词检索后端：
 
 更改 `MEMORANEXUS_API_TEXT_SEARCH_EXTENSION` 可能需要调整索引或列，结果取决于原后端、索引、数据及迁移配置。某些有数据的表不允许直接切换；一个例外是在迁移代码规定的条件下，允许将现有的 `mental_models` 原生文本投影切换到 `pgroonga`。变更部署前应备份，并在隔离环境验证迁移方案。
 
-知识库使用配置的文本搜索和向量后端（包括 `MEMORANEXUS_API_TEXT_SEARCH_EXTENSION`、`pg_search` 分词器和 `MEMORANEXUS_API_VECTOR_EXTENSION`）。已有文本段和索引是否阻止切换取决于具体变更。应将知识库纳入备份及隔离迁移、重建方案；不能将删除知识库并重新上传文档视为已经验证的迁移。
+知识库使用配置的文本搜索和向量后端（包括 `MEMORANEXUS_API_TEXT_SEARCH_EXTENSION`、`pg_search` 分词器和 `MEMORANEXUS_API_VECTOR_EXTENSION`）。已有文本段和索引是否阻止切换取决于具体变更。应将知识库纳入备份及隔离迁移、重建方案；不能将删除知识库并重新上传文档视为已经验证的迁移。 对支持的后端切换，停止服务后可在目标配置下运行 `memoranexus-admin repair-knowledge-bank --all`，无需重新计算已有片段的向量。执行前请先备份，并参考[管理命令](./admin-cli.md#repair-knowledge-bank)在隔离环境验证。
 
 `MEMORANEXUS_API_TEXT_SEARCH_EXTENSION_PG_SEARCH_TOKENIZER` 仅在 `MEMORANEXUS_API_TEXT_SEARCH_EXTENSION=pg_search` 且创建 BM25 索引时生效。修改已有数据库的值需要重建 `pg_search` 索引或重建数据库。支持空值或不设置，以及 `unicode_words`、`simple`、`whitespace`、`literal`、`literal_normalized`、`chinese_compatible`、`icu`、`jieba`、`source_code`、`chinese_lindera` / `lindera(chinese)`、`japanese_lindera` / `lindera(japanese)`、`korean_lindera` / `lindera(korean)`、`ngram(min,max)` 和 `edge_ngram(min,max)`。
 
@@ -232,7 +232,7 @@ MemoraNexus 支持五种 BM25 关键词检索后端：
 |------|------|--------|
 | `MEMORANEXUS_API_LLM_PROVIDER` | LLM 服务商，可选择下列值；也可用 package.module:ClassName 指定[自定义服务商](./extensions)。 涉及的值或示例：`openai`、`openai-responses`、`openai-codex`、`chatgpt`、`claude-code`、`cursor`、`antigravity`、`github-copilot`、`anthropic`、`gemini`、`groq`、`minimax`、`deepseek`、`zai`、`opencode-go`、`meta`、`nous`、`xai-oauth`、`fireworks`、`ollama`、`ollama-cloud`、`lmstudio`、`llamacpp`、`vertexai`、`bedrock`、`litellm`、`litellmrouter`、`volcano`、`openrouter`、`requesty`、`none`、`package.module:ClassName`。 | `openai` |
 | `MEMORANEXUS_API_LLM_API_KEY` | 需要密钥的服务商使用的 API 密钥；github-copilot 不使用。若为 anthropic 配置了 [Workload Identity Federation](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation)，此项可选，见下方 Anthropic 示例。 涉及的值或示例：`github-copilot`、`anthropic`。 | - |
-| `MEMORANEXUS_API_LLM_MODEL` | 模型名称。 | `openai` 默认为 `gpt-5-nano`；其他服务商可能不同 |
+| `MEMORANEXUS_API_LLM_MODEL` | 模型名称。 | `openai` 默认为 `gpt-6-luna`；其他服务商可能不同 |
 | `MEMORANEXUS_API_LLM_BASE_URL` | 自定义 LLM 服务地址。 | 服务商默认值 |
 | `MEMORANEXUS_API_LLM_MAX_CONCURRENT` | 并发 LLM 请求上限。额度占满时，实时 API 请求优先于进程内 worker 的后台任务（异步写入、整理）获得下一个空位。等待请求先按租户、再按记忆库轮流；同一个库中优先处理最接近完成的文档，避免某篇大型文档占满所有空位而其他库一直等待。 | `32` |
 | `MEMORANEXUS_API_LLM_MAX_RETRIES` | LLM API 调用的最大重试次数。 | `3` |
@@ -283,7 +283,7 @@ MemoraNexus 支持五种 BM25 关键词检索后端：
 | `MEMORANEXUS_API_LLM_CODEX_HOME` | openai-codex 提供方的凭据目录，包含认证用 auth.json；覆盖 MemoraNexus 自身模型调用的进程级 CODEX_HOME。结合按成员设置的目录，可让同一进程的[多模型链](#multi-llm-strategies-failover--round-robin)使用两个独立授权的 ChatGPT 身份进行账号故障切换。 涉及的值或示例：`openai-codex`、`auth.json`、`CODEX_HOME`、`MEMORANEXUS_API_LLM_<n>_CODEX_HOME`。 | 未设置（先用 `CODEX_HOME`，否则 `~/.codex`） |
 | `MEMORANEXUS_API_LLM_CHATGPT_HOME` | chatgpt 提供方的凭据目录，包含 credentials.json（由 memoranexus-admin chatgpt login 或无界面服务器上的 login --from-file 写入）和本机 host_id。仅服务端配置，见 [ChatGPT 配置](./models)。 涉及的值或示例：`chatgpt`、`credentials.json`、`memoranexus-admin chatgpt login`、`login --from-file`、`host_id`。 | `~/.memoranexus/chatgpt` |
 | `MEMORANEXUS_API_LLM_CLAUDE_CODE_SETTINGS` | claude-code 提供方的设置文件，作为 --settings 传给每个启动的 CLI。CLI 与宿主机 settings.json 隔离，因此可通过此文件提供 apiKeyHelper 登录。文件只保留 helper 及其 env；其中的 hooks 或 plugins 会在 MemoraNexus 的模型调用中运行。支持展开 ~；路径不是文件时启动失败。仅服务端配置，见 [Claude Code 配置](./models)。 涉及的值或示例：`claude-code`、`--settings`、`~/.claude/settings.json`、`apiKeyHelper`、`env`、`~`。 | 未设置（无设置文件） |
-| `MEMORANEXUS_API_LLM_OLLAMA_NUM_CTX` | 可选的原生 Ollama num_ctx 覆盖值。未设置则使用模型或服务端默认值；只有需要更大上下文时才设正整数。设置后，自由形式调用（包括启动连接探测）也走原生 /api/chat，因为 OpenAI 兼容接口无法表达上下文大小，见下文。 涉及的值或示例：`num_ctx`、`/api/chat`。 | 未设置 |
+| `MEMORANEXUS_API_LLM_OLLAMA_NUM_CTX` | 可选的原生 Ollama num_ctx 覆盖值。未设置则使用模型或服务端默认值；只有需要更大上下文时才设正整数。设置后，未显式设置的 Reflect 上下文预算会按该窗口适当降低；自由形式调用（包括启动连接探测）也走原生 /api/chat，因为 OpenAI 兼容接口无法表达上下文大小，见下文。 涉及的值或示例：`num_ctx`、`/api/chat`。 | 未设置 |
 | `MEMORANEXUS_API_LLM_GEMINI_SAFETY_SETTINGS` | Gemini/VertexAI 内容安全过滤使用的 JSON 编码列表，每项包含 category 和 threshold。 涉及的值或示例：`{category, threshold}`。 | `null` |
 | `MEMORANEXUS_API_LLM_PROMPT_CACHE_ENABLED` | 通过服务商显式提示词缓存复用固定系统前缀，按缓存输入费率计费，例如 Gemini/Vertex CachedContent。缓存前缀由所有记忆库共享，缓存失败时回退到不使用缓存的调用。设为 false 可关闭。见[模型](./models)。 涉及的值或示例：`CachedContent`、`false`。 | `true` |
 | `MEMORANEXUS_API_LLM_DEBUG_DUMP_4XX` | 诊断开关。启用后，任何 LLM 4xx 响应都会记录 LLM_4XX_DUMP，其中包含实际组装的序列化请求配置（响应 schema 和生成参数，不含完整消息体）及每条消息的限长预览，便于排查难以重现的拒绝。已接入全部远程服务商，包括 Gemini/Vertex、OpenAI 兼容、Fireworks/Nous、Anthropic、LiteLLM/Router、Codex。默认关闭，正常运行应保持关闭；消息预览可能包含业务内容。 涉及的值或示例：`4xx`、`[LLM_4XX_DUMP]`。 | `false` |
@@ -2321,7 +2321,7 @@ export MEMORANEXUS_API_OBSERVATIONS_MISSION="Observations are recurring patterns
 | `MEMORANEXUS_API_MENTAL_MODEL_REFRESH_USE_DECISION_MODEL` | 同样的开关，控制刷新页面时使用的 Reflect；可按记忆库配置。 | `true` |
 | `MEMORANEXUS_API_MENTAL_MODEL_DELTA_USE_DECISION_MODEL` | 为 Reflect 设置[决策模型](/)后，增量页面刷新可跳过 Reflect：由决策模型从上次刷新后新增的记忆中筛选可能改变页面的内容，仅据此编辑页面；没有相关新增记忆则不调用 LLM。设为 false 时，增量刷新也执行 Reflect。可按记忆库配置。 涉及的值或示例：`false`。 | `true` |
 | `MEMORANEXUS_API_MENTAL_MODEL_DELTA_GATE_MAX_MEMORIES` | 增量刷新时，决策模型最多判断多少条新增记忆；超过此数量时改用 Reflect。每条记忆都会触发包含完整页面的一次决策模型请求，每次刷新最多同时发送 8 条。某次判断在其他判断完成后失败时，对应记忆会保留。服务端配置。 | `200` |
-| `MEMORANEXUS_API_REFLECT_MAX_CONTEXT_TOKENS` | Reflect 循环中累计上下文的最大 token 数，达到后强制最终综合生成，避免大型记忆库触发 context_length_exceeded。如果 LLM 上下文窗口小于 128K，可调低此值。 涉及的值或示例：`context_length_exceeded`。 | `100000` |
+| `MEMORANEXUS_API_REFLECT_MAX_CONTEXT_TOKENS` | Reflect 循环中累计上下文的最大 token 数，达到后强制最终综合生成，避免大型记忆库触发 context_length_exceeded。如果 LLM 上下文窗口小于 128K，可调低此值。未显式设置时，若 Reflect 或心智模型刷新使用 Ollama 且配置了 `num_ctx`，预算会按窗口减去输出额度后的 90% 计算，最多 100000。 涉及的值或示例：`context_length_exceeded`。 | `100000` |
 | `MEMORANEXUS_API_REFLECT_WALL_TIMEOUT` | 整个 Reflect 操作的实际时间上限，单位秒。超过后请求返回 HTTP 504；此值也约束 worker 中的整次心智模型刷新，超时会被取消并标记失败，避免一直占用 worker。 | `300` |
 | `MEMORANEXUS_API_REFLECT_MISSION` | 全局 Reflect 任务说明，包括身份与推理框架；可以通过配置 API 按记忆库覆盖。 | - |
 | `MEMORANEXUS_API_REFLECT_SOURCE_FACTS_MAX_TOKENS` | Reflect 的每次 `search_observations` 调用中：`-1` 关闭来源事实（默认）；正数启用并设置来源事实 token 预算；`0` 或小于 `-1` 的值会启用来源事实，并使用内部 Recall 的默认预算 `4096`。这不是整个 Reflect 的总预算；可通过配置 API 按记忆库覆盖。 | `-1` |
@@ -2443,7 +2443,7 @@ export MEMORANEXUS_API_MCP_ENABLED_TOOLS=recall
 export MEMORANEXUS_API_MCP_ENABLED_TOOLS=recall,reflect
 ```
 
-部分工具名称示例：`retain`、`recall`、`reflect`、`list_banks`、`create_bank`、`list_mental_models`、`get_mental_model`、`create_mental_model`、`update_mental_model`、`delete_mental_model`、`refresh_mental_model`、`list_directives`、`create_directive`、`delete_directive`、`list_memories`、`get_memory`、`list_documents`、`get_document`、`delete_document`、`list_operations`、`get_operation`、`cancel_operation`、`list_tags`、`get_bank`、`get_bank_stats`、`update_bank`、`delete_bank`、`clear_memories`、`get_page_tree`、`search_pages`、`get_page`、`create_page_folder`、`create_page`、`update_page_node`、`delete_page_node`。此列表并不完整，工具可见性取决于端点和配置。详见 [MCP 可用工具](./mcp-server)。
+部分工具名称示例：`retain`、`recall`、`reflect`、`list_banks`、`create_bank`、`list_mental_models`、`search_mental_models`、`get_mental_model`、`create_mental_model`、`update_mental_model`、`delete_mental_model`、`refresh_mental_model`、`list_directives`、`create_directive`、`delete_directive`、`list_memories`、`get_memory`、`list_documents`、`get_document`、`delete_document`、`list_operations`、`get_operation`、`cancel_operation`、`list_tags`、`get_bank`、`get_bank_stats`、`update_bank`、`delete_bank`、`clear_memories`、`get_page_tree`、`search_pages`、`get_page`、`create_page_folder`、`create_page`、`update_page_node`、`delete_page_node`。此列表并不完整，工具可见性取决于端点和配置。详见 [MCP 可用工具](./mcp-server)。
 
 列表按名称精确匹配。如果列表中没有任何内置工具，例如只写了 MCP 扩展工具或名称拼错，系统不会注册内置工具，并会在启动日志中发出警告。
 

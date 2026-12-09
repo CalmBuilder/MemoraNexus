@@ -134,8 +134,16 @@ class TestInit:
         original = '{"memoranexusApiUrl": "http://old.invalid", "memoranexusApiToken": "old-fake"}'
         config_file.write_text(original)
         with patch("memoranexus_cursor.cli._plugin_data_dir", return_value=fake_plugin_data):
-            cmd_init(_Args(project=str(project), force=False, api_url="http://new.invalid",
-                           api_token="new-fake", bank_id="cursor", no_mcp=False))
+            cmd_init(
+                _Args(
+                    project=str(project),
+                    force=False,
+                    api_url="http://new.invalid",
+                    api_token="new-fake",
+                    bank_id="cursor",
+                    no_mcp=False,
+                )
+            )
         assert config_file.read_text() == original
         assert not (project / ".cursor" / "mcp.json").exists()
         assert "MCP setup skipped" in capsys.readouterr().err

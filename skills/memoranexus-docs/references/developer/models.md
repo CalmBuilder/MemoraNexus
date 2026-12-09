@@ -10,7 +10,7 @@ MemoraNexus uses four kinds of model: LLM, embeddings, reranker, and an optional
 
 | Model | What it does | Core configuration default |
 |---|---|---|
-| [**LLM**](#llm) | Extracts facts on retain, consolidates observations, writes reflect answers and pages | `openai` provider, `gpt-5-nano` |
+| [**LLM**](#llm) | Extracts facts on retain, consolidates observations, writes reflect answers and pages | `openai` provider, `gpt-6-luna` |
 | [**Embedding model**](#embedding-model) | Turns text into vectors for semantic search | `BAAI/bge-small-en-v1.5`, local |
 | [**Reranker**](#cross-encoder-reranker) | Orders recall candidates by relevance | `BAAI/bge-reranker-v2-m3`, local |
 | [**Decision model**](#decision-model) | Answers short typed questions and can reduce LLM calls in supported operations | Off. See [Decision Models](./decision-models.md) |
@@ -110,7 +110,7 @@ OpenAI's Chat Completions API, and any API that speaks it: Together AI, vLLM, a 
 ```bash
 export MEMORANEXUS_API_LLM_PROVIDER=openai
 export MEMORANEXUS_API_LLM_API_KEY=sk-xxxxxxxxxxxx
-export MEMORANEXUS_API_LLM_MODEL=gpt-5.6-luna   # default: gpt-5-nano
+export MEMORANEXUS_API_LLM_MODEL=gpt-5.6-luna   # default: gpt-6-luna
 ```
 
 The `openai` provider calls the Chat Completions API (`/v1/chat/completions`), so it works with **any OpenAI-compatible API** (Together AI, vLLM, a gateway, ...): set `MEMORANEXUS_API_LLM_BASE_URL` to the URL that serves `/chat/completions`. For most providers that is the URL ending in `/v1`, **not** the account or resource root. Azure OpenAI doesn't serve the API at the resource root, so `https://<resource>.openai.azure.com` alone returns `404 Resource not found`; see [Azure OpenAI Setup](#azure-openai-setup) for the URL shapes that work.
@@ -285,14 +285,14 @@ If a model fails with "No endpoints found that can handle the requested paramete
 
 ### Requesty {#llm-requesty}
 
-Requesty's router, with provider-prefixed model names such as `openai/gpt-5-nano`.
+Requesty's router, with provider-prefixed model names such as `openai/gpt-6-luna`.
 
 <ProviderSetup>
 
 ```bash
 export MEMORANEXUS_API_LLM_PROVIDER=requesty
 export MEMORANEXUS_API_LLM_API_KEY=your-api-key
-# export MEMORANEXUS_API_LLM_MODEL=openai/gpt-5-nano   # the default
+# export MEMORANEXUS_API_LLM_MODEL=openai/gpt-6-luna   # the default
 ```
 
 </ProviderSetup>

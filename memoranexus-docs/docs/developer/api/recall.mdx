@@ -51,6 +51,8 @@ Make sure you've completed the [Quick Start](./quickstart) to install the client
 
 The natural language question or statement to search for. This is the only required field. The query drives all four retrieval strategies simultaneously: it is embedded for semantic search, tokenized for BM25 keyword search, used to seed graph traversal, and parsed for temporal expressions. After retrieval, the query text is also passed to the cross-encoder reranker to re-score every candidate. Queries longer than the configured limit are truncated rather than rejected. The default is 500 tokens; `MEMORANEXUS_API_RECALL_MAX_QUERY_TOKENS` changes the limit, and `0` disables it.
 
+A query with no words in it — only punctuation or emoji, such as `?`, `...` or `👍` — returns no results instead of an error: there is nothing to look up, and a similarity search on a question mark would only return noise. A blank query is still rejected with `422`.
+
 ### types
 
 Controls which categories of memory facts are searched. Accepted values are `world` (objective facts), `experience` (events and conversations), and `observation` (deduplicated, evidence-grounded beliefs consolidated from multiple memories). When omitted, all three types are searched.

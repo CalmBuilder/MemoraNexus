@@ -206,9 +206,7 @@ def rotate_session_rules(
         except FileExistsError:
             pass
         info = os.lstat(archive_root)
-        if not stat.S_ISDIR(info.st_mode) or (
-            os.name != "nt" and (info.st_uid != os.getuid() or info.st_mode & 0o022)
-        ):
+        if not stat.S_ISDIR(info.st_mode) or (os.name != "nt" and (info.st_uid != os.getuid() or info.st_mode & 0o022)):
             raise OSError(f"Recovery directory is not private: {archive_root}")
         archive_dir = tempfile.mkdtemp(prefix="session-", dir=archive_root)
         archived = os.path.join(archive_dir, "session-rule.preserved")

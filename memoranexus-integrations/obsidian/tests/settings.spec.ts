@@ -12,30 +12,62 @@ vi.mock("obsidian", () => {
   class Control {
     inputEl = { type: "text" };
     change?: (value: string) => Promise<void>;
-    setPlaceholder() { return this; }
-    setValue() { return this; }
-    addOptions() { return this; }
-    setButtonText() { return this; }
-    onChange(fn: (value: string) => Promise<void>) { this.change = fn; return this; }
-    onClick() { return this; }
+    setPlaceholder() {
+      return this;
+    }
+    setValue() {
+      return this;
+    }
+    addOptions() {
+      return this;
+    }
+    setButtonText() {
+      return this;
+    }
+    onChange(fn: (value: string) => Promise<void>) {
+      this.change = fn;
+      return this;
+    }
+    onClick() {
+      return this;
+    }
   }
   class Setting {
     field = { name: "", description: "", input: undefined as Control | undefined };
-    constructor() { fields.push(this.field); }
-    setName(name: string) { this.field.name = name; return this; }
-    setDesc(description: string) { this.field.description = description; return this; }
+    constructor() {
+      fields.push(this.field);
+    }
+    setName(name: string) {
+      this.field.name = name;
+      return this;
+    }
+    setDesc(description: string) {
+      this.field.description = description;
+      return this;
+    }
     addText(fn: (control: Control) => void) {
       const control = new Control();
       this.field.input = control;
       fn(control);
       return this;
     }
-    addToggle(fn: (control: Control) => void) { fn(new Control()); return this; }
-    addDropdown(fn: (control: Control) => void) { fn(new Control()); return this; }
-    addButton(fn: (control: Control) => void) { fn(new Control()); return this; }
+    addToggle(fn: (control: Control) => void) {
+      fn(new Control());
+      return this;
+    }
+    addDropdown(fn: (control: Control) => void) {
+      fn(new Control());
+      return this;
+    }
+    addButton(fn: (control: Control) => void) {
+      fn(new Control());
+      return this;
+    }
   }
   return {
-    PluginSettingTab: class { containerEl = { empty: vi.fn() }; },
+    PluginSettingTab: class {
+      containerEl = { empty: vi.fn() };
+    },
     Setting,
     Notice: class {},
   };
@@ -45,7 +77,9 @@ import { DEFAULT_SETTINGS, MemoraNexusSettingTab } from "../src/settings";
 import type MemoraNexusPlugin from "../src/main";
 
 describe("connection and bank settings", () => {
-  beforeEach(() => { fields.length = 0; });
+  beforeEach(() => {
+    fields.length = 0;
+  });
 
   it("shows local connection defaults and the actual authorization boundary", async () => {
     const plugin = {

@@ -2,14 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Brain, Library } from "lucide-react";
 
 import type { BankKind } from "@/components/bank-kind-switch";
 import { Sidebar, type SidebarItem } from "@/components/sidebar";
 import { useFeatures } from "@/lib/features-context";
+import { FEATURE_ICONS } from "@/lib/feature-icons";
 
-const overviewPath = (kind: BankKind) =>
-  kind === "memory" ? "/dashboard" : "/knowledge-banks";
+const overviewPath = (kind: BankKind) => (kind === "memory" ? "/dashboard" : "/knowledge-banks");
 
 /** Navigation that remains available before a particular bank is selected. */
 export function OverviewSidebar({ kind }: { kind: BankKind }) {
@@ -17,10 +16,10 @@ export function OverviewSidebar({ kind }: { kind: BankKind }) {
   const t = useTranslations("knowledgeBanks.kindSwitch");
   const { features } = useFeatures();
   const items: SidebarItem<BankKind>[] = [
-    { id: "memory", label: t("memory"), icon: Brain },
+    { id: "memory", label: t("memory"), icon: FEATURE_ICONS.memoryBanks },
   ];
   if (features?.knowledge_banks) {
-    items.push({ id: "knowledge", label: t("knowledge"), icon: Library });
+    items.push({ id: "knowledge", label: t("knowledge"), icon: FEATURE_ICONS.knowledgeBanks });
   }
 
   return (

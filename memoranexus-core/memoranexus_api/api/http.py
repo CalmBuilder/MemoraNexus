@@ -587,15 +587,13 @@ class SourceFactsIncludeOptions(BaseModel):
     max_tokens: int = Field(
         default=4096,
         description=(
-            "Total source-fact tokens when max_tokens_per_observation is negative; "
-            "negative total is unlimited"
+            "Total source-fact tokens when max_tokens_per_observation is negative; negative total is unlimited"
         ),
     )
     max_tokens_per_observation: int = Field(
         default=-1,
         description=(
-            "Source-fact tokens per observation when non-negative; max_tokens is unused. "
-            "Negative selects max_tokens"
+            "Source-fact tokens per observation when non-negative; max_tokens is unused. Negative selects max_tokens"
         ),
     )
 
@@ -720,10 +718,12 @@ class RecallRequest(BaseModel):
     @field_validator("query")
     @classmethod
     def validate_query_not_empty(cls, v: str) -> str:
-        from ..engine.search.retrieval import tokenize_query
-
-        if not tokenize_query(v):
-            raise ValueError("query must contain at least one word character after normalization")
+        # Blank is a broken request. A query with no words ("?", "...", emoji) is a normal chat
+        # message, so the engine answers it with no results instead (#7274). This used to reject
+        # wordless queries too (#632), as a guard for a keyword-search crash #632 fixed in the
+        # engine; the guard outlived the crash and turned agents' "?" messages into HTTP 422.
+        if not v.strip():
+            raise ValueError("query must not be blank")
         return v
 
     @model_validator(mode="after")
@@ -3836,6 +3836,35 @@ class PageSearchResponse(BaseModel):
     total: int
 
 
+class MentalModelSearchResult(BaseModel):
+    """One hybrid-search hit: a mental model and its fused relevance score."""
+
+    id: str
+    name: str
+    source_query: str | None = Field(default=None, description="The question the mental model answers.")
+    snippet: str = Field(
+        description=(
+            "The mental model's opening text. One whose body is still empty says so in words — "
+            "'No content yet.' — rather than coming back blank."
+        )
+    )
+    score: float = Field(
+        description=(
+            "Rank-fusion score in 0..1, where 1.0 means every search arm placed this mental model first. "
+            "It reflects where it ranked for this query, not how well its text matched, so it is only "
+            "comparable within one result set."
+        )
+    )
+    updated_at: str | None = None
+
+
+class MentalModelSearchResponse(BaseModel):
+    """Ranked mental model search results (BM25 + vector, RRF-fused)."""
+
+    results: list[MentalModelSearchResult]
+    total: int
+
+
 def _page_node_model(node: dict[str, Any]) -> PageNode:
     """Project an engine node dict into a (childless) PageNode."""
     is_page = node.get("kind") == "page"
@@ -3932,7 +3961,12 @@ class CreateMentalModelRequest(BaseModel):
     name: str = Field(description="Human-readable name for the mental model")
     source_query: str = Field(description="The query to run to generate content")
     tags: list[str] = FieldWithDefault(list, description="Tags for scoped visibility")
-    max_tokens: int = Field(default=2048, ge=256, le=8192, description="Target token budget for generated mental-model content. In delta mode the resulting document may exceed the target.")
+    max_tokens: int = Field(
+        default=2048,
+        ge=256,
+        le=8192,
+        description="Target token budget for generated mental-model content. In delta mode the resulting document may exceed the target.",
+    )
     trigger: MentalModelTrigger = FieldWithDefault(MentalModelTrigger, description="Trigger settings")
 
     @field_validator("id")
@@ -3966,7 +4000,12 @@ class UpdateMentalModelRequest(BaseModel):
 
     name: str | None = Field(default=None, description="New name for the mental model")
     source_query: str | None = Field(default=None, description="New source query for the mental model")
-    max_tokens: int | None = Field(default=None, ge=256, le=8192, description="Target token budget for generated mental-model content. In delta mode the resulting document may exceed the target.")
+    max_tokens: int | None = Field(
+        default=None,
+        ge=256,
+        le=8192,
+        description="Target token budget for generated mental-model content. In delta mode the resulting document may exceed the target.",
+    )
     tags: list[str] | None = Field(default=None, description="Tags for scoped visibility")
     trigger: MentalModelTrigger | None = Field(default=None, description="Trigger settings")
 
@@ -4777,9 +4816,9 @@ def create_app(
     config = get_config()
 
     app = FastAPI(
-        title="MemoraNexus API",
+        title="MemoraNexus HTTP API",
         version=__version__,
-        description="Enterprise Unified Memory Engine API",
+        description="HTTP API for MemoraNexus",
         contact={
             "name": "Memory System",
         },
@@ -6652,6 +6691,44 @@ def _register_routes(app: FastAPI):
             raise
         except Exception as e:
             raise _internal_error(e, f"GET /v1/default/banks/{bank_id}/mental-models")
+
+    @app.get(
+        "/v1/default/banks/{bank_id}/mental-models/search",
+        response_model=MentalModelSearchResponse,
+        summary="Hybrid search over mental models (BM25 + vector)",
+        description=(
+            "Hybrid search across all of a bank's mental models, including the ones that back pages: "
+            "a full-text (BM25) match and a vector-similarity match, Reciprocal-Rank-Fusion fused. "
+            "No reranker — tuned for latency."
+        ),
+        operation_id="search_mental_models",
+        tags=["Mental Models"],
+        responses=_BANK_NOT_FOUND_RESPONSES,
+    )
+    async def api_search_mental_models(
+        bank_id: str,
+        q: str = Query(..., description="Search query", min_length=1),
+        limit: Annotated[
+            int, Query(ge=1, description="Maximum results to return. Values above 50 are trimmed to 50."), trim_to(50)
+        ] = 10,
+        tag_filter: PageTagFilter = Depends(_page_tag_filter),
+        request_context: RequestContext = Depends(get_request_context),
+    ):
+        """Return mental models ranked by fused BM25 + vector relevance."""
+        try:
+            results = await app.state.memory.search_mental_models(
+                bank_id=bank_id, query=q, limit=limit, tag_filter=tag_filter, request_context=request_context
+            )
+            return MentalModelSearchResponse(
+                results=[MentalModelSearchResult(**r) for r in results],
+                total=len(results),
+            )
+        except OperationValidationError as e:
+            raise HTTPException(status_code=e.status_code, detail=e.reason)
+        except (AuthenticationError, HTTPException):
+            raise
+        except Exception as e:
+            raise _internal_error(e, f"GET /v1/default/banks/{bank_id}/mental-models/search")
 
     @app.get(
         "/v1/default/banks/{bank_id}/mental-models/{mental_model_id}",
@@ -8909,16 +8986,16 @@ def _register_routes(app: FastAPI):
         status_code=202,
         summary="Import documents (async)",
         description=(
-            'Submit a transfer archive for asynchronous import into `{bank_id}`. The bank may be created if '
+            "Submit a transfer archive for asynchronous import into `{bank_id}`. The bank may be created if "
             "absent, subject to authorization and validation. Facts are re-embedded with the target bank's "
-            'model and entities are re-resolved. Import does not run LLM extraction itself; remote '
-            'embeddings or later background processing may incur charges.\n\n'
-            'If present in the archive, observations, mental models and knowledge pages may also be '
-            'processed even when documents are skipped. `on_conflict` controls document IDs (`skip`, '
-            '`replace`, `new-id`) only; it is not a lock against concurrent writes. Some component counts '
-            'include attempted rows, not just inserts. Use an isolated target and inspect the actual state.\n\n'
-            'Returns `operation_id`; poll `GET /v1/default/banks/{bank_id}/operations/{operation_id}` for '
-            'status and per-component counts.'
+            "model and entities are re-resolved. Import does not run LLM extraction itself; remote "
+            "embeddings or later background processing may incur charges.\n\n"
+            "If present in the archive, observations, mental models and knowledge pages may also be "
+            "processed even when documents are skipped. `on_conflict` controls document IDs (`skip`, "
+            "`replace`, `new-id`) only; it is not a lock against concurrent writes. Some component counts "
+            "include attempted rows, not just inserts. Use an isolated target and inspect the actual state.\n\n"
+            "Returns `operation_id`; poll `GET /v1/default/banks/{bank_id}/operations/{operation_id}` for "
+            "status and per-component counts."
         ),
         operation_id="import_documents",
         tags=["Document Transfer"],
@@ -9074,21 +9151,21 @@ def _register_routes(app: FastAPI):
         status_code=202,
         summary="Import a bank (async)",
         description=(
-            'Submit a transfer archive for asynchronous import. Facts are re-embedded with the target '
+            "Submit a transfer archive for asynchronous import. Facts are re-embedded with the target "
             "bank's model and entities are re-resolved. Import does not run LLM extraction itself; remote "
-            'embeddings or later background processing may incur charges.\n\n'
-            'For `restore`, the path `{bank_id}` records the operation and must already exist. Restore '
-            'creates a fresh target bank; `target_bank_id` is optional and otherwise comes from the '
-            'archive. `merge` imports into `{bank_id}`, which may be created if absent, subject to '
-            'authorization and validation. An archive may also contain observations, mental models and '
-            'knowledge pages, which may be processed even when documents are skipped. `document_conflict` '
-            'controls document IDs (`skip`, `replace`, `new-id`) only; it is not a lock against concurrent '
-            'writes. Some component counts include attempted rows, not just inserts. Use an isolated target '
-            'and inspect the actual state.\n\n'
-            '`include_data`, `include_bank_config`, and `include_history` apply only to `restore`; they '
-            'cannot add content absent from the archive. Returns `operation_id`; poll `GET '
-            '/v1/default/banks/{bank_id}/operations/{operation_id}` for status and per-component counts. '
-            'The operation is recorded against `{bank_id}`, including in restore mode.'
+            "embeddings or later background processing may incur charges.\n\n"
+            "For `restore`, the path `{bank_id}` records the operation and must already exist. Restore "
+            "creates a fresh target bank; `target_bank_id` is optional and otherwise comes from the "
+            "archive. `merge` imports into `{bank_id}`, which may be created if absent, subject to "
+            "authorization and validation. An archive may also contain observations, mental models and "
+            "knowledge pages, which may be processed even when documents are skipped. `document_conflict` "
+            "controls document IDs (`skip`, `replace`, `new-id`) only; it is not a lock against concurrent "
+            "writes. Some component counts include attempted rows, not just inserts. Use an isolated target "
+            "and inspect the actual state.\n\n"
+            "`include_data`, `include_bank_config`, and `include_history` apply only to `restore`; they "
+            "cannot add content absent from the archive. Returns `operation_id`; poll `GET "
+            "/v1/default/banks/{bank_id}/operations/{operation_id}` for status and per-component counts. "
+            "The operation is recorded against `{bank_id}`, including in restore mode."
         ),
         operation_id="import_bank_transfer",
         tags=["Bank Transfer"],

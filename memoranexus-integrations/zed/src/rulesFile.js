@@ -61,10 +61,14 @@ export function validateRuleFile(path) {
     throw err;
   }
   if (!stat.isFile()) {
-    throw new MalformedManagedBlockError(`${path}: expected a regular, non-symlink rules file; repair the file first`);
+    throw new MalformedManagedBlockError(
+      `${path}: expected a regular, non-symlink rules file; repair the file first`
+    );
   }
   if (stat.nlink > 1) {
-    throw new MalformedManagedBlockError(`${path}: rules file has multiple hard links; repair the file first`);
+    throw new MalformedManagedBlockError(
+      `${path}: rules file has multiple hard links; repair the file first`
+    );
   }
   try {
     blockBounds(readShared(path));
@@ -82,30 +86,40 @@ function blockBounds(text) {
   const ends = text.split(END_MARKER).length - 1;
   if (!begins && !ends) return null;
   if (begins !== 1 || ends !== 1) {
-    throw new MalformedManagedBlockError("Expected one matching pair of MemoraNexus markers; repair the file first");
+    throw new MalformedManagedBlockError(
+      "Expected one matching pair of MemoraNexus markers; repair the file first"
+    );
   }
   const begin = text.indexOf(BEGIN_MARKER);
   const end = text.indexOf(END_MARKER);
   // Fail closed for raw HTML-like content before or within the candidate block.
   const beforeEnd = text.slice(0, begin) + text.slice(begin + BEGIN_MARKER.length, end);
   if (/<[A-Za-z!/?]/.test(beforeEnd)) {
-    throw new MalformedManagedBlockError("HTML-like content makes markers ambiguous; repair the file first");
+    throw new MalformedManagedBlockError(
+      "HTML-like content makes markers ambiguous; repair the file first"
+    );
   }
   if (beforeEnd.includes("```") || beforeEnd.includes("~~~")) {
-    throw new MalformedManagedBlockError("Code-fence text makes markers ambiguous; repair the file first");
+    throw new MalformedManagedBlockError(
+      "Code-fence text makes markers ambiguous; repair the file first"
+    );
   }
   const beginLine = text.lastIndexOf("\n", begin - 1) + 1;
   const beginEnd = text.indexOf("\n", begin);
   const endLine = text.lastIndexOf("\n", end - 1) + 1;
   const endEnd = text.indexOf("\n", end);
-  let beginText = text.slice(beginLine, beginEnd === -1 ? text.length : beginEnd).replace(/\r$/, "");
+  let beginText = text
+    .slice(beginLine, beginEnd === -1 ? text.length : beginEnd)
+    .replace(/\r$/, "");
   if (beginLine === 0) beginText = beginText.replace(/^\ufeff/, "");
   if (
     begin >= end ||
     beginText !== BEGIN_MARKER ||
     text.slice(endLine, endEnd === -1 ? text.length : endEnd).replace(/\r$/, "") !== END_MARKER
   ) {
-    throw new MalformedManagedBlockError("MemoraNexus markers must be standalone lines in order; repair the file first");
+    throw new MalformedManagedBlockError(
+      "MemoraNexus markers must be standalone lines in order; repair the file first"
+    );
   }
   return [beginLine, endEnd === -1 ? text.length : endEnd + 1];
 }

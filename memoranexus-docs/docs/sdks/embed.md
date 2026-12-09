@@ -132,7 +132,7 @@ The control center runs as a separate process from the memory daemon. Stopping o
 |----------|-------------|---------|
 | `MEMORANEXUS_API_LLM_API_KEY` | API key when required by the selected LLM provider | - |
 | `MEMORANEXUS_API_LLM_PROVIDER` | LLM provider: `openai`, `anthropic`, `gemini`, `groq`, `minimax`, `ollama` | `openai` |
-| `MEMORANEXUS_API_LLM_MODEL` | Model name | `gpt-5-nano` |
+| `MEMORANEXUS_API_LLM_MODEL` | Model name | `gpt-6-luna` |
 | `MEMORANEXUS_EMBED_DAEMON_LOG_MAX_BYTES` | Rotate the daemon log at startup when it reaches this size; `0` disables rotation | `10485760` (10 MiB) |
 | `MEMORANEXUS_EMBED_DAEMON_LOG_BACKUP_COUNT` | Retained backups; `0` truncates a full log at startup | `3` |
 | `MEMORANEXUS_EMBED_UI_STARTUP_TIMEOUT` | Maximum seconds `ui start` waits for the UI to answer; it fails sooner if the UI process exits. Component selection and any optional downloads are described above. | `600` |

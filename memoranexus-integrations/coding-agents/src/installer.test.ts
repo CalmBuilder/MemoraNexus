@@ -3315,7 +3315,21 @@ describe("server setup", () => {
       apiUrl: "http://legacy:8888",
       source: "/x",
     });
-    expect(run(["install", "claude-code", "--server", "cloud", "--api-token", "tok", "--api-url", "https://api.example.test"], ctx)).toBe(0);
+    expect(
+      run(
+        [
+          "install",
+          "claude-code",
+          "--server",
+          "cloud",
+          "--api-token",
+          "tok",
+          "--api-url",
+          "https://api.example.test",
+        ],
+        ctx
+      )
+    ).toBe(0);
     const cfg = readJson(configPath(ctx));
     expect(cfg.serverMode).toBe("cloud");
     expect(cfg.apiUrl).toBe("https://api.example.test");
@@ -3324,7 +3338,19 @@ describe("server setup", () => {
   it("--server cloud stores the required token", () => {
     const ctx = makeCtx();
     expect(
-      run(["install", "claude-code", "--server", "cloud", "--api-token", "sk-cloud", "--api-url", "https://api.example.test"], ctx)
+      run(
+        [
+          "install",
+          "claude-code",
+          "--server",
+          "cloud",
+          "--api-token",
+          "sk-cloud",
+          "--api-url",
+          "https://api.example.test",
+        ],
+        ctx
+      )
     ).toBe(0);
     const cfg = readJson(configPath(ctx));
     expect(cfg.serverMode).toBe("cloud");
@@ -3332,14 +3358,17 @@ describe("server setup", () => {
     expect(cfg.apiUrl).toBe("https://api.example.test");
   });
 
-  it.each(["", "file:///tmp/server", "not-a-url"])("rejects missing or invalid cloud URL %s without saving", (url) => {
-    const ctx = makeCtx();
-    const args = ["install", "claude-code", "--server", "cloud", "--api-token", "tok"];
-    if (url) args.push("--api-url", url);
-    expect(run(args, ctx)).toBe(1);
-    expect(existsSync(configPath(ctx))).toBe(false);
-    expect(existsSync(join(ctx.home, ".claude", "settings.json"))).toBe(false);
-  });
+  it.each(["", "file:///tmp/server", "not-a-url"])(
+    "rejects missing or invalid cloud URL %s without saving",
+    (url) => {
+      const ctx = makeCtx();
+      const args = ["install", "claude-code", "--server", "cloud", "--api-token", "tok"];
+      if (url) args.push("--api-url", url);
+      expect(run(args, ctx)).toBe(1);
+      expect(existsSync(configPath(ctx))).toBe(false);
+      expect(existsSync(join(ctx.home, ".claude", "settings.json"))).toBe(false);
+    }
+  );
 
   // A Cloud config without a token only surfaces later as 401s on the first session — refuse
   // up front instead, like self-hosted without a URL.

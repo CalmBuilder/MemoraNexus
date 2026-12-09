@@ -17,8 +17,14 @@ from memoranexus_litellm.callbacks import MemoraNexusCallback, MemoraNexusError
 @pytest.fixture(autouse=True)
 def isolated(monkeypatch):
     mn.cleanup()
-    for name in ("callbacks", "input_callback", "success_callback", "failure_callback",
-                 "_async_success_callback", "_async_failure_callback"):
+    for name in (
+        "callbacks",
+        "input_callback",
+        "success_callback",
+        "failure_callback",
+        "_async_success_callback",
+        "_async_failure_callback",
+    ):
         monkeypatch.setattr(litellm, name, [])
     # No test in this module may connect to a real service.
     monkeypatch.setattr(socket.socket, "connect", lambda *a, **k: pytest.fail("unexpected network access"))
@@ -27,13 +33,20 @@ def isolated(monkeypatch):
 
 
 def response():
-    return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="synthetic reply", tool_calls=None))])
+    return SimpleNamespace(
+        choices=[SimpleNamespace(message=SimpleNamespace(content="synthetic reply", tool_calls=None))]
+    )
 
 
 def configure_a(**kwargs):
     kwargs.setdefault("sync_storage", True)
-    return mn.configure(memoranexus_api_url="https://memory-a.invalid", api_key="key-a",
-                        bank_id="bank-a", session_id="session-a", **kwargs)
+    return mn.configure(
+        memoranexus_api_url="https://memory-a.invalid",
+        api_key="key-a",
+        bank_id="bank-a",
+        session_id="session-a",
+        **kwargs,
+    )
 
 
 def fake_client(events):
@@ -76,15 +89,22 @@ def test_positional_call_and_inflight_config_change(monkeypatch):
     def model(model, messages, **kwargs):
         assert model == "fake-model"
         assert "synthetic memory" in messages[0]["content"]
-        mn.configure(memoranexus_api_url="https://memory-b.invalid", api_key="key-b",
-                     bank_id="bank-b", session_id="session-b", sync_storage=True)
+        mn.configure(
+            memoranexus_api_url="https://memory-b.invalid",
+            api_key="key-b",
+            bank_id="bank-b",
+            session_id="session-b",
+            sync_storage=True,
+        )
         return response()
 
     monkeypatch.setattr(litellm, "completion", model)
     mn.enable()
     mn.completion("fake-model", [{"role": "user", "content": "hello"}])
-    assert events == [("recall", "https://memory-a.invalid", "key-a", "bank-a"),
-                      ("retain", "https://memory-a.invalid", "key-a", "bank-a", "session-a")]
+    assert events == [
+        ("recall", "https://memory-a.invalid", "key-a", "bank-a"),
+        ("retain", "https://memory-a.invalid", "key-a", "bank-a", "session-a"),
+    ]
 
 
 @pytest.mark.asyncio
@@ -115,8 +135,13 @@ async def test_parallel_scopes_keep_debug_in_the_request_task(monkeypatch):
     monkeypatch.setattr(litellm, "acompletion", model)
 
     async def request(bank):
-        with mn.memoranexus_memory(memoranexus_api_url=f"https://{bank}.invalid", bank_id=bank,
-                                   api_key=f"key-{bank}", verbose=True, store_conversations=False):
+        with mn.memoranexus_memory(
+            memoranexus_api_url=f"https://{bank}.invalid",
+            bank_id=bank,
+            api_key=f"key-{bank}",
+            verbose=True,
+            store_conversations=False,
+        ):
             await litellm.acompletion(model="fake", messages=[{"role": "user", "content": f"query {bank}"}])
             debug = mn.get_last_injection_debug()
             assert debug and debug.bank_id == bank and debug.query == f"query {bank}"
@@ -184,9 +209,14 @@ def test_official_litellm_fallback_uses_one_request_bank(monkeypatch, failure):
     mn.enable()
     primary = "litellm.RateLimitError" if failure else "synthetic"
     fallbacks = [{"model": "gpt-4o", "mock_response": "synthetic"}]
-    result = mn.completion(model="gpt-4o-mini", messages=[{"role": "user", "content": "hello"}],
-                           mock_response=primary, fallbacks=fallbacks, memoranexus_bank_id="request-bank",
-                           num_retries=0)
+    result = mn.completion(
+        model="gpt-4o-mini",
+        messages=[{"role": "user", "content": "hello"}],
+        mock_response=primary,
+        fallbacks=fallbacks,
+        memoranexus_bank_id="request-bank",
+        num_retries=0,
+    )
     assert result.choices[0].message.content == "synthetic"
     if failure:
         assert result._hidden_params["additional_headers"]["x-litellm-attempted-fallbacks"] == 1
@@ -223,11 +253,17 @@ def test_per_request_switches_and_session_are_respected(monkeypatch):
 
     monkeypatch.setattr(litellm, "completion", model)
     messages = [{"role": "user", "content": "hello"}]
-    mn.completion(model="fake", messages=messages, memoranexus_inject_memories=False,
-                  memoranexus_store_conversations=False, memoranexus_session_id="session-b")
+    mn.completion(
+        model="fake",
+        messages=messages,
+        memoranexus_inject_memories=False,
+        memoranexus_store_conversations=False,
+        memoranexus_session_id="session-b",
+    )
     assert not events
-    mn.completion(model="fake", messages=messages, memoranexus_inject_memories=False,
-                  memoranexus_session_id="session-b")
+    mn.completion(
+        model="fake", messages=messages, memoranexus_inject_memories=False, memoranexus_session_id="session-b"
+    )
     assert events == [("retain", "https://memory-a.invalid", "key-a", "bank-a", "session-b")]
 
 
@@ -238,9 +274,14 @@ def test_bank_mission_does_not_send_key_to_other_service(monkeypatch):
     events = []
 
     class Client:
-        def __init__(self, **kwargs): events.append((kwargs["base_url"], kwargs["api_key"]))
-        def create_bank(self, **kwargs): pass
-        def close(self): pass
+        def __init__(self, **kwargs):
+            events.append((kwargs["base_url"], kwargs["api_key"]))
+
+        def create_bank(self, **kwargs):
+            pass
+
+        def close(self):
+            pass
 
     monkeypatch.setattr(memoranexus_client, "MemoraNexus", Client)
     mn.set_bank_mission("synthetic mission", memoranexus_api_url="https://other.invalid")
@@ -268,18 +309,29 @@ def test_manual_target_does_not_receive_other_service_key(monkeypatch, operation
     configure_a()
 
     class Client:
-        def recall(self, **kwargs): return []
-        def reflect(self, **kwargs): return SimpleNamespace(text="answer")
-        def retain(self, **kwargs): return SimpleNamespace(success=True, items_count=1)
-        def close(self): pass
+        def recall(self, **kwargs):
+            return []
+
+        def reflect(self, **kwargs):
+            return SimpleNamespace(text="answer")
+
+        def retain(self, **kwargs):
+            return SimpleNamespace(success=True, items_count=1)
+
+        def close(self):
+            pass
 
     def client(url, key):
         events.append((url, key))
         return Client()
 
     monkeypatch.setattr(wrappers, "_get_client", client)
-    getattr(wrappers, operation)("synthetic", bank_id="target", memoranexus_api_url="https://other.invalid",
-                                 **({"sync": True} if operation == "retain" else {}))
+    getattr(wrappers, operation)(
+        "synthetic",
+        bank_id="target",
+        memoranexus_api_url="https://other.invalid",
+        **({"sync": True} if operation == "retain" else {}),
+    )
     assert events == [("https://other.invalid", None)]
 
 
@@ -291,14 +343,17 @@ def test_callback_freezes_target_and_isolates_dedup(monkeypatch):
     messages = [{"role": "user", "content": "hello"}]
     first = {"litellm_call_id": "one", "model": "fake", "messages": messages}
     cb.log_pre_api_call("fake", messages, first)
-    mn.configure(memoranexus_api_url="https://memory-b.invalid", api_key="key-b", bank_id="bank-b",
-                 inject_memories=False)
+    mn.configure(
+        memoranexus_api_url="https://memory-b.invalid", api_key="key-b", bank_id="bank-b", inject_memories=False
+    )
     cb.log_success_event(first, response(), 0, 1)
     second = {"litellm_call_id": "two", "model": "fake", "messages": messages}
     cb.log_pre_api_call("fake", messages, second)
     cb.log_success_event(second, response(), 0, 1)
-    assert events == [("https://memory-a.invalid/v1/default/banks/bank-a/memories", "key-a"),
-                      ("https://memory-b.invalid/v1/default/banks/bank-b/memories", "key-b")]
+    assert events == [
+        ("https://memory-a.invalid/v1/default/banks/bank-a/memories", "key-a"),
+        ("https://memory-b.invalid/v1/default/banks/bank-b/memories", "key-b"),
+    ]
 
 
 def test_callback_failed_store_can_retry(monkeypatch):
@@ -323,9 +378,12 @@ def test_callback_retry_reuses_target_and_memory(monkeypatch):
     configure_a()
     cb = MemoraNexusCallback()
     events = []
-    monkeypatch.setattr(cb, "_recall_memories_sync", lambda query, settings, config:
-                        events.append(("recall", config.api_key, settings.bank_id)) or
-                        [{"text": "synthetic-memory-a", "type": "world"}])
+    monkeypatch.setattr(
+        cb,
+        "_recall_memories_sync",
+        lambda query, settings, config: events.append(("recall", config.api_key, settings.bank_id))
+        or [{"text": "synthetic-memory-a", "type": "world"}],
+    )
     monkeypatch.setattr(cb, "_http_post", lambda url, body, config: events.append(("retain", config.api_key, url)))
     messages = [{"role": "user", "content": "hello"}]
     kwargs = {"litellm_call_id": "retry-id", "model": "fake", "messages": messages}
@@ -335,8 +393,10 @@ def test_callback_retry_reuses_target_and_memory(monkeypatch):
     cb.log_pre_api_call("fake", messages, kwargs)
     assert str(messages).count("synthetic-memory-a") == 1
     cb.log_success_event(kwargs, response(), 0, 1)
-    assert events == [("recall", "key-a", "bank-a"),
-                      ("retain", "key-a", "https://memory-a.invalid/v1/default/banks/bank-a/memories")]
+    assert events == [
+        ("recall", "key-a", "bank-a"),
+        ("retain", "key-a", "https://memory-a.invalid/v1/default/banks/bank-a/memories"),
+    ]
 
 
 def test_callback_multimodal_retry_preserves_input(monkeypatch):
@@ -345,8 +405,10 @@ def test_callback_multimodal_retry_preserves_input(monkeypatch):
     saved = []
     monkeypatch.setattr(cb, "_recall_memories_sync", lambda *args: [{"text": "synthetic-memory", "type": "world"}])
     monkeypatch.setattr(cb, "_http_post", lambda url, body, config: saved.append(body))
-    original = [{"type": "text", "text": "describe this"},
-                {"type": "image_url", "image_url": {"url": "https://example.invalid/image"}}]
+    original = [
+        {"type": "text", "text": "describe this"},
+        {"type": "image_url", "image_url": {"url": "https://example.invalid/image"}},
+    ]
     messages = [{"role": "user", "content": original}]
     kwargs = {"litellm_call_id": "multi", "model": "fake", "messages": messages}
     cb.log_pre_api_call("fake", messages, kwargs)
@@ -395,7 +457,8 @@ def test_official_callback_routes_metadata_and_retry_safely(monkeypatch, fallbac
     monkeypatch.setattr(cb, "_http_post", post)
     monkeypatch.setattr(litellm, "callbacks", [cb])
     result = litellm.completion(
-        model="gpt-4o-mini", messages=[{"role": "user", "content": "hello"}],
+        model="gpt-4o-mini",
+        messages=[{"role": "user", "content": "hello"}],
         metadata={"memoranexus_bank_id": "bank-request"},
         mock_response="litellm.RateLimitError" if fallback else "synthetic reply",
         fallbacks=[{"model": "gpt-4o", "mock_response": "synthetic reply"}] if fallback else None,
@@ -403,8 +466,10 @@ def test_official_callback_routes_metadata_and_retry_safely(monkeypatch, fallbac
     )
     assert result.choices[0].message.content == "synthetic reply"
     assert stored.wait(5)
-    assert events == [("recall", "key-a", "https://memory-a.invalid/v1/default/banks/bank-request/memories/recall"),
-                      ("retain", "key-a", "https://memory-a.invalid/v1/default/banks/bank-request/memories")]
+    assert events == [
+        ("recall", "key-a", "https://memory-a.invalid/v1/default/banks/bank-request/memories/recall"),
+        ("retain", "key-a", "https://memory-a.invalid/v1/default/banks/bank-request/memories"),
+    ]
 
 
 def test_callback_capacity_and_expiry_do_not_retarget_pending_request(monkeypatch):
@@ -433,8 +498,12 @@ def test_overlapping_temporary_scopes_stay_isolated(monkeypatch):
 
     def request(bank):
         try:
-            with mn.memoranexus_memory(memoranexus_api_url=f"https://{bank}.invalid", api_key=f"key-{bank}",
-                                      bank_id=bank, store_conversations=False):
+            with mn.memoranexus_memory(
+                memoranexus_api_url=f"https://{bank}.invalid",
+                api_key=f"key-{bank}",
+                bank_id=bank,
+                store_conversations=False,
+            ):
                 both_entered.wait(timeout=5)
                 if bank == "bank-b":
                     assert a_done.wait(5)
@@ -447,11 +516,15 @@ def test_overlapping_temporary_scopes_stay_isolated(monkeypatch):
 
     a = threading.Thread(target=request, args=("bank-a",))
     b = threading.Thread(target=request, args=("bank-b",))
-    a.start(); b.start()
-    a.join(8); b.join(8)
+    a.start()
+    b.start()
+    a.join(8)
+    b.join(8)
     assert not a.is_alive() and not b.is_alive() and not errors
-    assert set(events) == {("recall", "https://bank-a.invalid", "key-bank-a", "bank-a"),
-                           ("recall", "https://bank-b.invalid", "key-bank-b", "bank-b")}
+    assert set(events) == {
+        ("recall", "https://bank-a.invalid", "key-bank-a", "bank-a"),
+        ("recall", "https://bank-b.invalid", "key-bank-b", "bank-b"),
+    }
     assert not mn.is_enabled()
 
 
@@ -460,7 +533,10 @@ async def test_async_memory_does_not_close_default_executor_loop(monkeypatch):
     events = []
     install_client(monkeypatch, events)
     configure_a(store_conversations=False)
-    async def model(*args, **kwargs): return response()
+
+    async def model(*args, **kwargs):
+        return response()
+
     monkeypatch.setattr(litellm, "acompletion", model)
     loop = asyncio.get_running_loop()
     executor = ThreadPoolExecutor(max_workers=1)
@@ -469,6 +545,7 @@ async def test_async_memory_does_not_close_default_executor_loop(monkeypatch):
     owned_loop = await loop.run_in_executor(executor, asyncio.new_event_loop)
     try:
         from memoranexus_litellm import _async
+
         await loop.run_in_executor(executor, lambda: setattr(_async._local, "loop", owned_loop))
         await mn.acompletion(model="fake", messages=[{"role": "user", "content": "hello"}])
         assert not owned_loop.is_closed()
@@ -490,12 +567,32 @@ async def test_async_tool_stream_is_stored_without_blocking_loop(monkeypatch):
         saved.append(kwargs["content"])
 
     async def chunks():
-        yield SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=None, tool_calls=[
-            SimpleNamespace(index=0, function=SimpleNamespace(name="lookup", arguments='{"id":'))]))])
-        yield SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=None, tool_calls=[
-            SimpleNamespace(index=0, function=SimpleNamespace(name=None, arguments="1}"))]))])
+        yield SimpleNamespace(
+            choices=[
+                SimpleNamespace(
+                    delta=SimpleNamespace(
+                        content=None,
+                        tool_calls=[
+                            SimpleNamespace(index=0, function=SimpleNamespace(name="lookup", arguments='{"id":'))
+                        ],
+                    )
+                )
+            ]
+        )
+        yield SimpleNamespace(
+            choices=[
+                SimpleNamespace(
+                    delta=SimpleNamespace(
+                        content=None,
+                        tool_calls=[SimpleNamespace(index=0, function=SimpleNamespace(name=None, arguments="1}"))],
+                    )
+                )
+            ]
+        )
 
-    async def model(*args, **kwargs): return chunks()
+    async def model(*args, **kwargs):
+        return chunks()
+
     monkeypatch.setattr(mn, "retain", retain)
     monkeypatch.setattr(litellm, "acompletion", model)
     stream = await mn.acompletion(model="fake", messages=[{"role": "user", "content": "hello"}], stream=True)
@@ -506,7 +603,8 @@ async def test_async_tool_stream_is_stored_without_blocking_loop(monkeypatch):
 
     task = asyncio.create_task(consume())
     for _ in range(100):
-        if started.is_set(): break
+        if started.is_set():
+            break
         await asyncio.sleep(0.01)
     try:
         assert started.is_set() and not task.done()
@@ -522,13 +620,16 @@ async def test_async_stream_closes_after_storage_failure(monkeypatch):
 
     class Stream:
         closed = False
-        async def aclose(self): self.closed = True
+
+        async def aclose(self):
+            self.closed = True
 
     stream = Stream()
     wrapper = mn._LiteLLMAsyncStreamWrapper(stream, [{"role": "user", "content": "hello"}], "fake")
     wrapper._collected_content.append("synthetic reply")
-    monkeypatch.setattr(mn, "_store_conversation_from_text",
-                        lambda *a, **k: (_ for _ in ()).throw(MemoraNexusError("store failed")))
+    monkeypatch.setattr(
+        mn, "_store_conversation_from_text", lambda *a, **k: (_ for _ in ()).throw(MemoraNexusError("store failed"))
+    )
     with pytest.raises(MemoraNexusError, match="store failed"):
         await wrapper.aclose()
     assert stream.closed

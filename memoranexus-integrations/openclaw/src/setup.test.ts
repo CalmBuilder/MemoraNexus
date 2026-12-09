@@ -150,7 +150,14 @@ describe("runNonInteractive", () => {
   });
 
   it("writes a cloud-mode config with an inline token (--token)", async () => {
-    const args = parseCliArgs(["--mode", "cloud", "--api-url", "https://memory.example.test", "--token", "example-api-key-direct_value"]);
+    const args = parseCliArgs([
+      "--mode",
+      "cloud",
+      "--api-url",
+      "https://memory.example.test",
+      "--token",
+      "example-api-key-direct_value",
+    ]);
     await runNonInteractive(args, configPath);
     const cfg = await readBack();
     const pc = cfg.plugins?.entries?.[PLUGIN_ID]?.config ?? {};
@@ -316,7 +323,14 @@ describe("runNonInteractive", () => {
 
     // Now switch to cloud mode — local LLM fields should be gone
     await runNonInteractive(
-      parseCliArgs(["--mode", "cloud", "--api-url", "https://memory.example.test", "--token-env", "MEMORANEXUS_CLOUD_TOKEN"]),
+      parseCliArgs([
+        "--mode",
+        "cloud",
+        "--api-url",
+        "https://memory.example.test",
+        "--token-env",
+        "MEMORANEXUS_CLOUD_TOKEN",
+      ]),
       configPath
     );
     cfg = await readBack();

@@ -47,15 +47,22 @@ describe("creates.retain", () => {
     });
   });
 
-  for (const [input, expected] of [[true, true], ["true", true], [false, false], ["false", false]]) {
+  for (const [input, expected] of [
+    [true, true],
+    ["true", true],
+    [false, false],
+    ["false", false],
+  ]) {
     it(`sends async:${expected} when the input is ${JSON.stringify(input)}`, async () => {
       const scope = nock("https://api.example.com")
         .post("/v1/default/banks/bank-1/memories", {
-          items: [{ content: "hi" }], async: expected,
+          items: [{ content: "hi" }],
+          async: expected,
         })
         .reply(200, { success: true });
       await appTester(App.creates.retain.operation.perform, {
-        authData, inputData: { bank_id: "bank-1", content: "hi", async: input },
+        authData,
+        inputData: { bank_id: "bank-1", content: "hi", async: input },
       });
       scope.isDone().should.be.true();
     });

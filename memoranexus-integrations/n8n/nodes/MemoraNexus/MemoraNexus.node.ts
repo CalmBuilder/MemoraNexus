@@ -169,7 +169,8 @@ export class MemoraNexus implements INodeType {
         name: "recallTags",
         type: "string",
         default: "",
-        description: "Comma-separated tags; the default any mode also includes untagged memories. Leave blank for no filter.",
+        description:
+          "Comma-separated tags; the default any mode also includes untagged memories. Leave blank for no filter.",
         displayOptions: {
           show: {
             operation: ["recall"],

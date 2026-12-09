@@ -515,6 +515,21 @@ for f in Path(sys.argv[1]).glob("*.py"):
 print("  ✓ enums and unions opened")
 PATCH_ENUMS_SCRIPT
 
+# The generator emits whitespace-only lines in API methods and extra blank
+# lines at EOF. Normalize them so regenerated clients pass `git diff --check`.
+python3 - "$PYTHON_CLIENT_DIR/memoranexus_client_api" <<'TRIM_GENERATED_WHITESPACE'
+import re
+import sys
+from pathlib import Path
+
+for path in Path(sys.argv[1]).rglob("*.py"):
+    source = path.read_bytes()
+    cleaned = re.sub(rb"[ \t]+(?=\r?$)", b"", source, flags=re.MULTILINE)
+    cleaned = re.sub(rb"\n{2,}\Z", b"\n", cleaned)
+    if cleaned != source:
+        path.write_bytes(cleaned)
+TRIM_GENERATED_WHITESPACE
+
 echo "✓ Python client generated at $PYTHON_CLIENT_DIR"
 echo ""
 
@@ -726,6 +741,20 @@ else
     done
 
     # Initialize module and build
+    # Generated models also end with extra blank lines; keep the output stable
+    # and compatible with `git diff --check` for newly added models.
+    python3 - "$GO_CLIENT_DIR" <<'TRIM_GENERATED_GO_EOF'
+import re
+import sys
+from pathlib import Path
+
+for path in Path(sys.argv[1]).glob("model_*.go"):
+    source = path.read_bytes()
+    cleaned = re.sub(rb"\n{2,}\Z", b"\n", source)
+    if cleaned != source:
+        path.write_bytes(cleaned)
+TRIM_GENERATED_GO_EOF
+
     echo "Building Go client..."
     go mod tidy
     go build ./...

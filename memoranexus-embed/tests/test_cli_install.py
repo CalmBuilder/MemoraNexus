@@ -13,7 +13,9 @@ from .http_stub import reply, serve
 
 
 def test_windows_download_url_matches_release_asset() -> None:
-    expected = f"https://github.com/CalmBuilder/MemoraNexus/releases/download/v{__version__}/memoranexus-windows-amd64.exe"
+    expected = (
+        f"https://github.com/CalmBuilder/MemoraNexus/releases/download/v{__version__}/memoranexus-windows-amd64.exe"
+    )
     assert daemon_client.cli_windows_download_url(__version__) == expected
     assert daemon_client.cli_windows_download_url(f"v{__version__}") == expected
 
@@ -54,7 +56,9 @@ def test_posix_installer_failure_shows_undecodable_output(monkeypatch, capsys) -
 
     installer_command = daemon_client.cli_installer_command
     monkeypatch.setattr(daemon_client, "CLI_INSTALLER_URLS", ("https://example.invalid/install.sh",))
-    monkeypatch.setattr(daemon_client, "cli_installer_command", lambda: installer_command(daemon_client.CLI_INSTALLER_URLS))
+    monkeypatch.setattr(
+        daemon_client, "cli_installer_command", lambda: installer_command(daemon_client.CLI_INSTALLER_URLS)
+    )
     monkeypatch.setattr(subprocess, "run", fake_run)
 
     assert not daemon_client._install_cli_posix("1.2.1")

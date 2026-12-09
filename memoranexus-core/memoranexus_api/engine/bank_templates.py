@@ -40,7 +40,12 @@ class BankTemplateMentalModel(BaseModel):
     name: str = Field(description="Human-readable name for the mental model")
     source_query: str = Field(description="The query to run to generate content")
     tags: list[str] = FieldWithDefault(list, description="Tags for scoped visibility")
-    max_tokens: int = Field(default=2048, ge=256, le=8192, description="Target token budget for generated mental-model content. In delta mode the resulting document may exceed the target.")
+    max_tokens: int = Field(
+        default=2048,
+        ge=256,
+        le=8192,
+        description="Target token budget for generated mental-model content. In delta mode the resulting document may exceed the target.",
+    )
     trigger: MentalModelTrigger = FieldWithDefault(MentalModelTrigger, description="Trigger settings")
 
     @field_validator("id")

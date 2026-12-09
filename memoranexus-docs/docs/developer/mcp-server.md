@@ -233,6 +233,7 @@ Search memories to provide personalized responses.
 | `max_entity_tokens` | integer | No | Max tokens of entity observations when `include_entities` is set (default: 500) |
 | `include_source_facts` | boolean | No | For observation results, also return the facts they were built from. Default: `false` |
 | `max_source_facts_tokens` | integer | No | Max tokens of source facts when `include_source_facts` is set (default: 4096) |
+| `compact_context` | boolean | No | Deduplicate identical contexts in a top-level map. Default: `false` |
 
 **Example:**
 ```json
@@ -245,6 +246,20 @@ Search memories to provide personalized responses.
   }
 }
 ```
+
+Facts from the same document often share one `context`. By default MCP keeps `context` on each result for compatibility. Set the `compact_context` argument to `true` to send each distinct context once in a top-level `contexts` map and refer to it from each result with `context_ref`:
+
+```json
+{
+  "contexts": {"c1": "Meeting notes, Q3 vendor sync. Speaker labels are not names."},
+  "results": [
+    {"id": "...", "text": "Speaker 1 proposed net-60 terms", "context_ref": "c1"},
+    {"id": "...", "text": "Legal review is pending", "context_ref": "c1"}
+  ]
+}
+```
+
+In compact mode the text is never changed, only identical strings are merged, and a result without a `context` has no `context_ref`. The HTTP recall API still returns `context` on each result.
 
 **When to use:**
 - Start of conversation to recall relevant context
@@ -360,6 +375,17 @@ model's synthesized content, call `get_mental_model` with an id from this list.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `tags` | list[string] | No | Filter models by tags |
+
+---
+
+### search_mental_models
+
+Find mental models by relevance: the same hybrid BM25 + vector search as `search_pages`, over the names and content of every mental model in the bank, including the ones behind pages. Returns ranked mental models with a snippet each.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `query` | string | Yes | What to search for |
+| `limit` | integer | No | Maximum mental models to return, 1–50 (default: 10) |
 
 ---
 

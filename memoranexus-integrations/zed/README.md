@@ -31,12 +31,12 @@ The unreleased source rejects incomplete or ambiguous managed markers before ini
 
 After installing the CLI from a trusted local build, these are the command names. They do not prove the third-party application is connected:
 
-| Command | Description |
-| --- | --- |
-| `memoranexus-zed init` | Prepare the MCP entry and memory rule |
-| `memoranexus-zed status` | Inspect local settings and rule marker; it does not contact the server |
-| `memoranexus-zed uninstall` | Remove the matching settings entry and managed rule where safely possible |
-| `memoranexus-zed init --print-only` | Print a preview without writing target files |
+| Command                             | Description                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------- |
+| `memoranexus-zed init`              | Prepare the MCP entry and memory rule                                     |
+| `memoranexus-zed status`            | Inspect local settings and rule marker; it does not contact the server    |
+| `memoranexus-zed uninstall`         | Remove the matching settings entry and managed rule where safely possible |
+| `memoranexus-zed init --print-only` | Print a preview without writing target files                              |
 
 When running directly from source, replace `memoranexus-zed` with `node ./memoranexus-integrations/zed/bin/memoranexus-zed.js` from the repository root. Uninstall does not delete adapter JSON or server memories. A settings file requiring manual editing may remain unchanged while the managed rule is removed.
 
@@ -58,11 +58,11 @@ A configured token adds a Bearer header. `~/.config/zed/AGENTS.md` receives a `<
 
 ## Configuration
 
-| Setting | Environment variable | Built-in default |
-| --- | --- | --- |
-| API URL | `MEMORANEXUS_API_URL` | `http://localhost:8888` |
-| MCP token | `MEMORANEXUS_API_TOKEN` | None; your deployment may require one |
-| Bank ID | `MEMORANEXUS_ZED_BANK_ID` | `zed` |
+| Setting   | Environment variable      | Built-in default                      |
+| --------- | ------------------------- | ------------------------------------- |
+| API URL   | `MEMORANEXUS_API_URL`     | `http://localhost:8888`               |
+| MCP token | `MEMORANEXUS_API_TOKEN`   | None; your deployment may require one |
+| Bank ID   | `MEMORANEXUS_ZED_BANK_ID` | `zed`                                 |
 
 Values may also be loaded from `~/.memoranexus/zed.json`, or from the path passed with `--config-path`. Explicit flags override environment values, which override saved JSON and then built-in defaults. Empty values do not reliably clear previously saved values.
 

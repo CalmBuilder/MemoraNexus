@@ -55,8 +55,10 @@ export class MemoraNexusServer {
     this.profile = opts.profile ?? DEFAULT_PROFILE;
     this.port = opts.port ?? DEFAULT_PORT;
     this.host = opts.host ?? DEFAULT_HOST;
-    const connectHost = this.host === "0.0.0.0" ? "127.0.0.1" : this.host === "::" ? "::1" : this.host;
-    const urlHost = connectHost.includes(":") && !connectHost.startsWith("[") ? `[${connectHost}]` : connectHost;
+    const connectHost =
+      this.host === "0.0.0.0" ? "127.0.0.1" : this.host === "::" ? "::1" : this.host;
+    const urlHost =
+      connectHost.includes(":") && !connectHost.startsWith("[") ? `[${connectHost}]` : connectHost;
     this.baseUrl = `http://${urlHost}:${this.port}`;
     this.embedVersion = opts.embedVersion;
     this.embedPackagePath = opts.embedPackagePath;
@@ -100,7 +102,10 @@ export class MemoraNexusServer {
 
     let command: string[];
     try {
-      command = getEmbedCommand({ embedVersion: this.embedVersion, embedPackagePath: this.embedPackagePath });
+      command = getEmbedCommand({
+        embedVersion: this.embedVersion,
+        embedPackagePath: this.embedPackagePath,
+      });
     } catch (error) {
       this.logger.warn(`[memoranexus] unable to resolve daemon command: ${String(error)}`);
       return;

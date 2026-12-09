@@ -140,6 +140,21 @@ memoranexus-admin repair-bank --all --attachments
 
 ---
 
+### repair-knowledge-bank {#repair-knowledge-bank}
+
+修复知识库的向量索引和文本搜索派生数据，不修改记忆库。知识库已有片段使用的后端与当前配置不一致时，服务可能拒绝启动；此命令会将相关索引和搜索列调整到配置的后端，不会重新计算嵌入向量。请先备份，并在隔离环境验证恢复方案。
+
+停止服务后，使用与服务相同的 `MEMORANEXUS_API_*` 配置执行：
+
+```bash
+memoranexus-admin repair-knowledge-bank --all --dry-run
+memoranexus-admin repair-knowledge-bank --all
+```
+
+`--all` 处理所有知识库，`--schema`／`-s` 可限定 schema；`--dry-run` 只报告计划，不修改数据。该命令仅支持 PostgreSQL，可以重复运行。
+
+---
+
 ### reembed {#reembed}
 
 使用指定嵌入模型，重新计算 PostgreSQL 的 `memory_units` 和 `mental_models` 向量。仅支持 PostgreSQL；它不会迁移知识库片段向量或外部存储持有的向量。执行前请备份并验证恢复方案；远程嵌入模型调用可能产生费用。

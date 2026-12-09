@@ -63,7 +63,6 @@ import {
   Check,
   ChevronsUpDown,
   Plus,
-  FileText,
   Moon,
   Sun,
   Github,
@@ -74,8 +73,9 @@ import {
   ChevronRight,
   LogOut,
   Copy,
-  Globe,
   MoreHorizontal,
+  Languages,
+  Type,
 } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "sonner";
@@ -96,6 +96,7 @@ import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { BANKS_PAGE_SIZE } from "@/lib/bank-context";
 import { WrappedButton } from "./wrapped";
+import { FEATURE_ICONS } from "@/lib/feature-icons";
 
 const REPOSITORY_URL = process.env.NEXT_PUBLIC_MEMORANEXUS_REPOSITORY_URL;
 const TEMPLATES_URL = process.env.NEXT_PUBLIC_MEMORANEXUS_TEMPLATES_URL;
@@ -120,7 +121,11 @@ interface BankSelectorProps {
   showOverviewNavigation?: boolean;
 }
 
-function BankSelectorInner({ kind = "memory", knowledgeBankId, showOverviewNavigation = false }: BankSelectorProps) {
+function BankSelectorInner({
+  kind = "memory",
+  knowledgeBankId,
+  showOverviewNavigation = false,
+}: BankSelectorProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const tNav = useTranslations("nav");
@@ -1028,7 +1033,7 @@ function BankSelectorInner({ kind = "memory", knowledgeBankId, showOverviewNavig
             </DropdownMenuItem>
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
-                <Globe className="h-4 w-4 mr-2" />
+                <Languages className="h-4 w-4 mr-2" />
                 {localeNames[locale as Locale] ?? locale}
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
@@ -1206,7 +1211,7 @@ function BankSelectorInner({ kind = "memory", knowledgeBankId, showOverviewNavig
               <Tabs value={docTab} onValueChange={(v) => setDocTab(v as "text" | "upload")}>
                 <TabsList className="grid w-full grid-cols-2">
                   <TabsTrigger value="text" className="flex items-center gap-2">
-                    <FileText className="h-4 w-4" />
+                    <Type className="h-4 w-4" />
                     {tAddDocument("tabText")}
                   </TabsTrigger>
                   <TabsTrigger
@@ -1309,7 +1314,7 @@ function BankSelectorInner({ kind = "memory", knowledgeBankId, showOverviewNavig
                                     ) : (
                                       <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
                                     )}
-                                    <FileText
+                                    <FEATURE_ICONS.documents
                                       className={`h-4 w-4 shrink-0 ${hasData ? "text-primary" : "text-muted-foreground"}`}
                                     />
                                     <span className="text-sm truncate">{file.name}</span>

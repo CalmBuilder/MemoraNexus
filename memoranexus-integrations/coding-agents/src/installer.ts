@@ -1183,7 +1183,11 @@ const memoranexusConfigPath = (c: InstallCtx): string =>
  * one to answer. Non-interactive callers pass `--server`.
  */
 const SERVER_CHOICES: { mode: ServerMode; label: string; hint: string }[] = [
-  { mode: "cloud", label: "Cloud (custom endpoint)", hint: "no managed cloud configured; needs URL and token" },
+  {
+    mode: "cloud",
+    label: "Cloud (custom endpoint)",
+    hint: "no managed cloud configured; needs URL and token",
+  },
   {
     mode: "self-hosted",
     label: "Self-hosted server",
@@ -1312,20 +1316,22 @@ function configureServer(c: InstallCtx, args: string[], installing: readonly str
     // first session, so the token is REQUIRED here (it used to be "blank to set later").
     const token = flagValue(args, "api-token") ?? (c.interactive ? askToken(c) : undefined);
     if (!token) {
-      c.log?.(
-        `❌ cloud mode needs an API token — pass --api-token <token>.`
-      );
+      c.log?.(`❌ cloud mode needs an API token — pass --api-token <token>.`);
       return false;
     }
     next.apiToken = token;
-    const url = flagValue(args, "api-url") ?? (c.interactive
-      ? readLineSync(c, "Server URL (required; no managed cloud configured): ").trim()
-      : undefined);
+    const url =
+      flagValue(args, "api-url") ??
+      (c.interactive
+        ? readLineSync(c, "Server URL (required; no managed cloud configured): ").trim()
+        : undefined);
     let validUrl = false;
     try {
       const parsed = new URL(url ?? "");
       validUrl = ["http:", "https:"].includes(parsed.protocol) && !!parsed.hostname;
-    } catch { /* Missing or invalid URL. */ }
+    } catch {
+      /* Missing or invalid URL. */
+    }
     if (!validUrl) {
       c.log?.("❌ cloud mode needs an explicit HTTP(S) server URL — pass --api-url <url>.");
       return false;

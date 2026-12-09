@@ -32,7 +32,10 @@ from memoranexus_api.engine.memory_engine import KEEP_PARENT
 from memoranexus_api.engine.response_models import (
     VALID_RECALL_FACT_TYPES,
     Budget,
+    EntityState,
+    MemoryFact,
     MinScores,
+    RecallResult,
     RerankOptions,
     TemporalWindow,
 )
@@ -85,6 +88,7 @@ _ALL_TOOLS: frozenset[str] = frozenset(
         "list_banks",
         "create_bank",
         "list_mental_models",
+        "search_mental_models",
         "get_mental_model",
         "create_mental_model",
         "update_mental_model",
@@ -664,6 +668,7 @@ _READ_ONLY_TOOLS = {
     "get_bank",
     "get_bank_stats",
     "list_mental_models",
+    "search_mental_models",
     "get_mental_model",
     "list_directives",
     "list_memories",
@@ -758,6 +763,9 @@ def register_mcp_tools(
     # Mental model tools
     if "list_mental_models" in tools_to_register:
         _register_list_mental_models(mcp, memory, config)
+
+    if "search_mental_models" in tools_to_register:
+        _register_search_mental_models(mcp, memory, config)
 
     if "get_mental_model" in tools_to_register:
         _register_get_mental_model(mcp, memory, config)
@@ -1118,6 +1126,7 @@ _UNAUDITED_MCP_TOOLS: frozenset[str] = frozenset(
         "list_documents",
         "list_memories",
         "list_mental_models",
+        "search_mental_models",
         "list_operations",
         "list_tags",
         "search_pages",
@@ -1441,6 +1450,57 @@ def _register_sync_retain(mcp: FastMCP, memory: MemoryEngine, config: MCPToolsCo
                 return {"status": "error", "message": str(e)}
 
 
+class McpRecallFact(MemoryFact):
+    """A compact MCP result whose context is named by ``context_ref``, not inlined."""
+
+    context: str | None = Field(None, exclude=True)
+    context_ref: str | None = Field(None, description="Key of this fact's context in the response's 'contexts'")
+
+
+class McpRecallResult(RecallResult):
+    """Opt-in compact recall, with each distinct ``context`` sent once.
+
+    MCP responses land whole in an agent's context window. Clients can request this
+    smaller shape, while the default preserves the per-result context used by existing
+    integrations and the HTTP response.
+
+    Facts from one document share its context, often a long header, and repeating it
+    on every fact made the response many times larger than its fact text (#5469). Each
+    distinct string goes once into ``contexts``; a fact names its own by ``context_ref``.
+    Only identical strings are merged, and the text is never changed.
+    """
+
+    results: list[McpRecallFact]
+    source_facts: dict[str, McpRecallFact] | None = None
+    contexts: dict[str, str] = Field(default_factory=dict, description="Each distinct context, by key")
+
+    @classmethod
+    def from_recall(cls, result: RecallResult) -> "McpRecallResult":
+        refs: dict[str, str] = {}
+
+        def compact(fact: MemoryFact) -> McpRecallFact:
+            ref = refs.setdefault(fact.context, f"c{len(refs) + 1}") if fact.context else None
+            return McpRecallFact(**fact.model_dump(), context_ref=ref)
+
+        results = [compact(fact) for fact in result.results]
+        source_facts = (
+            {fact_id: compact(fact) for fact_id, fact in result.source_facts.items()}
+            if result.source_facts is not None
+            else None
+        )
+        return cls(
+            **result.model_dump(exclude={"results", "source_facts"}),
+            results=results,
+            source_facts=source_facts,
+            contexts={ref: context for context, ref in refs.items()},
+        )
+
+
+# RecallResult names EntityState as a forward reference, resolved in its own module;
+# the subclass is built here, so it has to be told where that name lives.
+McpRecallResult.model_rebuild(_types_namespace={"EntityState": EntityState})
+
+
 def _register_recall(mcp: FastMCP, memory: MemoryEngine, config: MCPToolsConfig) -> None:
     """Register the recall tool."""
     description = config.recall_description or DEFAULT_MCP_RECALL_DESCRIPTION
@@ -1467,6 +1527,7 @@ def _register_recall(mcp: FastMCP, memory: MemoryEngine, config: MCPToolsConfig)
             max_entity_tokens: int = 500,
             include_source_facts: bool = False,
             max_source_facts_tokens: int = 4096,
+            compact_context: bool = False,
             bank_id: str | None = None,
         ) -> str | dict:
             """
@@ -1521,6 +1582,9 @@ def _register_recall(mcp: FastMCP, memory: MemoryEngine, config: MCPToolsConfig)
                     Default: False.
                 max_source_facts_tokens: Max tokens of source facts when include_source_facts is set
                     (default: 4096).
+                compact_context: When true, send each distinct context once in the top-level
+                    'contexts' map and refer to it with 'context_ref'. Default false preserves
+                    the existing per-result 'context' field.
                 bank_id: Optional bank to search in (defaults to session bank). Use for cross-bank operations.
             """
             try:
@@ -1573,7 +1637,9 @@ def _register_recall(mcp: FastMCP, memory: MemoryEngine, config: MCPToolsConfig)
                 # Compact, as FastMCP already sends the session-bank copy's dict. This
                 # used indent=2, which was about a fifth of a recall response that
                 # lands whole in the calling agent's context.
-                return recall_result.model_dump_json()
+                # Preserve the response shape used by existing MCP clients unless they opt in.
+                result = McpRecallResult.from_recall(recall_result) if compact_context else recall_result
+                return result.model_dump_json()
             except OperationValidationError as e:
                 logger.warning(f"Recall rejected: {e}")
                 return json.dumps({"error": str(e), "results": []})
@@ -1605,6 +1671,7 @@ def _register_recall(mcp: FastMCP, memory: MemoryEngine, config: MCPToolsConfig)
             max_entity_tokens: int = 500,
             include_source_facts: bool = False,
             max_source_facts_tokens: int = 4096,
+            compact_context: bool = False,
         ) -> dict:
             """
             Args:
@@ -1658,6 +1725,9 @@ def _register_recall(mcp: FastMCP, memory: MemoryEngine, config: MCPToolsConfig)
                     Default: False.
                 max_source_facts_tokens: Max tokens of source facts when include_source_facts is set
                     (default: 4096).
+                compact_context: When true, send each distinct context once in the top-level
+                    'contexts' map and refer to it with 'context_ref'. Default false preserves
+                    the existing per-result 'context' field.
             """
             try:
                 target_bank = await _resolve_bank(config, None)
@@ -1706,7 +1776,8 @@ def _register_recall(mcp: FastMCP, memory: MemoryEngine, config: MCPToolsConfig)
 
                 recall_result = await memory.recall_async(**recall_kwargs)
 
-                return recall_result.model_dump()
+                result = McpRecallResult.from_recall(recall_result) if compact_context else recall_result
+                return result.model_dump()
             except OperationValidationError as e:
                 logger.warning(f"Recall rejected: {e}")
                 return {"error": str(e), "results": []}
@@ -2794,6 +2865,17 @@ async def _do_search_pages(
     return {"results": results, "total": len(results)}
 
 
+async def _do_search_mental_models(
+    memory: MemoryEngine, target_bank: str, request_context: RequestContext, *, query: str, limit: int
+) -> dict[str, Any]:
+    """Shared implementation for the search_mental_models MCP tool variants. ``limit`` is clamped
+    like search_pages'."""
+    results = await memory.search_mental_models(
+        bank_id=target_bank, query=query, limit=max(1, min(limit, 50)), request_context=request_context
+    )
+    return {"results": results, "total": len(results)}
+
+
 async def _do_get_page(
     memory: MemoryEngine, target_bank: str, request_context: RequestContext, *, page_id: str
 ) -> dict[str, Any]:
@@ -3051,6 +3133,69 @@ def _register_search_pages(mcp: FastMCP, memory: MemoryEngine, config: MCPToolsC
                 bank_id=None,
                 as_json=False,
                 action="searching pages",
+                run=lambda target_bank: _run(target_bank, query, limit),
+            )
+
+
+def _register_search_mental_models(mcp: FastMCP, memory: MemoryEngine, config: MCPToolsConfig) -> None:
+    """Register the search_mental_models tool."""
+
+    async def _run(target_bank: str, query: str, limit: int) -> Any:
+        return await _do_search_mental_models(
+            memory, target_bank, _get_request_context(config), query=query, limit=limit
+        )
+
+    if config.include_bank_id_param:
+
+        @mcp.tool(annotations=_tool_annotations("search_mental_models"), output_schema=None)
+        async def search_mental_models(
+            query: str,
+            limit: int = 10,
+            bank_id: str | None = None,
+        ) -> str:
+            """
+            Find mental models by relevance (hybrid keyword + semantic search).
+
+            Searches the names and content of every mental model in the bank, including
+            the ones behind pages, returning ranked models with a short snippet each.
+            Read a hit in full with get_mental_model. Use recall to search raw memories.
+
+            Args:
+                query: What to search for
+                limit: Maximum mental models to return (1-50, default: 10)
+                bank_id: Optional bank (defaults to session bank). Use for cross-bank operations.
+            """
+            return await _run_tool(
+                config,
+                bank_id=bank_id,
+                as_json=True,
+                action="searching mental models",
+                run=lambda target_bank: _run(target_bank, query, limit),
+            )
+
+    else:
+
+        @mcp.tool(annotations=_tool_annotations("search_mental_models"))
+        async def search_mental_models(
+            query: str,
+            limit: int = 10,
+        ) -> dict:
+            """
+            Find mental models by relevance (hybrid keyword + semantic search).
+
+            Searches the names and content of every mental model in the bank, including
+            the ones behind pages, returning ranked models with a short snippet each.
+            Read a hit in full with get_mental_model. Use recall to search raw memories.
+
+            Args:
+                query: What to search for
+                limit: Maximum mental models to return (1-50, default: 10)
+            """
+            return await _run_tool(
+                config,
+                bank_id=None,
+                as_json=False,
+                action="searching mental models",
                 run=lambda target_bank: _run(target_bank, query, limit),
             )
 

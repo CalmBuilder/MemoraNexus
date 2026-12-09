@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { locales, localeNames, type Locale } from "@/i18n/config";
 import { normalizeBasePath } from "@/lib/base-path";
 import { useTranslations } from "next-intl";
-import { Globe } from "lucide-react";
+import { Languages } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,7 +37,7 @@ export function LanguageSwitcher() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" title={t("changeLanguage")}>
-          <Globe className="h-4 w-4" />
+          <Languages className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

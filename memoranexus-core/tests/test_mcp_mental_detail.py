@@ -1,4 +1,5 @@
 """MCP detail regression using only synthetic rows, with no network or database."""
+
 import asyncio
 import json
 import socket
@@ -65,6 +66,7 @@ def _invoke(tool, multi_bank, detail=None):
 def no_network(monkeypatch):
     def blocked(*args, **kwargs):
         raise AssertionError("network access is not allowed in this test")
+
     monkeypatch.setattr(socket.socket, "connect", blocked)
 
 
@@ -79,7 +81,9 @@ def no_network(monkeypatch):
         (None, "full", True, True),
     ],
 )
-def test_supported_detail_preserves_expected_fields_and_bank(multi_bank, detail, engine_detail, has_content, has_response):
+def test_supported_detail_preserves_expected_fields_and_bank(
+    multi_bank, detail, engine_detail, has_content, has_response
+):
     tool, memory = _registered_tool(multi_bank)
     result = _invoke(tool, multi_bank, detail)
     assert "error" not in result

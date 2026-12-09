@@ -521,13 +521,15 @@ def set_defaults(
     )
 
     # Update the config's default settings
-    _set_current_config(MemoraNexusConfig(
-        memoranexus_api_url=current_config.memoranexus_api_url,
-        api_key=current_config.api_key,
-        excluded_models=current_config.excluded_models,
-        sync_storage=current_config.sync_storage,
-        default_settings=updated_settings,
-    ))
+    _set_current_config(
+        MemoraNexusConfig(
+            memoranexus_api_url=current_config.memoranexus_api_url,
+            api_key=current_config.api_key,
+            excluded_models=current_config.excluded_models,
+            sync_storage=current_config.sync_storage,
+            default_settings=updated_settings,
+        )
+    )
 
     return updated_settings
 

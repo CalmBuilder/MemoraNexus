@@ -79,9 +79,7 @@ def _resolve_client(
     # to an unrelated explicit URL. An explicit empty key disables inheritance.
     if api_key is not None:
         key = api_key
-    elif config and url and config.memoranexus_api_url and (
-        url.rstrip("/") == config.memoranexus_api_url.rstrip("/")
-    ):
+    elif config and url and config.memoranexus_api_url and (url.rstrip("/") == config.memoranexus_api_url.rstrip("/")):
         key = config.api_key
     else:
         key = None

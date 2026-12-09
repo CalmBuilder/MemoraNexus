@@ -1217,9 +1217,7 @@ class TestPrecheckHttpWiring:
         )
         assert resp.status_code == 402
         assert "rejected by precheck" in resp.json()["detail"]
-        assert body_parses == [], (
-            "Pydantic model validation ran despite a rejecting precheck"
-        )
+        assert body_parses == [], "Pydantic model validation ran despite a rejecting precheck"
 
     def test_precheck_rejection_skips_body_parse_for_recall(self):
         validator = RecordingPrecheckValidator(reject=True, status_code=402, reason="rejected")

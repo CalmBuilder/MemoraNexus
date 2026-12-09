@@ -44,18 +44,12 @@ def clean_config(monkeypatch):
         ("http://other:8888", "new-key", "new-key"),
     ],
 )
-def test_key_fallback_is_limited_to_configured_target(
-    explicit_url, explicit_key, expected_key
-):
+def test_key_fallback_is_limited_to_configured_target(explicit_url, explicit_key, expected_key):
     configure(memoranexus_api_url="http://configured:8888/", api_key="old-key")
     with patch("memoranexus_composio.tools.MemoraNexus") as client:
-        register_memoranexus_tools(
-            FakeComposio(), memoranexus_api_url=explicit_url, api_key=explicit_key
-        )
+        register_memoranexus_tools(FakeComposio(), memoranexus_api_url=explicit_url, api_key=explicit_key)
     assert client.call_args.kwargs.get("api_key") == expected_key
-    assert client.call_args.kwargs["base_url"] == (
-        explicit_url or "http://configured:8888/"
-    )
+    assert client.call_args.kwargs["base_url"] == (explicit_url or "http://configured:8888/")
 
 
 @pytest.mark.parametrize("caller", ["register", "memory_instructions"])
@@ -64,13 +58,9 @@ def test_cross_target_never_passes_old_key_on_public_paths(caller):
     with patch("memoranexus_composio.tools.MemoraNexus") as client:
         client.return_value.recall.return_value.results = []
         if caller == "register":
-            register_memoranexus_tools(
-                FakeComposio(), memoranexus_api_url="http://other:8888"
-            )
+            register_memoranexus_tools(FakeComposio(), memoranexus_api_url="http://other:8888")
         else:
-            memory_instructions(
-                bank_id="example", memoranexus_api_url="http://other:8888"
-            )
+            memory_instructions(bank_id="example", memoranexus_api_url="http://other:8888")
     assert "api_key" not in client.call_args.kwargs
 
 
@@ -89,10 +79,7 @@ def test_configure_empty_key_disables_environment_fallback(monkeypatch):
 
 def test_configure_none_still_reads_environment(monkeypatch):
     monkeypatch.setenv("MEMORANEXUS_API_KEY", "environment-key")
-    assert (
-        configure(memoranexus_api_url="http://configured:8888", api_key=None).api_key
-        == "environment-key"
-    )
+    assert configure(memoranexus_api_url="http://configured:8888", api_key=None).api_key == "environment-key"
 
 
 def test_configure_explicit_key_overrides_environment(monkeypatch):
@@ -103,7 +90,5 @@ def test_configure_explicit_key_overrides_environment(monkeypatch):
 def test_direct_url_does_not_read_environment_without_configure(monkeypatch):
     monkeypatch.setenv("MEMORANEXUS_API_KEY", "environment-key")
     with patch("memoranexus_composio.tools.MemoraNexus") as client:
-        register_memoranexus_tools(
-            FakeComposio(), memoranexus_api_url="http://other:8888"
-        )
+        register_memoranexus_tools(FakeComposio(), memoranexus_api_url="http://other:8888")
     assert "api_key" not in client.call_args.kwargs

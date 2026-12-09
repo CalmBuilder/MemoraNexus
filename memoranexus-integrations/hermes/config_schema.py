@@ -21,7 +21,11 @@ CONFIG_SCHEMA = ProviderConfigSchema(
             default="local_external",
             description="How Hermes connects to MemoraNexus.",
             options=(
-                ProviderFieldOption("cloud", "Cloud (custom endpoint)", "No managed cloud is configured; provide a server URL and API key."),
+                ProviderFieldOption(
+                    "cloud",
+                    "Cloud (custom endpoint)",
+                    "No managed cloud is configured; provide a server URL and API key.",
+                ),
                 ProviderFieldOption("local_external", "Local External", "Connect to an existing MemoraNexus instance"),
                 # Without it the panel can't show a local_embedded config, and saving it rewrote the mode.
                 ProviderFieldOption(

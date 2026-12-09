@@ -11,19 +11,14 @@ import { useFeatures } from "@/lib/features-context";
 import { client, MentalModel } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  Database,
-  Link2,
-  FolderOpen,
-  Activity,
   Clock,
-  Brain,
-  BookOpen,
   ArrowRight,
   CheckCircle2,
   AlertCircle,
   XCircle,
   RefreshCw,
   ExternalLink,
+  type LucideIcon,
 } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
@@ -54,6 +49,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import type { TooltipContentProps } from "recharts";
+import { FEATURE_ICONS } from "@/lib/feature-icons";
 
 export interface BankStats {
   bank_id: string;
@@ -268,7 +264,11 @@ function parseBucketIso(iso: string): Date {
   return new Date(/[+Z-]$/.test(iso) || /[+-]\d\d:?\d\d$/.test(iso) ? iso : `${iso}Z`);
 }
 
-export function formatBucketLabel(iso: string, trunc: string, locale: string = defaultLocale): string {
+export function formatBucketLabel(
+  iso: string,
+  trunc: string,
+  locale: string = defaultLocale
+): string {
   const d = parseBucketIso(iso);
   if (trunc === "day") {
     return d.toLocaleDateString(locale, { month: "short", day: "numeric" });
@@ -276,7 +276,11 @@ export function formatBucketLabel(iso: string, trunc: string, locale: string = d
   return d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 }
 
-export function formatBucketTooltip(iso: string, trunc: string, locale: string = defaultLocale): string {
+export function formatBucketTooltip(
+  iso: string,
+  trunc: string,
+  locale: string = defaultLocale
+): string {
   const d = parseBucketIso(iso);
   if (trunc === "day") {
     return d.toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric" });
@@ -416,7 +420,7 @@ export function InlineStat({
   display,
   note,
 }: {
-  icon: typeof Database;
+  icon: LucideIcon;
   label: string;
   value: number;
   /** Shown instead of the compact number (e.g. a byte size). */
@@ -497,7 +501,6 @@ function OperationsCard({ byStatus }: { byStatus: Record<string, number> }) {
     <Card>
       <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
         <CardTitle className="text-sm font-semibold flex items-center gap-2">
-          <Activity className="w-3.5 h-3.5 text-muted-foreground" />
           {t("operations")}
         </CardTitle>
         <span className="text-xs text-muted-foreground tabular-nums">
@@ -549,16 +552,24 @@ function OperationsCard({ byStatus }: { byStatus: Record<string, number> }) {
   );
 }
 
+/** The operations status card on its own, for the Operations tab. Reloads like the stats view. */
+export function BankOperationsSummary({ bankId }: { bankId: string }) {
+  const [byStatus, setByStatus] = useState<Record<string, number> | null>(null);
+  useEffect(() => {
+    const load = () =>
+      client
+        .getBankStats(bankId)
+        .then((s) => setByStatus((s as BankStats).operations_by_status || {}))
+        .catch((e) => console.error("Error loading bank stats:", e));
+    load();
+    const interval = setInterval(load, 5000);
+    return () => clearInterval(interval);
+  }, [bankId]);
+  return byStatus && <OperationsCard byStatus={byStatus} />;
+}
+
 /** Card title with a "View all" link to the page that lists what the card counts. */
-function StatCardHeader({
-  title,
-  href,
-  Icon,
-}: {
-  title: string;
-  href: string;
-  Icon?: typeof Brain;
-}) {
+function StatCardHeader({ title, href, Icon }: { title: string; href: string; Icon?: LucideIcon }) {
   const tHome = useTranslations("home");
   return (
     <CardHeader className="pb-2">
@@ -818,7 +829,7 @@ function MentalModelsCard({
   models: MentalModelSummary[];
   title: string;
   emptyLabel: string;
-  Icon: typeof Brain;
+  Icon: LucideIcon;
   href: string;
   /** What each number means, worded for this card's items. */
   hints: { inSync: string; stale: string; failed: string; last: string };
@@ -950,9 +961,17 @@ export function MemoryStoreCard({
       <CardContent className="p-0">
         {/* Stat strip */}
         <div className="grid grid-cols-1 md:grid-cols-3 md:divide-x divide-y md:divide-y-0 divide-border/60">
-          <InlineStat icon={Database} label={t("memories")} value={stats.total_nodes} />
-          <InlineStat icon={FolderOpen} label={t("documents")} value={stats.total_documents} />
-          <InlineStat icon={Link2} label={t("links")} value={stats.total_links} />
+          <InlineStat
+            icon={FEATURE_ICONS.memories}
+            label={t("memories")}
+            value={stats.total_nodes}
+          />
+          <InlineStat
+            icon={FEATURE_ICONS.documents}
+            label={t("documents")}
+            value={stats.total_documents}
+          />
+          <InlineStat icon={FEATURE_ICONS.links} label={t("links")} value={stats.total_links} />
         </div>
 
         {/* Composition + Link types side by side */}
@@ -1312,7 +1331,7 @@ export function BankStatsView() {
             models={mentalModels.filter((m) => !m.is_page)}
             title={t("mentalModels")}
             emptyLabel={t("noMentalModels")}
-            Icon={Brain}
+            Icon={FEATURE_ICONS.mentalModels}
             href={bankRoute(currentBank, "?view=pages&pagesTab=models")}
             hints={{
               inSync: t("hintModelsInSync"),
@@ -1325,7 +1344,7 @@ export function BankStatsView() {
             models={mentalModels.filter((m) => m.is_page)}
             title={t("pages")}
             emptyLabel={t("noPages")}
-            Icon={BookOpen}
+            Icon={FEATURE_ICONS.pages}
             href={bankRoute(currentBank, "?view=pages&pagesTab=pages")}
             hints={{
               inSync: t("hintPagesInSync"),

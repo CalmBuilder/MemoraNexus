@@ -78,7 +78,7 @@ def _prompt_embedded_llm(llm_provider: str, provider_config: dict, env_writes: d
             provider_config["llm_base_url"] = val
     elif llm_provider == "openrouter":
         provider_config["llm_base_url"] = "https://openrouter.ai/api/v1"
-    current_model = provider_config.get("llm_model") or _PROVIDER_DEFAULT_MODELS.get(llm_provider, "gpt-5-nano")
+    current_model = provider_config.get("llm_model") or _PROVIDER_DEFAULT_MODELS.get(llm_provider, "gpt-6-luna")
     val = input(f"  LLM model [{current_model}]: ").strip()
     provider_config["llm_model"] = val or current_model
     llm_key = _secret_prompt("  LLM API key: ")
@@ -144,7 +144,12 @@ def run_setup(provider, hermes_home: str, config: dict) -> None:
 
     if mode == "cloud":
         print("\n  Use a server endpoint and any API key supplied by its operator. No managed cloud is configured.\n")
-        current_url = provider_config.get("api_url") or provider_config.get("apiUrl") or get_secret("MEMORANEXUS_API_URL", "") or ""
+        current_url = (
+            provider_config.get("api_url")
+            or provider_config.get("apiUrl")
+            or get_secret("MEMORANEXUS_API_URL", "")
+            or ""
+        )
         hint = f" [{current_url}]" if current_url else ""
         url = input(f"  API URL (required){hint}: ").strip() or current_url
         try:
@@ -156,7 +161,12 @@ def run_setup(provider, hermes_home: str, config: dict) -> None:
             print("  Cloud mode requires an explicit HTTP(S) API URL; setup cancelled.")
             return
         provider_config["api_url"] = url
-        existing_key = provider_config.get("apiKey") or provider_config.get("api_key") or get_secret("MEMORANEXUS_API_KEY", "") or ""
+        existing_key = (
+            provider_config.get("apiKey")
+            or provider_config.get("api_key")
+            or get_secret("MEMORANEXUS_API_KEY", "")
+            or ""
+        )
         masked = f"...{existing_key[-4:]}" if len(existing_key) > 4 else "set"
         api_key = _secret_prompt(f"  API key (current: {masked}, blank to keep): " if existing_key else "  API key: ")
         if not (api_key or existing_key):

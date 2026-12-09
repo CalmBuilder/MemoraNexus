@@ -36,9 +36,7 @@ import {
   RefreshCw,
   CheckCircle,
   Clock,
-  List,
   Search,
-  Layers,
 } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -62,7 +60,8 @@ import { convertMemoraNexusGraphData, GraphNode } from "./graph-data";
 import { Constellation } from "./constellation";
 import { TagFilterInput } from "./tag-filter-input";
 import { ObservationScopeFilter, ObservationScope } from "./observation-scope-filter";
-import { ScatterChart, Plus, FileText } from "lucide-react";
+import { Plus } from "lucide-react";
+import { FEATURE_ICONS } from "@/lib/feature-icons";
 
 type FactType = "world" | "experience" | "observation";
 type ViewMode = "table" | "timeline" | "constellation";
@@ -583,8 +582,7 @@ export function DataView({
   // interval itself still only restarts when consolidation starts/stops. Without
   // this, the closure captures the filters from arming time, and a tag/scope
   // selected mid-consolidation is clobbered ~4s later by a refetch using the
-  // stale (usually empty) filter — the same stale-closure guard as
-  // bank-profile-view's polling.
+  // stale (usually empty) filter.
   const pollTickRef = useRef<() => void>(() => {});
   useEffect(() => {
     pollTickRef.current = () => {
@@ -608,7 +606,7 @@ export function DataView({
         </div>
       ) : data && shouldShowEmptyBankState(data.total_units, appliedFilters) ? (
         <div className="text-center py-20">
-          <FileText className="w-10 h-10 mx-auto mb-4 text-muted-foreground/50" />
+          <FEATURE_ICONS.memories className="w-10 h-10 mx-auto mb-4 text-muted-foreground/50" />
           <h3 className="text-base font-medium text-foreground mb-1">{t("noMemoriesYet")}</h3>
           {!documentId && !chunkId && (
             <>
@@ -827,7 +825,7 @@ export function DataView({
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  <ScatterChart className="w-4 h-4" />
+                  <FEATURE_ICONS.constellation className="w-4 h-4" />
                   {t("constellation")}
                 </button>
                 <button
@@ -838,7 +836,7 @@ export function DataView({
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  <List className="w-4 h-4" />
+                  <FEATURE_ICONS.table className="w-4 h-4" />
                   {t("table")}
                 </button>
                 <button
@@ -849,7 +847,7 @@ export function DataView({
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  <Calendar className="w-4 h-4" />
+                  <FEATURE_ICONS.timeline className="w-4 h-4" />
                   {t("timeline")}
                 </button>
               </div>
@@ -864,7 +862,7 @@ export function DataView({
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                   {factType === "observation" && (
                     <div className="flex items-center gap-2">
-                      <Layers className="w-3.5 h-3.5 text-muted-foreground" />
+                      <FEATURE_ICONS.observationScopes className="w-3.5 h-3.5 text-muted-foreground" />
                       <span className="text-xs font-medium text-muted-foreground">
                         {t("groupByScope")}
                       </span>
@@ -1210,7 +1208,7 @@ export function DataView({
       ) : (
         <div className="flex items-center justify-center py-20">
           <div className="text-center">
-            <ScatterChart className="w-10 h-10 mx-auto mb-3 text-muted-foreground/50" />
+            <FEATURE_ICONS.constellation className="w-10 h-10 mx-auto mb-3 text-muted-foreground/50" />
             <div className="text-sm text-muted-foreground">{t("noDataAvailable")}</div>
           </div>
         </div>
@@ -1378,7 +1376,7 @@ export function TimelineView({
   if (sortedItems.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
-        <Calendar className="w-12 h-12 text-muted-foreground mb-3" />
+        <FEATURE_ICONS.timeline className="w-12 h-12 text-muted-foreground mb-3" />
         <div className="text-base font-medium text-foreground mb-1">{t("noTimelineData")}</div>
         <div className="text-xs text-muted-foreground text-center max-w-md">
           {t("noTimelineDataDescription")}

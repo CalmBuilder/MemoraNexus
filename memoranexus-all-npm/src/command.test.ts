@@ -11,7 +11,11 @@ describe("getEmbedCommand", () => {
   beforeEach(() => exists.mockReturnValue(true));
   it("uses the sibling source checkout by default", () => {
     expect(getEmbedCommand()).toEqual([
-      "uv", "run", "--directory", expect.stringMatching(/memoranexus-embed$/), "memoranexus-embed",
+      "uv",
+      "run",
+      "--directory",
+      expect.stringMatching(/memoranexus-embed$/),
+      "memoranexus-embed",
     ]);
   });
 

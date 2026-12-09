@@ -988,7 +988,7 @@ class MemoraNexusMemoryProvider(MemoryProvider):
             {
                 "key": "llm_model",
                 "description": "LLM model",
-                "default": "gpt-5-nano",
+                "default": "gpt-6-luna",
                 "default_from": {"field": "llm_provider", "map": _PROVIDER_DEFAULT_MODELS},
                 "when": {"mode": "local_embedded"},
             },
@@ -1155,7 +1155,11 @@ class MemoraNexusMemoryProvider(MemoryProvider):
                 "description": "Context label for retained memories",
                 "default": "conversation between Hermes Agent and the User",
             },
-            {"key": "recall_max_tokens", "description": "Target token budget for recall results; the server may return a larger first item", "default": 4096},
+            {
+                "key": "recall_max_tokens",
+                "description": "Target token budget for recall results; the server may return a larger first item",
+                "default": 4096,
+            },
             {
                 "key": "recall_max_tokens_mode",
                 "description": "How recall_max_tokens applies when recall searches several banks: per_bank gives each bank the full budget; split targets an even share. Actual results may exceed the target due to per-bank minimums or server behavior",
@@ -1643,7 +1647,9 @@ class MemoraNexusMemoryProvider(MemoryProvider):
         if (not cfg.get("mode") and not _configured_api_url(cfg)) or (
             self._mode == "cloud" and (not _valid_cloud_url(cfg) or not _cloud_api_key(cfg))
         ):
-            logger.warning("MemoraNexus disabled: configure a server endpoint and cloud API key; no managed cloud is configured.")
+            logger.warning(
+                "MemoraNexus disabled: configure a server endpoint and cloud API key; no managed cloud is configured."
+            )
             self._mode = "disabled"
             return
         self._timeout = self._int_setting("timeout", "MEMORANEXUS_TIMEOUT", _DEFAULT_TIMEOUT)

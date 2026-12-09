@@ -84,7 +84,7 @@ Configure via environment variables:
 | `MEMORANEXUS_API_DATABASE_URL` | PostgreSQL connection string | `pg0` (embedded) |
 | `MEMORANEXUS_API_LLM_PROVIDER` | LLM provider, including `openai`, `anthropic`, `gemini`, `groq`, `ollama`, `lmstudio`, and `github-copilot` | `openai` |
 | `MEMORANEXUS_API_LLM_API_KEY` | API key for LLM provider | - |
-| `MEMORANEXUS_API_LLM_MODEL` | Model name | `gpt-4o-mini` |
+| `MEMORANEXUS_API_LLM_MODEL` | Model name | `gpt-6-luna` |
 | `MEMORANEXUS_API_HOST` | Server bind address | `0.0.0.0` |
 | `MEMORANEXUS_API_PORT` | Server port | `8888` |
 

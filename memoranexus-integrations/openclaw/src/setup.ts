@@ -445,7 +445,11 @@ async function runInteractive(
     message: "How do you want to run MemoraNexus?",
     options: [
       { value: "api", label: "External API", hint: "your own running MemoraNexus deployment" },
-      { value: "cloud", label: "Cloud", hint: "provide your server URL; no managed cloud is configured" },
+      {
+        value: "cloud",
+        label: "Cloud",
+        hint: "provide your server URL; no managed cloud is configured",
+      },
       {
         value: "embedded",
         label: "Embedded daemon",

@@ -132,7 +132,7 @@ memoranexus-embed control stop
 |----------|-------------|---------|
 | `MEMORANEXUS_API_LLM_API_KEY` | 所选模型供应商要求时使用的 API 密钥。 | - |
 | `MEMORANEXUS_API_LLM_PROVIDER` | 模型供应商：`openai`、`anthropic`、`gemini`、`groq`、`minimax`、`ollama`。 | `openai` |
-| `MEMORANEXUS_API_LLM_MODEL` | 模型名称。 | `gpt-5-nano` |
+| `MEMORANEXUS_API_LLM_MODEL` | 模型名称。 | `gpt-6-luna` |
 | `MEMORANEXUS_EMBED_DAEMON_LOG_MAX_BYTES` | 守护进程启动时，日志达到该大小则轮转；`0` 关闭轮转。 | `10485760`（10 MiB） |
 | `MEMORANEXUS_EMBED_DAEMON_LOG_BACKUP_COUNT` | 保留的备份数；为 `0` 时，启动时会截断已满的日志。 | `3` |
 | `MEMORANEXUS_EMBED_UI_STARTUP_TIMEOUT` | `ui start` 等待界面响应的最长秒数；界面进程提前退出时会更早失败。组件查找和可选下载见上文。 | `600` |

@@ -214,7 +214,10 @@ describe("applyCloudMode — direct token value", () => {
       llmProvider: "openai",
       llmApiKey: { source: "env", provider: "default", id: "OPENAI_API_KEY" },
     };
-    applyCloudMode(pc, { apiUrl: "https://memory.example.test", token: "example-api-key-literal_value" });
+    applyCloudMode(pc, {
+      apiUrl: "https://memory.example.test",
+      token: "example-api-key-literal_value",
+    });
     expect(pc.memoranexusApiUrl).toBe("https://memory.example.test");
     expect(pc.memoranexusApiToken).toBe("example-api-key-literal_value");
     expect(pc.llmProvider).toBeUndefined();
@@ -223,7 +226,10 @@ describe("applyCloudMode — direct token value", () => {
 
   it("trims whitespace around an inline token", () => {
     const pc: Record<string, unknown> = {};
-    applyCloudMode(pc, { apiUrl: "https://memory.example.test", token: "  example-api-key-padded  " });
+    applyCloudMode(pc, {
+      apiUrl: "https://memory.example.test",
+      token: "  example-api-key-padded  ",
+    });
     expect(pc.memoranexusApiToken).toBe("example-api-key-padded");
   });
 
@@ -248,7 +254,10 @@ describe("applyCloudMode", () => {
       llmModel: "gpt-4o-mini",
       llmBaseUrl: "https://openrouter.ai/api/v1",
     };
-    applyCloudMode(pc, { apiUrl: "https://memory.example.test", tokenEnvVar: "MEMORANEXUS_CLOUD_TOKEN" });
+    applyCloudMode(pc, {
+      apiUrl: "https://memory.example.test",
+      tokenEnvVar: "MEMORANEXUS_CLOUD_TOKEN",
+    });
     expect(pc.memoranexusApiUrl).toBe("https://memory.example.test");
     expect(pc.memoranexusApiToken).toEqual({
       source: "env",
@@ -264,7 +273,9 @@ describe("applyCloudMode", () => {
   it("rejects a missing or invalid cloud endpoint without mutating existing config", () => {
     const pc: Record<string, unknown> = { llmProvider: "openai" };
     expect(() => applyCloudMode(pc, { token: "x" })).toThrow(/explicit API URL/);
-    expect(() => applyCloudMode(pc, { apiUrl: "file:///tmp/test", token: "x" })).toThrow(/HTTP\(S\)/);
+    expect(() => applyCloudMode(pc, { apiUrl: "file:///tmp/test", token: "x" })).toThrow(
+      /HTTP\(S\)/
+    );
     expect(pc).toEqual({ llmProvider: "openai" });
   });
 
@@ -398,9 +409,12 @@ describe("applyEmbeddedMode", () => {
 
 describe("summarize*", () => {
   it("produces human-readable mode summaries", () => {
-    expect(summarizeCloud({ apiUrl: "https://memory.example.test", tokenEnvVar: "MEMORANEXUS_CLOUD_TOKEN" })).toBe(
-      "Cloud → https://memory.example.test (token from ${MEMORANEXUS_CLOUD_TOKEN})"
-    );
+    expect(
+      summarizeCloud({
+        apiUrl: "https://memory.example.test",
+        tokenEnvVar: "MEMORANEXUS_CLOUD_TOKEN",
+      })
+    ).toBe("Cloud → https://memory.example.test (token from ${MEMORANEXUS_CLOUD_TOKEN})");
     expect(summarizeApi({ apiUrl: "https://api.example.com", tokenEnvVar: "T" })).toBe(
       "External API → https://api.example.com (token from ${T})"
     );

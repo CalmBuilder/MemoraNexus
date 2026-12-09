@@ -1,4 +1,5 @@
 """Synthetic regression tests: credentials stay with the selected service."""
+
 from http.client import HTTPConnection
 from threading import Thread
 from types import SimpleNamespace
@@ -39,7 +40,9 @@ def fake_clients(monkeypatch):
 
 @pytest.mark.parametrize("custom_key", ["custom-key-b", None, ""])
 def test_direct_custom_config_keeps_url_and_key_together(fake_clients, custom_key):
-    cfg = MemoraNexusContinueConfig(memoranexus_api_url="http://service-b.invalid", api_key=custom_key, bank_id="bank-b")
+    cfg = MemoraNexusContinueConfig(
+        memoranexus_api_url="http://service-b.invalid", api_key=custom_key, bank_id="bank-b"
+    )
     items = build_context_items({"query": "synthetic"}, config=cfg)
     assert items[0].content.endswith("synthetic fact")
     client = fake_clients[0]
@@ -58,8 +61,11 @@ def test_injected_client_is_used_without_constructing_another(fake_clients):
     class Injected:
         def recall(self, **kwargs):
             return SimpleNamespace(results=[SimpleNamespace(text="injected fact")])
+
     cfg = MemoraNexusContinueConfig(memoranexus_api_url="http://service-b.invalid", bank_id="bank-b")
-    assert build_context_items({"query": "synthetic"}, config=cfg, client=Injected())[0].content.endswith("injected fact")
+    assert build_context_items({"query": "synthetic"}, config=cfg, client=Injected())[0].content.endswith(
+        "injected fact"
+    )
     assert fake_clients == []
 
 
@@ -80,8 +86,9 @@ def test_conflicting_resolution_options_are_rejected(fake_clients):
 
 @pytest.mark.parametrize("custom_key", ["custom-key-b", None])
 def test_http_server_uses_custom_config_and_closes_each_client(fake_clients, custom_key):
-    cfg = MemoraNexusContinueConfig(memoranexus_api_url="http://service-b.invalid", api_key=custom_key,
-                                     bank_id="bank-b", host="127.0.0.1", port=0)
+    cfg = MemoraNexusContinueConfig(
+        memoranexus_api_url="http://service-b.invalid", api_key=custom_key, bank_id="bank-b", host="127.0.0.1", port=0
+    )
     server = build_server(config=cfg)
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -127,6 +134,7 @@ def test_configure_matching_target_can_disable_environment_key(fake_clients):
 
 def test_cli_explicit_url_does_not_borrow_other_target_key(fake_clients, monkeypatch):
     import memoranexus_continue.cli as cli
+
     captured = []
     monkeypatch.setattr(cli, "run", lambda cfg: captured.append(cfg))
     assert cli.main(["--api-url", "http://service-b.invalid", "--bank-id", "bank-b"]) == 0

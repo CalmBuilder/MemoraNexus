@@ -89,6 +89,7 @@ The following built-in tools describe the current source; configuration, bank fi
 | Tool | Description |
 |------|-------------|
 | `list_mental_models` | List mental models for a bank |
+| `search_mental_models` | Hybrid search over mental models |
 | `get_mental_model` | Get a specific mental model |
 | `create_mental_model` | Create a mental model and submit its refresh |
 | `update_mental_model` | Update a mental model's metadata |
@@ -166,7 +167,7 @@ All standard [MemoraNexus configuration variables](/developer/configuration) can
 |----------|----------|---------|-------------|
 | `MEMORANEXUS_API_LLM_API_KEY` | Depends on provider | — | Credential for the configured LLM provider, when needed |
 | `MEMORANEXUS_API_LLM_PROVIDER` | No | `openai` | LLM provider; `none` permits chunk storage without an LLM |
-| `MEMORANEXUS_API_LLM_MODEL` | No | `gpt-5-nano` for the default OpenAI provider | Model name; default depends on provider |
+| `MEMORANEXUS_API_LLM_MODEL` | No | `gpt-6-luna` for the default OpenAI provider | Model name; default depends on provider |
 | `MEMORANEXUS_API_DATABASE_URL` | No | `pg0://memoranexus-mcp` | Database selected by the standalone entry point before `.env` is loaded |
 | `MEMORANEXUS_API_HOST` | No | `0.0.0.0` for ordinary non-daemon startup | Bind address; `--host` overrides configuration |
 | `MEMORANEXUS_API_PORT` | No | `8888` | Port; `--port` overrides configuration |

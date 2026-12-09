@@ -18,7 +18,8 @@ function arg(name: string): string | undefined {
 }
 
 const REPO = arg("repo");
-const cfg0 = { ...loadConfig({ harness: arg("harness") ?? undefined, path: arg("config") }),
+const cfg0 = {
+  ...loadConfig({ harness: arg("harness") ?? undefined, path: arg("config") }),
   ...(arg("api-url") ? { apiUrl: arg("api-url")! } : {}),
   ...(arg("api-token") ? { apiToken: arg("api-token")! } : {}),
 };

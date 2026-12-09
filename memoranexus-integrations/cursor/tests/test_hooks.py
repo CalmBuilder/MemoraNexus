@@ -22,10 +22,14 @@ def _stdin(hook_input: dict, prefix: bytes = b"") -> io.TextIOWrapper:
 def _configure_address_switch(monkeypatch, tmp_path):
     config_dir = tmp_path / "fake-home" / ".memoranexus"
     config_dir.mkdir()
-    (config_dir / "cursor.json").write_text(json.dumps({
-        "memoranexusApiUrl": "https://old.example",
-        "memoranexusApiToken": "old-secret",
-    }))
+    (config_dir / "cursor.json").write_text(
+        json.dumps(
+            {
+                "memoranexusApiUrl": "https://old.example",
+                "memoranexusApiToken": "old-secret",
+            }
+        )
+    )
     monkeypatch.setenv("CURSOR_PLUGIN_ROOT", "/nonexistent")
     monkeypatch.setenv("MEMORANEXUS_API_URL", "https://new.example")
 

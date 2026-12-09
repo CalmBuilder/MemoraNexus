@@ -191,6 +191,7 @@ Reflect 可以根据权限、配置和实际需要，使用几类参考材料：
 
 - **从最终文档提取**：结构化结果基于实际保存的完整内容；`delta` 模式下也反映合并后的整篇文档，而不只是本次变化。
 - **失败会明确报错**：配置了 `response_schema` 却无法生成结构化结果时，刷新会失败，不会静默保存缺少结构化结果的新正文。此前的正文和 `structured_output` 保留，可重试。
+- **页面清空时清除结构化结果**：当引用的事实全部消失、范围内也没有其他内容可读时，刷新会清空页面及其 `structured_output`，避免保留已删除的信息。
 - **无效 schema 会被拒绝**：schema 必须是至少包含一个属性的对象，每个属性的 `type` 必须是 `string`、`number`、`integer`、`boolean`、`array` 或 `object`。
 
 相同 schema 在 Reflect 接口中的用法见 [Reflect → `response_schema`](./reflect#response_schema)。`structured_output` 位于模型的 `reflect_response` 中，见[响应字段](#response-fields)。
@@ -329,6 +330,29 @@ MemoraNexus 保存文档的权威**结构化**表示：按顺序排列的章节�
 </Tabs>
 
 [页面](./pages)使用心智模型保存其内容，因此列表也包含页面背后的模型。每项的 `is_page` 可以区分二者；设置 `exclude_pages=true` 后，返回项和 `total` 均只统计独立心智模型。
+
+---
+
+## 搜索心智模型 {#search-mental-models}
+
+对记忆库中的独立心智模型和页面所使用的心智模型进行混合搜索。它组合 BM25 全文匹配和向量相似度，再使用 RRF 融合结果，不进行重排序。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={mentalModelsPy} section="search-mental-models" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={mentalModelsMjs} section="search-mental-models" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={mentalModelsSh} section="search-mental-models" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={mentalModelsGo} section="search-mental-models" language="go" />
+</TabItem>
+</Tabs>
+
+`q` 为必填查询；`limit` 默认 10，范围 1–50。可使用 `tags`、`tags_match` 或 JSON 编码的 `tag_groups` 过滤。结果包含模型 ID、名称、来源查询、片段、排序分数和更新时间；分数只适合比较同一次查询的结果。
 
 ---
 

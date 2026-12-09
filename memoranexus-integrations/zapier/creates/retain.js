@@ -19,7 +19,10 @@ const perform = async (z, bundle) => {
     method: "POST",
     url: `${baseUrl(bundle)}/v1/default/banks/${enc(bundle.inputData.bank_id)}/memories`,
     // Zapier input values can also arrive as strings; never treat "false" as truthy.
-    body: { items: [item], async: bundle.inputData.async === true || bundle.inputData.async === "true" },
+    body: {
+      items: [item],
+      async: bundle.inputData.async === true || bundle.inputData.async === "true",
+    },
   });
   return response.data;
 };

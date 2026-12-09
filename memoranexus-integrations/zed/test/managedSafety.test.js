@@ -1,24 +1,49 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync, mkdirSync, symlinkSync, linkSync, lstatSync } from "node:fs";
+import {
+  mkdtempSync,
+  writeFileSync,
+  readFileSync,
+  existsSync,
+  rmSync,
+  mkdirSync,
+  symlinkSync,
+  linkSync,
+  lstatSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { BEGIN_MARKER, END_MARKER, MalformedManagedBlockError, writeRule, clearRule } from "../src/rulesFile.js";
+import {
+  BEGIN_MARKER,
+  END_MARKER,
+  MalformedManagedBlockError,
+  writeRule,
+  clearRule,
+} from "../src/rulesFile.js";
 import { main } from "../src/cli.js";
 
 function fixture(t) {
   const dir = mkdtempSync(join(tmpdir(), "mn-zed-marker-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  return { dir, rule: join(dir, "AGENTS.md"), settings: join(dir, "settings.json"), config: join(dir, "config.json") };
+  return {
+    dir,
+    rule: join(dir, "AGENTS.md"),
+    settings: join(dir, "settings.json"),
+    config: join(dir, "config.json"),
+  };
 }
 
 const badPatterns = [
-  `${BEGIN_MARKER}\nprivate\n`, `${END_MARKER}\nprivate\n`, `${END_MARKER}\n${BEGIN_MARKER}\n`,
+  `${BEGIN_MARKER}\nprivate\n`,
+  `${END_MARKER}\nprivate\n`,
+  `${END_MARKER}\n${BEGIN_MARKER}\n`,
   `${BEGIN_MARKER}\n${BEGIN_MARKER}\n${END_MARKER}\n${END_MARKER}\n`,
   `${BEGIN_MARKER}\none\n${END_MARKER}\n${BEGIN_MARKER}\ntwo\n${END_MARKER}\n`,
-  `inline ${BEGIN_MARKER}\nprivate\n${END_MARKER}\n`, `${BEGIN_MARKER}\nprivate\ninline ${END_MARKER}\n`,
-  `    ${BEGIN_MARKER}\nprivate\n${END_MARKER}\n`, `\`\`\`\n${BEGIN_MARKER}\nprivate\n${END_MARKER}\n\`\`\`\n`,
+  `inline ${BEGIN_MARKER}\nprivate\n${END_MARKER}\n`,
+  `${BEGIN_MARKER}\nprivate\ninline ${END_MARKER}\n`,
+  `    ${BEGIN_MARKER}\nprivate\n${END_MARKER}\n`,
+  `\`\`\`\n${BEGIN_MARKER}\nprivate\n${END_MARKER}\n\`\`\`\n`,
   `\`\`\`\nX\u2028\`\`\`\n${BEGIN_MARKER}\nprivate\n${END_MARKER}\n\`\`\`\n`,
   `\`\`\`\nX\u2029\`\`\`\n${BEGIN_MARKER}\nprivate\n${END_MARKER}\n\`\`\`\n`,
   `\`\`\`\nX\u0085\`\`\`\n${BEGIN_MARKER}\nprivate\n${END_MARKER}\n\`\`\`\n`,
@@ -42,7 +67,10 @@ const badPatterns = [
   `${BEGIN_MARKER}\n<pre>\nprivate\n${END_MARKER}\n</pre>\n`,
 ];
 for (const [i, pattern] of badPatterns.entries()) {
-  for (const [opName, operation] of [["write", (p) => writeRule(p, "updated")], ["clear", clearRule]]) {
+  for (const [opName, operation] of [
+    ["write", (p) => writeRule(p, "updated")],
+    ["clear", clearRule],
+  ]) {
     test(`${opName} preserves every byte for malformed pattern ${i}`, (t) => {
       const { rule } = fixture(t);
       const prefix = pattern.startsWith("\ufeff") ? "" : "  user before\r\n";
@@ -88,10 +116,22 @@ for (const command of ["init", "uninstall"]) {
       writeFileSync(settings, settingsBefore);
       let err = "";
       const original = process.stderr.write;
-      process.stderr.write = (chunk) => { err += chunk; return true; };
+      process.stderr.write = (chunk) => {
+        err += chunk;
+        return true;
+      };
       try {
-        const args = [command, "--settings-path", settings, "--rules-path", rule, "--config-path", config];
-        if (command === "init") args.push("--api-url", "http://localhost:8888", "--bank-id", "test-bank");
+        const args = [
+          command,
+          "--settings-path",
+          settings,
+          "--rules-path",
+          rule,
+          "--config-path",
+          config,
+        ];
+        if (command === "init")
+          args.push("--api-url", "http://localhost:8888", "--bank-id", "test-bank");
         assert.equal(main(args), 1);
       } finally {
         process.stderr.write = original;
@@ -107,8 +147,14 @@ for (const command of ["init", "uninstall"]) {
 test("help describes the actual local built-in default", () => {
   let output = "";
   const original = console.log;
-  console.log = (text) => { output += `${text}\n`; };
-  try { assert.equal(main(["init", "--help"]), 0); } finally { console.log = original; }
+  console.log = (text) => {
+    output += `${text}\n`;
+  };
+  try {
+    assert.equal(main(["init", "--help"]), 0);
+  } finally {
+    console.log = original;
+  }
   assert.match(output, /http:\/\/localhost:8888/);
   assert.doesNotMatch(output, /for Cloud/);
 });
@@ -120,7 +166,15 @@ test("direct buildInstall preflights the rule before modifying settings", async 
   const settingsBytes = Buffer.from('{"keep":true}\n');
   writeFileSync(rule, bytes);
   writeFileSync(settings, settingsBytes);
-  assert.throws(() => buildInstall({memoranexusApiUrl: "http://localhost:8888", memoranexusApiToken: null, bankId: "test"}, settings, rule), MalformedManagedBlockError);
+  assert.throws(
+    () =>
+      buildInstall(
+        { memoranexusApiUrl: "http://localhost:8888", memoranexusApiToken: null, bankId: "test" },
+        settings,
+        rule
+      ),
+    MalformedManagedBlockError
+  );
   assert.deepEqual(readFileSync(rule), bytes);
   assert.deepEqual(readFileSync(settings), settingsBytes);
 });
@@ -130,9 +184,17 @@ test("UTF-8 BOM belongs to user text and survives rule update and uninstall", (t
   const original = Buffer.from([0xef, 0xbb, 0xbf, ...Buffer.from("    keep\r\n")]);
   writeFileSync(rule, original);
   writeRule(rule, "updated");
-  assert.ok(readFileSync(rule).subarray(0, 3 + Buffer.byteLength(BEGIN_MARKER)).equals(Buffer.concat([original.subarray(0, 3), Buffer.from(BEGIN_MARKER)])));
+  assert.ok(
+    readFileSync(rule)
+      .subarray(0, 3 + Buffer.byteLength(BEGIN_MARKER))
+      .equals(Buffer.concat([original.subarray(0, 3), Buffer.from(BEGIN_MARKER)]))
+  );
   writeRule(rule, "updated");
-  assert.ok(readFileSync(rule).subarray(0, 3 + Buffer.byteLength(BEGIN_MARKER)).equals(Buffer.concat([original.subarray(0, 3), Buffer.from(BEGIN_MARKER)])));
+  assert.ok(
+    readFileSync(rule)
+      .subarray(0, 3 + Buffer.byteLength(BEGIN_MARKER))
+      .equals(Buffer.concat([original.subarray(0, 3), Buffer.from(BEGIN_MARKER)]))
+  );
   clearRule(rule);
   assert.deepEqual(readFileSync(rule), original);
 });
@@ -141,17 +203,27 @@ test("UTF-8 BOM at the start of an existing block survives update and uninstall"
   const { rule } = fixture(t);
   const bom = Buffer.from([0xef, 0xbb, 0xbf]);
   const after = Buffer.from("    keep\r\n");
-  writeFileSync(rule, Buffer.concat([bom, Buffer.from(`${BEGIN_MARKER}\r\nold\r\n${END_MARKER}\r\n`), after]));
+  writeFileSync(
+    rule,
+    Buffer.concat([bom, Buffer.from(`${BEGIN_MARKER}\r\nold\r\n${END_MARKER}\r\n`), after])
+  );
   writeRule(rule, "updated");
-  assert.ok(readFileSync(rule).subarray(0, 3 + Buffer.byteLength(BEGIN_MARKER)).equals(Buffer.concat([bom, Buffer.from(BEGIN_MARKER)])));
+  assert.ok(
+    readFileSync(rule)
+      .subarray(0, 3 + Buffer.byteLength(BEGIN_MARKER))
+      .equals(Buffer.concat([bom, Buffer.from(BEGIN_MARKER)]))
+  );
   clearRule(rule);
   assert.deepEqual(readFileSync(rule), Buffer.concat([bom, after]));
 });
 
-
 test("HTML after the managed block is preserved on update and uninstall", (t) => {
   const { rule } = fixture(t);
-  for (const content of ["<pre>\nUSER CONTENT\n</pre>\r\n", "\`\`\`python\nprint('keep')\n\`\`\`\n", "~~~\nkeep\n~~~\n"]) {
+  for (const content of [
+    "<pre>\nUSER CONTENT\n</pre>\r\n",
+    "\`\`\`python\nprint('keep')\n\`\`\`\n",
+    "~~~\nkeep\n~~~\n",
+  ]) {
     const original = Buffer.from(content);
     writeFileSync(rule, original);
     writeRule(rule, "updated");
@@ -174,7 +246,8 @@ for (const kind of ["directory", "symlink", "broken_symlink", "hardlink"]) {
           if (kind === "hardlink") linkSync(target, rule);
           else symlinkSync(target, rule);
         } catch (err) {
-          if (["EPERM", "EACCES", "ENOSYS", "ENOTSUP"].includes(err.code)) return t.skip("Link type not supported here");
+          if (["EPERM", "EACCES", "ENOSYS", "ENOTSUP"].includes(err.code))
+            return t.skip("Link type not supported here");
           throw err;
         }
       }
@@ -182,12 +255,26 @@ for (const kind of ["directory", "symlink", "broken_symlink", "hardlink"]) {
       writeFileSync(settings, settingsBefore);
       let err = "";
       const previous = process.stderr.write;
-      process.stderr.write = (chunk) => { err += chunk; return true; };
+      process.stderr.write = (chunk) => {
+        err += chunk;
+        return true;
+      };
       try {
-        const args = [command, "--settings-path", settings, "--rules-path", rule, "--config-path", config];
-        if (command === "init") args.push("--api-url", "http://localhost:8888", "--bank-id", "test-bank");
+        const args = [
+          command,
+          "--settings-path",
+          settings,
+          "--rules-path",
+          rule,
+          "--config-path",
+          config,
+        ];
+        if (command === "init")
+          args.push("--api-url", "http://localhost:8888", "--bank-id", "test-bank");
         assert.equal(main(args), 1);
-      } finally { process.stderr.write = previous; }
+      } finally {
+        process.stderr.write = previous;
+      }
       assert.ok(err.includes("repair the file") && err.includes(rule));
       assert.deepEqual(readFileSync(settings), settingsBefore);
       assert.equal(existsSync(config), false);
@@ -197,7 +284,6 @@ for (const kind of ["directory", "symlink", "broken_symlink", "hardlink"]) {
     });
   }
 }
-
 
 test("unsafe generated rule is rejected before writing or creating a file", (t) => {
   const { dir, rule } = fixture(t);

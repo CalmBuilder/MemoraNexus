@@ -120,8 +120,8 @@ from .callbacks import (
 )
 from .config import (
     USER_AGENT,
-    MemoraNexusConfig,
     MemoraNexusCallSettings,
+    MemoraNexusConfig,
     MemoraNexusDefaults,
     MemoryInjectionMode,
     _begin_config_scope,
@@ -523,9 +523,11 @@ def _inject_memories(
                     existing_content = msg.get("content", "")
                     updated_messages[i] = {
                         **msg,
-                        "content": (existing_content + [{"type": "text", "text": memory_context}]
-                                    if isinstance(existing_content, list)
-                                    else f"{existing_content}\n\n{memory_context}"),
+                        "content": (
+                            existing_content + [{"type": "text", "text": memory_context}]
+                            if isinstance(existing_content, list)
+                            else f"{existing_content}\n\n{memory_context}"
+                        ),
                     }
                     found_system = True
                     break
@@ -622,7 +624,9 @@ def _prepare_completion(args, kwargs):
     messages = kwargs.get("messages") if "messages" in kwargs else (args[1] if len(args) > 1 else None)
     model = kwargs.get("model") if "model" in kwargs else (args[0] if args else None)
     if config and (config.inject_memories or config.store_conversations) and kwargs.get("model_list"):
-        raise MemoraNexusError("LiteLLM model_list is not supported with automatic memory; use a single model or fallbacks.")
+        raise MemoraNexusError(
+            "LiteLLM model_list is not supported with automatic memory; use a single model or fallbacks."
+        )
     return config, custom_query, custom_reflect_context, bank_id, messages, model
 
 
@@ -642,9 +646,14 @@ def _invoke_completion(original, *args, **kwargs):
     if _is_model_excluded(model, config):
         return original(*args, **kwargs)
     if config and config.inject_memories and messages:
-        injected = _sync_call(_inject_memories, messages, custom_query=query,
-                              custom_reflect_context=context, bank_id_override=bank,
-                              _config_snapshot=config)
+        injected = _sync_call(
+            _inject_memories,
+            messages,
+            custom_query=query,
+            custom_reflect_context=context,
+            bank_id_override=bank,
+            _config_snapshot=config,
+        )
         args = _replace_messages(args, kwargs, injected)
     token = _memory_call_active.set(True)
     try:
@@ -666,9 +675,14 @@ async def _invoke_acompletion(original, *args, **kwargs):
     if _is_model_excluded(model, config):
         return await original(*args, **kwargs)
     if config and config.inject_memories and messages:
-        injected = await run_in_worker(_inject_memories, messages, custom_query=query,
-                                       custom_reflect_context=context, bank_id_override=bank,
-                                       _config_snapshot=config)
+        injected = await run_in_worker(
+            _inject_memories,
+            messages,
+            custom_query=query,
+            custom_reflect_context=context,
+            bank_id_override=bank,
+            _config_snapshot=config,
+        )
         args = _replace_messages(args, kwargs, injected)
     token = _memory_call_active.set(True)
     try:
@@ -696,7 +710,9 @@ async def _wrapped_acompletion(*args, **kwargs):
 
 def _check_direct_callback():
     wrapper_active = _enabled and (not _scope_started_hook or _is_config_scoped())
-    if not wrapper_active and any(isinstance(cb, MemoraNexusCallback) for cb in (getattr(litellm, "callbacks", []) or [])):
+    if not wrapper_active and any(
+        isinstance(cb, MemoraNexusCallback) for cb in (getattr(litellm, "callbacks", []) or [])
+    ):
         raise MemoraNexusError("Use either the direct MemoraNexus wrapper or MemoraNexusCallback, not both.")
 
 
@@ -967,8 +983,14 @@ def _format_stream_conversation(messages, content, tool_calls):
 class _LiteLLMStreamWrapper:
     """Wraps a LiteLLM sync streaming response to collect chunks and store conversation on completion."""
 
-    def __init__(self, stream, messages: List[dict], model: str, bank_id_override: Optional[str] = None,
-                 _config_snapshot: Optional[MemoraNexusConfig] = None):
+    def __init__(
+        self,
+        stream,
+        messages: List[dict],
+        model: str,
+        bank_id_override: Optional[str] = None,
+        _config_snapshot: Optional[MemoraNexusConfig] = None,
+    ):
         self._stream = stream
         self._messages = messages
         self._model = model
@@ -1010,11 +1032,17 @@ class _LiteLLMStreamWrapper:
         if self._finished:
             return
         self._finished = True
-        conversation_text = _format_stream_conversation(self._messages, self._collected_content,
-                                                        self._collected_tool_calls)
+        conversation_text = _format_stream_conversation(
+            self._messages, self._collected_content, self._collected_tool_calls
+        )
         if conversation_text:
-            _sync_call(_store_conversation_from_text, conversation_text, self._model,
-                       bank_id_override=self._bank_id_override, _config_snapshot=self._config_snapshot)
+            _sync_call(
+                _store_conversation_from_text,
+                conversation_text,
+                self._model,
+                bank_id_override=self._bank_id_override,
+                _config_snapshot=self._config_snapshot,
+            )
 
     def close(self):
         try:
@@ -1036,8 +1064,14 @@ class _LiteLLMStreamWrapper:
 class _LiteLLMAsyncStreamWrapper:
     """Wraps a LiteLLM async streaming response to collect chunks and store conversation on completion."""
 
-    def __init__(self, stream, messages: List[dict], model: str, bank_id_override: Optional[str] = None,
-                 _config_snapshot: Optional[MemoraNexusConfig] = None):
+    def __init__(
+        self,
+        stream,
+        messages: List[dict],
+        model: str,
+        bank_id_override: Optional[str] = None,
+        _config_snapshot: Optional[MemoraNexusConfig] = None,
+    ):
         self._stream = stream
         self._messages = messages
         self._model = model
@@ -1079,11 +1113,17 @@ class _LiteLLMAsyncStreamWrapper:
         if self._finished:
             return
         self._finished = True
-        conversation_text = _format_stream_conversation(self._messages, self._collected_content,
-                                                        self._collected_tool_calls)
+        conversation_text = _format_stream_conversation(
+            self._messages, self._collected_content, self._collected_tool_calls
+        )
         if conversation_text:
-            await run_in_worker(_store_conversation_from_text, conversation_text, self._model,
-                                bank_id_override=self._bank_id_override, _config_snapshot=self._config_snapshot)
+            await run_in_worker(
+                _store_conversation_from_text,
+                conversation_text,
+                self._model,
+                bank_id_override=self._bank_id_override,
+                _config_snapshot=self._config_snapshot,
+            )
 
     async def aclose(self):
         try:
@@ -1202,8 +1242,12 @@ def get_pending_storage_errors() -> List[Exception]:
         return errors
 
 
-def _store_conversation_from_text(conversation_text: str, model: str, bank_id_override: Optional[str] = None,
-                                  _config_snapshot: Optional[MemoraNexusConfig] = None) -> None:
+def _store_conversation_from_text(
+    conversation_text: str,
+    model: str,
+    bank_id_override: Optional[str] = None,
+    _config_snapshot: Optional[MemoraNexusConfig] = None,
+) -> None:
     """Store pre-formatted conversation text to MemoraNexus.
 
     Used by stream wrappers which collect chunks and format the conversation themselves.
@@ -1224,7 +1268,8 @@ def _store_conversation_from_text(conversation_text: str, model: str, bank_id_ov
     if config.sync_storage:
         try:
             effective_doc_id = defaults.effective_document_id if defaults else None
-            _sync_call(retain,
+            _sync_call(
+                retain,
                 content=conversation_text,
                 bank_id=effective_bank_id,
                 context=f"conversation:litellm:{model}",
@@ -1292,7 +1337,8 @@ def _store_conversation(
     # Sync mode: run directly and raise errors
     if config.sync_storage:
         try:
-            _sync_call(retain,
+            _sync_call(
+                retain,
                 content=conversation_text,
                 bank_id=effective_bank_id,
                 context=f"conversation:litellm:{model}",

@@ -41,7 +41,6 @@ pnpm start  # opens http://localhost:3000
 2. In Flowise create a credential of type **MemoraNexus API** and enter the server URL, such as `http://localhost:8888` when Flowise and MemoraNexus share the same host.
 3. Supply an API key only if your deployment requires one. The default local setup has no managed cloud signup or key-creation service.
 
-
 ## Tools
 
 ### MemoraNexus Retain

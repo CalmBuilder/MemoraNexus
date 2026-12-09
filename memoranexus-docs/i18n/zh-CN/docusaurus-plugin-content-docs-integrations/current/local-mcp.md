@@ -89,6 +89,7 @@ claude mcp add --transport http memoranexus http://localhost:8888/mcp/my-bank/
 | 工具 | 作用 |
 |------|------|
 | `list_mental_models` | 列出记忆库中的心智模型 |
+| `search_mental_models` | 混合搜索心智模型 |
 | `get_mental_model` | 获取指定心智模型 |
 | `create_mental_model` | 创建心智模型并提交刷新 |
 | `update_mental_model` | 更新心智模型的元数据 |
@@ -166,7 +167,7 @@ claude mcp add --transport http memoranexus http://localhost:8888/mcp/my-bank/
 |------|----------|--------|------|
 | `MEMORANEXUS_API_LLM_API_KEY` | 取决于提供方 | — | 所配置 LLM 提供方需要时使用的凭据 |
 | `MEMORANEXUS_API_LLM_PROVIDER` | 否 | `openai` | LLM 提供方；设为 `none` 可在没有 LLM 时保存文本分块 |
-| `MEMORANEXUS_API_LLM_MODEL` | 否 | 默认 OpenAI 提供方使用 `gpt-5-nano` | 模型名称；默认值随提供方变化 |
+| `MEMORANEXUS_API_LLM_MODEL` | 否 | 默认 OpenAI 提供方使用 `gpt-6-luna` | 模型名称；默认值随提供方变化 |
 | `MEMORANEXUS_API_DATABASE_URL` | 否 | `pg0://memoranexus-mcp` | 独立入口在加载 `.env` 前设定的数据库默认值 |
 | `MEMORANEXUS_API_HOST` | 否 | 普通非 daemon 启动为 `0.0.0.0` | 监听地址；`--host` 优先于配置 |
 | `MEMORANEXUS_API_PORT` | 否 | `8888` | 监听端口；`--port` 优先于配置 |

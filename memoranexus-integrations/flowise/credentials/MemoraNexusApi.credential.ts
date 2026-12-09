@@ -11,8 +11,7 @@ class MemoraNexusApi implements INodeCredential {
     this.label = "MemoraNexus API";
     this.name = "memoranexusApi";
     this.version = 1.0;
-    this.description =
-      "Connection settings for a MemoraNexus server you operate.";
+    this.description = "Connection settings for a MemoraNexus server you operate.";
     this.inputs = [
       {
         label: "API URL",

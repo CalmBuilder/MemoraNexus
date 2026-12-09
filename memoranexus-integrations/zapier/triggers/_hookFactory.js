@@ -67,8 +67,10 @@ const makeHookTrigger = ({ key, noun, label, description, eventType, sample }) =
     );
     const signature = typeof got === "string" && /^sha256=([0-9a-f]{64})$/i.exec(got);
     if (
-      typeof secret !== "string" || !secret ||
-      !(typeof raw === "string" || Buffer.isBuffer(raw)) || !signature
+      typeof secret !== "string" ||
+      !secret ||
+      !(typeof raw === "string" || Buffer.isBuffer(raw)) ||
+      !signature
     ) {
       throw new z.errors.Error("Webhook signature verification failed.", "SignatureError", 401);
     }

@@ -52,7 +52,16 @@ describe("MemoraNexusServer construction", () => {
 
     expect(spawnMock).toHaveBeenCalledWith(
       "uv",
-      ["run", "--directory", "/local/memoranexus-embed", "memoranexus-embed", "daemon", "--profile", "default", "stop"],
+      [
+        "run",
+        "--directory",
+        "/local/memoranexus-embed",
+        "memoranexus-embed",
+        "daemon",
+        "--profile",
+        "default",
+        "stop",
+      ],
       expect.objectContaining({ stdio: "pipe", windowsHide: true })
     );
   });

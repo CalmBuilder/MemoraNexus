@@ -183,12 +183,20 @@ class MemoraNexusCallback(CustomLogger):
         for message in messages:
             content = message.get("content", "")
             if isinstance(content, list):
-                content = [{"type": "text", "text": part.get("text", "")}
-                           for part in content if isinstance(part, dict) and part.get("type") == "text"]
+                content = [
+                    {"type": "text", "text": part.get("text", "")}
+                    for part in content
+                    if isinstance(part, dict) and part.get("type") == "text"
+                ]
             elif not isinstance(content, str):
                 content = ""
-            result.append({"role": message.get("role", ""), "content": content,
-                           "tool_calls": copy.deepcopy(message.get("tool_calls") or [])})
+            result.append(
+                {
+                    "role": message.get("role", ""),
+                    "content": content,
+                    "tool_calls": copy.deepcopy(message.get("tool_calls") or []),
+                }
+            )
         return result
 
     def _capture_request_config(self, kwargs, messages):
@@ -199,8 +207,11 @@ class MemoraNexusCallback(CustomLogger):
                 if request_id in self._request_configs:
                     return self._request_configs[request_id]
                 now = time.monotonic()
-                expired = [key for key, started in self._request_started.items()
-                           if now - started >= self._request_lifetime_seconds]
+                expired = [
+                    key
+                    for key, started in self._request_started.items()
+                    if now - started >= self._request_lifetime_seconds
+                ]
                 for key in expired:
                     self._request_started.pop(key, None)
                     self._request_configs.pop(key, None)
@@ -212,7 +223,9 @@ class MemoraNexusCallback(CustomLogger):
                 if len(self._expired_request_ids) >= self._max_expired_requests:
                     raise MemoraNexusError("Memory callback expired-request limit reached; clean up the callback.")
                 if len(self._request_configs) >= self._max_active_requests:
-                    raise MemoraNexusError("Too many unfinished memory callback requests; clean up the callback before retrying.")
+                    raise MemoraNexusError(
+                        "Too many unfinished memory callback requests; clean up the callback before retrying."
+                    )
                 config.default_settings = self._get_effective_settings(kwargs, config)
                 self._request_configs[request_id] = config
                 self._request_messages[request_id] = self._storage_messages(messages)
@@ -235,7 +248,11 @@ class MemoraNexusCallback(CustomLogger):
     def _cached_context(self, kwargs):
         request_id = self._request_id(kwargs)
         with self._request_lock:
-            return (request_id in self._request_contexts, self._request_contexts.get(request_id)) if request_id else (False, None)
+            return (
+                (request_id in self._request_contexts, self._request_contexts.get(request_id))
+                if request_id
+                else (False, None)
+            )
 
     def _remember_context(self, kwargs, context):
         request_id = self._request_id(kwargs)
@@ -247,6 +264,7 @@ class MemoraNexusCallback(CustomLogger):
     def _apply_context(self, messages, context, config):
         if not context:
             return
+
         # LiteLLM may carry the already-injected message into a fallback attempt.
         def contains_context(message):
             content = message.get("content", "")
@@ -255,6 +273,7 @@ class MemoraNexusCallback(CustomLogger):
             return isinstance(content, list) and any(
                 isinstance(part, dict) and context in str(part.get("text", "")) for part in content
             )
+
         if any(contains_context(message) for message in messages):
             return
         updated_messages = self._inject_memories_into_messages(messages, context, config)
@@ -443,9 +462,11 @@ class MemoraNexusCallback(CustomLogger):
                     existing_content = msg.get("content", "")
                     updated_messages[i] = {
                         **msg,
-                        "content": (existing_content + [{"type": "text", "text": memory_context}]
-                                    if isinstance(existing_content, list)
-                                    else f"{existing_content}\n\n{memory_context}"),
+                        "content": (
+                            existing_content + [{"type": "text", "text": memory_context}]
+                            if isinstance(existing_content, list)
+                            else f"{existing_content}\n\n{memory_context}"
+                        ),
                     }
                     return updated_messages
 
@@ -757,8 +778,16 @@ class MemoraNexusCallback(CustomLogger):
 
         # Deduplication check - include tool calls if no text content
         dedup_output = assistant_output or ";".join(assistant_tool_calls)
-        scope = (config.memoranexus_api_url, config.api_key, bank_id, settings.effective_document_id,
-                 tuple(settings.tags or ()), "\n\n".join(items), user_input, dedup_output)
+        scope = (
+            config.memoranexus_api_url,
+            config.api_key,
+            bank_id,
+            settings.effective_document_id,
+            tuple(settings.tags or ()),
+            "\n\n".join(items),
+            user_input,
+            dedup_output,
+        )
         conv_hash = hashlib.sha256(repr(scope).encode()).hexdigest()
         if self._is_duplicate(conv_hash):
             if config.verbose:
@@ -778,8 +807,9 @@ class MemoraNexusCallback(CustomLogger):
 
         # Build the full conversation as a single item for now
         # (Future: could store each message as separate item in same document)
-        return _StorePlan(bank_id=bank_id, new_conversation_text="\n\n".join(items), metadata=metadata,
-                          dedup_key=conv_hash)
+        return _StorePlan(
+            bank_id=bank_id, new_conversation_text="\n\n".join(items), metadata=metadata, dedup_key=conv_hash
+        )
 
     @staticmethod
     def _store_request(

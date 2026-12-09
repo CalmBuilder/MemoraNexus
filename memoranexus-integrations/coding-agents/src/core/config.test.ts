@@ -708,15 +708,28 @@ describe("configured endpoints", () => {
   });
 
   it("requires both a URL and token in cloud mode; a local endpoint can be keyless", () => {
-    expect(applyBankConfig(resolveConfig({ serverMode: "cloud", apiUrl: "https://api.example.test" }), "b").cfg.disabled).toBe(true);
-    expect(applyBankConfig(resolveConfig({ serverMode: "cloud", apiUrl: "https://api.example.test", apiToken: "k" }), "b").cfg.disabled).toBe(false);
+    expect(
+      applyBankConfig(
+        resolveConfig({ serverMode: "cloud", apiUrl: "https://api.example.test" }),
+        "b"
+      ).cfg.disabled
+    ).toBe(true);
+    expect(
+      applyBankConfig(
+        resolveConfig({ serverMode: "cloud", apiUrl: "https://api.example.test", apiToken: "k" }),
+        "b"
+      ).cfg.disabled
+    ).toBe(false);
     const local = resolveConfig({ apiUrl: "http://localhost:8888" });
     expect(applyBankConfig(local, "b").cfg.disabled).toBe(false);
     expect(applyBankConfig(resolveConfig({ serverMode: "daemon" }), "b").cfg.disabled).toBe(false);
   });
 
   it("counts an endpoint and key that only a per-bank section supplies", () => {
-    const cfg = resolveConfig({ serverMode: "cloud", banks: { b: { apiUrl: "https://api.example.test", apiToken: "k" } } });
+    const cfg = resolveConfig({
+      serverMode: "cloud",
+      banks: { b: { apiUrl: "https://api.example.test", apiToken: "k" } },
+    });
     expect(applyBankConfig(cfg, "b").cfg.disabled).toBe(false);
     expect(applyBankConfig(cfg, "other").cfg.disabled).toBe(true);
   });

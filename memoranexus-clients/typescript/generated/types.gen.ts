@@ -530,7 +530,7 @@ export type BankStatsResponse = {
   /**
    * Last Memory Write At
    *
-   * When a memory was last written in this bank — stored, edited, or consolidated (ISO format). Null if the bank has no memories. A mental model whose `last_memory_seen_at` is at or after this is up to date whatever its tags; an older one may need a refresh, which only the single mental-model read can confirm.
+   * Latest stored, edited or consolidated memory write known to this bank, in ISO format; may be null when there is no memory or the watermark is unavailable. Bank stats may be cached. Comparing it with `last_memory_seen_at` does not reveal newer unseen writes or cited facts that were deleted; inspect the model and `is_stale` as appropriate.
    */
   last_memory_write_at?: string | null;
   /**
@@ -554,7 +554,7 @@ export type BankStatsResponse = {
   /**
    * Paused Mental Models
    *
-   * Number of mental models whose last refresh failed, so the automatic triggers (`refresh_after_consolidation`, `refresh_cron`, `full_refresh_cron`) skip them until an explicit refresh succeeds. Their content stops updating, so alert on this being above 0. Each model's `last_refresh_failed_at` says which ones, and its history says why.
+   * Count of models marked paused for automatic refresh by a recorded failure. The timestamp and failure history are best effort and may be missing; a zero count does not prove every refresh succeeded. Check operation status and logs.
    */
   paused_mental_models?: number;
 };
@@ -1119,7 +1119,7 @@ export type BankTemplateMentalModel = {
   /**
    * Id
    *
-   * Unique ID for the mental model (same rules as a bank id: at most 192 bytes of UTF-8, no '/' and no control characters)
+   * Required non-empty mental-model ID, at most 192 UTF-8 bytes, without slash or control characters.
    */
   id: string;
   /**
@@ -1143,7 +1143,7 @@ export type BankTemplateMentalModel = {
   /**
    * Max Tokens
    *
-   * Maximum tokens for generated content
+   * Target token budget for generated mental-model content. In delta mode the resulting document may exceed the target.
    */
   max_tokens?: number;
   /**
@@ -1839,7 +1839,7 @@ export type CreateMentalModelRequest = {
   /**
    * Id
    *
-   * Optional custom ID for the mental model (same rules as a bank id: at most 192 bytes of UTF-8, no '/' and no control characters)
+   * Optional custom mental-model ID: a non-empty value is at most 192 UTF-8 bytes and contains no slash or control characters. Omitted or empty values are generated automatically.
    */
   id?: string | null;
   /**
@@ -1863,7 +1863,7 @@ export type CreateMentalModelRequest = {
   /**
    * Max Tokens
    *
-   * Maximum tokens for generated content
+   * Target token budget for generated mental-model content. In delta mode the resulting document may exceed the target.
    */
   max_tokens?: number;
   /**
@@ -5862,13 +5862,13 @@ export type MentalModelResponse = {
   /**
    * Last Memory Seen At
    *
-   * How far through the bank's memories this model is written — the newest in-scope memory the last refresh saw, in ISO format. Stands still when nothing in the model's scope has been written, however often it is refreshed. At or after the bank's `last_memory_write_at` (GET /stats) the model is provably up to date; when it is older, `is_stale` settles it against the model's own scope. Null for a model no refresh has stamped yet.
+   * In-scope memory time watermark recorded by a successful refresh, in ISO format; it can be null or retain an earlier watermark instead of moving backwards. A cached bank `last_memory_write_at` does not prove freshness or detect removed citations; inspect `is_stale`, the operation and the model evidence.
    */
   last_memory_seen_at?: string | null;
   /**
    * Last Refresh Failed At
    *
-   * When this model's most recent refresh failed, in ISO format, or null when the last one succeeded. While this is set the automatic triggers (`refresh_after_consolidation`, `refresh_cron`, `full_refresh_cron`) skip the model — a refresh that cannot succeed is not retried on every tick. An explicit refresh still runs, and a successful one clears this. The failure itself, with its reason, is in the model's history.
+   * Recorded time of a refresh failure, in ISO format. Automatic scheduling is paused only if this timestamp is non-null and `last_refreshed_at` is null or strictly earlier. A direct content edit may also update `last_refreshed_at`. Null does not prove success: transient failures or a failure to record the timestamp may leave it unset. Failure history is best effort; check the operation and logs.
    */
   last_refresh_failed_at?: string | null;
   /**
@@ -5906,7 +5906,7 @@ export type MentalModelResponse = {
   /**
    * Is Stale
    *
-   * True when memories matching this mental model's tag/fact_type scope have been written since last_memory_seen_at — the same check that decides whether a scheduled refresh does any work, so a model flagged here is one a refresh would actually rewrite. Populated on both the single read and the list. Deletions are not observed: removing an in-scope memory leaves no write behind, so it does not raise this flag.
+   * Freshness signal, or null when not computed. HTTP list `detail=basic` skips it; other list levels use a batched write-watermark check. A single-model read computes it only at `detail=full` and can also detect missing cited facts, so list and single results can differ. A flag does not guarantee a refresh rewrites content.
    */
   is_stale?: boolean | null;
 };
@@ -5946,6 +5946,60 @@ export type MentalModelRetraction = {
    * Why removal was postponed, when it was. Re-ingested facts return under new ids once consolidation catches up, so a retraction seen while facts are still pending is not acted on — removing content before the replacements land would delete claims that are still true.
    */
   deferred_reason?: string | null;
+};
+
+/**
+ * MentalModelSearchResponse
+ *
+ * Ranked mental model search results (BM25 + vector, RRF-fused).
+ */
+export type MentalModelSearchResponse = {
+  /**
+   * Results
+   */
+  results: Array<MentalModelSearchResult>;
+  /**
+   * Total
+   */
+  total: number;
+};
+
+/**
+ * MentalModelSearchResult
+ *
+ * One hybrid-search hit: a mental model and its fused relevance score.
+ */
+export type MentalModelSearchResult = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Source Query
+   *
+   * The question the mental model answers.
+   */
+  source_query?: string | null;
+  /**
+   * Snippet
+   *
+   * The mental model's opening text. One whose body is still empty says so in words — 'No content yet.' — rather than coming back blank.
+   */
+  snippet: string;
+  /**
+   * Score
+   *
+   * Rank-fusion score in 0..1, where 1.0 means every search arm placed this mental model first. It reflects where it ranked for this query, not how well its text matched, so it is only comparable within one result set.
+   */
+  score: number;
+  /**
+   * Updated At
+   */
+  updated_at?: string | null;
 };
 
 /**
@@ -6290,13 +6344,16 @@ export type MentalModelTriggerOutput = {
  * hybrid retrieval exists to find (a paraphrase with no lexical overlap, an exact
  * identifier the embedding scores poorly).
  *
- * ``reranker`` and ``final`` are **post-query** filters applied to every scored
- * result after fusion and reranking, so these *are* per-result predicates: a
- * returned result always clears them. Use them, not the retrieval floors, to make
- * recall abstain on low-confidence queries.
+ * ``reranker`` and ``final`` are **post-query** filters applied to scored results
+ * after fusion and reranking. A configured ``final`` floor is applied to each
+ * returned result. A configured ``reranker`` floor is applied when the serving
+ * reranker returns normalized scores; if the primary fails over to a rank-scored
+ * or RRF provider, this floor is ignored. A rank-scored/RRF primary, or the
+ * RRF/interleave strategy, rejects it with HTTP 400. Final ranking scores are not
+ * necessarily calibrated relevance or confidence scores.
  *
- * Any field left None imposes no floor; all-None (the default) means no score
- * filtering.
+ * A None semantic or keyword floor uses the respective global configuration.
+ * None for reranker or final applies no additional post-query floor.
  */
 export type MinScores = {
   /**
@@ -6314,7 +6371,7 @@ export type MinScores = {
   /**
    * Reranker
    *
-   * Post-query: minimum normalized reranker score (0-1). Applied to every returned result. Rejected with HTTP 400 when the reranker scores by rank position (a decision model, or TypeSafe), since a floor would only keep a fixed share of the results.
+   * Post-query: minimum normalized reranker score (0-1). Applied when the serving reranker returns normalized scores. Rejected with HTTP 400 for RRF/interleave or a primary that scores by rank (a decision model, TypeSafe, or RRF); ignored if a normalized-score primary fails over to one of these providers, since a floor would only keep a fixed share of the results.
    */
   reranker?: number | null;
   /**
@@ -6895,13 +6952,13 @@ export type PageNode = {
   /**
    * Is Stale
    *
-   * Pages only, populated by the tree endpoint. True when a memory in *this page's* scope — its tags and fact types — has been written since the page last read the memories. That is the same check a scheduled refresh runs before spending an LLM call, so a flagged page is one a refresh would actually rewrite. Deletions are not observed: removing an in-scope memory leaves no write behind, so it does not raise this flag.
+   * Pages only: tree results may include a batched in-scope write-watermark freshness signal. This check does not inspect deleted cited facts; a single mental-model check may differ. A flag does not guarantee that refresh rewrites the page.
    */
   is_stale?: boolean | null;
   /**
    * Last Refresh Failed At
    *
-   * Pages only: when this page's most recent refresh failed, in ISO format, or null when the last one succeeded. While it is set the page does not rebuild itself on its trigger — see the same field on the mental model. An explicit refresh still runs.
+   * Pages only: recorded time of a refresh failure, in ISO format. Automatic scheduling is paused only if this timestamp is non-null and `last_refreshed_at` is null or strictly earlier. A direct content edit may also update `last_refreshed_at`. Null does not prove success because transient failures or recording failures may leave it unset. Check the underlying model, operation and logs.
    */
   last_refresh_failed_at?: string | null;
   /**
@@ -7274,7 +7331,7 @@ export type RecallRequest = {
    */
   tag_groups?: Array<TagGroupLeaf | TagGroupAndInput | TagGroupOrInput | TagGroupNotInput> | null;
   /**
-   * Optional per-stage score floors, each inclusive (`>=`). `semantic` and `keyword` are retrieval-level cutoffs pushed into the SQL arm they name (overriding the global similarity/BM25 minimums for this request), and constrain only that arm: recall fuses four arms (semantic, keyword, graph, temporal) and returns a result surfaced by any of them, so a returned result reports null for a stage that did not surface it (a non-null score always clears its floor). Setting both therefore does not restrict the response to results clearing both. `reranker` and `final` are post-ranking filters applied to every scored result, so those floors *are* guaranteed by each result returned — use them for query abstention. Any field left unset imposes no floor; omitting `min_scores` entirely (the default) applies no score filtering. Use with care — the reranker's absolute scores are not calibrated across queries (a clearly-relevant match may score ~0.001 even though it is ranked first).
+   * Optional per-stage score floors, each inclusive (`>=`). `semantic` and `keyword` are retrieval-level cutoffs pushed into the SQL arm they name (overriding the global similarity/BM25 minimums for this request), and constrain only that arm: recall fuses four arms (semantic, keyword, graph, temporal) and returns a result surfaced by any of them, so a returned result reports null for a stage that did not surface it (a non-null score always clears its floor). Setting both therefore does not restrict the response to results clearing both. `reranker` and `final` are post-ranking filters; `final` applies to every scored result. `reranker` applies when the serving provider returns normalized scores, but is ignored on failover to a rank-scored or RRF provider. RRF/interleave and a rank-scored or RRF primary reject it with HTTP 400. An unset semantic or keyword floor uses the global setting; an unset reranker or final floor adds no post-ranking filter. Use with care — the reranker's absolute scores are not calibrated across queries (a clearly-relevant match may score ~0.001 even though it is ranked first).
    */
   min_scores?: MinScores | null;
   /**
@@ -8698,7 +8755,7 @@ export type UpdateMentalModelRequest = {
   /**
    * Max Tokens
    *
-   * Maximum tokens for generated content
+   * Target token budget for generated mental-model content. In delta mode the resulting document may exceed the target.
    */
   max_tokens?: number | null;
   /**
@@ -11165,6 +11222,78 @@ export type CreateMentalModelResponses = {
 
 export type CreateMentalModelResponse2 =
   CreateMentalModelResponses[keyof CreateMentalModelResponses];
+
+export type SearchMentalModelsData = {
+  body?: never;
+  headers?: {
+    /**
+     * Authorization
+     */
+    authorization?: string | null;
+  };
+  path: {
+    /**
+     * Bank Id
+     */
+    bank_id: string;
+  };
+  query: {
+    /**
+     * Q
+     *
+     * Search query
+     */
+    q: string;
+    /**
+     * Limit
+     *
+     * Maximum results to return. Values above 50 are trimmed to 50.
+     */
+    limit?: number;
+    /**
+     * Tags
+     *
+     * Only return pages carrying these tags (matched per `tags_match`, like recall).
+     */
+    tags?: Array<string> | null;
+    /**
+     * Tags Match
+     *
+     * How `tags` match a page's tags: any, all, any_strict, all_strict, exact. 'any'/'all' also return untagged pages; the _strict modes and 'exact' do not.
+     */
+    tags_match?: "any" | "all" | "any_strict" | "all_strict" | "exact";
+    /**
+     * Tag Groups
+     *
+     * JSON-encoded compound tag filter, same shape as recall's `tag_groups`, e.g. `[{"or":[{"tags":["user:kate"],"match":"all_strict"},{"tags":["team"]}]}]`. Top-level groups are AND-ed, and AND-ed with `tags`.
+     */
+    tag_groups?: string | null;
+  };
+  url: "/v1/default/banks/{bank_id}/mental-models/search";
+};
+
+export type SearchMentalModelsErrors = {
+  /**
+   * The bank does not exist.
+   */
+  404: unknown;
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type SearchMentalModelsError = SearchMentalModelsErrors[keyof SearchMentalModelsErrors];
+
+export type SearchMentalModelsResponses = {
+  /**
+   * Successful Response
+   */
+  200: MentalModelSearchResponse;
+};
+
+export type SearchMentalModelsResponse =
+  SearchMentalModelsResponses[keyof SearchMentalModelsResponses];
 
 export type DeleteMentalModelData = {
   body?: never;

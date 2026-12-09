@@ -53,6 +53,8 @@ import recallGo from '!!raw-loader!@site/examples/api/recall.go';
 
 查询默认最多使用 500 token；超出时引擎会**截断**而非拒绝。可用 `MEMORANEXUS_API_RECALL_MAX_QUERY_TOKENS` 调整上限，设为 `0` 可关闭限制。查询被截断可能影响检索结果。
 
+仅含标点或表情的查询（如 `?`、`...`、`👍`）返回空结果；完全空白的查询仍返回 HTTP `422`。
+
 ### types {#types}
 
 指定搜索哪些记忆类型：`world` 为客观事实，`experience` 为事件和对话，`observation` 为根据多条记忆整理、去重并保留依据的观察结果。不指定时搜索全部三种类型。各类型分别执行完整检索流程；缩小范围可以减少候选结果和查询开销。

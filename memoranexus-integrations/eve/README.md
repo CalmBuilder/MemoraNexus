@@ -54,7 +54,7 @@ That's it. The provider reads its connection from the environment:
 | Env var               | Purpose                                                                  |
 | --------------------- | ------------------------------------------------------------------------ |
 | `MEMORANEXUS_API_KEY` | Bearer token sent as `Authorization: Bearer <key>`                       |
-| `MEMORANEXUS_API_URL` | MemoraNexus REST base (configure your own server)                    |
+| `MEMORANEXUS_API_URL` | MemoraNexus REST base (configure your own server)                        |
 | `MEMORANEXUS_BANK_ID` | _Optional._ Pin every scope to one shared bank (single-user agents only) |
 
 ### Configured server

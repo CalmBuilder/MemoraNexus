@@ -1087,9 +1087,14 @@ export function applyBankConfig(
     try {
       const url = new URL(out.cfg.apiUrl);
       validUrl = ["http:", "https:"].includes(url.protocol) && !!url.hostname;
-    } catch { /* No valid endpoint configured. */ }
+    } catch {
+      /* No valid endpoint configured. */
+    }
     if (!validUrl || (out.cfg.serverMode === "cloud" && !out.cfg.apiToken)) {
-      log.warn("config", "Memory is off: configure an HTTP(S) API URL and, in cloud mode, an API token. No managed cloud is configured.");
+      log.warn(
+        "config",
+        "Memory is off: configure an HTTP(S) API URL and, in cloud mode, an API token. No managed cloud is configured."
+      );
       return { cfg: { ...out.cfg, disabled: true }, bankId: out.bankId };
     }
   }

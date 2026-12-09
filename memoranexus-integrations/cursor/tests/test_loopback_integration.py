@@ -20,9 +20,11 @@ def test_recall_and_retain_do_not_send_previous_server_token(monkeypatch, tmp_pa
         def do_POST(self):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             requests.append((self.path, self.headers.get("Authorization"), body))
-            response = {"results": [{"text": "fake project memory", "type": "world"}]} if self.path.endswith(
-                "/recall"
-            ) else {"success": True}
+            response = (
+                {"results": [{"text": "fake project memory", "type": "world"}]}
+                if self.path.endswith("/recall")
+                else {"success": True}
+            )
             data = json.dumps(response).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -39,10 +41,14 @@ def test_recall_and_retain_do_not_send_previous_server_token(monkeypatch, tmp_pa
     try:
         config_dir = tmp_path / "fake-home" / ".memoranexus"
         config_dir.mkdir(mode=0o700)
-        (config_dir / "cursor.json").write_text(json.dumps({
-            "memoranexusApiUrl": "http://old.invalid",
-            "memoranexusApiToken": "old-test-secret",
-        }))
+        (config_dir / "cursor.json").write_text(
+            json.dumps(
+                {
+                    "memoranexusApiUrl": "http://old.invalid",
+                    "memoranexusApiToken": "old-test-secret",
+                }
+            )
+        )
         monkeypatch.setenv("CURSOR_PLUGIN_ROOT", "/nonexistent")
         monkeypatch.setenv("MEMORANEXUS_API_URL", f"http://127.0.0.1:{server.server_port}")
         monkeypatch.setenv("MEMORANEXUS_RETAIN_EVERY_N_TURNS", "1")
@@ -56,9 +62,7 @@ def test_recall_and_retain_do_not_send_previous_server_token(monkeypatch, tmp_pa
         session_start.main()
         recall_output = json.loads(capsys.readouterr().out)
         assert "fake project memory" in recall_output["additionalContext"]
-        assert "fake project memory" in (
-            tmp_path / ".cursor" / "rules" / "memoranexus-session.mdc"
-        ).read_text()
+        assert "fake project memory" in (tmp_path / ".cursor" / "rules" / "memoranexus-session.mdc").read_text()
 
         transcript = tmp_path / "transcript.jsonl"
         transcript.write_text(json.dumps({"role": "user", "content": "fake user message"}) + "\n")
@@ -133,6 +137,4 @@ def test_https_downgrade_is_refused_even_on_same_host():
 
     request = urllib.request.Request("https://example.invalid/path", headers={"Authorization": "Bearer fake"})
     with pytest.raises(urllib.error.HTTPError):
-        _SameOriginRedirectHandler().redirect_request(
-            request, None, 302, "Found", {}, "http://example.invalid/path"
-        )
+        _SameOriginRedirectHandler().redirect_request(request, None, 302, "Found", {}, "http://example.invalid/path")

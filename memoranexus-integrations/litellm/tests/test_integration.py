@@ -802,8 +802,9 @@ class TestStreamingResponseHandling:
 
         fake_stream = FakeStreamWrapper()
 
-        with patch("litellm.completion", return_value=fake_stream), patch(
-            "memoranexus_litellm._inject_memories", side_effect=lambda messages, **_: messages
+        with (
+            patch("litellm.completion", return_value=fake_stream),
+            patch("memoranexus_litellm._inject_memories", side_effect=lambda messages, **_: messages),
         ):
             import memoranexus_litellm
 

@@ -44,7 +44,6 @@ No official plugin distribution repository or package has been configured. The s
 
 Run the MemoraNexus server from the repository root with `./app.sh start` and set the plugin API URL to the address of that server. The default local endpoint is `http://localhost:8888`. Reflect requires a configured language model.
 
-
 ## Configuration
 
 Open **Settings → MemoraNexus**:

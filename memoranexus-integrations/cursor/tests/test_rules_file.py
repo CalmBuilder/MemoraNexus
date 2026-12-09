@@ -84,9 +84,11 @@ class TestRotateSessionRules:
         forged_dir = tmp_path / "workspace-controlled-state"
         forged_dir.mkdir()
         project_hash = hashlib.sha256(os.path.normcase(os.path.realpath(tmp_path)).encode()).hexdigest()
-        (forged_dir / f"{project_hash}.json").write_text(json.dumps({
-            "device": info.st_dev, "inode": info.st_ino, "sha256": hashlib.sha256(content.encode()).hexdigest()
-        }))
+        (forged_dir / f"{project_hash}.json").write_text(
+            json.dumps(
+                {"device": info.st_dev, "inode": info.st_ino, "sha256": hashlib.sha256(content.encode()).hexdigest()}
+            )
+        )
         monkeypatch.setenv("CURSOR_PLUGIN_DATA", str(forged_dir))
         assert not rotate_session_rules(str(tmp_path))
         assert target.read_text() == content

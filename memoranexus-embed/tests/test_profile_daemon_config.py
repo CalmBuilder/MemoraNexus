@@ -623,7 +623,7 @@ def test_configure_from_env_omits_model_when_unset(temp_home, monkeypatch):
     contents = (config_dir / "embed").read_text()
     assert "MEMORANEXUS_API_LLM_PROVIDER=gemini" in contents
     # The config is seeded from .env.example, which carries a commented
-    # `# MEMORANEXUS_API_LLM_MODEL=gpt-4o-mini` reference line. What must not
+    # `# MEMORANEXUS_API_LLM_MODEL=gpt-6-luna` reference line. What must not
     # appear is an *active* (uncommented) model line — that's what would get
     # re-injected on daemon start and suppress the provider-keyed default.
     active_lines = [ln.strip() for ln in contents.splitlines() if ln.strip() and not ln.strip().startswith("#")]

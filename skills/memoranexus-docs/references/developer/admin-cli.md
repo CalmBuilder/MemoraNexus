@@ -160,6 +160,30 @@ memoranexus-admin repair-bank --all --attachments
 
 ---
 
+### repair-knowledge-bank
+
+Repair the knowledge banks' derived state. Memory banks are not touched: see [`repair-bank`](#repair-bank).
+
+**Backends.** Knowledge banks use the configured `MEMORANEXUS_API_VECTOR_EXTENSION` and `MEMORANEXUS_API_TEXT_SEARCH_EXTENSION`. When stored passages sit on another backend, the server refuses to start. This can happen after a backend switch or when an older deployment has indexes on a different backend. This command moves the passages onto the configured backends. Vector indexes of another type are dropped and every bank's index is built again on the configured backend (ScaNN waits until a table holds enough rows, as it does at startup). The text-search column and index are rebuilt from the passage text. Nothing is re-embedded.
+
+Run it with the server stopped and the same `MEMORANEXUS_API_*` settings the server uses, then start the server:
+
+```bash
+memoranexus-admin repair-knowledge-bank --all [OPTIONS]
+```
+
+**Options:**
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `--all` | Repair every knowledge bank in the base schema and all discovered tenant schemas. Required: every knowledge bank shares the same tables. | — |
+| `--schema`, `-s` | Limit to a single schema. | All schemas |
+| `--dry-run` | Report what would be repaired without changing anything. | Off |
+
+PostgreSQL only. It is idempotent: a second run finds nothing to do.
+
+---
+
 ### reembed
 
 Re-embed the PostgreSQL `memory_units` and `mental_models` vectors with a configured embedding model. PostgreSQL only. This does not migrate knowledge-bank passage vectors or vectors owned by an external store. Back up and validate a recovery plan first; remote embedding calls may incur charges.

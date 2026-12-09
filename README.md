@@ -82,7 +82,7 @@ API 和管理界面默认监听 `0.0.0.0`，可从宿主机或网络中使用对
 ```bash
 MEMORANEXUS_API_LLM_PROVIDER=openai
 MEMORANEXUS_API_LLM_API_KEY='替换为自己的密钥'
-MEMORANEXUS_API_LLM_MODEL=gpt-4o-mini
+MEMORANEXUS_API_LLM_MODEL=gpt-6-luna
 ```
 
 使用 OpenAI 兼容接口时还需设置 `MEMORANEXUS_API_LLM_BASE_URL`。如果模型的最大输出长度低于默认值，请按模型能力设置 `MEMORANEXUS_API_RETAIN_MAX_COMPLETION_TOKENS`；它应大于分块大小。修改后执行 `./app.sh restart`。不要将含密钥的本机配置提交到版本库。

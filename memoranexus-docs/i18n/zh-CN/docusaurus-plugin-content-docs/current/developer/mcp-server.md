@@ -226,6 +226,7 @@ export MEMORANEXUS_API_MCP_INSTRUCTIONS="Use project:<name> tags for project-spe
 | `max_entity_tokens` | integer | 否 | 启用 `include_entities` 时的实体观察 token 上限，默认 500。 |
 | `include_source_facts` | boolean | 否 | 对观察结果同时返回其来源事实，默认 `false`。 |
 | `max_source_facts_tokens` | integer | 否 | 启用 `include_source_facts` 时来源事实 token 上限，默认 4096。 |
+| `compact_context` | boolean | 否 | 合并相同上下文；默认 `false`，保持每条结果原有的 `context` 字段。 |
 
 **示例：**
 
@@ -239,6 +240,8 @@ export MEMORANEXUS_API_MCP_INSTRUCTIONS="Use project:<name> tags for project-spe
   }
 }
 ```
+
+设置 `compact_context: true` 后，相同上下文只在顶层 `contexts` 中发送一次，每条结果通过 `context_ref` 引用；上下文文字本身不变。HTTP 召回接口仍在每条结果中返回 `context`。
 
 **适用情况：**对话开始时找回背景、推荐前检索偏好、回答用户以前可能提到过的内容，以及跨对话保持连续性。
 
@@ -340,6 +343,12 @@ MCP 工具只有在提供 `tags` 时才转发 `tags_match`。使用 `tags: []` �
 | 参数 | 类型 | 必填 | 说明 |
 |-----------|------|----------|-------------|
 | `tags` | list[string] | 否 | 按标签过滤模型。 |
+
+---
+
+### search_mental_models {#search_mental_models}
+
+通过 BM25 和向量混合搜索心智模型，包括页面所使用的模型。`query` 必填；`limit` 默认 10，范围 1–50。结果包含相关性排序和内容片段。
 
 ---
 

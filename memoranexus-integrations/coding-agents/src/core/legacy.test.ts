@@ -126,7 +126,9 @@ describe("detectLegacyClaudePlugin", () => {
 
   it("reads the v1 registry shape (one install object, not an array)", () => {
     const dir = claudeDir({ plugins: { "memoranexus-memory@legacy-marketplace": userInstall } });
-    expect(detectLegacyClaudePlugin("/any/repo", dir)).toBe("memoranexus-memory@legacy-marketplace");
+    expect(detectLegacyClaudePlugin("/any/repo", dir)).toBe(
+      "memoranexus-memory@legacy-marketplace"
+    );
   });
 
   it("ignores other plugins, including similarly named ones", () => {

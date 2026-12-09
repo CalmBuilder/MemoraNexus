@@ -27,20 +27,20 @@ The MemoraNexus-branded npm package is not published to a configured registry. B
 
 ### Retain — store content in a bank
 
-| Field   | Description                                                               |
-| ------- | ------------------------------------------------------------------------- |
-| Bank ID | The memory bank to store in; first-use creation requires a valid ID and permission |
+| Field   | Description                                                                                                                                                                                                     |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bank ID | The memory bank to store in; first-use creation requires a valid ID and permission                                                                                                                              |
 | Content | Free text to retain. The node uses the API's synchronous default; fact extraction depends on the server configuration. If retain batch mode is enabled, the API rejects this synchronous request with HTTP 400. |
-| Tags    | Comma-separated tags applied to the stored memory                         |
+| Tags    | Comma-separated tags applied to the stored memory                                                                                                                                                               |
 
 ### Recall — search a bank
 
-| Field       | Description                                       |
-| ----------- | ------------------------------------------------- |
-| Bank ID     | Memory bank to search                             |
-| Query       | Natural-language query                            |
-| Budget      | `low` / `mid` / `high` — controls retrieval depth |
-| Max Tokens  | Target budget for returned memory tokens; a first result may exceed it |
+| Field       | Description                                                                                   |
+| ----------- | --------------------------------------------------------------------------------------------- |
+| Bank ID     | Memory bank to search                                                                         |
+| Query       | Natural-language query                                                                        |
+| Budget      | `low` / `mid` / `high` — controls retrieval depth                                             |
+| Max Tokens  | Target budget for returned memory tokens; a first result may exceed it                        |
 | Tags Filter | Optional tags; default `any` can include untagged memories. This node exposes no strict mode. |
 
 Returns: `{ results: [{ text, score, ... }, ...] }`

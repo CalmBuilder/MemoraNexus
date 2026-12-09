@@ -87,4 +87,4 @@ This runs both types. Self-contained tests won't conflict with the external serv
 
 - `MEMORANEXUS_API_URL` — Base URL for external-server tests (default: `http://localhost:8888`)
 - `MEMORANEXUS_LLM_API_KEY` / `OPENAI_API_KEY` — required by the Hermes embedded smoke test
-- `MEMORANEXUS_LLM_PROVIDER`, `MEMORANEXUS_LLM_MODEL` — override defaults (`openai` / `gpt-4o-mini`)
+- `MEMORANEXUS_LLM_PROVIDER`, `MEMORANEXUS_LLM_MODEL` — override defaults (`openai` / `gpt-6-luna`)

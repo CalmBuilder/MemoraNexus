@@ -36,9 +36,7 @@ def resolve_client(
         bound_url = config._api_key_bound_url
         fingerprint = config._api_key_fingerprint
         key = (
-            inherited_key
-            if _same_target(url, bound_url) and _key_matches_binding(inherited_key, fingerprint)
-            else None
+            inherited_key if _same_target(url, bound_url) and _key_matches_binding(inherited_key, fingerprint) else None
         )
     else:
         key = None
