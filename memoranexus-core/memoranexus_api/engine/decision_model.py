@@ -19,6 +19,9 @@ provider's wire format:
 - ``openai``: the Decisions API at ``<base_url>/v1/decisions``. Same three question kinds
   under other names (``predicate`` for noul, ``choices`` / ``levels`` for criteria), a list
   of named questions and answers instead of maps, and ``input`` instead of ``state``.
+- ``gemini``: Google's Decisions API at ``<base_url>/v1beta/decisions``, keyed with
+  ``x-goog-api-key``. System One's questions and answers, keyed the same way; ``input`` (text)
+  instead of ``state``, and instructions as one string.
 """
 
 from __future__ import annotations
@@ -39,12 +42,12 @@ from pydantic import BaseModel, Field
 
 from .. import config as memoranexus_config
 from .._cross_loop import CrossLoopSemaphore
-from ..config import DecisionModelConfig, DecisionModelOperation
+from ..config import MEMORANEXUS_INFERENCE_URL, DecisionModelConfig, DecisionModelOperation
 from ..tracing import get_span_recorder
 from .aiohttp_session import LoopLocalSession, UpstreamHTTPError, per_phase_timeout, raise_for_status
-from .bank_attribution import reranker_bank_attribution_headers
-from .decision_rerank_interface import MAX_QUERY_TOKENS, DecisionRerank, EvidenceImage
-from .remote_retry import RetryPolicy, acall_with_retry
+from .bank_attribution import decision_bank_attribution_headers
+from .decision_rerank_interface import MAX_QUERY_TOKENS, MAX_QUESTIONS, DecisionRerank, EvidenceImage
+from .remote_retry import RetryPolicy, acall_with_retry, is_transient_remote_error, status_code_of
 from .token_encoding import count_tokens, truncate_to_tokens
 
 logger = logging.getLogger(__name__)
@@ -162,8 +165,74 @@ class DecisionRefusedError(Exception):
     """The provider refused to answer a question (OpenAI's ``refusal`` answer)."""
 
 
+class DecisionModelUnavailableError(Exception):
+    """The endpoint is marked down, so the request was not sent (#7251).
+
+    The caller falls back right away instead of waiting out retries against an endpoint
+    that is down. Carries 503 so ``is_transient_remote_error`` still reads it as a provider
+    outage: a page refresh that hits it fails as temporary and does not pause (#6674).
+    """
+
+    status_code = 503
+
+
+class _EndpointDown(Exception):
+    """Raised inside the retry loop while the endpoint is marked down.
+
+    Not transient, so the loop stops at once; ``ask`` turns it into
+    DecisionModelUnavailableError for the caller.
+    """
+
+
+# Every response of hs-decide-1-flash's serving plugin carries it (memoranexus_decision/identity.py).
+# vLLM's own /v1/systemone, which answers when `vllm serve` runs without the plugin, does not.
+PLUGIN_IDENTITY_HEADER = "x-memoranexus-decision-model"
+
+
+class NotServedByPluginError(Exception):
+    """A self-hosted ``memoranexus`` endpoint answered without hs-decide-1-flash's serving plugin.
+
+    vLLM loads an endpoint plugin only when ``VLLM_PLUGINS`` names it, so plain ``vllm serve``
+    skips it, and vLLM's own ``/v1/systemone`` answers in its place: with its own limits (64
+    questions, 10 to 26 options) and a prompt the model was not trained on. Its 400s made reflect
+    prune nothing, and its answers are not the model's. Permanent: the server has to be restarted
+    with ``memoranexus-decision serve``, or run as the hs-decide-1-flash image.
+    """
+
+
 class _CloudflareEnvelope(BaseModel):
     result: DecisionResponse
+
+
+class _GeminiUsage(BaseModel):
+    total_input_tokens: int = 0
+
+
+class _GeminiPromptFeedback(BaseModel):
+    block_reason: str | None = None
+
+
+class _GeminiResponse(BaseModel):
+    answers: dict[str, DecisionAnswer] = Field(default_factory=dict)
+    usage: _GeminiUsage = Field(default_factory=_GeminiUsage)
+    prompt_feedback: _GeminiPromptFeedback | None = None
+
+
+def _gemini_question(question: DecisionQuestion) -> dict[str, Any]:
+    body = question.system_one()
+    if not isinstance(question.instructions, str):
+        # Named parts are a System One reading; Gemini takes the instructions as text.
+        body["instructions"] = json.dumps(question.instructions, ensure_ascii=False)
+    return body
+
+
+def _from_gemini(response: _GeminiResponse) -> DecisionResponse:
+    if response.prompt_feedback is not None and response.prompt_feedback.block_reason:
+        # A blocked input answers nothing; an empty answer map would read as every question unasked.
+        raise DecisionRefusedError(f"decision model blocked the input: {response.prompt_feedback.block_reason}")
+    return DecisionResponse(
+        answers=response.answers, usage=DecisionUsage(input_tokens=response.usage.total_input_tokens)
+    )
 
 
 class _OpenAIProbability(BaseModel):
@@ -306,6 +375,19 @@ _PAGE_IMPACT_OPTIONS: dict[str, str | None] = {
     "no": "No, a different subject altogether: nothing this page covers or relies on",
 }
 
+# Follows the caller's own question, which is the pick's instruction. With a fixed, generic
+# instruction ("which memory does the answer depend on?") over a state that carried the question,
+# the decision model picked whichever memory shared the question's topic: on 30 sde-bench watcher
+# moments "none" fell below 0.3 on 17, where the client-side watcher, asking its question directly,
+# had 2. Asked this way it had 2 again, and 14 at 0.9 or more against the watcher's 12.
+_PICK_SUFFIX = (
+    " Pick the memory the answer depends on. Pick none when the answer is no or nothing, or when no memory "
+    "is about exactly what the question concerns."
+)
+_PICK_NONE = "none: the answer is no or nothing"
+# Each option is a memory's number and opening; the memory itself is in the state.
+_PICK_OPTION_CHARS = 300
+
 _OPTION_KEY_OVERHEAD = 7  # JSON envelope overhead per choice option: '"c249": "' + comma/newline
 _LISTING_ITEM_OVERHEAD = 10  # Formatting overhead per item in cut listing: "[1] ...\n\n"
 _T = TypeVar("_T")
@@ -313,10 +395,17 @@ _T = TypeVar("_T")
 _UNCUT = sys.maxsize
 
 
+class EvidencePick(BaseModel):
+    """A decision model's answer to "which candidate states what the question asks for, or none"."""
+
+    none: float
+    candidates: list[float]
+
+
 class DecisionModel:
-    # A request holds at most decision_rerank_interface.MAX_QUESTIONS questions. The token
-    # ceiling is ``max_request_tokens``: it belongs to the model the endpoint serves, not to
-    # this client, so it is a setting. None when the endpoint fits each request to its model's
+    # A request holds at most ``max_questions`` questions, and its token ceiling is
+    # ``max_request_tokens``: both belong to the endpoint and the model it serves, not to
+    # this client, so they are settings. None when the endpoint fits each request to its model's
     # window itself (MemoraNexus Inference): then only the body size is bounded.
     def __init__(
         self,
@@ -330,8 +419,11 @@ class DecisionModel:
         retry_policy: RetryPolicy | None = None,
         tokenizer: str | None = None,
         vision: bool = False,
+        max_questions: int | None = None,
     ):
         self.provider = provider
+        # None: the System One default, MAX_QUESTIONS.
+        self.max_questions = MAX_QUESTIONS if max_questions is None else max_questions
         # Whether it is shown pictures (MEMORANEXUS_API_DECISION_MODEL_VISION); see shown().
         self.vision = vision
         self.max_request_tokens = max_request_tokens
@@ -339,6 +431,12 @@ class DecisionModel:
         # since it is the model that refuses a request past its window.
         self.tokenizer = tokenizer
         self.retry_policy = retry_policy or RetryPolicy()
+        # Endpoint-down guard, shared by every request of this client (one per operation, cached
+        # for the process): once a request has failed through all its retries, nothing is sent
+        # for DOWN_COOLDOWN_SECONDS (see _refuse_if_down).
+        self._down_until = 0.0
+        # Logged once per client: every request to the wrong server raises NotServedByPluginError.
+        self._warned_not_plugin = False
         self.model = model
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
@@ -348,13 +446,17 @@ class DecisionModel:
         self._semaphore = CrossLoopSemaphore(max_concurrent)
         self._session = LoopLocalSession(
             timeout=per_phase_timeout(timeout),
-            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            headers={
+                **({"x-goog-api-key": api_key} if provider == "gemini" else {"Authorization": f"Bearer {api_key}"}),
+                "Content-Type": "application/json",
+            },
         )
 
     @property
     def takes_images(self) -> bool:
-        """Whether its questions can look at images: System One's ``assets``; OpenAI's Decisions API has none."""
-        return self.provider != "openai"
+        """Whether its questions can look at images: System One's ``assets``. OpenAI's Decisions API has
+        none; Gemini's takes images as input parts, not System One's placeholders, which is not wired yet."""
+        return self.provider not in ("openai", "gemini")
 
     @classmethod
     def from_config(cls, config: DecisionModelConfig) -> DecisionModel:
@@ -368,6 +470,7 @@ class DecisionModel:
             max_request_tokens=config.max_request_tokens,
             tokenizer=config.tokenizer,
             vision=config.vision,
+            max_questions=config.max_questions,
         )
 
     def shown(self, pictures: Sequence[EvidenceImage]) -> dict[str, EvidenceImage]:
@@ -389,7 +492,6 @@ class DecisionModel:
         *,
         scope: str,
         assets: dict[str, DecisionAsset] | None = None,
-        headers: Mapping[str, str] | None = None,
     ) -> DecisionResponse:
         """Ask ``questions`` (keyed by caller-chosen ids) about ``state`` in one request.
 
@@ -397,25 +499,33 @@ class DecisionModel:
         endpoint replica returns as soon as a few recalls overlap. A request the endpoint
         finds longer than its window is asked again in two halves, until one question
         alone is too long, which raises. Every attempt is traced under ``scope``, a
-        ``decision_*`` name for what the caller is deciding. ``headers`` go on this request
-        on top of the client's own (reflect's bank attribution).
+        ``decision_*`` name for what the caller is deciding. Each request carries the bank
+        attribution header when it is on (see ``_ask_once``).
         """
         try:
             return await acall_with_retry(
-                lambda: self._ask_traced(state, questions, scope, assets, headers),
+                lambda: self._ask_guarded(state, questions, scope, assets),
                 policy=self.retry_policy,
                 budget=self.retry_policy.new_budget(),
                 provider=f"decision_model:{self.provider}",
             )
+        except _EndpointDown as e:
+            raise DecisionModelUnavailableError(str(e)) from None
         except Exception as e:
+            if self._shows_endpoint_down(e):
+                self._down_until = time.monotonic() + self.DOWN_COOLDOWN_SECONDS
+                logger.warning(
+                    f"Decision model: request failed after its retries, not asking {self.base_url} "
+                    f"for {self.DOWN_COOLDOWN_SECONDS:.0f}s: {str(e)[:200]}"
+                )
             if not overflowed_window(e) or len(questions) < 2:
                 raise
         items = list(questions.items())
         half = len(items) // 2
         logger.warning(f"Decision model: {len(items)} questions overflowed the window, asking them in two halves")
         first, second = await asyncio.gather(
-            self.ask(state, dict(items[:half]), scope=scope, assets=assets, headers=headers),
-            self.ask(state, dict(items[half:]), scope=scope, assets=assets, headers=headers),
+            self.ask(state, dict(items[:half]), scope=scope, assets=assets),
+            self.ask(state, dict(items[half:]), scope=scope, assets=assets),
         )
         return DecisionResponse(
             answers={**first.answers, **second.answers},
@@ -424,6 +534,44 @@ class DecisionModel:
                 output_tokens=first.usage.output_tokens + second.usage.output_tokens,
             ),
         )
+
+    # As long as MultiCrossEncoder.MEMBER_COOLDOWN_SECONDS (cross_encoder.py), but refused
+    # outright rather than tried last: the fallback is the caller's, not this client's.
+    # An outage costs one request's retries per cooldown, not every request's.
+    # ponytail: fixed cooldown, make it a setting if operators ask to tune it
+    DOWN_COOLDOWN_SECONDS = 30.0
+
+    def _shows_endpoint_down(self, exc: BaseException) -> bool:
+        """Whether a request that failed through its retries says the endpoint is down.
+
+        A transient failure is: refused or dropped connections, timeouts (a partitioned
+        endpoint just hangs, so one timed-out request is enough), 5xx. Not a 429: the endpoint
+        is up, only busy, and refusing every request for the cooldown would fail recalls that
+        would have got through. Not a client without retries of its own (the deprecated
+        typesafe reranker, retried by its caller): one failed attempt says nothing yet.
+        """
+        return self.retry_policy.max_retries > 0 and is_transient_remote_error(exc) and status_code_of(exc) != 429
+
+    def _refuse_if_down(self) -> None:
+        if time.monotonic() < self._down_until:
+            raise _EndpointDown(
+                f"decision model {self.provider} at {self.base_url} is down, not asked until the cooldown ends"
+            )
+
+    async def _ask_guarded(
+        self,
+        state: str | dict[str, Any],
+        questions: dict[str, DecisionQuestion],
+        scope: str,
+        assets: dict[str, DecisionAsset] | None,
+    ) -> DecisionResponse:
+        """One attempt, refused at once while the endpoint is marked down.
+
+        Checked on every attempt, so requests already retrying stop too once one of them
+        marks the endpoint down, and again in _post once a request slot is free.
+        """
+        self._refuse_if_down()
+        return await self._ask_traced(state, questions, scope, assets)
 
     async def ask_all(
         self,
@@ -481,6 +629,7 @@ class DecisionModel:
             truncate=lambda text, max_tokens: truncate_to_tokens(text, max_tokens, self.tokenizer).text,
             # None when the endpoint fits requests itself: then nothing in a request is cut.
             max_request_tokens=self.max_request_tokens,
+            max_questions=self.max_questions,
         )
 
     # --- The listwise questions (see _RANK_INSTRUCTIONS_PREFIX), counted in ``tokenizer``.
@@ -634,6 +783,57 @@ class DecisionModel:
             raise ValueError("the decision model answered the sufficiency question with no score")
         return level >= len(self.SUFFICIENCY_LEVELS) - 1
 
+    async def pick_answering(self, question: str, context: str | None, texts: list[str]) -> EvidencePick:
+        """Which of ``texts`` the answer to ``question`` depends on, or none: one Choice with a none option.
+
+        The shape :meth:`_rank` avoids on purpose -- "none" wins outright on a hard question -- is
+        the one a caller that may answer nothing wants: a reflect that ``abstain``s on a likely
+        "none" spends no LLM call on evidence that only shares the question's topic. ``question``
+        is the instruction, and ``context`` (what the question is about: the asker's situation)
+        opens the state, followed by the numbered memories.
+        """
+        if not texts:
+            return EvidencePick(none=1.0, candidates=[])
+        instructions = question + _PICK_SUFFIX
+        head = f"{context.strip()}\n\n" if context and context.strip() else ""
+        overhead = self._count(instructions) + self._count(_PICK_NONE) + self._count(head) + 50
+        options_tokens = len(texts) * (_PICK_OPTION_CHARS // 3 + _OPTION_KEY_OVERHEAD)
+
+        async def ask(question_budget: int) -> DecisionAnswer:
+            available = max(100, question_budget - overhead - options_tokens)
+            cap = max(10, available // len(texts) - _LISTING_ITEM_OVERHEAD)
+            capped = [self._truncate(t, cap) if self._count(t) > cap else t for t in texts]
+            state = head + "MEMORY:\n" + "\n".join(f"[{i + 1}] {t}" for i, t in enumerate(capped))
+            criteria: dict[str, str | None] = {"none": _PICK_NONE}
+            criteria.update({f"c{i}": f"memory [{i + 1}]: {t[:_PICK_OPTION_CHARS]}" for i, t in enumerate(capped)})
+            pick = DecisionQuestion(type="choice", instructions=instructions, criteria=criteria)
+            return await self._ask_one(state, "pick", pick, "decision_pick")
+
+        probabilities = (await self._within_window(ask)).probabilities
+        return EvidencePick(
+            none=probabilities.get("none", 0.0), candidates=[probabilities.get(f"c{i}", 0.0) for i in range(len(texts))]
+        )
+
+    async def choose(
+        self, state: str, instructions: str, options: dict[str, str | None], scope: str
+    ) -> dict[str, float]:
+        """One Choice over the caller's own ``options``: each option's probability, by key.
+
+        For a caller whose question is its own (the session watcher's "send this note or drop it?"),
+        not one of the fixed questions above. ``state`` is cut to fit the window, keeping its head.
+        """
+        overhead = self._count(instructions) + sum(self._count(o or "") for o in options.values()) + 50
+        question = DecisionQuestion(type="choice", instructions=instructions, criteria=options)
+
+        async def ask(question_budget: int) -> DecisionAnswer:
+            budget = max(100, question_budget - overhead)
+            fitted = self._truncate(state, budget) if self._count(state) > budget else state
+            return await self._ask_one(fitted, "choice", question, scope)
+
+        answer = await self._within_window(ask)
+        # A reply with only its choice counts as that choice for certain.
+        return answer.probabilities or ({answer.choice: 1.0} if answer.choice else {})
+
     async def could_change_page(self, topic: str, page: str, memory: str) -> bool:
         """Whether ``memory`` could change a page about ``topic`` that reads ``page``: one Choice.
 
@@ -673,10 +873,8 @@ class DecisionModel:
         scope: str,
         assets: dict[str, DecisionAsset] | None = None,
     ) -> DecisionAnswer:
-        """One listwise question in its own request, carrying the bank attribution header."""
-        response = await self.ask(
-            state, {key: question}, scope=scope, assets=assets or None, headers=reranker_bank_attribution_headers()
-        )
+        """One listwise question in its own request."""
+        response = await self.ask(state, {key: question}, scope=scope, assets=assets or None)
         return response.answers[key]
 
     async def _within_window(self, build: Callable[[int], Awaitable[_T]]) -> _T:
@@ -821,43 +1019,47 @@ class DecisionModel:
         questions: dict[str, DecisionQuestion],
         scope: str,
         assets: dict[str, DecisionAsset] | None = None,
-        headers: Mapping[str, str] | None = None,
     ) -> DecisionResponse:
         started = time.monotonic()
         answer: DecisionResponse | None = None
         error: BaseException | None = None
         try:
-            answer = await self._ask_once(state, questions, assets, headers)
+            answer = await self._ask_once(state, questions, assets)
             return answer
+        except _EndpointDown:
+            # Refused before it was sent (marked down while it waited for a slot): no call to trace.
+            raise
         except BaseException as e:
             error = e
             raise
         finally:
-            record_decision_call(
-                provider=self.provider,
-                model=self.model,
-                scope=scope,
-                # The images' names only: their bytes would fill the trace.
-                request={
-                    "state": state,
-                    "questions": {k: q.system_one() for k, q in questions.items()},
-                    **({"assets": sorted(assets)} if assets else {}),
-                },
-                # Defaults left out: an answer only fills the fields of its question's type. A
-                # structure, not a JSON string: the row stores it as an object, like rerank scores.
-                response=answer.model_dump(mode="json", exclude_defaults=True) if answer is not None else None,
-                input_tokens=answer.usage.input_tokens if answer is not None else 0,
-                started=started,
-                error=error,
-            )
+            if error is not None or answer is not None:
+                record_decision_call(
+                    provider=self.provider,
+                    model=self.model,
+                    scope=scope,
+                    # The images' names only: their bytes would fill the trace.
+                    request={
+                        "state": state,
+                        "questions": {k: q.system_one() for k, q in questions.items()},
+                        **({"assets": sorted(assets)} if assets else {}),
+                    },
+                    # Defaults left out: an answer only fills the fields of its question's type. A
+                    # structure, not a JSON string: the row stores it as an object, like rerank scores.
+                    response=answer.model_dump(mode="json", exclude_defaults=True) if answer is not None else None,
+                    input_tokens=answer.usage.input_tokens if answer is not None else 0,
+                    started=started,
+                    error=error,
+                )
 
     async def _ask_once(
         self,
         state: str | dict[str, Any],
         questions: dict[str, DecisionQuestion],
         assets: dict[str, DecisionAsset] | None = None,
-        extra_headers: Mapping[str, str] | None = None,
     ) -> DecisionResponse:
+        # Every request names its bank when attribution is on, whatever operation sent it (#6554).
+        headers = decision_bank_attribution_headers()
         if self.provider == "openai":
             if assets:
                 raise ValueError("the openai decision model takes no images; use a System One provider")
@@ -868,15 +1070,25 @@ class DecisionModel:
                 "input": text,
                 "questions": [_openai_question(name, q).model_dump(exclude_none=True) for name, q in questions.items()],
             }
-            raw = await self._post("/v1/decisions", body, dict(extra_headers) if extra_headers else None)
+            raw = await self._post("/v1/decisions", body, headers)
             return _from_openai(_OpenAIResponse.model_validate(raw))
+
+        if self.provider == "gemini":
+            if assets:
+                raise ValueError("the gemini decision model takes no images here; use a System One provider")
+            body = {
+                "model": self.model,
+                "input": state if isinstance(state, str) else json.dumps(state, ensure_ascii=False),
+                "questions": {name: _gemini_question(q) for name, q in questions.items()},
+            }
+            raw = await self._post("/v1beta/decisions", body, headers)
+            return _from_gemini(_GeminiResponse.model_validate(raw))
 
         body: dict[str, Any] = {
             "model": self.model,
             "state": state,
             "questions": {name: q.system_one() for name, q in questions.items()},
         }
-        headers: dict[str, str] = dict(extra_headers or {})
         if assets:
             body["assets"] = {name: asset.model_dump() for name, asset in assets.items()}
             headers.update(JEV_IMAGES_HEADER)
@@ -891,9 +1103,41 @@ class DecisionModel:
         if self.base_url.endswith("/v1") and path.startswith("/v1/"):
             path = path.removeprefix("/v1")
         async with self._semaphore:
+            # Again here: a request queued for a slot while another marked the endpoint down
+            # must not go out once the slot frees.
+            self._refuse_if_down()
             async with self._session.get().post(f"{self.base_url}{path}", json=body, headers=headers) as response:
+                self._check_served_by_plugin(path, response.status, response.headers)
                 await raise_for_status(response)
                 return await response.json(content_type=None)
+
+    def _check_served_by_plugin(self, path: str, status: int, headers: Mapping[str, str]) -> None:
+        """Refuse an answer from vLLM's own /v1/systemone (see NotServedByPluginError).
+
+        Only on a self-hosted ``memoranexus`` endpoint: MemoraNexus Inference serves the model behind
+        its own gateway. Not on 5xx, 429 or auth failures, which vLLM can return before the
+        plugin sees the request; 404 counts, since it is the route missing altogether.
+        """
+        if (
+            self.provider != "memoranexus"
+            or path != "/v1/systemone"
+            or self.base_url == MEMORANEXUS_INFERENCE_URL
+            or status >= 500
+            or status in (401, 403, 429)
+            or PLUGIN_IDENTITY_HEADER in headers
+        ):
+            return
+        message = (
+            f"Decision model at {self.base_url} is not served by hs-decide-1-flash's plugin: "
+            "vLLM's own /v1/systemone answered, which refuses most of MemoraNexus's requests and "
+            "answers in a format the model was not trained on. Start it with "
+            "`memoranexus-decision serve <model folder>` (not plain `vllm serve`),. A proxy in front of the plugin must pass "
+            f"its {PLUGIN_IDENTITY_HEADER} response header through."
+        )
+        if not self._warned_not_plugin:
+            self._warned_not_plugin = True
+            logger.error(message)
+        raise NotServedByPluginError(message)
 
 
 #: Which decision model an operation asks, or None for none: :func:`decision_engine`, or one injected

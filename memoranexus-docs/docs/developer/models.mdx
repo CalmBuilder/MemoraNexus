@@ -123,6 +123,14 @@ export MEMORANEXUS_API_LLM_MODEL=gpt-5.6-luna   # default: gpt-6-luna
 
 The `openai` provider calls the Chat Completions API (`/v1/chat/completions`), so it works with **any OpenAI-compatible API** (Together AI, vLLM, a gateway, ...): set `MEMORANEXUS_API_LLM_BASE_URL` to the URL that serves `/chat/completions`. For most providers that is the URL ending in `/v1`, **not** the account or resource root. Azure OpenAI doesn't serve the API at the resource root, so `https://<resource>.openai.azure.com` alone returns `404 Resource not found`; see [Azure OpenAI Setup](#azure-openai-setup) for the URL shapes that work.
 
+**Rapid-MLX and other local OpenAI-compatible servers.** Local servers such as [Rapid-MLX](https://github.com/raullenchai/Rapid-MLX) (Apple silicon) need no API key. Use the keyless `lmstudio` provider and point the base URL at the server:
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=lmstudio
+export MEMORANEXUS_API_LLM_BASE_URL=http://127.0.0.1:8000/v1   # Rapid-MLX default port
+export MEMORANEXUS_API_LLM_MODEL=qwen3.5-4b-4bit               # the model the server has loaded
+```
+
 </ProviderSetup>
 
 ### OpenAI Responses API {#openai-responses-api}
@@ -1740,7 +1748,7 @@ For the 302.AI gateway, use `MEMORANEXUS_API_DECISION_MODEL_BASE_URL=https://api
 
 ### Cloudflare Clef {#decision-cloudflare}
 
-[Clef](https://blog.cloudflare.com/clef-decision-models) on Workers AI, `clef` or `clef-flash`. Used by recall and consolidation.
+[Clef](https://blog.cloudflare.com/clef-decision-models) on Workers AI, `clef` or `clef-flash`. Used by every operation: recall, consolidation, reflect and pages.
 
 <ProviderSetup>
 
@@ -1757,17 +1765,31 @@ export MEMORANEXUS_API_DECISION_MODEL_BASE_URL='https://api.cloudflare.com/clien
 
 ### OpenAI Decisions {#decision-openai}
 
-The [OpenAI Decisions API](https://developers.openai.com/api/docs/guides/decisions) (public beta), `gpt-6-luna` by default. Used by recall and consolidation.
+The [OpenAI Decisions API](https://developers.openai.com/api/docs/guides/decisions) (public beta), `gpt-6-luna` by default. Used by every operation: recall, consolidation, reflect and pages. Images are not sent to it.
 
 <ProviderSetup>
-
-Here with reflect on TypeSafe, since reflect doesn't support OpenAI yet:
 
 ```bash
 export MEMORANEXUS_API_DECISION_MODEL_PROVIDER=openai
 export MEMORANEXUS_API_DECISION_MODEL_API_KEY=your-openai-key
-export MEMORANEXUS_API_REFLECT_DECISION_MODEL_PROVIDER=typesafe
-export MEMORANEXUS_API_REFLECT_DECISION_MODEL_API_KEY=your-typesafe-key
 ```
+
+</ProviderSetup>
+
+### Gemini Decisions {#decision-gemini}
+
+Google's [Gemini Decisions API](https://aistudio.google.com/docs/models/gemini-decision-1) (beta), `gemini-decision-1` by default. Used by every operation: recall, consolidation, reflect and pages. Images are not sent to it yet.
+
+<ProviderSetup>
+
+With Gemini as your LLM too, its key serves both:
+
+```bash
+export MEMORANEXUS_API_LLM_PROVIDER=gemini
+export MEMORANEXUS_API_LLM_API_KEY=your-gemini-key
+export MEMORANEXUS_API_DECISION_MODEL_PROVIDER=gemini
+```
+
+Otherwise set `MEMORANEXUS_API_DECISION_MODEL_API_KEY=your-gemini-key`.
 
 </ProviderSetup>

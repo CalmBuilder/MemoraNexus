@@ -208,7 +208,7 @@ When you run `memoranexus-embed configure` without specifying a profile, it conf
 memoranexus-embed configure --profile my-app \
   --env MEMORANEXUS_API_LLM_PROVIDER=openai \
   --env MEMORANEXUS_API_LLM_API_KEY=sk-xxx \
-  --env MEMORANEXUS_API_LLM_MODEL=gpt-4o-mini
+  --env MEMORANEXUS_API_LLM_MODEL=gpt-6-luna
 
 # Create a profile interactively
 memoranexus-embed configure --profile staging

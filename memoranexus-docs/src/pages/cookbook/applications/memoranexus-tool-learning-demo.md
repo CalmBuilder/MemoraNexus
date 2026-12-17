@@ -114,7 +114,7 @@ This is especially valuable for:
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| Model | gpt-4o-mini | LLM model for routing decisions |
+| Model | gpt-6-luna | LLM model for routing decisions |
 | Temperature (No Memory) | 0.7 | Randomness for baseline tests |
 | MemoraNexus API URL | http://localhost:8888 | MemoraNexus server URL |
 

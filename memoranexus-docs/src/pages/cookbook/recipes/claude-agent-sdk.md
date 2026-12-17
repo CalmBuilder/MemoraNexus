@@ -44,7 +44,7 @@ export LLM_API_KEY="your-llm-api-key"
 # Requires a locally built memoranexus:local image; no public image is configured.
 docker run --rm -it --pull never -p 8888:8888 -p 9999:9999 \
   -e MEMORANEXUS_API_LLM_API_KEY=$LLM_API_KEY \
-  -e MEMORANEXUS_API_LLM_MODEL=gpt-4o-mini \
+  -e MEMORANEXUS_API_LLM_MODEL=gpt-6-luna \
   -v $HOME/.memoranexus-docker:/home/memoranexus/.pg0 \
   memoranexus:local
 ```

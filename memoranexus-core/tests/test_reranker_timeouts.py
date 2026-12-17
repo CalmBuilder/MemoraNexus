@@ -86,7 +86,7 @@ def _make_config(**overrides) -> MemoraNexusConfig:
         ),
         (
             "alibaba",
-            {"reranker_alibaba_api_key": "k"},
+            {"reranker_alibaba_api_key": "k", "reranker_alibaba_base_url": "https://example.invalid"},
             "reranker_alibaba_timeout",
             ("_client", "timeout"),
         ),

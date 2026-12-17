@@ -49,7 +49,6 @@ from memoranexus_api.engine.llm_interface import (
 )
 from memoranexus_api.engine.llm_trace import LLMResponseUsage, stash_response_usage
 from memoranexus_api.engine.llm_transport import build_sdk_timeout, describe_llm_error
-from memoranexus_api.engine.llm_wrapper import validate_reply
 from memoranexus_api.engine.providers.llm_debug import dump_request_on_4xx
 from memoranexus_api.engine.providers.openai_compatible_headers import with_openai_compatible_user_agent
 
@@ -58,8 +57,8 @@ from memoranexus_api.engine.providers.openai_compatible_headers import with_open
 from memoranexus_api.engine.providers.openai_compatible_llm import (
     _ensure_json_word_in_user_message,
     _raise_provider_quota_defer,
-    _strip_code_fences,
     _strip_reasoning_tags,
+    parse_json_reply,
     record_retried_attempt,
 )
 from memoranexus_api.engine.remote_retry import jittered_backoff
@@ -69,6 +68,7 @@ from memoranexus_api.metrics import get_metrics_collector
 from memoranexus_api.worker.stage import set_stage
 
 from ..response_models import LLMCallResult
+from .tools_via_schema import with_schema_on_turn
 
 logger = logging.getLogger(__name__)
 
@@ -160,6 +160,9 @@ def _inject_schema_into_input(input_items: list[dict[str, Any]], schema: dict[st
         f"\n\nYou must respond with valid JSON matching this schema:\n"
         f"{json.dumps(schema, separators=(',', ':'), ensure_ascii=False)}"
     )
+    on_turn = with_schema_on_turn(input_items, schema_msg)
+    if on_turn is not None:
+        return on_turn
     items = [dict(item) for item in input_items]
     for item in items:
         if not isinstance(item.get("content"), str):
@@ -408,6 +411,14 @@ class OpenAIResponsesLLM(LLMInterface):
                     f"{str(e)[:200]}"
                 )
                 if attempt < max_retries:
+                    record_retried_attempt(
+                        provider=self.provider,
+                        model=self.model,
+                        scope=scope,
+                        messages=params["input"],
+                        error=e,
+                        started=attempt_started,
+                    )
                     await asyncio.sleep(min(initial_backoff * (2**attempt), max_backoff))
                     continue
                 raise
@@ -449,6 +460,14 @@ class OpenAIResponsesLLM(LLMInterface):
                     logger.warning(
                         f"APIStatusError ({self.provider}/{self.model}, scope={scope}, "
                         f"attempt {attempt + 1}/{max_retries + 1}): HTTP {e.status_code}"
+                    )
+                    record_retried_attempt(
+                        provider=self.provider,
+                        model=self.model,
+                        scope=scope,
+                        messages=params["input"],
+                        error=e,
+                        started=attempt_started,
                     )
                     await asyncio.sleep(jittered_backoff(attempt, initial_backoff, max_backoff))
                     continue
@@ -531,8 +550,9 @@ class OpenAIResponsesLLM(LLMInterface):
             content = _strip_reasoning_tags(_reply_text(response))
 
             if response_format is not None:
-                json_data = json.loads(_strip_code_fences(content))
-                result: Any = json_data if skip_validation else validate_reply(response_format, json_data)
+                # _raise_if_incomplete above already failed a cut-off reply, so this one is whole
+                # and a small slip in it is repaired rather than retried (#7231).
+                result: Any = parse_json_reply(content, response_format, skip_validation=skip_validation)
             else:
                 result = content
 

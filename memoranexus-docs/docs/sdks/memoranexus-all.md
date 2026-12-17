@@ -43,7 +43,7 @@ from memoranexus import MemoraNexusServer, MemoraNexusClient
 bank_id = f"example-{uuid.uuid4().hex[:12]}"
 with MemoraNexusServer(
     llm_provider="openai",
-    llm_model="gpt-4o-mini",
+    llm_model="gpt-6-luna",
     llm_api_key=os.environ["OPENAI_API_KEY"],
 ) as server:
     client = MemoraNexusClient(base_url=server.url)
@@ -74,7 +74,7 @@ example_id = f"example-{uuid.uuid4().hex[:12]}"
 client = MemoraNexusEmbedded(
     profile=example_id,
     llm_provider="openai",
-    llm_model="gpt-4o-mini",
+    llm_model="gpt-6-luna",
     llm_api_key=os.environ["OPENAI_API_KEY"],
 )
 

@@ -189,7 +189,7 @@ Some keys also accept an older name: `apiKey` for `api_key`, `budget` for `recal
 | `mode` | setup defaults to `local_external` | `cloud`, `local_embedded`, or `local_external`. With no configuration the plugin does not enable itself. |
 | `api_url` | local external: `http://localhost:8888`; cloud: none | Address reachable from Hermes. Cloud requires an explicit HTTP(S) URL; `MEMORANEXUS_API_URL` is also supported. |
 | `api_key` | — | MemoraNexus API key. Required for cloud, optional for local_external. Falls back to `MEMORANEXUS_API_KEY` when unset; the setup wizard stores it there. |
-| `timeout` | `120` | Seconds to wait for each MemoraNexus API request. Falls back to `MEMORANEXUS_TIMEOUT` when unset. |
+| `timeout` | `120` | Seconds to wait for each MemoraNexus API request. Falls back to `MEMORANEXUS_TIMEOUT` when unset. The reply waits on a memory tool call, so `memoranexus_recall` and the page tools give up after 30 seconds at most; `memoranexus_reflect`, which can legitimately run for a minute on a big bank, keeps the full `timeout`. |
 
 ### Memory Bank
 
@@ -210,7 +210,7 @@ The primary bank is chosen in this order: a [`chats`](#per-chat-settings--chats)
 
 The three list settings take a JSON list or comma-separated text; use the JSON form for a value that contains a comma.
 
-A failing extra bank is skipped for five minutes, with one warning when it goes down and one info line when it answers again; recall and writes cool down separately, and a bank misses the writes made while its writes are cooling down. An extra bank that has not answered after 80% of `timeout` counts as failing, so it never costs the primary its results. A failing primary bank fails the call exactly as it does with a single bank, and a write stops there, before any extra bank is touched.
+A failing extra bank is skipped for five minutes (a recall that failed because the connection dropped skips the bank for that turn only: every bank sharing the connection fails at once, and none of them is down), with one warning when it goes down and one info line when it answers again; recall and writes cool down separately. An automatic save an extra bank missed, by failing or by cooling down, is kept and sent to that bank once it answers again, without holding back the primary. An extra bank that has not answered after 80% of `timeout` counts as failing, so it never costs the primary its results. A failing primary bank fails the call exactly as it does with a single bank, and a write stops there, before any extra bank is touched.
 
 A repository that is itself inside one of the `trusted_project_dirs` (a linked worktree is judged by where the worktree is) can name its bank in `.memoranexus/config.toml` at its root or in any folder below it:
 
@@ -219,6 +219,11 @@ bank_id = "acme-billing"
 ```
 
 The lookup stops at the repository root. Only `bank_id` is read.
+
+The folder is the one the Hermes session runs in, for `{project}` too. Sessions the gateway hosts (Desktop, Webapp,
+`hermes -z`, Kanban workers) take it from the session, and the init log says `folder from session cwd`. A session with
+no folder, such as a Telegram chat or an API-server call, keeps the static `bank_id`: the folder the gateway was started
+in never counts.
 
 ### Per-chat settings — `chats`
 
@@ -350,7 +355,7 @@ Renaming, moving and deleting pages are left to the MemoraNexus UI.
 |-----|---------|-------------|
 | `auto_retain` | `true` | Automatically retain conversation turns. Sub-agent (`delegate_task`) runs are never auto-retained, and kanban workers only with `retain_kanban`; their parent session keeps its own turns. |
 | `retain_cron` | `false` | Also auto-retain scheduled (cron) runs. Off by default, so job output stays out of the user's memory; the `memoranexus_retain` tool still works in cron runs. |
-| `retain_kanban` | `false` | Let kanban workers write to memory: auto-retain of their turns, the `memoranexus_retain` tool and the copy of built-in memory writes. Off by default, so a worker recalls and reflects on its profile's bank but never writes to it. Turn it on when the workers' runs are the only record of their work. |
+| `retain_kanban` | `false` | Let kanban workers write to memory: auto-retain of their turns, the `memoranexus_retain` tool and the copy of built-in memory writes. Off by default, so a worker recalls and reflects on its profile's bank but never writes to it. Turn it on when the workers' runs are the only record of their work. Every run on a task appends to one document per task and profile (`kanban-<task>-<profile>`, tagged `kanban:<task>`), so the task card each run repeats is not stored again as new. |
 | `mirror_builtin_memory` | `true` | Copy built-in memory writes (`MEMORY.md`, `USER.md` adds and replaces) into the bank, tagged `builtin-memory`. Turn it off to keep those notes out of a curated bank; the `memoranexus_retain` tool and auto-retain are not affected. |
 | `retain_async` | `true` | Process retain asynchronously on the MemoraNexus server |
 | `retain_every_n_turns` | `1` | Retain every N turns (1 = every turn) |
@@ -361,19 +366,28 @@ Renaming, moving and deleting pages are left to the MemoraNexus UI.
 | `retain_strategy` | — | Named retain strategy sent with every stored item (`MEMORANEXUS_RETAIN_STRATEGY`). The bank must define it under `retain_strategies`; an unknown name is ignored by the server. Empty lets the bank decide. |
 | `retain_indicator` | `true` | Show a `💭 MemoraNexus — saving to memory…` status line when a turn is saved (or that earlier saves failed, so a broken save path is not silent). Turn off for customer-facing agents. |
 | `retain_user_prefix` | `User` | Label used before user turns in auto-retained transcripts. A turn Hermes marks as written by another agent gets that agent's name as its role and label instead (`Bot` when it has none) |
-| `retain_assistant_prefix` | `Assistant` | Label used before assistant turns in auto-retained transcripts. The tools the agent called that turn go just before it, as one `Tool call: name(args)` line each (arguments cut short, output never sent), so a reply that summarises a page or video is not stored as the agent's or the user's own experience |
+| `retain_assistant_prefix` | `Assistant` | Label used before assistant turns in auto-retained transcripts. The tools the agent called that turn go just before it, as one `Tool call: name(url, ...)` line each (only the web addresses among its arguments, output never sent), so a reply that summarises a page or video is not stored as the agent's or the user's own experience. Files and pages attached with `@file:`/`@url:` are saved as a one-line note naming them, not their content, and the recalled-memory block Hermes adds to a turn is never saved |
 | `prefetch_waits_for_retain` | `true` | Before the background recall for the next turn, wait until the turn just saved can be found, so recall includes it. Runs off the reply path and adds no response time. |
 | `prefetch_retain_drain_timeout` | `10` | Most seconds that background recall waits for the save above before recalling anyway |
 
 **When a save fails.** Automatic saves are not dropped on the first error:
 
-- If the server is unreachable, times out, or returns a 5xx, the plugin retries retained work before a later save and once at exit, up to 5 attempts. Async resends reuse the operation ID and can be treated as replays; a synchronous save whose response was lost may be stored twice. The backlog is bounded and excess entries can be dropped.
-- If the server accepts a save and its processing fails later, the plugin asks the server to retry it, up to 3 times. It checks before each new save, so a failure after the process exits is not retried; retry it from the control plane.
+- If the server can't be reached, times out, answers with a 5xx, or answers 401, 403 or 404 (a wrong `api_url`, port or key), the save is kept and sent again before the next one (and once more at exit), up to 5 tries. After that it is written to `~/.hermes/memoranexus/unsent-retains/` for the next session instead of being dropped. Each save carries its own operation id, so a resend the server already received is not stored twice.
+- Five failed saves in a row with the same error log one ERROR naming the URL, at most once an hour.
+- After three 404s in a row, the plugin asks the server for its version. If it is not a MemoraNexus API (another service on that port), the plugin reads the URL again (the config's `api_url`, or the profile's port in `local_embedded`), so fixing the config heals a running Hermes without a restart. One ERROR names the old and the new URL.
+- If the server accepts a save and its processing fails later, the plugin asks the server to retry it, up to 3 times. It checks before each new save; operations still running at exit are checked by the next session.
 - If the bank keeps no document text (`store_document_text` off), it can't append to a session document. The plugin then stops appending and stores the turns in a separate document per process instead.
-- An error that can never succeed (any other 4xx) is logged and the save is dropped.
-- Saves still unsent when Hermes exits (queued, failed, or not finished within 10 seconds) are written to `~/.hermes/memoranexus/unsent-retains/`, and Hermes shows how many. The next session sends them first, to the banks they were meant for. A save that was mid-send at exit may be sent again; with `retain_async` on, the server treats that as a replay. A hard crash (`kill -9`, power loss) can still lose saves that were only queued.
+- Any other 4xx (a 400 or 422, say: the server refused the save itself) is logged and the save is dropped.
+- Saves still unsent when Hermes exits (queued, failed, or not finished within 10 seconds) are written to `~/.hermes/memoranexus/unsent-retains/`, and Hermes shows how many. The next session sends them first, to the banks they were meant for. The files are readable by you only, and past 200 files the oldest are deleted. A save that was mid-send at exit may be sent again; with `retain_async` on, the server treats that as a replay. A hard crash (`kill -9`, power loss) can still lose saves that were not written there yet.
 
 **Context compression.** Automatic saves can be disabled, pending, or fail, so ordinary compression does not guarantee that every turn is preserved. With Hermes `compression.checkpoint_required: true`, the plugin attempts a synchronous `checkpoint:pre-compress` save before compression, up to `timeout` seconds. If that save fails or times out, a compatible Hermes caller is expected to retain the full conversation instead of compressing it. Workers without `retain_kanban` cannot write a required checkpoint. Validate this behavior in your installed Hermes version.
+
+### Live session
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `sessions_api` | `true` | Send the conversation through MemoraNexus's sessions API instead of retaining each turn. MemoraNexus saves the turns into memory itself, several at a time (every 10 messages, or once the conversation goes quiet), so a conversation costs far fewer extraction and consolidation calls than one retain per turn (with `auto_retain: false` nothing is saved). A server with sessions turned off (`MEMORANEXUS_API_ENABLE_SESSIONS=false`), or one from before them, answers 404 on the first turn, and from then on every turn is retained per turn. |
+| `thoughts` | `false` | With `sessions_api` on, the session also checks what the agent does against what memory records, and writes a note when something conflicts. The prompt goes in when a turn starts and each tool call with its result as soon as the tool returns; a note reaches the agent on the next tool result (or before the next turn), never delaying it, and the agent credits a note it used to you with a `From MemoraNexus memory (live session)` line. Each check is a model call. |
 
 ### Integration
 
@@ -393,7 +407,7 @@ Renaming, moving and deleting pages are left to the MemoraNexus UI.
 | Key | Default | Description |
 |-----|---------|-------------|
 | `llm_provider` | — | `openai`, `anthropic`, `gemini`, `groq`, `openrouter`, `minimax`, `ollama`, `lmstudio`, `openai_compatible`. The setup wizard suggests `openai`. |
-| `llm_model` | — | Model name (e.g. `gpt-4o-mini`, `qwen/qwen3.5-9b`). The setup wizard suggests one per provider. |
+| `llm_model` | — | Model name (e.g. `gpt-6-luna`, `qwen/qwen3.5-9b`). The setup wizard suggests one per provider. |
 | `llm_base_url` | — | Endpoint URL for `openai_compatible` (e.g. `http://192.168.1.10:8080/v1`). Falls back to `MEMORANEXUS_API_LLM_BASE_URL`. |
 | `llm_api_key` | — | LLM API key. Usually left out of the file: the setup wizard stores it in `$HERMES_HOME/.env` as `MEMORANEXUS_LLM_API_KEY`. |
 | `profile` | `hermes` | Name of the local daemon profile: its data, log and env file under `~/.memoranexus/profiles/` are named after it. Give two Hermes profiles different values to keep their local memory apart. |
@@ -463,6 +477,8 @@ These are used **only when there is no config file at all**. Once `hermes memory
 | `MEMORANEXUS_RETAIN_INDICATOR` | `false` hides the "saving to memory" status line (`retain_indicator`) |
 | `MEMORANEXUS_RECALL_INDICATOR` | `false` hides the "recalled N memories" status line (`recall_indicator`) |
 | `MEMORANEXUS_RECALL_SYNC` | `true` recalls against the current message before answering (`recall_sync`) |
+| `MEMORANEXUS_SESSIONS_API` | `false` retains each turn instead of using the sessions API (`sessions_api`) |
+| `MEMORANEXUS_THOUGHTS` | `true` turns on the live session's checks and notes (`thoughts`) |
 
 ## Client Version
 

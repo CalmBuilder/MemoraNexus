@@ -51,7 +51,7 @@ def _search_vector_sql(text_sql: str) -> str | None:
 def kb_search_vector_sql(config: MemoraNexusConfig | StaticConfigProxy, text_sql: str) -> str | None:
     """What a passage's ``search_vector`` is written as on ``config``'s text-search backend, or None
     where nothing is written: pg_textsearch and pgroonga index ``text`` itself, and pg_search's column
-    is generated (``migrations._add_kb_passages_search_column``). Native stays the plain ``simple``
+    is generated (``migrations._add_single_text_search_column``). Native stays the plain ``simple``
     words it always was; vchord tokenizes as the memory tables do. ``memoranexus-admin
     repair-knowledge-bank`` fills a rebuilt column with it too."""
     if config.text_search_extension == "native":
@@ -107,6 +107,8 @@ class KnowledgePassage:
     media_key: str | None = None
     embedding: list[float] | None = None
     extra_vectors: list[RoleVector] = field(default_factory=list)
+    #: Passages of one document with the same ``view_of`` are views of one thing (``OutputPassage.view_of``).
+    view_of: str | None = None
 
 
 @dataclass
@@ -421,6 +423,7 @@ def _passage(row: Any) -> KnowledgePassage:
         start_ms=row["start_ms"],
         end_ms=row["end_ms"],
         media_key=row["media_key"],
+        view_of=row["view_of"],
     )
 
 
@@ -428,7 +431,7 @@ _DOC_COLUMNS = (
     "document_id, filename, content_type, media_type, size_bytes, storage_key, content_hash, status, error, "
     "passage_count, tags, created_at, updated_at, source_document_id, content_tokens"
 )
-_PASSAGE_COLUMNS = "idx, modality, text, page, start_ms, end_ms, media_key"
+_PASSAGE_COLUMNS = "idx, modality, text, page, start_ms, end_ms, media_key, view_of"
 #: The extra vectors that find candidates (and so sit in the HNSW index); the rest only rescore them.
 RESCORE_ONLY_ROLES = ("sentence",)
 #: How many of the best pages so far are rescored with their sentence vectors (stage 3 of ``search``).
@@ -830,13 +833,14 @@ class PostgresKnowledgeStore(KnowledgeStore):
                 p.end_ms,
                 p.media_key,
                 p.embedding,
+                p.view_of,
             )
             for i in items
             for p in i.passages
         ]
         if rows:
-            columns = "bank_id, document_id, idx, modality, text, page, start_ms, end_ms, media_key, embedding"
-            values = "$1, $2, $3, $4, $5, $6, $7, $8, $9, $10::real[]::vector"
+            columns = "bank_id, document_id, idx, modality, text, page, start_ms, end_ms, media_key, embedding, view_of"
+            values = "$1, $2, $3, $4, $5, $6, $7, $8, $9, $10::real[]::vector, $11"
             search_vector = _search_vector_sql("$5") if keyword_index else None
             if search_vector:
                 columns += ", search_vector"
@@ -918,9 +922,9 @@ class PostgresKnowledgeStore(KnowledgeStore):
                     moved += await conn.fetch(
                         f"""
                         INSERT INTO {table} (bank_id, document_id, idx, modality, text, page, start_ms, end_ms,
-                            media_key, embedding{search_column})
+                            media_key, embedding, view_of{search_column})
                         SELECT s.bank_id, s.document_id, s.idx, s.modality, s.text, s.page, s.start_ms, s.end_ms,
-                            s.media_key, s.embedding{search_value}
+                            s.media_key, s.embedding, s.view_of{search_value}
                         FROM {staged_table} s
                         JOIN unnest($2::text[], $3::int[]) AS u(document_id, staged)
                           ON s.document_id = u.document_id AND s.idx < u.staged
@@ -1142,22 +1146,12 @@ class PostgresKnowledgeStore(KnowledgeStore):
             # the bank. Each df stops at _DF_CAP matches, so the GIN count of a common word stays bounded.
             # This was worked out in Python between two statements; here it is part of the search's own.
             params.append(query_text)
-            ctes += [
-                f"n AS (SELECT coalesce(sum(passage_count), 0)::float8 AS n FROM {docs} WHERE bank_id = $2)",
-                f"""df AS (
-                    SELECT w.w, df.df
-                    FROM (SELECT DISTINCT unnest(tsvector_to_array(to_tsvector('simple', ${len(params)}))) AS w) w,
-                      LATERAL (SELECT count(*)::float8 AS df FROM (
-                               SELECT 1 FROM {passages} x
-                               WHERE x.bank_id = $2 AND x.search_vector @@ to_tsquery('simple', quote_literal(w.w))
-                               LIMIT {_DF_CAP}) m) df
-                    WHERE df.df > 0)""",
-                "idf AS (SELECT df.w, ln(1 + greatest(n.n - df.df, 0) / (df.df + 0.5) + 0.5 / (df.df + 0.5)) AS idf"
-                " FROM df, n)",
-                f"terms AS (SELECT w, idf FROM idf WHERE idf >= least({KEYWORD_IDF_SHARE} * (SELECT max(idf) FROM idf), "
-                f"{KEYWORD_IDF_FLOOR}))",
-                "tq AS (SELECT to_tsquery('simple', string_agg(quote_literal(w), ' | ')) AS q FROM terms)",
-            ]
+            ctes += idf_term_ctes(
+                table=passages,
+                bank_param="$2",
+                query_param=f"${len(params)}",
+                n_sql=f"SELECT coalesce(sum(passage_count), 0)::float8 FROM {docs} WHERE bank_id = $2",
+            )
 
         def nearest(table: str) -> str:
             roles = f" AND {CANDIDATE_ROLES_SQL.replace('role', 'x.role')}" if table == "kb_passage_vectors" else ""
@@ -1514,6 +1508,30 @@ EXPAND_DOCUMENTS = 3
 EXPAND_PASSAGES_CAP = 3000
 #: Where a query word's document frequency stops being counted (see the IDF in ``search``).
 _DF_CAP = 50_000
+
+
+def idf_term_ctes(*, table: str, bank_param: str, query_param: str, n_sql: str) -> list[str]:
+    """The CTEs that weight a query's plain words by their BM25 IDF in one bank (see the comment in
+    ``PostgresKnowledgeStore.search``): ``n`` (rows in the bank, from ``n_sql``), ``df``, ``idf``,
+    ``terms`` (the words rare enough to take part, with their IDF) and ``tq`` (them as one OR tsquery,
+    NULL when none is). ``table`` has ``bank_id`` and a 'simple' ``search_vector``. Shared by the
+    knowledge passages and the session turns (engine/sessions/turns.py)."""
+    return [
+        f"n AS (SELECT ({n_sql}) AS n)",
+        f"""df AS (
+            SELECT w.w, df.df
+            FROM (SELECT DISTINCT unnest(tsvector_to_array(to_tsvector('simple', {query_param})))) AS w(w),
+              LATERAL (SELECT count(*)::float8 AS df FROM (
+                       SELECT 1 FROM {table} x
+                       WHERE x.bank_id = {bank_param} AND x.search_vector @@ to_tsquery('simple', quote_literal(w.w))
+                       LIMIT {_DF_CAP}) m) df
+            WHERE df.df > 0)""",
+        "idf AS (SELECT df.w, ln(1 + greatest(n.n - df.df, 0) / (df.df + 0.5) + 0.5 / (df.df + 0.5)) AS idf"
+        " FROM df, n)",
+        f"terms AS (SELECT w, idf FROM idf WHERE idf >= least({KEYWORD_IDF_SHARE} * (SELECT max(idf) FROM idf), "
+        f"{KEYWORD_IDF_FLOOR}))",
+        "tq AS (SELECT to_tsquery('simple', string_agg(quote_literal(w), ' | ')) AS q FROM terms)",
+    ]
 
 
 def fuse_keyword(dense: list[float], keyword: list[float], weight: float, has_text: list[bool]) -> list[float]:

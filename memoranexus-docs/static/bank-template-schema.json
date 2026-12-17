@@ -733,6 +733,58 @@
           "description": "Enable audit logging for this bank (overrides the server default)",
           "title": "Audit Log Enabled"
         },
+        "session_document": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "New sessions are saved into their document (unless their append says)",
+          "title": "Session Document"
+        },
+        "session_thoughts": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "New sessions get thoughts back",
+          "title": "Session Thoughts"
+        },
+        "session_drop_saved_turns": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "New sessions delete their turns once saved into the document",
+          "title": "Session Drop Saved Turns"
+        },
+        "session_index_tool_output": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "New sessions make tool outputs searchable",
+          "title": "Session Index Tool Output"
+        },
         "store_document_text": {
           "anyOf": [
             {
@@ -955,7 +1007,7 @@
       "description": "A mental model definition within a bank template manifest.",
       "properties": {
         "id": {
-          "description": "Unique ID for the mental model (same rules as a bank id: at most 192 bytes of UTF-8, no '/' and no control characters)",
+          "description": "Required non-empty mental-model ID, at most 192 UTF-8 bytes, without slash or control characters.",
           "title": "Id",
           "type": "string"
         },
@@ -980,7 +1032,7 @@
         },
         "max_tokens": {
           "default": 2048,
-          "description": "Maximum tokens for generated content",
+          "description": "Target token budget for generated mental-model content. In delta mode the resulting document may exceed the target.",
           "maximum": 8192,
           "minimum": 256,
           "title": "Max Tokens",

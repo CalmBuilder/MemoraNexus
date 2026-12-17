@@ -10,7 +10,7 @@ const hit: PageSearchHit = {
   id: "p1",
   name: "Memory",
   snippet: "Example",
-  score: 1,
+  scores: { final: 1 },
   updated_at: "2026-08-19T12:38:00Z",
 };
 

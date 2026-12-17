@@ -40,6 +40,22 @@ export function dataplaneBankUrl(bankId: string, suffix = ""): string {
 }
 
 /**
+ * Build a dataplane download URL from an operation's storage key.
+ * Object-store download URLs can point outside the dataplane.
+ */
+export function dataplaneFileDownloadUrl(storageKey: string): string | null {
+  const segments = storageKey.split("/");
+  if (
+    // eslint-disable-next-line no-control-regex -- URL parsers may interpret these bytes as separators.
+    /[\\\x00-\x1f\x7f-\x9f]/.test(storageKey) ||
+    segments.some((segment) => !segment || segment === "." || segment === "..")
+  ) {
+    return null;
+  }
+  return `${DATAPLANE_URL}/v1/default/files/download/${segments.map(encodeURIComponent).join("/")}`;
+}
+
+/**
  * High-level client with convenience methods
  */
 export const memoranexusClient = new MemoraNexusClient({

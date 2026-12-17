@@ -253,6 +253,19 @@ npx @memoranexus/coding-agents install prime-agent
 
 如果会话从未调用 MemoraNexus 工具，MCP 服务不会启动，会话也不会被保存。在仓库内运行 `install prime-agent --import-conversations` 可从 Prime 的会话文件回填。对于旧 0.9 安装，重新安装会移除 0.10 已忽略的 `extensions` 项；卸载会删除上述三项。pi 和 Prime Agent 默认按仓库共享 `coding-agent::{gitProject}` 记忆库，并在写入文档时分别标记自己的智能体身份。
 
+#### <img src={useBaseUrl("/img/harness/amp.svg")} alt="" width="20" height="20" /> Amp {#-amp}
+
+在项目源码目录构建插件并运行本地安装器：
+
+```bash
+cd memoranexus-integrations/coding-agents
+npm install
+npm run build
+node dist/installer.js install amp
+```
+
+安装后重新加载 Amp。插件按打开的工作区选择记忆库，未完成的会话写入会在下次启动时重试。
+
 #### <img src={useBaseUrl("/img/harness/dsh.svg")} alt="" width="20" height="20" /> DeepSeek Harness {#-deepseek-harness}
 
 ```bash

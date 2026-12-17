@@ -189,7 +189,7 @@ See [Recall API](./recall#tags) for filtering by tags during retrieval.
 Controls which [observations](../observations) this memory contributes to during consolidation. Each requested scope runs a consolidation pass. It may create or update observations, or produce none; existing matches may carry additional tags.
 
 :::info Scope isolation
-For a tagged scope, consolidation searches existing observations using `all_strict`: observations must contain every scope tag and untagged observations are excluded, but observations with additional tags can also match. An untagged scope uses an unfiltered search. Scope labels are not an authorization boundary; use separate banks and access controls when strict isolation is required.
+During consolidation, MemoraNexus uses `exact` matching to find existing observations to update — only observations whose tags exactly match the current scope are considered. This keeps scopes isolated: a memory consolidated under `["student:alice"]` will never bleed into an observation tagged `["student:alice", "teacher:bob"]`.
 :::
 
 The examples below use a lesson transcript retained with `tags: ["student:alice", "teacher:bob", "session-id:s1"]`. They show requested scopes, not guaranteed observations or answers.

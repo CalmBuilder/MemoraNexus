@@ -89,7 +89,7 @@ Enable the integration, then call `completion()` exactly as you would with LiteL
 memoranexus_litellm.enable()
 
 response = memoranexus_litellm.completion(
-    model="gpt-4o-mini",
+    model="gpt-6-luna",
     messages=[{"role": "user", "content": "What did we discuss about AI?"}],
     memoranexus_query="What do I know about AI discussions?",
 )
@@ -104,7 +104,7 @@ messages = [{"role": "user", "content": "Hello!"}]
 
 memoranexus_litellm.completion(model="gpt-4o", messages=messages, memoranexus_query="greeting")
 memoranexus_litellm.completion(model="claude-sonnet-4-20250514", messages=messages, memoranexus_query="greeting")
-memoranexus_litellm.completion(model="groq/llama-3.1-70b-versatile", messages=messages, memoranexus_query="greeting")
+memoranexus_litellm.completion(model="groq/openai/gpt-oss-120b", messages=messages, memoranexus_query="greeting")
 ```
 
 ## How the integration uses memory

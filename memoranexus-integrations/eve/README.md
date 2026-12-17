@@ -30,7 +30,7 @@ auto-created on first use. Two tenants can never see each other's memory.
 npm install @memoranexus/eve
 ```
 
-`eve` (>= 0.45.1) is a peer dependency — you already have it in an Eve project.
+`eve` (>= 1.0.0) is a peer dependency — you already have it in an Eve project.
 
 ## Quick start
 
@@ -110,24 +110,12 @@ memoranexusMemory({
 - Recall never fails a turn: a MemoraNexus error is reported through `onError` and the turn runs
   without memory. Captures run asynchronously and never block a reply.
 - Each turn's recall is one message with a stable id, so it **supersedes** the previous turn's
-  block instead of piling up in session history — including after compaction.
+  block instead of piling up in session history. eve keeps recalled memory outside the history, so compaction never summarizes it.
 - Captures are keyed by Eve's `operationId`; a replayed capture replaces the earlier document
   rather than storing it twice.
 - By default **both** the user's message and the assistant's reply are retained — the reply is
   usually where the answer lives. Set `includeAssistantReply: false` to store only the user's
   message.
-
-## Known issue: capture on eve 0.51.0 – 0.68.x
-
-eve 0.51.0 stopped passing the turn's history to `turn.completed` (a regression from
-[vercel/eve#2690](https://github.com/vercel/eve/pull/2690)), so **no provider's
-`capture["turn.completed"]` runs** on those versions — memory is recalled but nothing new is
-stored. Tracked in [vercel/eve#3223](https://github.com/vercel/eve/issues/3223) and fixed by
-[vercel/eve#3985](https://github.com/vercel/eve/pull/3985), which ships in eve 0.69.0 — upgrade
-to it. Recall, the `reflect` tool, and compaction capture are unaffected. On an older eve, either
-pin `eve@0.50.0`, or keep the
-deprecated `memoranexusRetainHook()` in `agent/hooks/memoranexus.ts` next to the provider — eve's hook
-events still fire — giving both the same string `bankId` so they share a bank.
 
 ## Verify
 
@@ -141,8 +129,8 @@ before the model ran, with no tool call.
 0.2 wired memory through two authored files (`agent/instructions/memoranexus.ts` with
 `memoranexusMemory()` and `agent/hooks/memoranexus.ts` with `memoranexusRetainHook()`), before Eve had a
 memory provider contract. Replace both with the single `agent/memory/memoranexus.ts` above. The old
-entrypoints still ship as `memoranexusAutoRecall()` and `memoranexusRetainHook()` (deprecated, removed
-in the next release); `memoranexusMemory()` now returns the provider.
+`memoranexusAutoRecall()` and `memoranexusRetainHook()` entrypoints were removed when the package moved
+to eve 1.x; `memoranexusMemory()` returns the provider.
 
 What changes: recall uses the live user message instead of a fixed broad query, memory is
 isolated per scope instead of one bank for everyone, and recalled context arrives as a

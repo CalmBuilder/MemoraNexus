@@ -159,6 +159,25 @@ async def lock_memories_for_delete(*, conn, fq_table: Callable[[str], str], bank
     )
 
 
+async def lock_memory_ids_for_delete(
+    *, conn, fq_table: Callable[[str], str], bank_id: str, unit_ids: Sequence[str | uuid.UUID]
+) -> None:
+    """Lock ``unit_ids`` for delete, in id order, before their links are deleted (#7388).
+
+    A relinker locks both ends of a link (``FOR KEY SHARE``) and then inserts it. A delete
+    that drops a memory's links first and locks the memory last can hold a link row the
+    relinker's insert waits on while waiting on the relinker's lock: a deadlock. Locking the
+    memories first makes the delete wait before it holds any link.
+    In sorted groups of 1,000, each above the one before, so the order holds across them
+    (Oracle caps an IN list at 1,000).
+    """
+    ids = sorted({uuid.UUID(str(uid)) for uid in unit_ids})
+    for start in range(0, len(ids), 1000):
+        await lock_memories_for_delete(
+            conn=conn, fq_table=fq_table, bank_id=bank_id, where="id = ANY($2::uuid[])", arg=ids[start : start + 1000]
+        )
+
+
 async def delete_document(*, conn, fq_table: Callable[[str], str], bank_id: str, document_id: str) -> None:
     """Delete every memory unit belonging to ``document_id``.
 
@@ -296,47 +315,55 @@ async def delete_stale_observations(
 
     fact_uuids = [uuid.UUID(str(fid)) if not isinstance(fid, uuid.UUID) else fid for fid in fact_ids]
 
-    affected_obs = (
-        await observations_for_sources(conn=conn, ops=ops, fq_table=fq_table, bank_id=bank_id, unit_ids=fact_uuids)
-        if fact_uuids
-        else []
-    )
+    deleted_set = {str(uid) for uid in fact_uuids}
+    locked: set[uuid.UUID] = set()
+    # Read the citing observations, then lock. A consolidation that checked these facts
+    # FOR SHARE before the lock may have committed an observation citing them after the read,
+    # so read again under the lock: once the facts are held no new observation can cite them,
+    # and the loop ends on the first read that finds nothing new to lock (#7435).
+    while True:
+        affected_obs = (
+            await observations_for_sources(conn=conn, ops=ops, fq_table=fq_table, bank_id=bank_id, unit_ids=fact_uuids)
+            if fact_uuids
+            else []
+        )
+        obs_ids = [uuid.UUID(obs.unit_id) for obs in affected_obs]
+        remaining_source_ids = list(
+            dict.fromkeys(
+                uuid.UUID(src) for obs in affected_obs for src in obs.source_memory_ids if src not in deleted_set
+            )
+        )
+
+        # Lock every row this sweep touches — the outgoing facts, the observations and their
+        # surviving co-sources, which belong to OTHER documents, plus the caller's `also_lock`
+        # rows — in one id order before writing any of them. Two sweeps over a shared observation
+        # otherwise each hold rows the other writes next and deadlock (#4251). The engine's delete,
+        # edit and invalidate paths, which write their facts first, therefore also sweep before that
+        # write, so their locks are taken in this order too. Only a racing observation found by the
+        # re-read is locked after the rest, out of that order.
+        # The facts only need a writer lock here: their keys are unchanged until the
+        # caller's later delete. FOR UPDATE also blocks the relinker's FOR KEY SHARE
+        # parent locks while it holds graph_maintenance_queue rows that our caller
+        # next enqueues, forming a cross-table deadlock. NO KEY UPDATE still excludes
+        # concurrent sweeps and consolidation's FOR SHARE, but lets those FK guards
+        # finish; actual DELETEs acquire the stronger lock when they remove a row.
+        # In sorted groups of 1,000, each above the one before, so the order holds across them:
+        # Oracle expands `= ANY` into an IN list, which caps at 1,000 (ORA-01795), and a tag
+        # update's own units are every unit of the document.
+        to_lock = sorted({*fact_uuids, *also_lock, *obs_ids, *remaining_source_ids} - locked)
+        if not to_lock:
+            break
+        for start in range(0, len(to_lock), 1000):
+            await conn.fetch(
+                f"SELECT id FROM {fq_table('memory_units')} WHERE bank_id = $1 AND id = ANY($2::uuid[]) "
+                "ORDER BY id FOR NO KEY UPDATE",
+                bank_id,
+                to_lock[start : start + 1000],
+            )
+        locked.update(to_lock)
+
     # The rows go for good below; the change history keeps their ids (#5638).
     note_observations_removed({obs.unit_id: list(obs.source_memory_ids) for obs in affected_obs}, fact_uuids)
-
-    deleted_set = {str(uid) for uid in fact_uuids}
-    obs_ids = [uuid.UUID(obs.unit_id) for obs in affected_obs]
-    seen_remaining: set[str] = set()
-    remaining_source_ids: list[uuid.UUID] = []
-    for obs in affected_obs:
-        for src_str in obs.source_memory_ids:
-            if src_str not in deleted_set and src_str not in seen_remaining:
-                remaining_source_ids.append(uuid.UUID(src_str))
-                seen_remaining.add(src_str)
-
-    # Lock every row this sweep touches — the outgoing facts, the observations and their
-    # surviving co-sources, which belong to OTHER documents, plus the caller's `also_lock`
-    # rows — in one id order before writing any of them. Two sweeps over a shared observation otherwise each hold rows the other
-    # writes next and deadlock (#4251). The engine's delete, edit and invalidate paths, which
-    # write their facts first, therefore also sweep before that write, so their locks are
-    # taken in this order too.
-    # The facts only need a writer lock here: their keys are unchanged until the
-    # caller's later delete. FOR UPDATE also blocks the relinker's FOR KEY SHARE
-    # parent locks while it holds graph_maintenance_queue rows that our caller
-    # next enqueues, forming a cross-table deadlock. NO KEY UPDATE still excludes
-    # concurrent sweeps and consolidation's FOR SHARE, but lets those FK guards
-    # finish; actual DELETEs acquire the stronger lock when they remove a row.
-    # In sorted groups of 1,000, each above the one before, so the order holds across them:
-    # Oracle expands `= ANY` into an IN list, which caps at 1,000 (ORA-01795), and a tag
-    # update's own units are every unit of the document.
-    to_lock = sorted({*fact_uuids, *also_lock, *obs_ids, *remaining_source_ids})
-    for start in range(0, len(to_lock), 1000):
-        await conn.fetch(
-            f"SELECT id FROM {fq_table('memory_units')} WHERE bank_id = $1 AND id = ANY($2::uuid[]) "
-            "ORDER BY id FOR NO KEY UPDATE",
-            bank_id,
-            to_lock[start : start + 1000],
-        )
     if not obs_ids:
         return 0
 
@@ -477,9 +504,11 @@ async def invalidate_memory(*, conn, fq_table, bank_id: str, unit_id: str, reaso
     )
     if inserted is None:
         return False
-    # Links in lock order (see delete_unit_links) — after the causal snapshot above reads them.
+    # The row first, then its links in lock order (see delete_unit_links) — after the causal
+    # snapshot above reads them.
     from .graph import _ops_for
 
+    await lock_memory_ids_for_delete(conn=conn, fq_table=fq_table, bank_id=bank_id, unit_ids=[unit_id])
     await _ops_for(conn).delete_unit_links(conn, fq_table("memory_links"), bank_id, [str(unit_id)])
     # The cascade prunes `unit_entities` with the row.
     await conn.execute(f"DELETE FROM {mu} WHERE id = $1 AND bank_id = $2", str(unit_id), bank_id)

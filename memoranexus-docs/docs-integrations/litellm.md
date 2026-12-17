@@ -51,7 +51,7 @@ memoranexus_litellm.enable()
 
 # Step 4: Use completion with memory
 response = memoranexus_litellm.completion(
-    model="gpt-4o-mini",
+    model="gpt-6-luna",
     messages=[{"role": "user", "content": "What did we discuss about AI?"}],
     memoranexus_query="What do I know about AI discussions?",
 )
@@ -132,7 +132,7 @@ Override any default on individual calls using `memoranexus_*` kwargs:
 
 ```python
 response = memoranexus_litellm.completion(
-    model="gpt-4o-mini",
+    model="gpt-6-luna",
     messages=[...],
     memoranexus_query="Where is Alice located?",      # Custom query for memory lookup
     memoranexus_reflect_context="Currently on floor 3",  # Per-call reflect context override
@@ -195,7 +195,7 @@ memoranexus_litellm.completion(model="gpt-4o", messages=messages, memoranexus_qu
 memoranexus_litellm.completion(model="claude-sonnet-4-20250514", messages=messages, memoranexus_query="greeting")
 
 # Groq
-memoranexus_litellm.completion(model="groq/llama-3.1-70b-versatile", messages=messages, memoranexus_query="greeting")
+memoranexus_litellm.completion(model="groq/openai/gpt-oss-120b", messages=messages, memoranexus_query="greeting")
 
 # Azure OpenAI
 memoranexus_litellm.completion(model="azure/gpt-4", messages=messages, memoranexus_query="greeting")
@@ -334,7 +334,7 @@ set_defaults(bank_id="my-agent", use_reflect=True)
 enable()
 
 response = completion(
-    model="gpt-4o-mini",
+    model="gpt-6-luna",
     messages=[{"role": "user", "content": "What's my favorite color?"}],
     memoranexus_query="What is the user's favorite color?",
 )

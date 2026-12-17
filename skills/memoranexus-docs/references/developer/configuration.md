@@ -36,7 +36,7 @@ The API service handles all memory operations (retain, recall, reflect).
 
 If not provided, the server uses embedded `pg0` — convenient for development but not recommended for production.
 
-To tune the embedded database, add PostgreSQL settings as a query string: `pg0://memoranexus?max_connections=300&shared_buffers=256MB`. They apply when the embedded database starts, so restart it after changing them.
+To tune the embedded database, add PostgreSQL settings as a query string: `pg0://memoranexus?max_connections=300&shared_buffers=256MB`. They apply when the embedded database starts, so restart it after changing them. `data_dir` is the one exception: `pg0://memoranexus?data_dir=/path/to/folder` keeps the database's files in that folder instead of `~/.pg0/instances/<name>/data`.
 
 To run against Oracle Database 23ai instead, set `MEMORANEXUS_API_DATABASE_BACKEND=oracle` and use an `oracle+oracledb://…` URL. See the [Oracle Database guide](./oracle.md) for full setup instructions.
 
@@ -328,7 +328,7 @@ For non-English banks (especially CJK) and the language/extraction-language trad
 | `MEMORANEXUS_API_VLM_MAX_RETRIES` | Max retries for vision slot requests. | Retain LLM's |
 | `MEMORANEXUS_API_VLM_INITIAL_BACKOFF` | Initial retry backoff for the vision slot (seconds). | Retain LLM's |
 | `MEMORANEXUS_API_VLM_MAX_BACKOFF` | Max retry backoff for the vision slot (seconds). | Retain LLM's |
-| `MEMORANEXUS_API_LLM_SEND_BANK_AS_USER` | Tag outbound LLM and embedding calls with `user=<bank_id>` so gateways (OpenRouter usage accounting, LiteLLM, Helicone) can attribute spend per bank. When enabled, the bank id is transmitted to the upstream provider as the end-user identifier. | `false` |
+| `MEMORANEXUS_API_LLM_SEND_BANK_AS_USER` | Tag outbound LLM and embedding calls with `user=<bank_id>` so gateways (OpenRouter usage accounting, LiteLLM, Helicone) can attribute spend per bank. Decision-model requests, which have no `user` field, carry `X-MemoraNexus-Bank-Id: <bank_id>` instead. When enabled, the bank id is transmitted to the upstream provider as the end-user identifier. | `false` |
 | `MEMORANEXUS_API_LLM_GROQ_SERVICE_TIER` | Groq service tier: `on_demand`, `flex`, `auto` | `auto` |
 | `MEMORANEXUS_API_LLM_OPENAI_SERVICE_TIER` | OpenAI service tier: `flex` for 50% cost savings (OpenAI Flex Processing) | None (default) |
 | `MEMORANEXUS_API_LLM_BEDROCK_SERVICE_TIER` | Bedrock service tier: `flex` for 50% cost savings (best-effort inference), `priority` (guaranteed throughput), or `reserved` (provisioned capacity) | Unset (default tier) |
@@ -336,6 +336,7 @@ For non-English banks (especially CJK) and the language/extraction-language trad
 | `MEMORANEXUS_API_LLM_EXTRA_BODY` | JSON dict of extra request-body params (e.g. `temperature`, `top_p`, `max_tokens`) merged into every LLM call. Applied across the OpenAI-compatible, Fireworks, Anthropic, Gemini/VertexAI and LiteLLM (incl. Bedrock/Router) providers. Each provider merges them in its own native parameter space, so use that provider's field names (e.g. `max_tokens` for OpenAI/Anthropic vs `max_output_tokens` for Gemini). The native Ollama structured-output path is a special case — see the note below. Also useful for custom model servers (e.g. vLLM `chat_template_kwargs`). On Anthropic, OpenAI Responses and Codex, an object adds to the one MemoraNexus sends instead of replacing it, so `{"output_config": {"effort": "low"}}` (Claude) or `{"text": {"verbosity": "low"}}` (OpenAI) keeps the response schema MemoraNexus puts in that same object. | `null` |
 | `MEMORANEXUS_API_LLM_DEFAULT_HEADERS` | JSON dict passed as `default_headers` to provider SDK clients. Used by operators routing through proxies / request-tracing middleware (e.g. Cloudflare AI Gateway, Helicone, corporate proxies). Wired into the Anthropic provider, the OpenAI-compatible providers, Fireworks, Nous, the OpenAI Responses API, and the LiteLLM-backed providers (`litellm`, `litellmrouter`, `bedrock`); other providers can opt in. With the `openrouter` provider, MemoraNexus sends `HTTP-Referer: https://github.com/CalmBuilder/MemoraNexus` and `X-OpenRouter-Title: MemoraNexus` so OpenRouter credits the traffic to MemoraNexus; setting any of `HTTP-Referer`, `X-Title` or `X-OpenRouter-Title` here replaces both defaults. | `null` |
 | `MEMORANEXUS_API_LLM_CACHE_AFFINITY` | Pin a conversation to one backend prompt cache on the OpenAI-compatible providers, Fireworks and Nous. Server-side prompt caches are per backend server, so the same conversation has to reach the same one for a cache hit. `xai_conv_id` sends xAI's documented `x-grok-conv-id` header; `openai_prompt_cache_key` sends OpenAI's `prompt_cache_key` field; `auto` picks one from the configured base URL host (x.ai / grok.com &rarr; `xai_conv_id`; native OpenAI or an openai.com host &rarr; `openai_prompt_cache_key`; anything else, including Azure OpenAI, &rarr; `none`); `none` sends nothing. The id is the operation's trace id, so every LLM call of one retain/reflect/consolidation run shares it. `auto` is an allowlist rather than a best-effort probe, so an unknown OpenAI-compatible backend (vLLM, ollama, groq, openrouter, a custom proxy) receives byte-identical requests to before; set `none` to disable entirely. Anthropic and Gemini/Vertex do their own caching and ignore this. | `auto` |
+| `MEMORANEXUS_API_LLM_OPENCODE_DOMAINS` | Extra hosts (comma-separated) treated like `opencode.ai`. Requests to them get the `x-opencode-session` header OpenCode requires and uses for prompt caching. Use it when a self-hosted gateway on your own domain fronts OpenCode. A host matches itself and its subdomains. Added on top of `opencode.ai`. Server-level only. | (none) |
 | `MEMORANEXUS_API_LLM_STRICT_SCHEMA` | Grammar-enforce structured output via `json_schema` `strict: true` instead of the soft "schema-in-prompt + `json_object`" path. Typed Pydantic response models are serialized directly into the OpenAI strict subset: every object rejects additional properties, every declared property is required, and nullable fields remain nullable. Use it with weaker self-hosted models that return prose preambles, markdown ` ```json ` fences, or invalid JSON — which otherwise fail to parse and wedge retain/consolidation. Applies to OpenAI-compatible backends (OpenAI, LM Studio, Ollama, Volcano, llama.cpp, vLLM), Codex, and LiteLLM; Gemini already enforces its native `response_schema` regardless, and providers without a strict mode ignore it. LM Studio, Ollama, and Volcano are the most common cases: their soft path skips even `json_object` mode (they don't honor it reliably), so a small model's raw output goes unconstrained — enabling this flag is the fix for a `JSONDecodeError` during retain on those backends. | `false` |
 | `MEMORANEXUS_API_LLM_STRICT_SCHEMA_RETAIN` | Override `MEMORANEXUS_API_LLM_STRICT_SCHEMA` for retain (fact extraction) only. Applies to both the streaming and batch extraction paths. | Inherits global |
 | `MEMORANEXUS_API_LLM_STRICT_SCHEMA_REFLECT` | Override `MEMORANEXUS_API_LLM_STRICT_SCHEMA` for every reflect step: the structured-output extraction, a mental model's delta-refresh operations, and the tool turns (each search turn and the closing answer). The tool turns are held to the schema unless this is set to `false`; the global flag does not reach them. Set it to `false` for a model that runs away under the grammar (writes whitespace or repeats itself until the token limit or a timeout). | Inherits global (tool turns: `true`) |
@@ -390,7 +391,7 @@ export MEMORANEXUS_API_LLM_MODEL=gpt-5.6
 # Gemini
 export MEMORANEXUS_API_LLM_PROVIDER=gemini
 export MEMORANEXUS_API_LLM_API_KEY=xxxxxxxxxxxx
-export MEMORANEXUS_API_LLM_MODEL=gemini-2.0-flash
+export MEMORANEXUS_API_LLM_MODEL=gemini-3.8-flash
 # Optional: Use Gemini Flex for 50% cost savings (best-effort inference)
 # export MEMORANEXUS_API_LLM_GEMINI_SERVICE_TIER=flex
 
@@ -408,7 +409,7 @@ export MEMORANEXUS_API_LLM_MODEL=claude-sonnet-4-20250514
 
 # Vertex AI (Google Cloud - uses native genai SDK)
 export MEMORANEXUS_API_LLM_PROVIDER=vertexai
-export MEMORANEXUS_API_LLM_MODEL=gemini-2.0-flash-001
+export MEMORANEXUS_API_LLM_MODEL=gemini-3.8-flash
 export MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=your-gcp-project-id
 export MEMORANEXUS_API_LLM_VERTEXAI_REGION=us-central1
 # Optional: use ADC (gcloud auth application-default login) or provide service account key:
@@ -509,7 +510,7 @@ export MEMORANEXUS_API_LLM_MODEL=qwen/qwen3.5-9b
 # Requesty (OpenAI-compatible gateway)
 export MEMORANEXUS_API_LLM_PROVIDER=requesty
 export MEMORANEXUS_API_LLM_API_KEY=your-requesty-api-key
-export MEMORANEXUS_API_LLM_MODEL=openai/gpt-4o-mini
+export MEMORANEXUS_API_LLM_MODEL=openai/gpt-6-luna
 
 # DeepSeek (OpenAI-compatible, https://api.deepseek.com)
 export MEMORANEXUS_API_LLM_PROVIDER=deepseek
@@ -629,7 +630,7 @@ This is the subscription lane, not xAI API-key support — for `api.x.ai` with a
 export MEMORANEXUS_API_LLM_PROVIDER=litellmrouter
 export MEMORANEXUS_API_LLM_LITELLMROUTER_CONFIG='{
   "model_list": [
-    {"model_name": "default",  "litellm_params": {"model": "openai/gpt-4o-mini", "api_key": "sk-..."}},
+    {"model_name": "default",  "litellm_params": {"model": "openai/gpt-6-luna", "api_key": "sk-..."}},
     {"model_name": "fallback", "litellm_params": {"model": "anthropic/claude-sonnet-4-5", "api_key": "sk-ant-..."}}
   ],
   "fallbacks": [{"default": ["fallback"]}]
@@ -798,6 +799,7 @@ Different memory operations have different requirements. **Retain** (fact extrac
 | `MEMORANEXUS_API_REFLECT_LLM_REASONING_EFFORT` | Reasoning effort for reflect operations | Falls back to `MEMORANEXUS_API_LLM_REASONING_EFFORT` |
 | `MEMORANEXUS_API_REFLECT_LLM_EXTRA_BODY` | Extra request-body params (JSON dict) for reflect operations | Falls back to `MEMORANEXUS_API_LLM_EXTRA_BODY` |
 | `MEMORANEXUS_API_REFLECT_LLM_CACHE_AFFINITY` | Prompt-cache affinity mode for reflect operations | Falls back to `MEMORANEXUS_API_LLM_CACHE_AFFINITY` |
+| `MEMORANEXUS_API_REFLECT_ABSTAIN_WRITER_LLM_MODEL` | Model that writes an `abstain` reflect's answer once the decision model is sure the picked memories answer. It only words the answer, so a small, fast model fits; borderline picks are still judged and answered by the reflect model. Same provider, key and base URL as reflect. Server-level only. | Unset (the reflect model writes it) |
 | `MEMORANEXUS_API_REFLECT_MAX_COMPLETION_TOKENS` | Transport-level output cap (`max_completion_tokens`) for reflect's final synthesis call. Unset means uncapped: the model runs to a natural stop and the reflect/mental-model `max_tokens` governs *visible* length via a prompt directive plus a post-hoc rewrite, not by truncating the provider call. On thinking models the raw provider budget is consumed by reasoning tokens, so a hard cap here would cut pages off mid-word. Set an integer only to enforce a hard cost ceiling on the synthesis call. When set, the same cap applies to every reflect loop turn; when unset, a loop turn that only picks the next search is capped at 1024 tokens. | Unset (uncapped) |
 | `MEMORANEXUS_API_CONSOLIDATION_LLM_PROVIDER` | LLM provider for observation consolidation | Falls back to `MEMORANEXUS_API_LLM_PROVIDER` |
 | `MEMORANEXUS_API_CONSOLIDATION_LLM_API_KEY` | API key for consolidation LLM | Falls back to `MEMORANEXUS_API_LLM_API_KEY` |
@@ -909,6 +911,7 @@ server-level only (not overridable per tenant/bank) and a change requires a rest
 | `MEMORANEXUS_API_EMBEDDINGS_LOCAL_TRUST_REMOTE_CODE` | Allow loading models with custom code (security risk, disabled by default) | `false` |
 | `MEMORANEXUS_API_EMBEDDINGS_LOCAL_FORCE_CPU` | Force CPU mode for local embeddings even when CUDA/XPU is available | `false` |
 | `MEMORANEXUS_API_EMBEDDINGS_LOCAL_MAX_CONCURRENT` | Threads that run the local embedding model at once. The pool is fixed: each thread that runs the model keeps its own native thread pool and scratch memory for as long as the process lives, so fewer threads means less memory. On Windows, where that memory is charged in full against RAM + pagefile, `1` keeps it lowest | `4` |
+| `MEMORANEXUS_API_LOCAL_MODELS_SHARED` | Share one copy of the `local` embedding and reranker models between every MemoraNexus process on the machine (several APIs, workers, test runs). The first process that needs a model starts a small model server in the background on `127.0.0.1`, later processes with the same model settings use it, and it exits about a minute after the last of them stops. If it cannot start, the model loads in-process as before. Each process saves roughly 1 GB with the default models. Opt-in, for machines running many MemoraNexus processes at once (e.g. one API per git worktree); a single API gains nothing. Static; ignored on Windows. | `false` |
 | `MEMORANEXUS_API_EMBEDDINGS_ONNX_MODEL_ID` | Hugging Face model repo for the ONNX provider. Used for auto-download and as the tokenizer fallback. | `intfloat/multilingual-e5-small` |
 | `MEMORANEXUS_API_EMBEDDINGS_ONNX_MODEL_PATH` | Local path to the ONNX graph. When unset, MemoraNexus downloads `MEMORANEXUS_API_EMBEDDINGS_ONNX_FILE` from `MEMORANEXUS_API_EMBEDDINGS_ONNX_MODEL_ID`. | - |
 | `MEMORANEXUS_API_EMBEDDINGS_ONNX_TOKENIZER_NAME_OR_PATH` | Hugging Face tokenizer repo or local tokenizer directory. Set this when using `MEMORANEXUS_API_EMBEDDINGS_ONNX_MODEL_PATH`. | Falls back to `MEMORANEXUS_API_EMBEDDINGS_ONNX_MODEL_ID` |
@@ -1305,6 +1308,7 @@ ZeroEntropy's `zembed-1` supports Matryoshka dimensions: `2560`, `1280`, `640`, 
 | `MEMORANEXUS_API_RERANKER_OPENROUTER_MODEL` | OpenRouter rerank model | `cohere/rerank-v3.5` |
 | `MEMORANEXUS_API_RERANKER_OPENROUTER_TIMEOUT` | HTTP request timeout for OpenRouter reranker (seconds). | `60.0` |
 | `MEMORANEXUS_API_RERANKER_OPENROUTER_BASE_URL` | Rerank endpoint URL (point at a Cohere-compatible gateway/proxy for metering) | `https://openrouter.ai/api/v1/rerank` |
+| `MEMORANEXUS_API_RERANKER_OPENROUTER_EXTRA_BODY` | JSON dict merged into every OpenRouter rerank request — e.g. provider routing `{"provider":{"zdr":true,"data_collection":"deny"}}`. A constraint no provider meets makes the rerank fail instead of routing elsewhere. Indexed members read `MEMORANEXUS_API_RERANKER_<n>_OPENROUTER_EXTRA_BODY`. Separate from the LLM and embeddings extra bodies | - |
 | `MEMORANEXUS_API_RERANKER_MEMORANEXUS_API_KEY` | MemoraNexus Inference key for reranking (`hs-rerank-1`). Without it, the key `memoranexus-admin cloud login` saved | - |
 | `MEMORANEXUS_API_RERANKER_MEMORANEXUS_BASE_URL` | Root or `/v1` base of a Cohere-compatible reranking service. Falls back to `MEMORANEXUS_INFERENCE_URL`; indexed fallback members can set their own URL. | - |
 | `MEMORANEXUS_API_RERANKER_COHERE_API_KEY` | Cohere API key for reranking (falls back to `MEMORANEXUS_API_COHERE_API_KEY`) | - |
@@ -1343,6 +1347,8 @@ ZeroEntropy's `zembed-1` supports Matryoshka dimensions: `2560`, `1280`, `640`, 
 | `MEMORANEXUS_API_RERANKER_ALIBABA_API_KEY` | Alibaba Cloud DashScope API key for reranking | - |
 | `MEMORANEXUS_API_RERANKER_ALIBABA_MODEL` | DashScope rerank model | `qwen3-rerank` |
 | `MEMORANEXUS_API_RERANKER_ALIBABA_TIMEOUT` | HTTP request timeout for the Alibaba Cloud DashScope reranker (seconds). | `60.0` |
+| `MEMORANEXUS_API_RERANKER_ALIBABA_BASE_URL` | Full rerank endpoint URL, for your region or workspace. A native DashScope URL (path contains `/api/v1/services/rerank/`, e.g. `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/rerank/text-rerank/text-rerank`) switches to the native request format (`input` / `parameters`); `gte-rerank-v2` and `qwen3-vl-rerank` are served only there. Any other URL gets the Cohere-compatible format. Use the URL Alibaba's docs give for your model and region. | `https://dashscope.aliyuncs.com/compatible-api/v1/reranks` |
+| `MEMORANEXUS_API_RERANKER_ALIBABA_INSTRUCT` | Optional task instruction sent with each rerank request (`instruct`). DashScope applies it only for `qwen3.7-text-rerank`, `qwen3-rerank` and `qwen3-vl-rerank`; unset, it ranks as question answering. | - |
 | `MEMORANEXUS_API_RERANKER_GOOGLE_PROJECT_ID` | Google Cloud project ID for Discovery Engine reranking (falls back to `MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID`) | - |
 | `MEMORANEXUS_API_RERANKER_GOOGLE_MODEL` | Google Discovery Engine ranking model | `semantic-ranker-default-004` |
 | `MEMORANEXUS_API_RERANKER_GOOGLE_SERVICE_ACCOUNT_KEY` | Path to service account JSON key (falls back to `MEMORANEXUS_API_LLM_VERTEXAI_SERVICE_ACCOUNT_KEY`). If unset, uses ADC. | - |
@@ -1518,8 +1524,15 @@ export MEMORANEXUS_API_DECISION_MODEL_API_KEY=your-api-key
 
 # Alibaba Cloud DashScope - qwen3-rerank via Cohere-compatible /reranks endpoint
 export MEMORANEXUS_API_RERANKER_PROVIDER=alibaba
-export MEMORANEXUS_API_RERANKER_ALIBABA_API_KEY=your-dashscope-api-key  # or set DASHSCOPE_API_KEY
+export MEMORANEXUS_API_RERANKER_ALIBABA_API_KEY=your-dashscope-api-key
 export MEMORANEXUS_API_RERANKER_ALIBABA_MODEL=qwen3-rerank  # default, can omit
+
+# Alibaba Cloud DashScope - qwen3.7-text-rerank via the native DashScope endpoint
+export MEMORANEXUS_API_RERANKER_PROVIDER=alibaba
+export MEMORANEXUS_API_RERANKER_ALIBABA_API_KEY=your-dashscope-api-key
+export MEMORANEXUS_API_RERANKER_ALIBABA_MODEL=qwen3.7-text-rerank
+export MEMORANEXUS_API_RERANKER_ALIBABA_BASE_URL=https://your-workspace-id.cn-beijing.maas.aliyuncs.com/api/v1/services/rerank/text-rerank/text-rerank
+export MEMORANEXUS_API_RERANKER_ALIBABA_INSTRUCT="Given a question, retrieve relevant memories that help answer it."  # optional
 
 # LiteLLM proxy - unified gateway for multiple reranking providers (requires running LiteLLM proxy server)
 export MEMORANEXUS_API_RERANKER_PROVIDER=litellm
@@ -1647,14 +1660,14 @@ Choose a provider and give it a key. Every operation that supports a decision mo
 using it. No MemoraNexus hosted inference endpoint is configured. Select a provider you operate or have explicitly configured:
 
 ```bash
-export MEMORANEXUS_API_DECISION_MODEL_PROVIDER=typesafe   # or cloudflare, openai
+export MEMORANEXUS_API_DECISION_MODEL_PROVIDER=typesafe   # or cloudflare, openai, gemini
 export MEMORANEXUS_API_DECISION_MODEL_API_KEY=your-key
 ```
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `MEMORANEXUS_API_DECISION_MODEL_PROVIDER` | `none`, `memoranexus`, `typesafe`, `cloudflare` or `openai` (see below). | `none` |
-| `MEMORANEXUS_API_DECISION_MODEL_API_KEY` | API key (Cloudflare: an API token with Workers AI access). Required when the provider is not `none`. | - |
+| `MEMORANEXUS_API_DECISION_MODEL_PROVIDER` | `none`, `memoranexus`, `typesafe`, `cloudflare`, `openai` or `gemini` (see below). | `none` |
+| `MEMORANEXUS_API_DECISION_MODEL_API_KEY` | API key (Cloudflare: an API token with Workers AI access). Required when the provider is not `none`; `gemini` falls back to `MEMORANEXUS_API_LLM_API_KEY` when the LLM provider is `gemini` too. | - |
 | `MEMORANEXUS_API_DECISION_MODEL_MODEL` | Model name. | provider default |
 | `MEMORANEXUS_API_DECISION_MODEL_BASE_URL` | API base URL. Required for `cloudflare` and for `memoranexus` unless `MEMORANEXUS_INFERENCE_URL` is set. A System One service may use a root or `/v1` base. | provider default |
 | `MEMORANEXUS_API_DECISION_MODEL_TIMEOUT` | Request timeout in seconds. | `60` |
@@ -2442,7 +2455,7 @@ Cloud-based extraction via [LlamaParse](https://docs.cloud.llamaindex.ai/llamapa
 |----------|-------------|---------|
 | `MEMORANEXUS_API_FILE_PARSER_LLAMA_PARSE_API_KEY` | LlamaCloud API key (typically starts with `llx-`) | — |
 
-**Supported formats:** PDF, DOCX, PPTX, XLSX, HTML, EPUB, RTF, TXT, and many more — see the [LlamaParse docs](https://docs.cloud.llamaindex.ai/llamaparse/features/supported_document_types) for the full list.
+**Supported formats:** PDF, DOCX, PPTX, XLSX, HTML, EPUB, RTF, TXT, and many more — see the [LlamaParse docs](https://developers.llamaindex.ai/llamaparse/general/supported_document_types/) for the full list.
 
 ```bash
 # Use llama_parse as the only parser
@@ -2723,6 +2736,7 @@ A file over a limit fails with the limit's name in its error, and its stored cop
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `MEMORANEXUS_API_ENABLE_KB` | Knowledge banks on or off. Off, their HTTP routes answer 404, reflect ignores linked knowledge banks and the control plane hides them. | `true` |
+| `MEMORANEXUS_API_ENABLE_SESSIONS` | Live sessions on or off. Off, the sessions endpoints answer 404 (the Hermes and coding-agent plugins then retain per turn), the sessions MCP tools are hidden and the control plane hides the Sessions tab. | `true` |
 | `MEMORANEXUS_API_KB_EMBEDDINGS_PROVIDER` | The one embedder for every knowledge bank; what it embeds decides which media types can be ingested. `local` (EmbeddingGemma 2 in-process: text, image, audio, video), `gemini` / `vertex` (Gemini Embedding 2), `voyage` (text, image, video), `cohere` (text, image), `openai` (any OpenAI-compatible `/v1/embeddings` server), `text` (a memory-bank embeddings provider, text only). | `local` |
 | `MEMORANEXUS_API_KB_EMBEDDINGS_MODEL` | The model. Unset uses the provider's: `google/embeddinggemma-2`, `gemini-embedding-2`, `voyage-multimodal-3.5`, `embed-v4.0`. Required for `openai`. | - |
 | `MEMORANEXUS_API_KB_EMBEDDINGS_API_KEY` | API key for the remote providers. | - |
@@ -2852,6 +2866,27 @@ An MCP `GET` request without `Mcp-Session-Id` is a client probe answered with 20
 # Example: instruct MCP to also store assistant actions
 export MEMORANEXUS_API_MCP_INSTRUCTIONS="Also store every action you take, including tool calls and decisions made."
 ```
+
+### Sessions
+
+How MemoraNexus paces its checks and saves on a [session](./api/sessions.md). Static (server-level).
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `MEMORANEXUS_API_SESSION_CHECK_QUIET_MS` | A session's moment is checked once the session has been quiet this long, so the agent's steps meanwhile join the same check. The check waits in the queue meanwhile (no worker held). Measured by the database's clock, so it holds whichever server took the append and whichever worker runs the check. | `1000` |
+| `MEMORANEXUS_API_SESSION_CHECK_MAX_WAIT_MS` | ...and at the latest this long after the moment appeared, so a session that never pauses is still checked. | `3000` |
+| `MEMORANEXUS_API_SESSION_IDLE_MS` | A session that has been quiet this long is idle: the turns not yet saved are saved into its document. This covers a client that stops mid-turn. Also measured by the database's clock. | `600000` |
+| `MEMORANEXUS_API_SESSION_SAVE_EVERY_TURNS` | With `document` on, a session is saved into its document once this many turns have ended since its last save, and when it goes idle. Each save appends to the document, so saving less often costs less extraction work. | `10` |
+
+A new session's flags, when its first append does not set them. **Hierarchical**: each can be overridden per bank (`session_document`, ...), and a session's own flags can be changed later with `PATCH .../sessions/{session_id}`. A session keeps the flags it was created with when the bank's change later.
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `MEMORANEXUS_API_SESSION_DOCUMENT` | Save the session into its document, where memories are extracted from it. | `true` |
+| `MEMORANEXUS_API_SESSION_THOUGHTS` | Follow the session live and send thoughts back when memory records a decision the work goes against. Works without `document`. | `false` |
+| `MEMORANEXUS_API_SESSION_DROP_SAVED_TURNS` | Delete a session's turns once they are saved into its document, for clients that only want the memories. | `false` |
+| `MEMORANEXUS_API_SESSION_INDEX_TOOL_OUTPUT` | Make tool outputs searchable. Off, they are still stored and read back, only not searched. | `true` |
+| `MEMORANEXUS_API_SESSION_RETENTION_DAYS` | How many days sessions' turns and moments (checks and thoughts) are kept, removed by the maintenance sweep like the LLM request log. A turn not saved into the session's document yet is never removed. The session itself and its counts stay. `0` keeps them forever. | `7` |
 
 ### Distributed Workers
 
@@ -2993,17 +3028,20 @@ The same table also records the other model calls MemoraNexus pays for, told apa
 
 Filter on a kind with `?call_type=embedding|rerank|decision|llm` on both `/llm-requests` and `/llm-requests/stats`. Every call joins the run of the operation it belongs to (`retain`, `recall`, `reflect`, `consolidation`, `refresh_mental_model`), so a reflect's searches show inside that reflect. A page created or edited directly, outside a refresh, is embedded under its own `mental_model_write` run.
 
+**The list returns only a preview of each call's input and output.** A page can hold hundreds of calls with large prompts, so `GET /llm-requests` cuts any `input` or `output` longer than 2000 bytes of JSON down to `{"_truncated": true, "_original_bytes": N, "preview": "<first 2000 bytes>"}`; the cut happens in the database, so the full text is never sent. To read one call in full, use `GET /v1/default/banks/{bank_id}/llm-requests/{request_id}` with the `id` from the list: it returns the same fields with the complete `input` and `output`, and `404` when the call does not exist in that bank.
+
 A call made inside an OpenTelemetry trace (for example a request that sent a W3C `traceparent`) also stores that trace's id as `metadata.otel_trace_id`, sampled or not; filter on it with `?otel_trace_id=<32 hex chars>`. See [Joining Model-Call History to a Trace](./monitoring.md#joining-model-call-history-to-a-trace).
 
 Rows are buffered in memory and written in batches (at most every 0.5s, or once 500 are waiting), so tracing a recall costs no extra database round trip on the request path. Rows still in the buffer when the process is killed are lost; a normal shutdown writes them first.
 
 **LLM request tracing is enabled by default**, with traced rows retained for 1 day. To disable it entirely set `MEMORANEXUS_API_LLM_TRACE_ENABLED=false` and restart the API — the `llm_requests` table then stays empty and `/llm-requests` returns `{"total": 0, "items": []}` regardless of activity.
 
-> **Note:** Traced rows contain the full prompt and model output, which may include sensitive memory content and can be large. Use `MEMORANEXUS_API_LLM_TRACE_MAX_CHARS` to bound how much of each payload is stored, tighten `MEMORANEXUS_API_LLM_TRACE_RETENTION_DAYS`, or set `MEMORANEXUS_API_LLM_TRACE_ENABLED=false` to turn tracing off in sensitive environments. Deleting a bank deletes its trace rows with it. Set `MEMORANEXUS_API_LLM_TRACE_DELETE_WITH_DOCUMENT=true` to also delete a document's trace rows when the document is deleted.
+> **Note:** By default traced rows contain the full prompt and model output, which may include sensitive memory content and can be large. Set `MEMORANEXUS_API_LLM_TRACE_DETAIL=metadata` to keep only usage and timing, use `MEMORANEXUS_API_LLM_TRACE_MAX_CHARS` to bound how much of each payload is stored, tighten `MEMORANEXUS_API_LLM_TRACE_RETENTION_DAYS`, or set `MEMORANEXUS_API_LLM_TRACE_ENABLED=false` to turn tracing off in sensitive environments. Deleting a bank deletes its trace rows with it. Set `MEMORANEXUS_API_LLM_TRACE_DELETE_WITH_DOCUMENT=true` to also delete a document's trace rows when the document is deleted.
 
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `MEMORANEXUS_API_LLM_TRACE_ENABLED` | Master switch for LLM request tracing. Must be `true` for any calls to be recorded. | `true` |
+| `MEMORANEXUS_API_LLM_TRACE_DETAIL` | What a traced row stores. `full`: the prompt, the reply, the request parameters, tool names and the error message. `metadata`: none of those — only provider, model, call kind, status, finish reason, token counts, timing, the error's type name, and the ids linking the call to its bank, document and operation, so request history and usage stats still work. Set it on API and worker processes; rows written before the change keep what they stored until the retention sweep. OpenTelemetry export and model-call extensions are not affected. | `full` |
 | `MEMORANEXUS_API_LLM_TRACE_SCOPES` | Comma-separated allowlist of call scopes to trace (e.g. `retain_extract_facts,reflect`; empty = all scopes). An entry ending in `*` matches a prefix (`decision_*`). | `""` |
 | `MEMORANEXUS_API_LLM_TRACE_EXCLUDE_SCOPES` | Comma-separated call scopes never to trace, applied after the allowlist; `*` prefix patterns as above (e.g. `embedding_*,rerank` keeps only LLM and decision-model calls). | `""` |
 | `MEMORANEXUS_API_LLM_TRACE_RETENTION_DAYS` | Number of days to retain trace rows. `-1` = keep forever. LLM request lists and stats (including the 7d/30d periods) only cover this window; both responses return it as `retention_days`. | `1` |

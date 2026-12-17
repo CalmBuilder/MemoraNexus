@@ -1,7 +1,11 @@
 import { upstreamErrorResponse } from "@/lib/i18n/upstream-errors";
 import { NextRequest, NextResponse } from "next/server";
 import { localizeApiErrorPayload } from "@/lib/i18n/api-errors";
-import { DATAPLANE_URL, dataplaneBankUrl, getDataplaneHeaders } from "@/lib/memoranexus-sdk";
+import {
+  dataplaneBankUrl,
+  dataplaneFileDownloadUrl,
+  getDataplaneHeaders,
+} from "@/lib/memoranexus-sdk";
 
 // The dataplane export is asynchronous (a large whole-bank export can pin the API,
 // so the synchronous endpoint was removed). We hide that from the browser: submit
@@ -68,7 +72,7 @@ export async function GET(request: NextRequest) {
 
     // 2. Poll the operation until it completes.
     const deadline = Date.now() + EXPORT_TIMEOUT_MS;
-    let downloadUrl: string | undefined;
+    let downloadUrl: string | null = null;
     for (;;) {
       const statusResponse = await fetch(dataplaneBankUrl(bankId, `/operations/${operationId}`), {
         headers: getDataplaneHeaders(),
@@ -86,7 +90,7 @@ export async function GET(request: NextRequest) {
       }
       const status = await statusResponse.json();
       if (status.status === "completed") {
-        downloadUrl = status.result_metadata?.download_url;
+        downloadUrl = dataplaneFileDownloadUrl(status.result_metadata?.storage_key ?? "");
         break;
       }
       if (status.status === "failed" || status.status === "cancelled") {
@@ -121,7 +125,7 @@ export async function GET(request: NextRequest) {
     }
 
     // 3. Download the finished archive and stream it back to the browser.
-    const response = await fetch(`${DATAPLANE_URL}${downloadUrl}`, {
+    const response = await fetch(downloadUrl, {
       headers: getDataplaneHeaders(),
     });
     if (!response.ok) {
@@ -129,10 +133,9 @@ export async function GET(request: NextRequest) {
       return upstreamErrorResponse(request, response.status, error, "api.errors.documents.export");
     }
 
-    const body = await response.arrayBuffer();
     // Same shape as the dataplane's header: an ASCII stand-in plus the exact name (RFC 5987).
     const name = `${bankId}-documents.zip`;
-    return new NextResponse(body, {
+    return new NextResponse(response.body, {
       status: 200,
       headers: {
         "Content-Type": "application/zip",

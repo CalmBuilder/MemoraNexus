@@ -46,6 +46,7 @@ import { deriveBankIdOrSkip } from "./core/bank";
 import {
   applyBankConfig,
   DEFAULT_MCP_SERVER_NAME,
+  asksForThoughts,
   loadConfig,
   MCP_SERVER_NAME_RE,
   type Config,
@@ -332,7 +333,8 @@ const mcpServerEntry = (
 function mergeHarnessHooks(
   hooks: Record<string, any>,
   harness: HookHarnessName,
-  dist: string
+  dist: string,
+  thoughts = false
 ): void {
   const spec = HOOK_HARNESSES[harness];
   // A harness whose hooks live outside the two JSON shapes must never reach the generic
@@ -345,6 +347,7 @@ function mergeHarnessHooks(
   for (const hook of [...Object.values(spec.install), ...(spec.additionalHooks ?? [])]) {
     // Antigravity has no SessionStart event. Its first PreInvocation performs the same seed guard,
     // so both conceptual lifecycle names intentionally resolve to one native hook entry.
+    if (hook.whenThoughts && !thoughts) continue;
     if (installedEvents.has(hook.event)) continue;
     installedEvents.add(hook.event);
     const entry =
@@ -604,6 +607,42 @@ function piFamilyInstaller(harness: string, configDir: string[]): HarnessInstall
 
 const pi = piFamilyInstaller("pi", [".pi", "agent"]);
 
+/**
+ * Amp runs every `.ts` file in `~/.config/amp/plugins/` as a plugin, with Bun, and has no other
+ * registry to add one to. So the install is one file there that re-exports dist/amp.js by absolute
+ * path: the bundle stays in the package, and `npm update -g` upgrades the plugin with it. The
+ * `description` export must be a static literal in the file Amp loads, which is why it lives here
+ * and not in the bundle. Uninstall removes the file only when it is the one we wrote.
+ *
+ * No skills directory: Amp registers a plugin's skills from the plugin's cache directory, so the
+ * plugin itself copies and registers them on load (harness/amp-plugin.ts).
+ */
+const AMP_PLUGIN_FILE = "memoranexus-coding-agents.ts";
+const ampPluginPath = (c: InstallCtx) => join(c.home, ".config", "amp", "plugins", AMP_PLUGIN_FILE);
+
+const amp: HarnessInstaller = {
+  name: "amp",
+  detect: (c) => onPath("amp") || existsSync(join(c.home, ".config", "amp")),
+  install(c) {
+    const path = ampPluginPath(c);
+    const entry = join(c.pkgRoot, "dist", "amp.js");
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(
+      path,
+      `// Written by \`memoranexus-coding-agents install\` (${MARKER}); \`uninstall amp\` removes it.\n` +
+        `export const description = "MemoraNexus long-term memory: recalls past decisions before each turn and saves each finished turn."\n` +
+        `export { default } from ${JSON.stringify(entry)}\n`
+    );
+    c.log?.(`amp: plugin written to ${path}`);
+  },
+  uninstall(c) {
+    const path = ampPluginPath(c);
+    if (!existsSync(path) || !readFileSync(path, "utf8").includes(MARKER)) return;
+    rmSync(path);
+    c.log?.("amp: plugin removed");
+  },
+};
+
 const PRIME_CONTEXT_BEGIN = "<!-- memoranexus-coding-agents:begin -->";
 const PRIME_CONTEXT_END = "<!-- memoranexus-coding-agents:end -->";
 /** What makes the agent reach for memory at all: Prime 0.10 has no hook to inject recall with, and
@@ -786,7 +825,7 @@ const claudeCode: HarnessInstaller = {
     const path = join(c.home, ".claude", "settings.json");
     const settings = readJson(path);
     settings.hooks = settings.hooks ?? {};
-    mergeHarnessHooks(settings.hooks, "claude-code", c.dist);
+    mergeHarnessHooks(settings.hooks, "claude-code", c.dist, wantsThoughts(c, "claude-code"));
     writeJson(path, settings);
     c.log?.(`claude-code: hooks merged into ${path}`);
     // Companion SKILL: every skills-capable host gets it (claude/antigravity/cursor native dirs;
@@ -887,7 +926,7 @@ const codex: HarnessInstaller = {
     const hooksPath = join(c.home, ".codex", "hooks.json");
     const cfg = readJson(hooksPath);
     cfg.hooks = cfg.hooks ?? {};
-    mergeHarnessHooks(cfg.hooks, "codex", c.dist);
+    mergeHarnessHooks(cfg.hooks, "codex", c.dist, wantsThoughts(c, "codex"));
     writeJson(hooksPath, cfg);
     c.log?.(`codex: hooks merged into ${hooksPath}`);
 
@@ -1173,6 +1212,11 @@ const CONFIG_RELATIVE = [".memoranexus", "coding-agent.json"];
  *  (core/config.ts CONFIG_PATH); every installer read/write must honor the same override. */
 const memoranexusConfigPath = (c: InstallCtx): string =>
   process.env.MEMORANEXUS_CONFIG || join(c.home, ...CONFIG_RELATIVE);
+
+/** Whether the config asks for autoInject "thoughts", so the live session's tool hook is installed.
+ *  Read at install: turning "thoughts" on later needs `install` again (README). */
+const wantsThoughts = (c: InstallCtx, harness: HookHarnessName): boolean =>
+  asksForThoughts(loadConfig({ path: memoranexusConfigPath(c), harness }));
 
 /**
  * Ask which of the three connection modes to use, once.
@@ -2599,6 +2643,7 @@ export const INSTALLERS: HarnessInstaller[] = [
   kilo,
   pi,
   primeAgent,
+  amp,
   claudeCode,
   codex,
   antigravity,

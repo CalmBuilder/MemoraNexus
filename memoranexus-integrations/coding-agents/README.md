@@ -6,7 +6,7 @@
 
 Long-term project memory for **coding agents**, backed by [MemoraNexus](https://github.com/CalmBuilder/MemoraNexus).
 One package, several agents: a shared reflect-and-inject core with a thin entry point per agent
-(**Claude Code**, **Codex CLI**, **DeepAgents Dcode**, **opencode**, **opencode 2**, **Kilo CLI**, **Cursor CLI**, **GitHub Copilot CLI**, **Grok Build**, **Qwen Code**, **Kimi Code**, **Factory Droid**, **ZCode**, **TraeCode**, **Antigravity CLI**, **Devin CLI**, **Cline CLI**, **pi**, **Prime Agent**, **DeepSeek Harness**, **WorkBuddy**, **CodeBuddy**). Ingestion is fully
+(**Claude Code**, **Codex CLI**, **DeepAgents Dcode**, **opencode**, **opencode 2**, **Kilo CLI**, **Cursor CLI**, **GitHub Copilot CLI**, **Grok Build**, **Qwen Code**, **Kimi Code**, **Factory Droid**, **ZCode**, **TraeCode**, **Antigravity CLI**, **Devin CLI**, **Cline CLI**, **pi**, **Prime Agent**, **Amp**, **DeepSeek Harness**, **WorkBuddy**, **CodeBuddy**). Ingestion is fully
 automatic — there is no setup command: a repo's git history and conversations flow into its memory
 bank in the background as you work.
 
@@ -392,6 +392,20 @@ Prime's session files. Re-running the install on a machine wired for 0.9 removes
 
 pi and Prime Agent **share one bank per repo** (the default `coding-agent::{gitProject}`), like any
 other pair of agents, and each stamps its own agent on the documents it retains.
+
+#### <img src="../../memoranexus-docs/static/img/harness/amp.svg" alt="" width="20" height="20" /> Amp
+
+From the repository checkout, build the package and run its installer:
+
+```bash
+cd memoranexus-integrations/coding-agents
+npm install
+npm run build
+node dist/installer.js install amp
+```
+
+Reload Amp after installation. The plugin uses the open workspace to find its memory bank.
+Incomplete thread saves are retried on the next start.
 
 #### <img src="../../memoranexus-docs/static/img/harness/dsh.svg" alt="" width="20" height="20" /> DeepSeek Harness
 

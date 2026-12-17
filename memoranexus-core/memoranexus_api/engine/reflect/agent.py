@@ -14,9 +14,11 @@ import json
 import logging
 import time
 from collections.abc import Sequence
-from dataclasses import dataclass
-from datetime import datetime, timezone, tzinfo
+from dataclasses import dataclass, field
+from datetime import timezone, tzinfo
 from typing import TYPE_CHECKING, Any, Awaitable, Callable, Protocol
+
+from pydantic import BaseModel, ValidationError
 
 from ...cancellation import OperationCancelledError
 from ...config import DEFAULT_RECALL_CHUNKS_MAX_TOKENS, DEFAULT_RECALL_MAX_TOKENS, get_config
@@ -26,10 +28,12 @@ from ..llm_trace import LLMQueueWait, reset_queue_wait_sink, set_queue_wait_sink
 from ..llm_transport import describe_llm_error
 from ..response_models import LLMToolCall, LLMToolCallResult
 from .models import (
+    AbstainAnswer,
     DirectiveInfo,
     LengthRewrite,
     LLMCall,
     ReflectAgentResult,
+    SettledAbstainAnswer,
     StructuredOutputResult,
     TokenUsageSummary,
     ToolCall,
@@ -40,6 +44,8 @@ from .prompts import (
     CLAIMS_SYSTEM_PROMPT,
     ROUND_SEARCH_QUERY_SYSTEM_PROMPT,
     _extract_directive_rules,
+    build_abstain_answer_prompt,
+    build_abstain_answer_system_prompt,
     build_agent_user_prompt,
     build_chunk_claims_prompt,
     build_done_request_prompt,
@@ -47,6 +53,7 @@ from .prompts import (
     build_final_system_prompt,
     build_reduce_prompt,
     build_system_prompt_for_tools,
+    fact_dates,
     split_context_history,
 )
 from .structured_doc import (
@@ -157,10 +164,44 @@ def _build_directives_applied(directives: list[dict[str, Any]] | None) -> list[D
 
 
 if TYPE_CHECKING:
+    from ..decision_model import EvidencePick
     from ..llm_wrapper import AnyLLMProvider
     from ..response_models import TokenUsage
 
 logger = logging.getLogger(__name__)
+
+# What the round's query rewrite replies when the request asks for nothing a memory bank could
+# answer ("yes", "thanks", "go ahead"): reflect then returns an empty answer without searching.
+_NOTHING_TO_SEARCH = "NONE"
+
+# Closes the question when the caller accepts no answer (``abstain``): saying "nothing is
+# recorded" is still an answer, and that caller reads any text as something to act on.
+# An ``abstain`` reflect answers nothing, with no LLM call, when the decision model puts "none of
+# these states it" at or above this. Below it the LLM reads what was picked and may still answer
+# nothing: on sde-bench the watcher's no-conflict moments sat at 0.93-1.0, its real misses at 0.52-0.61.
+_ABSTAIN_AT = 0.9
+# What an ``abstain`` reflect's answer reads: the candidates picked at least this likely (and the
+# likeliest one always), instead of the whole pruned round.
+_PICK_FLOOR = 0.1
+# Below this "none" the decision model has settled that the picked memories answer, and the LLM
+# only writes the answer; between it and _ABSTAIN_AT the LLM decides. Left to decide everywhere, it
+# turned down a heads-up the decision model was sure of (none 0.02) on 1 of 3 live sde-bench dedupe
+# runs, which then needed a correction. The bar was 0.3 (the client-side watcher's writer had no veto
+# below it) until the answer wrote its check first: forced at none 0.25, that check found nothing
+# wrong and the "answer" became "Nothing conflicts: ..." as a note. Heads-ups pick at none <= 0.03.
+_ANSWER_AT = 0.1
+# How much of the picked memories' source an abstain answer reads: the facts expanded to their
+# chunks, deduplicated, cut at the same 8000 characters the client-side watcher's writer read.
+_ANSWER_SOURCE_FACTS = 12
+_ANSWER_SOURCE_CHARS = 8000
+# How many candidates the pick chooses from: the head of the round, as the client-side watcher
+# offered its decision model the top 4 of one search, or the best 10 across several.
+_PICK_FROM = 8
+
+_ABSTAIN_DIRECTIVE = (
+    "\n\nIf what you retrieved does not state what this asks for, answer nothing: call done with "
+    "answer_found false and an empty answer. Never write an answer saying that nothing was found."
+)
 
 # A parallel round's recall, when the decision model will prune it: wide enough that a decision
 # the fused order ranks low still reaches the decision model, which re-ranks and cuts it.
@@ -547,19 +588,26 @@ async def run_reflect_agent(
     best-effort and never allowed to fail a reflect.
     """
     reflect_id = reflect_id or f"{bank_id[:8]}-{int(time.time() * 1000) % 100000}"  # noqa: TID251
-    return await _run_reflect_agent_inner(
-        llm_config,
-        bank_id,
-        query,
-        bank_profile,
-        search_mental_models_fn,
-        read_mental_models_fn,
-        search_observations_fn,
-        recall_fn,
-        expand_fn,
-        reflect_id=reflect_id,
-        **kwargs,
-    )
+    on_interrupt: list[Callable[[], None]] = []
+    try:
+        return await _run_reflect_agent_inner(
+            llm_config,
+            bank_id,
+            query,
+            bank_profile,
+            search_mental_models_fn,
+            read_mental_models_fn,
+            search_observations_fn,
+            recall_fn,
+            expand_fn,
+            reflect_id=reflect_id,
+            on_interrupt=on_interrupt,
+            **kwargs,
+        )
+    except (asyncio.CancelledError, OperationCancelledError):
+        for log in on_interrupt:
+            log()
+        raise
 
 
 async def _run_reflect_agent_inner(
@@ -589,10 +637,13 @@ async def _run_reflect_agent_inner(
     answer_as_document: bool = False,
     tool_token_limits: ReflectToolTokenLimits | None = None,
     evidence_is_sufficient_fn: EvidenceIsSufficient | None = None,
-    prune_evidence_fn: Callable[[str, list[str]], Awaitable[list[bool]]] | None = None,
+    prune_evidence_fn: Callable[[str, list[str]], Awaitable[list[float]]] | None = None,
+    abstain: bool = False,
+    pick_evidence_fn: Callable[[str, str | None, list[str]], Awaitable["EvidencePick"]] | None = None,
     *,
     reflect_id: str,
     tz: tzinfo = timezone.utc,
+    on_interrupt: list[Callable[[], None]] | None = None,
 ) -> ReflectAgentResult:
     """
     Execute the reflect agent loop.
@@ -630,9 +681,18 @@ async def _run_reflect_agent_inner(
             decision-orchestrated: the retrieval layers run in parallel rounds with one
             query each, instead of one LLM turn per layer writing its own, and this check
             ends retrieval after a round. Without it, reflect runs agent turns.
-        prune_evidence_fn: (question, candidate texts) -> keep flag per candidate. In a
+        prune_evidence_fn: (question, candidate texts) -> rank score per candidate, 0.0 for
+            one the decision model cut. In a
             decision-orchestrated reflect each round's observations, facts and chunks are
             pruned with it before the model (or the sufficiency check) reads them.
+        abstain: an empty answer (``abstained``) is a valid outcome. When the decision model
+            judges the first round not enough, reflect returns at once instead of searching
+            on with LLM turns; and a ``done`` reporting nothing found, or carrying no answer,
+            returns empty instead of failing.
+        pick_evidence_fn: (question, context, candidate texts) -> which candidate the answer
+            depends on, or none. With ``abstain``, asked of the first round in place of its pruning and the
+            sufficiency check: a likely "none" answers nothing with no LLM call, and otherwise
+            the answer reads only the picked candidates.
 
     Returns:
         ReflectAgentResult with final answer and metadata
@@ -714,12 +774,17 @@ async def _run_reflect_agent_inner(
         answer_as_document=answer_as_document,
         llm_output_language=llm_output_language,
         answer_ready=closing_step_answers,
-        tz=tz,
+        abstain=abstain,
     )
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": system_prompt},
-        {"role": "user", "content": build_agent_user_prompt(query, llm_output_language, bank_profile.get("mission"))},
+        {
+            "role": "user",
+            "content": build_agent_user_prompt(query, llm_output_language, bank_profile.get("mission"), tz),
+        },
     ]
+    if abstain:
+        messages[1]["content"] += _ABSTAIN_DIRECTIVE
     # What the model reads of each tool result, and the alias table that maps the
     # short ids it writes back to real ones — see presentation.py.
     presenter = ToolResultPresenter(tz)
@@ -769,6 +834,7 @@ async def _run_reflect_agent_inner(
                 started_at_ms=c["started_at_ms"],
                 input_tokens=c.get("input_tokens", 0),
                 output_tokens=c.get("output_tokens", 0),
+                detail=c.get("detail"),
             )
             for c in llm_trace
         ]
@@ -782,7 +848,7 @@ async def _run_reflect_agent_inner(
             thoughts_tokens=total_thoughts_tokens,
         )
 
-    def _log_completion(answer: str, iterations: int, forced: bool = False):
+    def _log_completion(answer: str, iterations: int, mode: str = "done"):
         elapsed_ms = int((time.perf_counter() - start_time) * 1000)
         tools_summary = (
             ", ".join(
@@ -804,18 +870,30 @@ async def _run_reflect_agent_inner(
         # counting, cache work. Parallel tools overlap, so this can go negative.
         other_ms = elapsed_ms - total_llm_ms - total_tools_ms
 
-        answer_preview = answer[:100] + "..." if len(answer) > 100 else answer
-        mode = "forced" if forced else "done"
+        # The query, the answer and the tool queries are the user's words or echo them:
+        # this INFO line carries only their lengths, DEBUG adds the previews (#7428).
         logger.info(
             f"[REFLECT {reflect_id}] {mode} | "
-            f"query='{query[:50]}...' | "
+            f"query_length={len(query)} | "
             f"iterations={iterations} | "
             f"llm=[{llm_summary}] ({total_llm_ms}ms) | "
             f"tools=[{tools_summary}] ({total_tools_ms}ms) | "
             f"other={other_ms}ms | "
             f"tokens=in:{total_input_tokens},out:{total_output_tokens} | "
-            f"answer='{answer_preview}' | "
+            f"answer_length={len(answer)} | "
             f"total={elapsed_ms}ms"
+        )
+        logger.debug(f"[REFLECT {reflect_id}] query preview: {query[:50]!r} | answer preview: {answer[:100]!r}")
+
+    if on_interrupt is not None:
+        # A wall-clock timeout or a cancel ends the run at whatever await it is in; the
+        # trace so far is what says where the time went (#7310).
+        on_interrupt.append(
+            lambda: _log_completion(
+                "",
+                sum(c["scope"].startswith("agent_") and not c["scope"].endswith("_err") for c in llm_trace),
+                mode="interrupted",
+            )
         )
 
     async def _tracked_llm_call(
@@ -825,12 +903,16 @@ async def _run_reflect_agent_inner(
         completion_cap: int | None,
         temperature: float | None = None,
         pictures: list[EvidenceImage] | None = None,
-    ) -> str:
+        response_format: type[BaseModel] | None = None,
+        llm: "AnyLLMProvider | None" = None,
+    ) -> Any:
         """One tool-less LLM call with usage/trace accounting folded in.
 
         ``temperature`` defaults to the reflect temperature, which is tuned for
         writing an answer; callers that extract rather than write override it.
         ``pictures`` (knowledge-bank image parts) follow the prompt in the same user turn.
+        With ``response_format`` the provider's structured reply is returned as it came
+        (a model or its JSON); otherwise the stripped text.
         """
         nonlocal total_input_tokens, total_output_tokens, total_cached_tokens, total_thoughts_tokens
         llm_start = time.perf_counter()
@@ -843,7 +925,7 @@ async def _run_reflect_agent_inner(
             else prompt
         )
         try:
-            call_result = await llm_config.call(
+            call_result = await (llm or llm_config).call(
                 messages=[
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_content},
@@ -851,6 +933,12 @@ async def _run_reflect_agent_inner(
                 scope="reflect",
                 temperature=get_config().llm_temperature_reflect if temperature is None else temperature,
                 max_completion_tokens=completion_cap,
+                response_format=response_format,
+                # Strict (grammar-enforced) for a structured reply: with the schema only in the prompt,
+                # Gemma answered about 1 in 10 abstain answers with a copy of the schema around the
+                # reply ({"description", "properties": {...}}): 100 of 1,046 in a day on the live
+                # watcher, each one a failed call, a fallback, or a lost note (2026-11-06).
+                strict_schema=True if response_format is not None else None,
             )
         finally:
             reset_queue_wait_sink(queue_token)
@@ -870,7 +958,7 @@ async def _run_reflect_agent_inner(
                 "output_tokens": usage.output_tokens,
             }
         )
-        return response.strip()
+        return response if response_format is not None else response.strip()
 
     def _document_rejection_messages(
         done_call: "LLMToolCall",
@@ -949,6 +1037,9 @@ async def _run_reflect_agent_inner(
                 temperature=get_config().llm_temperature_reflect,
                 strict_schema=get_config().llm_strict_schema_reflect_tool_turns,
                 max_completion_tokens=synthesis_max_completion_tokens,
+                # On a fallback chain, a closing reply that holds no readable answer goes
+                # to the next member before the re-asks below spend this one again (#7313).
+                accept_reply=lambda reply: _closing_done_usable(reply, answer_as_document),
             )
         except OperationCancelledError:
             raise
@@ -977,6 +1068,129 @@ async def _run_reflect_agent_inner(
             }
         )
         return result
+
+    def _abstained(iterations_completed: int) -> ReflectAgentResult:
+        """The empty answer an ``abstain`` caller asked for, in place of searching on or failing."""
+        logger.info(f"[REFLECT {reflect_id}] Abstained: what was retrieved does not answer the request.")
+        return ReflectAgentResult(
+            text="",
+            abstained=True,
+            iterations=iterations_completed,
+            tools_called=total_tools_called,
+            tool_trace=tool_trace,
+            llm_trace=_get_llm_trace(),
+            usage=_get_usage(),
+            directives_applied=directives_applied,
+        )
+
+    async def _answer_picked(iterations_completed: int, picked: list[Any], *, settled: bool) -> ReflectAgentResult:
+        """An ``abstain`` reflect's answer, from only what the decision model picked: one short call,
+        not the agent's closing turn, whose prompt and tool schemas tripled the input (6k tokens)."""
+        memories: list[str] = []
+        used_observation_ids: list[str] = []
+        used_memory_ids: list[str] = []
+        used_mental_model_ids: list[str] = []
+        for output in picked:
+            if not isinstance(output, tuple) or not isinstance(output[0], dict) or "error" in output[0]:
+                continue
+            data = output[0]
+            facts = data.get("source_facts") or {}
+            for item in data.get("mental_models") or []:
+                used_mental_model_ids.append(str(item["id"]))
+                memories.append(f"- {_page_line(item)}")
+            for item in data.get("observations") or []:
+                used_observation_ids.append(str(item["id"]))
+                memories.append(f"- {_evidence_line(item, tz)}")
+                for fact_id in item.get("source_fact_ids") or []:
+                    if str(fact_id) in facts:
+                        memories.append(f"  - source: {_evidence_line(facts[str(fact_id)], tz)}")
+            for item in data.get("memories") or []:
+                used_memory_ids.append(str(item["id"]))
+                memories.append(f"- {_evidence_line(item, tz)}")
+            for chunk in (data.get("chunks") or {}).values():
+                memories.append(f"- {chunk.get('chunk_text', '') if isinstance(chunk, dict) else chunk}")
+        # The source text under what was picked. An observation is a summary, and source facts are
+        # off by default (and, when on, spent on the top-ranked observations, not the picked one):
+        # from the observation alone the answer missed an amended detail ("rounded up") and said
+        # NONE on 2 of 3 sde-bench overage-amended heads-ups. The client-side watcher's writer read
+        # the decision's source document, capped the same way.
+        fact_ids = [
+            str(fid)
+            for output in picked
+            if isinstance(output, tuple) and isinstance(output[0], dict)
+            for item in output[0].get("observations") or []
+            for fid in item.get("source_fact_ids") or []
+        ][:_ANSWER_SOURCE_FACTS]
+        if fact_ids and store_document_text:
+            expanded = await expand_fn(fact_ids, "chunk")
+            chunks: dict[str, str] = {}
+            for result in expanded.get("results") or []:
+                chunk = result.get("chunk") if isinstance(result, dict) else None
+                if isinstance(chunk, dict) and chunk.get("text"):
+                    chunks.setdefault(str(chunk.get("id")), str(chunk["text"]))
+            source = "\n\n".join(chunks.values())[:_ANSWER_SOURCE_CHARS]
+            if source:
+                # A settled pick only words the answer, and worded it from whichever came first: after
+                # the summaries it copied them and dropped a rule only the source said (sde-bench
+                # deploywave: "dependencies are assumed already live"). A pick still to be judged keeps
+                # the summaries first: judged against the source first, flash read a summary of what
+                # the code does (listmerge) as "no decision" and went silent where the watcher spoke.
+                if settled:
+                    memories = [f"## Source text of these memories\n{source}\n\n## Summaries of it", *memories]
+                else:
+                    memories.append(f"\n## Source text of these memories\n{source}")
+        # Structured, not a sentinel: asked to reply NONE when nothing applies, flash still wrote
+        # "Nothing conflicts." now and then, and the watcher delivered it as a note.
+        # A settled pick writes the answer alone: its check and verdict were never read, and writing
+        # them first (about a third of the output) delayed the heads-up the watcher is waiting on.
+        answer_prompt = build_abstain_answer_prompt(query, context, memories, llm_output_language, settled=settled)
+        answer_system = build_abstain_answer_system_prompt(
+            bank_profile.get("mission"), llm_output_language, directives, settled=settled
+        )
+        answer_format = SettledAbstainAnswer if settled else AbstainAnswer
+
+        async def _ask_answer(prompt: str) -> Any:
+            """The answer call, asked once more when the reply does not fit its format. Gemma on an
+            OpenAI-compatible endpoint answers now and then with a copy of the schema itself, strict
+            schema or not (CI, 2026-12-14). Handled here, not in the provider: only an abstain reflect
+            asks this, and every other structured call keeps the provider's behaviour. A second misfit
+            is silence (``_abstain_answer_from`` reads None as nothing to say)."""
+            for attempt in (1, 2):
+                try:
+                    return await _tracked_llm_call(
+                        prompt,
+                        "abstain_answer",
+                        answer_system,
+                        synthesis_max_completion_tokens,
+                        response_format=answer_format,
+                    )
+                except ValidationError as e:
+                    logger.warning(f"[REFLECT {reflect_id}] Abstain answer did not fit (try {attempt}): {e}")
+            return None
+
+        reply = _abstain_answer_from(await _ask_answer(answer_prompt), settled=settled)
+        if _cut_inside_code(reply.answer):
+            # Grammar-enforced JSON ends the answer string at the first unescaped double quote, so a
+            # model copying `".csv" -> "text/csv"` stopped at "`.csv` must be `": 5 of 160 sde-bench
+            # thoughts (2026-12-10), each cut exactly before the value the agent needed. Asked once
+            # more, told to write values in backticks; the prompt is otherwise unchanged.
+            reply = _abstain_answer_from(await _ask_answer(answer_prompt + _CUT_AT_QUOTE_NOTE), settled=settled)
+        answer = reply.answer.strip()
+        if not reply.applies or answer.strip("\"'`.*").upper() in ("", _NOTHING_TO_SEARCH):
+            return _abstained(iterations_completed)
+        logger.info(f"[REFLECT {reflect_id}] Answered from {len(memories)} picked memory lines.")
+        return ReflectAgentResult(
+            text=presenter.resolve_text(answer),
+            iterations=iterations_completed,
+            tools_called=total_tools_called,
+            tool_trace=tool_trace,
+            llm_trace=_get_llm_trace(),
+            usage=_get_usage(),
+            used_memory_ids=used_memory_ids,
+            used_observation_ids=used_observation_ids,
+            used_mental_model_ids=used_mental_model_ids,
+            directives_applied=directives_applied,
+        )
 
     async def _finish(iterations_completed: int) -> ReflectAgentResult:
         """Produce the answer for a loop that has stopped retrieving.
@@ -1017,6 +1231,8 @@ async def _run_reflect_agent_inner(
                         "answering through the standalone synthesis prompt"
                     )
                 return await _forced_final_synthesis(iterations_completed)
+            if abstain and _says_nothing(closing.arguments):
+                return _abstained(iterations_completed)
             try:
                 return await _process_done_tool(
                     closing.model_copy(
@@ -1038,6 +1254,7 @@ async def _run_reflect_agent_inner(
                     max_tokens=max_tokens,
                     presenter=presenter,
                     finish_reason=reply.finish_reason,
+                    query=query,
                 )
             except DocumentSectionsInvalidError as exc:
                 # Re-ask on the same prefix with the field errors attached, the
@@ -1119,6 +1336,8 @@ async def _run_reflect_agent_inner(
                 prompt, "final", final_system, synthesis_max_completion_tokens, pictures=knowledge_pictures
             )
 
+        if not (answer or "").strip() and abstain:
+            return _abstained(iterations_completed)
         if not (answer or "").strip():
             # Tools were disabled for this call and the model still returned nothing.
             # There is no answer to hand back, so the run failed -- see #2959 for why
@@ -1133,7 +1352,7 @@ async def _run_reflect_agent_inner(
         # Enforce the visible-length budget before anything derives from the answer,
         # so structured output is built from the capped text — same order as the
         # done path.
-        rewrite = await _rewrite_to_length_budget(answer, None, max_tokens, llm_config)
+        rewrite = await _rewrite_to_length_budget(answer, None, max_tokens, llm_config, question=query)
         if rewrite.applied:
             answer = rewrite.markdown
             total_input_tokens += rewrite.input_tokens
@@ -1163,7 +1382,7 @@ async def _run_reflect_agent_inner(
             total_cached_tokens += struct.cached_tokens
             total_thoughts_tokens += struct.thoughts_tokens
 
-        _log_completion(answer, iterations_completed, forced=True)
+        _log_completion(answer, iterations_completed, mode="forced")
         return ReflectAgentResult(
             text=answer,
             structured_output=structured_output,
@@ -1236,20 +1455,22 @@ async def _run_reflect_agent_inner(
     # Where the newest round's messages start, so the sufficiency check reads them first.
     round_message_start = 0
     decision_model_failed = False
+    # An abstain reflect's first round, after the decision model picked from it (see _pick_round).
+    picked_round: _PickedRound | None = None
     # After the first "not enough" verdict the next turn must search (see the tool choice below);
     # set by the verdict, spent by that turn.
     searched_after_not_enough = False
     follow_up_required = False
 
-    def _parallel_round(search_query: str, id_prefix: str) -> LLMToolCallResult:
-        """A decision-orchestrated retrieval round: every forced layer at once, with one query.
+    def _parallel_round(search_queries: list[str], id_prefix: str) -> LLMToolCallResult:
+        """A decision-orchestrated retrieval round: every forced layer at once, with each query.
 
         Recall hands the decision model a wider slice than the default to cut down from: the
         fact that states a decision can rank low (63 of 95 for sde-bench csvquote-history's in
         fused order), and the model keeps what bears on the question.
         """
 
-        def _arguments(tool: str) -> dict[str, Any]:
+        def _arguments(tool: str, search_query: str) -> dict[str, Any]:
             arguments: dict[str, Any] = {"query": search_query, "reason": "parallel round"}
             # Raised only when the bank's own recall size is smaller: a size passed as an argument is
             # capped like one the model asked for, while the bank's default applies uncapped. Like any
@@ -1264,7 +1485,13 @@ async def _run_reflect_agent_inner(
 
         return LLMToolCallResult(
             tool_calls=[
-                LLMToolCall(id=f"{id_prefix}{tool}", name=tool, arguments=_arguments(tool)) for tool in forced_sequence
+                LLMToolCall(
+                    id=f"{id_prefix}{tool}" + (f"_{n}" if n else ""),
+                    name=tool,
+                    arguments=_arguments(tool, search_query),
+                )
+                for n, search_query in enumerate(search_queries)
+                for tool in forced_sequence
             ],
             finish_reason="tool_calls",
         )
@@ -1316,6 +1543,13 @@ async def _run_reflect_agent_inner(
         # turns, where the LLM writes follow-up queries from what it has read.
         if decision_orchestrated and iteration == 1 and pages_answered:
             return await _finish(iteration)
+        if round_landed and picked_round is not None:
+            # An abstain round the decision model already judged: nothing states the answer, or
+            # the answer is written from what it picked. No sufficiency check, no follow-up search.
+            round_landed = False
+            if picked_round.nothing_answers:
+                return _abstained(iteration)
+            return await _answer_picked(iteration, picked_round.tool_results, settled=picked_round.none < _ANSWER_AT)
         if round_landed and evidence_is_sufficient_fn is not None and not decision_model_failed:
             round_landed = False
             if round_found_nothing_new:
@@ -1333,6 +1567,8 @@ async def _run_reflect_agent_inner(
             if await _decision_says_sufficient(evidence, "decision_sufficiency", knowledge_pictures):
                 logger.info(f"[REFLECT {reflect_id}] Decision-orchestrated: the first retrieval answers the question.")
                 return await _finish(iteration)
+            if abstain and not decision_model_failed:
+                return _abstained(iteration)
             follow_up_required = not searched_after_not_enough and not decision_model_failed
 
         # Determine tool_choice for this iteration.
@@ -1447,7 +1683,8 @@ async def _run_reflect_agent_inner(
                     f"{describe_llm_error(exc)}"
                 )
                 distilled = ""
-            result = _parallel_round(distilled or query, "round_")
+            round_queries = [distilled or query]
+            result = _parallel_round(round_queries, "round_")
             parallel_round = True
             forced_steps_done = len(forced_sequence) - 1  # the increment below completes the sequence
         else:
@@ -1630,6 +1867,8 @@ async def _run_reflect_agent_inner(
             # A document (a page refresh) still goes through the closing step: the page update
             # merges only the facts the answer cites, and the free turn's done cited fewer of them
             # (a Q2 count lost two of four new customers on the refresh-pages eval, hq-count-billing).
+            if abstain and _says_nothing(done_call.arguments):
+                return _abstained(iteration + 1)
             # A done with no answer in it goes there too, where it is asked for once more.
             if (
                 not decision_orchestrated
@@ -1665,6 +1904,7 @@ async def _run_reflect_agent_inner(
                         max_tokens=max_tokens,
                         presenter=presenter,
                         finish_reason=result.finish_reason,
+                        query=query,
                     )
                 except DocumentSectionsInvalidError as exc:
                     # The document did not match the declared shape: hand the per-field errors
@@ -1701,7 +1941,7 @@ async def _run_reflect_agent_inner(
             if follow_up is not None:
                 # The turn's other calls (expand, read_mental_models) run with the
                 # round: replacing the turn with the round alone dropped them.
-                round_result = _parallel_round(str(follow_up.arguments["query"]), f"round{iteration + 1}_")
+                round_result = _parallel_round([str(follow_up.arguments["query"])], f"round{iteration + 1}_")
                 extra_calls = [
                     tc
                     for tc in result.tool_calls
@@ -1811,7 +2051,9 @@ async def _run_reflect_agent_inner(
                 # shown again when a later search finds it, since it would be judged the same way and
                 # only cost another prune.
                 already_shown = len(shown_evidence)
-                tool_results = _drop_shown_evidence(other_tools, tool_results, shown_evidence)
+                tool_results = _drop_shown_evidence(
+                    other_tools, tool_results, shown_evidence, keep_round_repeats=abstain
+                )
                 round_found_nothing_new = iteration > 0 and len(shown_evidence) == already_shown
 
             if (
@@ -1819,6 +2061,11 @@ async def _run_reflect_agent_inner(
                 and iteration == 0
                 and (budget or "low").lower() != "high"
                 and evidence_is_sufficient_fn is not None
+                # An abstain reflect picks its evidence instead (below), pages among it. On this path
+                # it was judged "sufficient or not" as a whole and abstained on a "no", skipping the
+                # pick and its threshold: a bank with one mental model changed how every session
+                # check in it decided (session rules, 2026-11-05).
+                and not (abstain and pick_evidence_fn is not None)
                 and (pages := _fresh_usable_pages(other_tools, tool_results)) is not None
             ):
                 # Raw facts next to a page invite the answer to mix in what the page already
@@ -1842,7 +2089,19 @@ async def _run_reflect_agent_inner(
                 else:
                     tool_results = pruned
             elif parallel_round:
-                tool_results = await _timed_prune(tool_results)
+                if abstain and pick_evidence_fn is not None and iteration == 0:
+                    pick_start = time.perf_counter()
+                    picked_round = await _pick_round(
+                        query, context, tool_results, pick_evidence_fn, reflect_id, _ABSTAIN_AT, tz
+                    )
+                    _record_llm(
+                        {
+                            "scope": "decision_pick",
+                            "duration_ms": int((time.perf_counter() - pick_start) * 1000),
+                            "detail": picked_round.detail if picked_round else "failed: the round is pruned instead",
+                        }
+                    )
+                tool_results = picked_round.tool_results if picked_round else await _timed_prune(tool_results)
             round_landed = parallel_round
 
             # Process results and add to messages
@@ -2058,13 +2317,24 @@ _ROUND_TOOLS = ("search_mental_models", "search_observations", "recall")
 
 
 def _drop_shown_evidence(
-    tool_calls: list["LLMToolCall"], tool_results: list[Any], shown: set[tuple[str, str]]
+    tool_calls: list["LLMToolCall"],
+    tool_results: list[Any],
+    shown: set[tuple[str, str]],
+    *,
+    keep_round_repeats: bool = False,
 ) -> list[Any]:
     """The round's search results without the items an earlier round returned; adds the rest to ``shown``.
 
     Only the round's own searches: a ``read_mental_models`` or ``expand`` the LLM asked for in the
     same turn is a deliberate re-read and passes untouched.
+
+    With ``keep_round_repeats`` (an ``abstain`` reflect, whose first round the decision model picks
+    from) it is filtered against what earlier rounds showed, never against this round's other
+    searches: those run side by side, and a memory two of them return must stay in both, or the
+    pick could no longer take each search's best in turn (_round_robin): the second search came
+    back empty. Otherwise a repeat within the round is dropped too, as it always was.
     """
+    earlier = set(shown) if keep_round_repeats else shown
     out: list[Any] = []
     for tc, result in zip(tool_calls, tool_results):
         if _normalize_tool_name(tc.name) not in _ROUND_TOOLS or not isinstance(result, tuple):
@@ -2076,11 +2346,11 @@ def _drop_shown_evidence(
             continue
         for key in _EVIDENCE_LISTS:
             if isinstance(data.get(key), list):
-                fresh = [i for i in data[key] if not (isinstance(i, dict) and (key, str(i.get("id"))) in shown)]
+                fresh = [i for i in data[key] if not (isinstance(i, dict) and (key, str(i.get("id"))) in earlier)]
                 shown.update((key, str(i["id"])) for i in fresh if isinstance(i, dict) and "id" in i)
                 data[key] = fresh
         if isinstance(data.get("chunks"), dict):
-            data["chunks"] = {cid: c for cid, c in data["chunks"].items() if ("chunks", str(cid)) not in shown}
+            data["chunks"] = {cid: c for cid, c in data["chunks"].items() if ("chunks", str(cid)) not in earlier}
             shown.update(("chunks", str(cid)) for cid in data["chunks"])
         out.append((data, *result[1:]))
     return out
@@ -2097,47 +2367,93 @@ def _hide_lower_layers(tool_calls: list["LLMToolCall"], tool_results: list[Any])
     ]
 
 
-def _short_date(value: Any, tz: tzinfo = timezone.utc) -> str | None:
-    """A date as the decision model reads it: the day, plus ``HH:MM`` unless the time is a day's edge.
-
-    In the bank's zone, like everything else reflect shows (#6441).
-
-    A full ISO timestamp costs ~19 tokens; when the rank's finals cut every candidate to a few
-    dozen, a dated fact kept little but its dates and lost to undated ones (#6659).
-    """
-    if not value:
-        return None
-    try:
-        moment = datetime.fromisoformat(str(value))
-    except ValueError:
-        return str(value)
-    if moment.tzinfo is not None:
-        moment = moment.astimezone(tz)
-    day = moment.date().isoformat()
-    edge = (moment.hour, moment.minute) in ((0, 0), (23, 59))
-    return day if edge else f"{day} {moment:%H:%M}"
+def _page_line(item: dict[str, Any]) -> str:
+    """A mental model as one evidence candidate: its name, then its text (or the snippet of it)."""
+    return f"{item.get('name', '')}: {item.get('content') or item.get('snippet') or ''}"
 
 
 def _evidence_line(item: dict[str, Any], tz: tzinfo = timezone.utc) -> str:
-    """One fact, observation or chunk as the decision model reads it: its dates, then its text.
-
-    Both kinds of date: when it happened and when it was said. "Yesterday" in a chunk is
-    read against the second, and a question about an event against the first.
-    """
-    start, end, said = (_short_date(item.get(key), tz) for key in ("occurred_start", "occurred_end", "mentioned_at"))
-    dates: list[str] = []
-    if start:
-        dates.append(f"occurred {start}" + (f" to {end}" if end and end != start else ""))
-    if said:
-        dates.append(f"mentioned {said}")
+    """One fact, observation or chunk as the decision model reads it: its dates, then its text."""
+    dates = fact_dates(item, tz)
     text = str(item.get("text", ""))
-    return f"[{'; '.join(dates)}] {text}" if dates else text
+    return f"[{dates}] {text}" if dates else text
+
+
+@dataclass
+class _EvidencePool:
+    """Every candidate of a round, in retrieval order: where it sits, and its text for the decision model."""
+
+    #: (result index, list key, item key). An item two queries both returned is listed once, at its first.
+    slots: list[tuple[int, str, str]] = field(default_factory=list)
+    texts: list[str] = field(default_factory=list)
+    #: Per search result, the positions in ``slots`` of what it returned, in its own order (repeats included).
+    by_result: list[list[int]] = field(default_factory=list)
+
+
+def _evidence_pool(tool_results: list[Any], tz: tzinfo = timezone.utc, *, pages: bool = False) -> _EvidencePool:
+    """The round's candidates, for the ``abstain`` pick when ``pages`` is set: mental-model pages among
+    them, and an item two searches returned listed once. Pruning (``pages`` unset) leaves pages whole,
+    so it never sends them, and weighs every occurrence on its own, as it always did."""
+    pool = _EvidencePool()
+    seen: dict[tuple[int | str, ...], int] = {}
+
+    def add(i: int, key: str, item_id: str, text: str) -> None:
+        ident = (key, item_id) if pages else (i, key, item_id)
+        if ident not in seen:
+            seen[ident] = len(pool.slots)
+            pool.slots.append((i, key, item_id))
+            pool.texts.append(text)
+        pool.by_result[-1].append(seen[ident])
+
+    for i, output in enumerate(tool_results):
+        if not isinstance(output, tuple) or not isinstance(output[0], dict) or "error" in output[0]:
+            continue
+        data = output[0]
+        pool.by_result.append([])
+        for key in ("observations", "memories"):
+            for item in data.get(key) or []:
+                if isinstance(item, dict) and "id" in item:
+                    add(i, key, str(item["id"]), _evidence_line(item, tz))
+        for item in (data.get("mental_models") or []) if pages else []:
+            if isinstance(item, dict) and "id" in item:
+                add(i, "mental_models", str(item["id"]), _page_line(item))
+        for chunk_id, chunk in (data.get("chunks") or {}).items():
+            add(
+                i,
+                "chunks",
+                str(chunk_id),
+                _evidence_line({**chunk, "text": chunk.get("chunk_text", "")}, tz)
+                if isinstance(chunk, dict)
+                else str(chunk),
+            )
+    return pool
+
+
+def _keep_slots(tool_results: list[Any], kept: set[tuple[int, str, str]], *, pages: bool = False) -> list[Any]:
+    """``tool_results`` with only the ``kept`` candidates, and the source facts those cite. Pages are
+    filtered only with ``pages`` (they were candidates); otherwise they pass whole."""
+    pruned: list[Any] = []
+    for i, output in enumerate(tool_results):
+        if not isinstance(output, tuple) or not isinstance(output[0], dict) or "error" in output[0]:
+            pruned.append(output)
+            continue
+        data = dict(output[0])
+        for key in ("observations", "memories", "mental_models") if pages else ("observations", "memories"):
+            if key in data:
+                data[key] = [item for item in data[key] if (i, key, str(item.get("id"))) in kept]
+        if "chunks" in data:
+            data["chunks"] = {cid: c for cid, c in data["chunks"].items() if (i, "chunks", str(cid)) in kept}
+        if "source_facts" in data:
+            cited = {str(fid) for obs in data.get("observations", []) for fid in obs.get("source_fact_ids") or []}
+            data["source_facts"] = {fid: f for fid, f in data["source_facts"].items() if str(fid) in cited}
+        pruned.append((data, output[1]))
+    return pruned
 
 
 async def _prune_round(
     query: str,
     tool_results: list[Any],
-    prune_evidence_fn: Callable[[str, list[str]], Awaitable[list[bool]]],
+    prune_evidence_fn: Callable[[str, list[str]], Awaitable[list[float]]],
     reflect_id: str,
     tz: tzinfo = timezone.utc,
 ) -> list[Any]:
@@ -2150,53 +2466,98 @@ async def _prune_round(
     produce (errors, exceptions) pass through untouched, and so does everything when
     the decision model fails: pruning only ever saves tokens.
     """
-    # (result index, list key, item key) for every candidate, in retrieval order.
-    slots: list[tuple[int, str, str]] = []
-    texts: list[str] = []
-    for i, output in enumerate(tool_results):
-        if not isinstance(output, tuple) or not isinstance(output[0], dict) or "error" in output[0]:
-            continue
-        data = output[0]
-        for key in ("observations", "memories"):
-            for item in data.get(key) or []:
-                if isinstance(item, dict) and "id" in item:
-                    slots.append((i, key, str(item["id"])))
-                    texts.append(_evidence_line(item, tz))
-        for chunk_id, chunk in (data.get("chunks") or {}).items():
-            slots.append((i, "chunks", str(chunk_id)))
-            texts.append(
-                _evidence_line({**chunk, "text": chunk.get("chunk_text", "")}, tz)
-                if isinstance(chunk, dict)
-                else str(chunk)
-            )
-    if len(texts) < 2:
+    pool = _evidence_pool(tool_results, tz)
+    if len(pool.texts) < 2:
         return tool_results
     try:
-        keep_flags = await prune_evidence_fn(query, texts)
+        scores = await prune_evidence_fn(query, pool.texts)
     except OperationCancelledError:
         raise
     except Exception as e:
         logger.warning(f"[REFLECT {reflect_id}] Decision-orchestrated: pruning failed, keeping all evidence: {e}")
         return tool_results
 
-    kept = {slot for slot, keep in zip(slots, keep_flags) if keep}
-    logger.info(f"[REFLECT {reflect_id}] Decision-orchestrated: kept {len(kept)}/{len(slots)} evidence items.")
-    pruned: list[Any] = []
-    for i, output in enumerate(tool_results):
-        if not isinstance(output, tuple) or not isinstance(output[0], dict) or "error" in output[0]:
-            pruned.append(output)
-            continue
-        data = dict(output[0])
-        for key in ("observations", "memories"):
-            if key in data:
-                data[key] = [item for item in data[key] if (i, key, str(item.get("id"))) in kept]
-        if "chunks" in data:
-            data["chunks"] = {cid: c for cid, c in data["chunks"].items() if (i, "chunks", str(cid)) in kept}
-        if "source_facts" in data:
-            cited = {str(fid) for obs in data.get("observations", []) for fid in obs.get("source_fact_ids") or []}
-            data["source_facts"] = {fid: f for fid, f in data["source_facts"].items() if str(fid) in cited}
-        pruned.append((data, output[1]))
-    return pruned
+    kept = {slot for slot, score in zip(pool.slots, scores) if score > 0}
+    logger.info(f"[REFLECT {reflect_id}] Decision-orchestrated: kept {len(kept)}/{len(pool.slots)} evidence items.")
+    return _keep_slots(tool_results, kept)
+
+
+@dataclass
+class _PickedRound:
+    """An ``abstain`` round after the decision model picked what states the answer."""
+
+    #: The round with only the picked candidates; nothing when the decision model picked none.
+    tool_results: list[Any]
+    nothing_answers: bool
+    #: How likely the decision model found it that none of the candidates answers.
+    none: float = 1.0
+    #: The pick in words, for the trace: the score, what was kept and the path that follows.
+    detail: str = ""
+
+
+def _round_robin(pool: _EvidencePool) -> list[int]:
+    """The pool's candidates in turn across its searches: each search's best, then each one's second.
+
+    Every search returns its results best first, so the head of this order holds the best of each
+    query, as a caller searching by several queries wants, with no ranking call of its own. A memory
+    two searches returned counts once, where it comes first.
+    """
+    order: list[int] = []
+    for row in range(max(map(len, pool.by_result), default=0)):
+        for column in pool.by_result:
+            if row < len(column) and column[row] not in order:
+                order.append(column[row])
+    return order
+
+
+async def _pick_round(
+    query: str,
+    context: str | None,
+    tool_results: list[Any],
+    pick_evidence_fn: Callable[[str, str | None, list[str]], Awaitable["EvidencePick"]],
+    reflect_id: str,
+    abstain_at: float = _ABSTAIN_AT,
+    tz: tzinfo = timezone.utc,
+) -> _PickedRound | None:
+    """Keep only the candidates the decision model says the answer depends on, or report that none does.
+
+    The decision model chooses among the head of the round (see :func:`_round_robin`): offered a
+    whole round, "none" lost its weight to the many candidates sharing the question's topic. None
+    when the decision model fails: the round then goes on as if no pick was asked.
+    """
+    pool = _evidence_pool(tool_results, tz, pages=True)
+    head = _round_robin(pool)[:_PICK_FROM]
+    if not head:
+        return _PickedRound(tool_results=tool_results, nothing_answers=True, detail="nothing found: silent, no LLM")
+    try:
+        pick = await pick_evidence_fn(query, context, [pool.texts[i] for i in head])
+    except OperationCancelledError:
+        raise
+    except Exception as e:
+        logger.warning(f"[REFLECT {reflect_id}] Decision-orchestrated: the evidence pick failed: {e}")
+        return None
+    if pick.none >= abstain_at:
+        logger.info(
+            f"[REFLECT {reflect_id}] Decision-orchestrated: no evidence states the answer (none={pick.none:.2f})."
+        )
+        return _PickedRound(
+            tool_results=tool_results,
+            nothing_answers=True,
+            detail=f"none={pick.none:.2f} of {len(head)} offered: silent, no LLM",
+        )
+    best = max(pick.candidates, default=0.0)
+    kept = {pool.slots[i] for i, p in zip(head, pick.candidates) if p >= _PICK_FLOOR or (p == best and p > 0)}
+    logger.info(
+        f"[REFLECT {reflect_id}] Decision-orchestrated: picked {len(kept)}/{len(pool.slots)} evidence items "
+        f"(none={pick.none:.2f})."
+    )
+    path = "settled: the writer words the answer" if pick.none < _ANSWER_AT else "unsure: the reflect LLM judges"
+    return _PickedRound(
+        tool_results=_keep_slots(tool_results, kept, pages=True),
+        nothing_answers=False,
+        none=pick.none,
+        detail=f"none={pick.none:.2f}, kept {len(kept)} of {len(head)} offered: {path}",
+    )
 
 
 def _unique_tool_call_ids(tool_calls: list["LLMToolCall"], already_emitted: set[str]) -> list[str]:
@@ -2320,6 +2681,8 @@ async def _rewrite_to_length_budget(
     document: StructuredDocument | None,
     max_tokens: int | None,
     llm_config: "AnyLLMProvider | None",
+    *,
+    question: str,
 ) -> LengthRewrite:
     """Shorten ``answer`` to the caller's visible-length budget, if it overruns.
 
@@ -2330,6 +2693,10 @@ async def _rewrite_to_length_budget(
     the done path only, leaving forced final synthesis with nothing but the prompt
     directive from #3389 onwards, on exactly the long-running questions where
     callers are most exposed (#4156).
+
+    ``question`` is what the answer was written for. Without it the rewrite
+    decided what is "key" from the text alone, and could drop the one detail the
+    caller asked about (#7247).
 
     Cost is bounded by the separate ``reflect_max_completion_tokens`` config
     (uncapped by default), never by ``max_tokens``.
@@ -2345,19 +2712,19 @@ async def _rewrite_to_length_budget(
     if document is not None:
         rewrite_system = (
             "Shorten the user's document so it fits within the requested token budget. "
-            "Preserve the key facts and the document's structure; drop lower-priority detail. "
+            "Keep what answers the question and the document's structure; drop detail the question does not need. "
             'Respond ONLY with JSON: {"sections": [{"heading": "...", "level": 2, '
             '"blocks": ["...", "..."]}]}. A heading carries no "#", and each block is one '
             "paragraph, list, table or code fence."
         )
-        rewrite_user = f"Target budget: {max_tokens} tokens.\n\nDocument to shorten:\n{answer}"
+        rewrite_user = f"Target budget: {max_tokens} tokens.\n\nQuestion:\n{question}\n\nDocument to shorten:\n{answer}"
     else:
         rewrite_system = (
             "Rewrite the user's text so it fits within the requested token budget. "
-            "Preserve the key facts and structure; drop lower-priority detail. "
+            "Keep what answers the question and the text's structure; drop detail the question does not need. "
             "Respond with the rewritten text only, no preamble."
         )
-        rewrite_user = f"Target budget: {max_tokens} tokens.\n\nText to rewrite:\n{answer}"
+        rewrite_user = f"Target budget: {max_tokens} tokens.\n\nQuestion:\n{question}\n\nText to rewrite:\n{answer}"
 
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": rewrite_system},
@@ -2468,6 +2835,45 @@ _SEARCH_FIRST_ERROR = (
 )
 
 
+_CUT_AT_QUOTE_NOTE = (
+    "\n\nYour last answer was cut off where it wrote a double quote. Write values inside backticks "
+    'only, never inside double quotes: `.csv` -> `text/csv`, not "text/csv".'
+)
+
+
+def _cut_inside_code(answer: str) -> bool:
+    """True when the answer ends inside an open `code` span (fences aside): it was cut mid-value."""
+    return answer.replace("```", "").count("`") % 2 == 1
+
+
+def _abstain_answer_from(raw: Any, *, settled: bool = False) -> AbstainAnswer:
+    """The structured abstain answer; an unreadable reply is silence, never a guessed note.
+
+    ``settled``: the reply is a ``SettledAbstainAnswer`` (the answer, then whether it applies).
+    """
+    model: type[BaseModel] = SettledAbstainAnswer if settled else AbstainAnswer
+    try:
+        if isinstance(raw, str):
+            parsed = model.model_validate_json(raw)
+        elif isinstance(raw, BaseModel):
+            parsed = model.model_validate(raw.model_dump())
+        else:
+            parsed = model.model_validate(raw)
+    except ValueError:
+        logger.warning(f"Abstain answer did not parse, treating it as nothing to say: {str(raw)[:200]!r}")
+        return AbstainAnswer(applies=False)
+    if isinstance(parsed, SettledAbstainAnswer):
+        return AbstainAnswer(applies=parsed.applies, answer=parsed.answer)
+    assert isinstance(parsed, AbstainAnswer)
+    return parsed
+
+
+def _says_nothing(args: dict[str, Any]) -> bool:
+    """A ``done`` that reports nothing found, or carries neither an answer nor a document."""
+    answer = args.get("answer")
+    return not _answer_found(args) or (not (isinstance(answer, str) and answer.strip()) and not args.get("document"))
+
+
 def _answer_found(args: dict[str, Any]) -> bool:
     """``done``'s ``answer_found``, read leniently: only an explicit false counts as not found.
 
@@ -2515,6 +2921,22 @@ def _missing_done_answer(done_call: "LLMToolCall", finish_reason: str | None, as
     return f"the call has no `{field}`: write the full answer in `{field}`, not only `answer_found`"
 
 
+def _closing_done_usable(reply: "LLMToolCallResult", as_document: bool) -> bool:
+    """Whether the closing step's reply names a ``done`` whose payload decodes and holds an answer.
+
+    The same tests ``_finish`` applies before it re-asks; a fallback chain uses it
+    to try its next member first.
+    """
+    done_call = next((tc for tc in reply.tool_calls if _is_done_tool(tc.name)), None)
+    if done_call is None:
+        return False
+    try:
+        _done_arguments(done_call, reply.finish_reason)
+    except DocumentSectionsInvalidError:
+        return False
+    return _missing_done_answer(done_call, reply.finish_reason, as_document) is None
+
+
 #: Upper bound on how many ids one of done's id fields may cite. Grammar-compiling
 #: OpenAI-compatible servers (oMLX, llama.cpp) expand maxItems into the grammar and refuse
 #: large values ("maxItems 983 ... is above 256", #7254); no real answer cites more.
@@ -2546,19 +2968,19 @@ def _with_cited_handles(tools: list[dict[str, Any]], presenter: ToolResultPresen
         parameters = tool["function"]["parameters"]
         properties = parameters["properties"]
         required = parameters.setdefault("required", [])
-        for field, prefix in _CITED_ID_PREFIXES.items():
-            if field in properties:
+        for id_field, prefix in _CITED_ID_PREFIXES.items():
+            if id_field in properties:
                 handles = presenter.aliases(prefix)
-                properties[field] = {
-                    **properties[field],
+                properties[id_field] = {
+                    **properties[id_field],
                     "items": {"type": "string", **({"enum": handles} if handles else {})},
                     # Emitted like every other maxItems: providers that reject the keyword
                     # (Anthropic) strip it themselves. It used to be gated on
                     # llm_supports_max_items, which #6164 removed.
                     "maxItems": min(len(handles), _MAX_CITED_IDS),
                 }
-                if field not in required:
-                    required.append(field)
+                if id_field not in required:
+                    required.append(id_field)
         limited.append(tool)
     return limited
 
@@ -2593,6 +3015,8 @@ async def _process_done_tool(
     response_schema: dict | None = None,
     max_tokens: int | None = None,
     finish_reason: str | None = None,
+    *,
+    query: str,
 ) -> ReflectAgentResult:
     """Process the done tool call and return the result."""
     args = done_call.arguments
@@ -2629,7 +3053,7 @@ async def _process_done_tool(
         )
 
     final_usage = usage
-    rewrite = await _rewrite_to_length_budget(answer, document, max_tokens, llm_config)
+    rewrite = await _rewrite_to_length_budget(answer, document, max_tokens, llm_config, question=query)
     if rewrite.applied:
         document, answer = rewrite.structure, rewrite.markdown
         final_usage = TokenUsageSummary(
@@ -2960,7 +3384,7 @@ def _summarize_tool_query(args: dict[str, Any]) -> str:
     query = args.get("query") or ""
     if not isinstance(query, str):
         query = str(query)
-    return f"'{query[:30]}...'" if len(query) > 30 else f"'{query}'"
+    return f"query_length={len(query)}"
 
 
 def _summarize_input(
@@ -2975,11 +3399,11 @@ def _summarize_input(
     what the tool actually ran with rather than what the model asked for.
     """
     if tool_name == "search_mental_models":
-        query_preview = _summarize_tool_query(args)
+        query_summary = _summarize_tool_query(args)
         max_results = _summarize_tool_int_arg(args, "max_results", default=5)
-        return f"(query={query_preview}, max_results={max_results})"
+        return f"({query_summary}, max_results={max_results})"
     elif tool_name == "search_observations":
-        query_preview = _summarize_tool_query(args)
+        query_summary = _summarize_tool_query(args)
         max_tokens = _summarize_tool_int_arg(
             args,
             "max_tokens",
@@ -2987,9 +3411,9 @@ def _summarize_input(
             minimum=_TOOL_ARG_MIN_TOKENS,
             maximum=ceiling,
         )
-        return f"(query={query_preview}, max_tokens={max_tokens})"
+        return f"({query_summary}, max_tokens={max_tokens})"
     elif tool_name == "recall":
-        query_preview = _summarize_tool_query(args)
+        query_summary = _summarize_tool_query(args)
         max_tokens = _summarize_tool_int_arg(
             args,
             "max_tokens",
@@ -3004,18 +3428,18 @@ def _summarize_input(
             minimum=_TOOL_ARG_MIN_TOKENS,
             maximum=ceiling,
         )
-        return f"(query={query_preview}, max_tokens={max_tokens}, max_chunk_tokens={max_chunk_tokens})"
+        return f"({query_summary}, max_tokens={max_tokens}, max_chunk_tokens={max_chunk_tokens})"
     elif tool_name == "expand":
         memory_ids = _expand_memory_ids(args)
         depth = args.get("depth", "chunk")
         return f"(memory_ids=[{len(memory_ids)} ids], depth={depth})"
     elif tool_name == "done":
         answer = args.get("markdown") or args.get("answer", "")
-        answer_preview = f"'{answer[:30]}...'" if len(answer) > 30 else f"'{answer}'"
         memory_ids = args.get("memory_ids", [])
         mental_model_ids = args.get("mental_model_ids", [])
         observation_ids = args.get("observation_ids", [])
         return (
-            f"(answer={answer_preview}, mem={len(memory_ids)}, mm={len(mental_model_ids)}, obs={len(observation_ids)})"
+            f"(answer_length={len(answer)}, mem={len(memory_ids)}, "
+            f"mm={len(mental_model_ids)}, obs={len(observation_ids)})"
         )
     return str(args)

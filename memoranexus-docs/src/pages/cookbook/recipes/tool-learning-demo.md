@@ -194,7 +194,7 @@ def make_routing_request(user_request: str, use_memoranexus: bool, bank_id: Opti
 
     if use_memoranexus and bank_id:
         response = memoranexus_litellm.completion(
-            model="gpt-4o-mini",
+            model="gpt-6-luna",
             messages=messages,
             tools=TOOLS,
             tool_choice="required",
@@ -202,7 +202,7 @@ def make_routing_request(user_request: str, use_memoranexus: bool, bank_id: Opti
         )
     else:
         response = litellm.completion(
-            model="gpt-4o-mini",
+            model="gpt-6-luna",
             messages=messages,
             tools=TOOLS,
             tool_choice="required",

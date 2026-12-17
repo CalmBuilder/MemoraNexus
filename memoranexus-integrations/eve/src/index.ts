@@ -45,23 +45,18 @@ export {
 } from "./auto-memory.js";
 
 export {
-  resolveAutoMemory,
   resolveConnection,
   isMemoraNexusCloudUrl,
   DEFAULT_MEMORANEXUS_API_URL,
   MEMORANEXUS_CLOUD_API_URL,
   DEFAULT_RECALL_QUERY,
-  DEFAULT_BANK_ID,
   type ConnectionOptions,
   type ResolvedConnection,
-  type ResolvedAutoMemory,
 } from "./config.js";
 
 export {
   MemoraNexusRestClient,
   MemoraNexusHttpError,
-  buildRecallMarkdown,
-  stripSentinelBlocks,
   type RecallResult,
   type RecallResponse,
   type ReflectResponse,

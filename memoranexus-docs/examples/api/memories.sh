@@ -55,6 +55,12 @@ if [ -n "$MEMORY_ID" ]; then
   curl "${API_AUTH[@]}" -fsS "$MEMORANEXUS_URL/v1/default/banks/$BANK_ID/memories/$MEMORY_ID"
   # [/docs:get-memory]
 
+  # [docs:get-memories]
+  # Fetch several memory units by ID in one request (up to 100), keyed by ID;
+  # IDs that do not exist or that you cannot read come back in "missing"
+  memoranexus memory get-many "$BANK_ID" "$MEMORY_ID" -o json
+  # [/docs:get-memories]
+
   # [docs:edit-memory]
   # Correct the fact's text. Re-embeds, drops derived observations/links,
   # may queue graph maintenance and enabled consolidation; check completion.

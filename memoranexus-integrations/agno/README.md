@@ -30,7 +30,7 @@ from agno.models.openai import OpenAIChat
 from memoranexus_agno import MemoraNexusTools
 
 agent = Agent(
-    model=OpenAIChat(id="gpt-4o-mini"),
+    model=OpenAIChat(id="gpt-6-luna"),
     tools=[MemoraNexusTools(
         bank_id="user-123",
         memoranexus_api_url="http://localhost:8888",
@@ -69,7 +69,7 @@ Pre-recall relevant memories and inject them into the system prompt:
 from memoranexus_agno import MemoraNexusTools, memory_instructions
 
 agent = Agent(
-    model=OpenAIChat(id="gpt-4o-mini"),
+    model=OpenAIChat(id="gpt-6-luna"),
     tools=[MemoraNexusTools(
         bank_id="user-123",
         memoranexus_api_url="http://localhost:8888",
@@ -106,7 +106,7 @@ The bank ID is resolved in order:
 ```python
 # Per-user banks from RunContext
 agent = Agent(
-    model=OpenAIChat(id="gpt-4o-mini"),
+    model=OpenAIChat(id="gpt-6-luna"),
     tools=[MemoraNexusTools(memoranexus_api_url="http://localhost:8888")],
     user_id="user-123",  # Used as bank_id
 )
@@ -116,7 +116,7 @@ def resolve_bank(ctx):
     return f"team-{ctx.user_id}"
 
 agent = Agent(
-    model=OpenAIChat(id="gpt-4o-mini"),
+    model=OpenAIChat(id="gpt-6-luna"),
     tools=[MemoraNexusTools(
         bank_resolver=resolve_bank,
         memoranexus_api_url="http://localhost:8888",

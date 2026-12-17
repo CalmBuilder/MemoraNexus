@@ -124,6 +124,7 @@ class LLMCallTrace(BaseModel):
         description="When the call started, in Unix epoch milliseconds",
         json_schema_extra={"format": "int64"},
     )
+    detail: str | None = Field(default=None, description="What the call decided, when it is a decision")
 
 
 class ObservationRef(BaseModel):
@@ -368,6 +369,28 @@ class RecallScores(BaseModel):
     reranker: float | None = Field(
         default=None,
         description="Cross-encoder relevance, normalized 0-1. None when the reranker is a passthrough (rrf/interleave modes).",
+    )
+    semantic: float | None = Field(
+        default=None, description="Vector cosine similarity (0-1). None if this result was not surfaced semantically."
+    )
+    keyword: float | None = Field(
+        default=None,
+        description="Keyword/full-text (BM25) score (>= 0, unbounded). None if this result was not surfaced by keyword search.",
+    )
+
+
+class PageSearchScores(BaseModel):
+    """Per-hit scores of page and mental-model search: recall's ``RecallScores`` without
+    ``reranker``, since page search never runs one. Same field names and meanings, so a
+    caller reads a page hit the way it reads a memory.
+
+    ``final`` is the value hits are ranked by; ``semantic`` and ``keyword`` are the raw
+    per-arm scores the ``min_scores`` floors compare against.
+    """
+
+    final: float = Field(
+        description="Final ranking score: rank fusion of the semantic and keyword arms, 0-1, where 1.0 means "
+        "every arm placed this hit first. A rank, not a match quality, so only comparable within one result set."
     )
     semantic: float | None = Field(
         default=None, description="Vector cosine similarity (0-1). None if this result was not surfaced semantically."
@@ -730,6 +753,10 @@ class ReflectResult(BaseModel):
     )
 
     text: str = Field(description="The formulated answer text")
+    abstained: bool = Field(
+        default=False,
+        description="True when the request allowed no answer and memory held nothing that answers it; text is empty.",
+    )
     document: Any | None = Field(
         default=None,
         exclude=True,
@@ -1261,3 +1288,20 @@ class MentalModelTrigger(BaseModel):
                 "a mental model refreshes either after consolidation or on a cron schedule, not both."
             )
         return self
+
+
+class DocumentDeleteCounts(BaseModel):
+    """What a bulk document delete removes, counted across the whole selection: an observation
+    built on several selected documents counts once, and a surviving source shared by several
+    removed observations is requeued once."""
+
+    documents: int = Field(default=0, description="Documents deleted.")
+    memory_units: int = Field(default=0, description="Memory units extracted from those documents.")
+    observations: int = Field(
+        default=0, description="Distinct observations removed because one of their sources is deleted."
+    )
+    sources_requeued: int = Field(
+        default=0,
+        description="Distinct surviving facts (from other documents) reset for re-consolidation because an "
+        "observation they fed was removed.",
+    )

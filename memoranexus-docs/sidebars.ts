@@ -79,6 +79,12 @@ const sidebars: SidebarsConfig = {
         },
         {
           type: 'doc',
+          id: 'developer/sessions',
+          label: 'Live sessions',
+          customProps: { icon: 'lu-activity' },
+        },
+        {
+          type: 'doc',
           id: 'developer/decision-models',
           key: 'developer/decision-models',
           label: 'Decision Models',
@@ -153,6 +159,12 @@ const sidebars: SidebarsConfig = {
           key: 'developer/api/reflect',
           label: 'Reflect',
           customProps: { icon: 'lu-message' },
+        },
+        {
+          type: 'doc',
+          id: 'developer/api/sessions',
+          label: 'Sessions API',
+          customProps: { icon: 'lu-message-circle' },
         },
         {
           type: 'doc',

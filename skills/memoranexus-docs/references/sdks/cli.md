@@ -101,6 +101,22 @@ KNOWLEDGE_BANK="cli-docs-$EXAMPLE_RUN_ID"
 printf 'Example banks: %s, %s; knowledge bank: %s\n' "$BANK" "$DEMO_BANK" "$KNOWLEDGE_BANK"
 ```
 
+### Request Timeout
+
+The CLI gives up on a request after 120 seconds. A retain or reflect against a busy
+LLM can take longer; raise the limit with `MEMORANEXUS_TIMEOUT` (seconds), or with a
+`timeout` line in the profile or `~/.memoranexus/config`. The environment variable wins.
+
+```bash
+export MEMORANEXUS_TIMEOUT=600
+```
+
+```toml
+# ~/.memoranexus/config or ~/.memoranexus/cli-profiles/<name>.toml
+api_url = "http://localhost:8888"
+timeout = 600
+```
+
 ## Core Commands
 
 ### Retain (Store Memory)

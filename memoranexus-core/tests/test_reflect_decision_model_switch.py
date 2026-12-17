@@ -154,9 +154,9 @@ def _set_up_for_reflect(monkeypatch, setup) -> None:
     )
 
 
-@pytest.mark.parametrize("provider", ["cloudflare", "openai"])
+@pytest.mark.parametrize("provider", ["a-provider-added-later"])
 def test_a_provider_reflect_cannot_speak_leaves_agent_turns(engine, monkeypatch, provider):
-    """Reflect runs on System One only: its first round is tuned to it."""
+    """Reflect runs only on the providers it was measured on."""
     from memoranexus_api.config import DecisionModelConfig
 
     setup = DecisionModelConfig(
@@ -173,9 +173,10 @@ def test_a_provider_reflect_cannot_speak_leaves_agent_turns(engine, monkeypatch,
     assert engine._reflect_decision_model() is None
 
 
-@pytest.mark.parametrize("provider", ["typesafe", "memoranexus"])
+@pytest.mark.parametrize("provider", ["typesafe", "memoranexus", "cloudflare", "gemini", "openai"])
 def test_a_system_one_provider_drives_reflect(engine, monkeypatch, provider):
-    """MemoraNexus Inference serves System One too, so reflect and pages run on it."""
+    """MemoraNexus Inference serves System One too, so reflect and pages run on it; so do Cloudflare's Clef,
+    Gemini (#7396) and OpenAI's Decisions API, each checked live on every reflect and page question."""
     from memoranexus_api.config import DecisionModelConfig
     from memoranexus_api.engine.decision_model import DecisionModel, decision_engine
 

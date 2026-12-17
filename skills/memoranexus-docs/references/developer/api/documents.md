@@ -182,7 +182,7 @@ from memoranexus_client_api import ApiClient, Configuration
 from memoranexus_client_api.api import DocumentsApi
 
 async def get_document_example():
-    config = Configuration(host="http://localhost:8888")
+    config = Configuration(host=MEMORANEXUS_URL)
     api_client = ApiClient(config)
     api = DocumentsApi(api_client)
 
@@ -250,7 +250,7 @@ from memoranexus_client_api.api import DocumentsApi
 from memoranexus_client_api.models import UpdateDocumentRequest
 
 async def update_document_example():
-    config = Configuration(host="http://localhost:8888")
+    config = Configuration(host=MEMORANEXUS_URL)
     api_client = ApiClient(config)
     api = DocumentsApi(api_client)
 
@@ -337,7 +337,7 @@ from memoranexus_client_api.api import DocumentsApi
 from memoranexus_client_api.models import UpdateDocumentRequest
 
 async def update_some_tags_example():
-    config = Configuration(host="http://localhost:8888")
+    config = Configuration(host=MEMORANEXUS_URL)
     api = DocumentsApi(ApiClient(config))
 
     # Add one tag and remove another; every other tag stays
@@ -402,7 +402,7 @@ from memoranexus_client_api import ApiClient, Configuration
 from memoranexus_client_api.api import DocumentsApi
 
 async def delete_document_example():
-    config = Configuration(host="http://localhost:8888")
+    config = Configuration(host=MEMORANEXUS_URL)
     api_client = ApiClient(config)
     api = DocumentsApi(api_client)
 
@@ -444,6 +444,105 @@ client.DocumentsAPI.DeleteDocument(ctx, "my-bank", "meeting-2024-03-15").Execute
 > **⚠️ Warning**
 >
 Deleting a document permanently removes all memories extracted from it. This action cannot be undone.
+## Delete Documents in Bulk
+
+`POST /v1/default/banks/{bank_id}/documents/delete` removes every document that matches a filter, with the same cascade as deleting one. Use it to clean up a whole class of documents — every `git:` document, everything tagged `archived` — in one request instead of one call per document.
+
+| Field | Description |
+|---|---|
+| `document_ids` | Only these document ids. |
+| `id_prefix` | Documents whose id starts with this (case-sensitive, taken literally). |
+| `tags` / `tags_match` | Documents matching these tags (`tags_match` defaults to `any_strict`, as in the listing). |
+| `metadata` | Documents whose retain `metadata` has every one of these key/value pairs. |
+| `dry_run` | Count what would be removed and change nothing. |
+
+All given filters must match, and at least one is required.
+
+With `dry_run: true` the response carries `counts`: `documents`, `memory_units`, `observations` removed because one of their sources goes, and `sources_requeued` — facts from other documents sent back to consolidation because an observation they fed was removed. Counts cover the whole selection: an observation built on two selected documents counts once.
+
+Without it, the delete runs as a background operation and the response carries an `operation_id`. Poll it with [`GET .../operations/{operation_id}`](./operations.md); its `result_metadata` reports the same counts as it progresses. The server deletes the documents in batches and queues one graph maintenance at the end rather than one per document. Sending the same request again is safe: documents already gone are skipped.
+
+### Python
+
+```python
+from memoranexus_client_api.models import DeleteDocumentsRequest
+
+async def delete_documents_example():
+    config = Configuration(host=MEMORANEXUS_URL)
+    api_client = ApiClient(config)
+    api = DocumentsApi(api_client)
+
+    # Preview: what deleting every "meeting-2024-03-15-section-*" document would remove
+    preview = await api.delete_documents(
+        bank_id="my-bank",
+        delete_documents_request=DeleteDocumentsRequest(id_prefix="meeting-2024-03-15-section-", dry_run=True),
+    )
+    print(f"Would delete {preview.counts.documents} documents, {preview.counts.memory_units} memories")
+
+    # Run it as one background operation
+    result = await api.delete_documents(
+        bank_id="my-bank",
+        delete_documents_request=DeleteDocumentsRequest(id_prefix="meeting-2024-03-15-section-"),
+    )
+    print(f"Deleting in operation {result.operation_id}")
+    return preview
+
+_bulk_preview = asyncio.run(delete_documents_example())
+```
+
+### Node.js
+
+```javascript
+// Preview: what deleting every "meeting-2024-03-15-section-*" document would remove
+const { data: preview } = await sdk.deleteDocuments({
+    client: apiClient,
+    path: { bank_id: 'my-bank' },
+    body: { id_prefix: 'meeting-2024-03-15-section-', dry_run: true }
+});
+console.log(`Would delete ${preview.counts.documents} documents, ${preview.counts.memory_units} memories`);
+
+// Run it as one background operation
+const { data: bulk } = await sdk.deleteDocuments({
+    client: apiClient,
+    path: { bank_id: 'my-bank' },
+    body: { id_prefix: 'meeting-2024-03-15-section-' }
+});
+console.log(`Deleting in operation ${bulk.operation_id}`);
+```
+
+### CLI
+
+```bash
+# Preview what deleting every "notes-" document would remove
+memoranexus document delete-many "$BANK_ID" --id-prefix notes- --dry-run
+
+# Run it as one background operation
+memoranexus document delete-many "$BANK_ID" --id-prefix notes-
+```
+
+### Go
+
+```go
+// Preview what deleting every "meeting-2024-03-15-section-" document would remove
+selector := memoranexus.NewDeleteDocumentsRequest()
+selector.SetIdPrefix("meeting-2024-03-15-section-")
+selector.SetDryRun(true)
+preview, _, err := client.DocumentsAPI.DeleteDocuments(ctx, "my-bank").DeleteDocumentsRequest(*selector).Execute()
+if err != nil {
+	log.Fatalf("Failed to preview bulk delete: %v", err)
+}
+counts := preview.GetCounts()
+fmt.Printf("Would delete %d documents, %d memories\n", counts.GetDocuments(), counts.GetMemoryUnits())
+
+// Run it as one background operation
+selector.SetDryRun(false)
+bulk, _, err := client.DocumentsAPI.DeleteDocuments(ctx, "my-bank").DeleteDocumentsRequest(*selector).Execute()
+if err != nil {
+	log.Fatalf("Failed to delete documents: %v", err)
+}
+fmt.Printf("Deleting in operation %s\n", bulk.GetOperationId())
+```
+
 ## List Documents
 
 List documents in a bank with optional filtering by ID, tags, and time.
@@ -455,17 +554,12 @@ Because filtering and ordering follow the same column, `total` counts only the d
 ### Python
 
 ```python
-from memoranexus_client_api import ApiClient, Configuration
-from memoranexus_client_api.api import DocumentsApi
+# List all documents
+result = client.list_documents(bank_id="my-bank")
+print(f"Total documents: {result.total}")
 
-async def list_documents_example():
-    config = Configuration(host="http://localhost:8888")
-    api_client = ApiClient(config)
-    api = DocumentsApi(api_client)
-
-    # List all documents
-    result = await api.list_documents(bank_id="my-bank")
-    print(f"Total documents: {result.total}")
+# Filter by document ID substring
+result = client.list_documents(bank_id="my-bank", q="report")
 
     # Current implementation: search document ID or stored text; verify older versions
     result = await api.list_documents(bank_id="my-bank", q="report")
@@ -485,24 +579,25 @@ async def list_documents_example():
         tags_match="all_strict",  # must have both tags
     )
 
-    # Paginate
-    result = await api.list_documents(bank_id="my-bank", limit=20, offset=40)
-    print(f"Page items: {len(result.items)}")
+# Compound filter: tagged "team-a" OR "team-b", and NOT "archived"
+result = client.list_documents(
+    bank_id="my-bank",
+    tag_groups=[
+        {"or": [{"tags": ["team-a"]}, {"tags": ["team-b"]}]},
+        {"not": {"tags": ["archived"]}},
+    ],
+)
 
-import asyncio
-asyncio.run(list_documents_example())
+# Paginate
+result = client.list_documents(bank_id="my-bank", limit=20, offset=40)
+print(f"Page items: {len(result.items)}")
 ```
 
 ### Node.js
 
 ```javascript
-const apiClient = createClient(createConfig({ baseUrl: 'http://localhost:8888' }));
-
 // List all documents
-const { data: allDocs } = await sdk.listDocuments({
-    client: apiClient,
-    path: { bank_id: 'my-bank' }
-});
+const allDocs = await client.listDocuments('my-bank');
 console.log(`Total documents: ${allDocs.total}`);
 
 // Current implementation: search document ID or stored text; verify older versions
@@ -513,11 +608,7 @@ const { data: reportDocs } = await sdk.listDocuments({
 });
 
 // Filter by tags — only docs tagged with "team-a" (untagged excluded)
-const { data: taggedDocs } = await sdk.listDocuments({
-    client: apiClient,
-    path: { bank_id: 'my-bank' },
-    query: { tags: ['team-a'], tags_match: 'any_strict' }
-});
+const taggedDocs = await client.listDocuments('my-bank', { tags: ['team-a'], tagsMatch: 'any_strict' });
 
 // Combine text search and tags
 const { data: filtered } = await sdk.listDocuments({
@@ -526,12 +617,16 @@ const { data: filtered } = await sdk.listDocuments({
     query: { q: 'meeting', tags: ['team-a', 'team-b'], tags_match: 'all_strict' }
 });
 
-// Paginate
-const { data: page } = await sdk.listDocuments({
-    client: apiClient,
-    path: { bank_id: 'my-bank' },
-    query: { limit: 20, offset: 40 }
+// Compound filter: tagged "team-a" OR "team-b", and NOT "archived"
+const grouped = await client.listDocuments('my-bank', {
+    tagGroups: [
+        { or: [{ tags: ['team-a'] }, { tags: ['team-b'] }] },
+        { not: { tags: ['archived'] } },
+    ],
 });
+
+// Paginate
+const page = await client.listDocuments('my-bank', { limit: 20, offset: 40 });
 console.log(`Page items: ${page.items.length}`);
 ```
 
@@ -543,6 +638,13 @@ memoranexus document list "$BANK_ID"
 
 # Current implementation: search document ID or stored text; verify older versions
 memoranexus document list "$BANK_ID" --query notes
+
+# Filter by tags (untagged documents are left out)
+memoranexus document list "$BANK_ID" --tags team-a
+
+# Compound filter: tagged team-a OR team-b, and NOT archived
+memoranexus document list "$BANK_ID" \
+  --tag-groups '[{"or":[{"tags":["team-a"]},{"tags":["team-b"]}]},{"not":{"tags":["archived"]}}]'
 ```
 
 ### Go
@@ -556,6 +658,15 @@ if err != nil {
 for _, d := range docs.Items {
 	fmt.Printf("%s: %d memories\n", d.Id, d.GetMemoryUnitCount())
 }
+
+// Compound tag filter: tagged team-a OR team-b, and NOT archived (JSON-encoded)
+grouped, _, err := client.DocumentsAPI.ListDocuments(ctx, "my-bank").
+	TagGroups(`[{"or":[{"tags":["team-a"]},{"tags":["team-b"]}]},{"not":{"tags":["archived"]}}]`).
+	Execute()
+if err != nil {
+	log.Fatalf("Failed to list documents: %v", err)
+}
+fmt.Printf("Grouped: %d documents\n", grouped.Total)
 ```
 
 ### Filtering Options
@@ -565,6 +676,8 @@ for _, d := range docs.Items {
 | `q` | Case-insensitive substring match on document ID or document text. `report` matches `report-2024`, `annual-report`, or any document whose text contains `report`. Not indexed: meant for browsing and inspecting a bank, not for high-volume or latency-sensitive lookups (use recall for those). |
 | `tags` | Filter by document tags. Accepts multiple values. |
 | `tags_match` | How to match tags (default: `any_strict`). See below. |
+| `tag_groups` | Compound tag filter as a JSON-encoded list, the same shape [recall](./recall.md) takes: OR, AND and NOT across tag groups in one call. Not combined with `tags`. |
+| `time_field` | Order (and window) by `created_at` or `updated_at` (default). Every write, a tag change included, moves a document up the `updated_at` order, so page by `created_at` or `cursor` for an order that holds still. |
 | `limit` / `offset` | Pagination. Default limit is 100. |
 | `cursor` | The previous page's `next_cursor`. Resumes right after it instead of counting `offset` rows from the start. Send the same filters with it, and no `offset`. |
 
@@ -599,7 +712,7 @@ The history is rebuilt from the bank's [operations](./operations.md), which can 
 
 ```python
 async def document_history_example():
-    api = DocumentsApi(ApiClient(Configuration(host="http://localhost:8888")))
+    api = DocumentsApi(ApiClient(Configuration(host=MEMORANEXUS_URL)))
 
     # What each retain, fact edit and consolidation did to this document, newest first
     history = await api.get_document_history(bank_id="my-bank", document_id="meeting-2024-03-15", limit=50)

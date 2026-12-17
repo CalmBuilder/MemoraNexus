@@ -36,7 +36,7 @@ export OPENAI_API_KEY="your-openai-api-key"
 # Requires a locally built memoranexus:local image; no public image is configured.
 docker run --rm -it --pull never -p 8888:8888 -p 9999:9999 \
   -e MEMORANEXUS_API_LLM_API_KEY=$OPENAI_API_KEY \
-  -e MEMORANEXUS_API_LLM_MODEL=gpt-4o-mini \
+  -e MEMORANEXUS_API_LLM_MODEL=gpt-6-luna \
   -v $HOME/.memoranexus-docker:/home/memoranexus/.pg0 \
   memoranexus:local
 ```
@@ -156,7 +156,7 @@ Return a JSON object with:
 - "reasoning": Brief explanation of personalizations applied"""
 
     enhancement = openai_client.chat.completions.create(
-        model="gpt-4o-mini",
+        model="gpt-6-luna",
         messages=[{"role": "user", "content": enhancement_prompt}],
         temperature=0.3,
         max_tokens=300,
@@ -194,7 +194,7 @@ Search results:
 Provide a helpful, personalized response that takes into account their preferences."""
 
     response = openai_client.chat.completions.create(
-        model="gpt-4o-mini",
+        model="gpt-6-luna",
         messages=[{"role": "user", "content": response_prompt}],
         temperature=0.7,
         max_tokens=500,

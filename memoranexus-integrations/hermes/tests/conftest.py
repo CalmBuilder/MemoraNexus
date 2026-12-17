@@ -211,7 +211,15 @@ def provider(hermes_env, monkeypatch):
         config_path = hermes_env / "memoranexus" / "config.json"
         config_path.parent.mkdir(parents=True, exist_ok=True)
         config_path.write_text(
-            json.dumps({"mode": "cloud", "apiKey": "test-key", "api_url": "http://fixture.invalid", **(config or {})})
+            json.dumps(
+                {
+                    "mode": "cloud",
+                    "apiKey": "test-key",
+                    "api_url": "http://fixture.invalid",
+                    "sessions_api": False,
+                    **(config or {}),
+                }
+            )
         )
         fake = client or FakeClient()
         instance = plugin.MemoraNexusMemoryProvider()

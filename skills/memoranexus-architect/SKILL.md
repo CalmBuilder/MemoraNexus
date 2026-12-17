@@ -38,7 +38,7 @@ fi
 
 # Check project dependencies for SDK type
 if [ "$_DEPLOY_MODE" = "unknown" ]; then
-  if grep -q "memoranexus-all" pyproject.toml requirements*.txt 2>/dev/null; then
+  if grep -q "memoranexus-all" pyproject.toml requirements*.txt package.json 2>/dev/null; then
     _HS_CONFIGURED="yes"
     _DEPLOY_MODE="local"
   elif grep -q "memoranexus-sdk\|memoranexus" pyproject.toml requirements*.txt package.json 2>/dev/null; then
@@ -500,9 +500,10 @@ For Python projects:
 - B) Local (embedded) — `memoranexus-all`, everything in-process
 - C) Self-hosted — your own server
 
-For Node.js projects (no Local option):
+For Node.js projects:
 - A) MemoraNexus Cloud — managed, no infrastructure
-- B) Self-hosted — your own server
+- B) Local (embedded) — `@memoranexus-all` runs a local daemon (needs `uv` on PATH)
+- C) Self-hosted — your own server
 
 Then ask via AskUserQuestion:
 
@@ -695,13 +696,11 @@ result = client.create_mental_model(
 **Node.js (create with auto-refresh):**
 ```javascript
 // {What this model learns}
-const result = await client.createMentalModel(BANK_ID, {
-    name: '{name}',
-    sourceQuery: '{query}',
+const result = await client.createMentalModel(BANK_ID, '{name}', '{query}', {
     tags: [{tags}],
     trigger: { refreshAfterConsolidation: true }
 });
-// Store result.mentalModelId for later retrieval
+// Store result.mental_model_id for later retrieval
 ```
 
 Then show code for **fetching** and **injecting** the mental model content. Fetching is a direct lookup by ID — fast and cheap, suitable for every request:
@@ -750,13 +749,13 @@ from memoranexus import MemoraNexusEmbedded
 client = MemoraNexusEmbedded(
     profile="{project_name}",
     llm_provider=os.environ.get("MEMORANEXUS_LLM_PROVIDER", "openai"),
-    llm_model=os.environ.get("MEMORANEXUS_LLM_MODEL", "gpt-4o-mini"),
+    llm_model=os.environ.get("MEMORANEXUS_LLM_MODEL", "gpt-6-luna"),
     llm_api_key=os.environ["OPENAI_API_KEY"]
 )
 BANK_ID = os.environ["MEMORANEXUS_BANK_ID"]
 ```
 
-**Node.js:**
+**Node.js (Cloud / Self-hosted):**
 ```javascript
 import { MemoraNexusClient } from 'memoranexus-sdk';
 
@@ -764,6 +763,25 @@ const client = new MemoraNexusClient({
     baseUrl: process.env.MEMORANEXUS_API_URL,
     apiKey: process.env.MEMORANEXUS_API_KEY
 });
+const BANK_ID = process.env.MEMORANEXUS_BANK_ID;
+```
+
+**Node.js (Local / embedded):**
+```javascript
+import { MemoraNexusServer } from '@memoranexus-all';
+import { MemoraNexusClient } from '@memoranexus-client';
+
+const server = new MemoraNexusServer({
+    profile: '{project_name}',
+    env: {
+        MEMORANEXUS_API_LLM_PROVIDER: process.env.MEMORANEXUS_LLM_PROVIDER ?? 'openai',
+        MEMORANEXUS_API_LLM_MODEL: process.env.MEMORANEXUS_LLM_MODEL ?? 'gpt-6-luna',
+        MEMORANEXUS_API_LLM_API_KEY: process.env.OPENAI_API_KEY
+    }
+});
+await server.start();
+
+const client = new MemoraNexusClient({ baseUrl: server.getBaseUrl() });
 const BANK_ID = process.env.MEMORANEXUS_BANK_ID;
 ```
 
@@ -792,10 +810,10 @@ MEMORANEXUS_API_KEY=<key provided by your server operator if required>
 MEMORANEXUS_API_URL=<your server URL>
 ```
 
-**Local (Python only):**
+**Local:**
 ```
 MEMORANEXUS_LLM_PROVIDER=openai
-MEMORANEXUS_LLM_MODEL=gpt-4o-mini
+MEMORANEXUS_LLM_MODEL=gpt-6-luna
 OPENAI_API_KEY=<your key>
 ```
 

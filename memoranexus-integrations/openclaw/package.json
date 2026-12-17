@@ -58,6 +58,14 @@
     "@memoranexus/all": "file:../../memoranexus-all-npm",
     "memoranexus-sdk": "file:../../memoranexus-clients/typescript"
   },
+  "peerDependencies": {
+    "openclaw": ">=2026.7.0"
+  },
+  "peerDependenciesMeta": {
+    "openclaw": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@types/node": "^20.0.0",
     "@vitest/ui": "^4.1.12",

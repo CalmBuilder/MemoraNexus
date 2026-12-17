@@ -75,13 +75,14 @@ MemoraNexus is designed to run on commodity hardware. The footprint depends main
 | Component | Minimum RAM | Recommended RAM | Notes |
 |-----------|-------------|-----------------|-------|
 | **API — Full image** | 1.5 GB | 2 GB | Loads local BGE embedder (~130 MB) and MiniLM cross-encoder (~90 MB) into memory, plus PyTorch/ONNX runtime arenas. Idle RSS settles around 0.8–1.0 GB; expect 1.2–1.5 GB under load. |
+| **+ Knowledge banks (local embedder)** | +4 GB | +6 GB | The full image's default knowledge-bank embedder (EmbeddingGemma 2, `MEMORANEXUS_API_KB_EMBEDDINGS_PROVIDER=local`) loads on the first knowledge-bank ingest or search and stays loaded: about 3.7 GB resident, peaking above 5 GB while embedding PDF pages. Add this on top of the row above, so plan on **8 GB** for the full image when knowledge banks are used. |
 | **API — Slim image** | 512 MB | 1 GB | No local models. Steady-state RSS is dominated by Python runtime and DB connections. Requires [external embedding and reranker providers](./configuration.md#embeddings) (e.g. TEI, OpenAI, Cohere). |
 | **Control Plane (UI)** | 128 MB | 256 MB | Next.js process, lightweight. |
 | **Worker** (if separated) | Same as API image variant | Same as API image variant | Workers load the same models as the API server. |
 | **PostgreSQL** | 512 MB | 1 GB+ | Scales with the number of memories and indexes. |
 
 :::tip Reducing the footprint
-The bulk of the full image's memory comes from the bundled embedding and reranker models and their PyTorch/ONNX runtimes. To shrink the deployment to a few hundred MB of RAM, switch to the **slim** image and configure [external embedding and reranker providers](./configuration.md#embeddings).
+The bulk of the full image's memory comes from the bundled embedding and reranker models and their PyTorch/ONNX runtimes. To shrink the deployment to a few hundred MB of RAM, switch to the **slim** image and configure [external embedding and reranker providers](./configuration.md#embeddings). For knowledge banks, set `MEMORANEXUS_API_KB_EMBEDDINGS_PROVIDER` to a hosted embedder (or `text`) so the local EmbeddingGemma 2 model is never loaded; see [Knowledge Banks](./knowledge-banks.md#memory).
 :::
 
 CPU vs GPU: 2 vCPUs on CPU-only is fine for development and basic workloads. For production traffic, the local reranker (cross-encoder) is the main bottleneck and typically benefits from a GPU to keep recall latency reasonable; alternatively, offload reranking to an [external reranker provider](./configuration.md#embeddings) (e.g. TEI, Cohere) on dedicated GPU hardware.
@@ -266,7 +267,7 @@ pip install memoranexus-api
 
 set MEMORANEXUS_API_LLM_PROVIDER=openai
 set MEMORANEXUS_API_LLM_API_KEY=sk-xxx
-set MEMORANEXUS_API_LLM_MODEL=gpt-4o-mini
+set MEMORANEXUS_API_LLM_MODEL=gpt-6-luna
 
 memoranexus-api
 ```
@@ -301,7 +302,7 @@ pip install memoranexus-api
 set MEMORANEXUS_API_DATABASE_URL=postgresql://postgres@localhost:5432/memoranexus
 set MEMORANEXUS_API_LLM_PROVIDER=openai
 set MEMORANEXUS_API_LLM_API_KEY=sk-xxx
-set MEMORANEXUS_API_LLM_MODEL=gpt-4o-mini
+set MEMORANEXUS_API_LLM_MODEL=gpt-6-luna
 
 memoranexus-api
 ```

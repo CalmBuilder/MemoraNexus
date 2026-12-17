@@ -708,7 +708,7 @@ Webhooks travel with `include_bank_config`. When copying a bank whose webhooks p
 
 ### Export
 
-`POST /v1/default/banks/{bank_id}/transfer/export` — runs as a **background operation** (a whole-bank export loads every unit and compresses a large archive). Returns `202` with an `operation_id`; poll the bank's operations endpoint, then download the archive from the `download_url` in `result_metadata`.
+`POST /v1/default/banks/{bank_id}/transfer/export` — runs as a **background operation** (a whole-bank export loads every unit and compresses a large archive). Returns `202` with an `operation_id`; poll the bank's operations endpoint, then download the archive from `GET /v1/default/files/download/{storage_key}`, with `storage_key` from `result_metadata` (URL-encoded). `result_metadata.download_url` is that same path on local storage, but a direct presigned link (valid 1 hour) when file storage is S3, GCS or Azure.
 
 <Tabs>
 <TabItem value="python" label="Python">
@@ -868,7 +868,7 @@ Move documents — and the facts already extracted from them — between banks *
 
 ### Export documents
 
-`POST /v1/default/banks/{bank_id}/document-transfer/export` — runs as a **background operation** (a whole-bank export loads every unit and compresses a large archive, which on a big bank could exhaust memory and pin a connection). It returns `202` with an `operation_id`; poll the bank's operations endpoint, then download the archive from the `download_url` in `result_metadata`.
+`POST /v1/default/banks/{bank_id}/document-transfer/export` — runs as a **background operation** (a whole-bank export loads every unit and compresses a large archive, which on a big bank could exhaust memory and pin a connection). It returns `202` with an `operation_id`; poll the bank's operations endpoint, then download the archive from `GET /v1/default/files/download/{storage_key}`, with `storage_key` from `result_metadata` (URL-encoded). `result_metadata.download_url` is that same path on local storage, but a direct presigned link (valid 1 hour) when file storage is S3, GCS or Azure.
 
 <Tabs>
 <TabItem value="python" label="Python">
@@ -1046,8 +1046,8 @@ the new bank at the old bank's consumers.
 #   "$MEMORANEXUS_URL/v1/default/banks/$SOURCE/transfer/export?include_bank_config=false&$ARGS" | jq -r .operation_id)
 ```
 
-The export is a background operation. Poll it, then download the archive from the
-`download_url` in its `result_metadata`:
+The export is a background operation. Poll it, then download the archive by the
+`storage_key` in its `result_metadata`:
 
 ```text
 # FORMAT REFERENCE ONLY - DO NOT EXECUTE

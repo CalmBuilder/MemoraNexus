@@ -2,7 +2,13 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadConfig, applyBankConfig, readEnvConfig, resolveConfig } from "./config";
+import {
+  loadConfig,
+  applyBankConfig,
+  readEnvConfig,
+  resolveConfig,
+  usesSessionsApi,
+} from "./config";
 import { log } from "./log";
 import { toolTurn } from "./transcript-util";
 
@@ -326,6 +332,16 @@ describe("defaultBankConfig (#4725)", () => {
 });
 
 describe("banks.<bankId> overrides (per-repo opt-in/out, applied AFTER bank resolution)", () => {
+  it("an override's autoInject thoughts falls back to reflect where the live session does not run", () => {
+    const banks = { b1: { autoInject: "thoughts" as const } };
+    expect(
+      applyBankConfig(resolveConfig({ harness: "cursor-cli", banks }), "b1").cfg.autoInject
+    ).toBe("reflect");
+    expect(
+      applyBankConfig(resolveConfig({ harness: "claude-code", banks }), "b1").cfg.autoInject
+    ).toBe("thoughts");
+  });
+
   it("overrides behavioral fields for the matching bank only; others untouched", () => {
     const cfg = resolveConfig({
       apiToken: "test-key",
@@ -748,5 +764,46 @@ describe("pageScope (#6526)", () => {
       toolGuideMoments: "• y",
     });
     expect(applyBankConfig(cfg, "other").cfg.pageScope).toBeUndefined();
+  });
+});
+
+describe("sessionsApi", () => {
+  it("is on by default where the plugin can stream a session, and off by MEMORANEXUS_SESSIONS_API=false", () => {
+    expect(usesSessionsApi(resolveConfig({}), "claude-code")).toBe(true);
+    expect(usesSessionsApi(resolveConfig({}), "codex")).toBe(true);
+    expect(readEnvConfig({ MEMORANEXUS_SESSIONS_API: "false" }).sessionsApi).toBe(false);
+    expect(usesSessionsApi(resolveConfig({ sessionsApi: false }), "claude-code")).toBe(false);
+  });
+
+  it("is not used where nothing streams one, or nothing would be saved", () => {
+    expect(usesSessionsApi(resolveConfig({}), "cursor-cli")).toBe(false);
+    expect(usesSessionsApi(resolveConfig({ retainSessions: false }), "claude-code")).toBe(false);
+  });
+
+  it("is always used by the live session, whatever sessionsApi says", () => {
+    const cfg = resolveConfig({ autoInject: "thoughts", sessionsApi: false, harness: "codex" });
+    expect(usesSessionsApi(cfg, "codex")).toBe(true);
+  });
+});
+
+describe("autoInject thoughts", () => {
+  it("is kept on Claude Code and Codex and falls back to reflect elsewhere", () => {
+    expect(resolveConfig({ autoInject: "thoughts", harness: "claude-code" }).autoInject).toBe(
+      "thoughts"
+    );
+    expect(resolveConfig({ autoInject: "thoughts", harness: "codex" }).autoInject).toBe("thoughts");
+    expect(resolveConfig({ autoInject: "thoughts", harness: "cursor-cli" }).autoInject).toBe(
+      "reflect"
+    );
+  });
+
+  it("is opt-in: reflect stays the default everywhere", () => {
+    expect(resolveConfig({ harness: "claude-code" }).autoInject).toBe("reflect");
+    expect(resolveConfig({ harness: "codex" }).autoInject).toBe("reflect");
+    expect(resolveConfig({ harness: "cursor-cli" }).autoInject).toBe("reflect");
+    expect(resolveConfig({ harness: "claude-code", autoReflect: true }).autoInject).toBe("reflect");
+    expect(resolveConfig({ harness: "claude-code", autoInject: "reflect" }).autoInject).toBe(
+      "reflect"
+    );
   });
 });

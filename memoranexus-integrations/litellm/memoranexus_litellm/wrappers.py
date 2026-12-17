@@ -1696,13 +1696,13 @@ def wrap_openai(
         >>>
         >>> # Use default settings
         >>> response = client.chat.completions.create(
-        ...     model="gpt-4o-mini",
+        ...     model="gpt-6-luna",
         ...     messages=[{"role": "user", "content": "What do you know about me?"}]
         ... )
         >>>
         >>> # Override per-call
         >>> response = client.chat.completions.create(
-        ...     model="gpt-4o-mini",
+        ...     model="gpt-6-luna",
         ...     messages=[{"role": "user", "content": "Hello"}],
         ...     memoranexus_bank_id="other-user",  # Different bank
         ...     memoranexus_budget="high",          # More memories

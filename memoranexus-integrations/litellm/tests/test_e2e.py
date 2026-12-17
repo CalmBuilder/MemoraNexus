@@ -15,7 +15,7 @@ Environment variables:
     MEMORANEXUS_API_KEY     API key for the MemoraNexus server (optional)
     OPENAI_API_KEY        OpenAI API key for the LLM provider
     MEMORANEXUS_LITELLM_E2E_MODEL
-                          LLM model name to use (default: gpt-4o-mini)
+                          LLM model name to use (default: gpt-6-luna)
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ import pytest
 import requests
 
 MEMORANEXUS_API_URL = os.getenv("MEMORANEXUS_API_URL", "http://localhost:8888")
-LLM_MODEL = os.getenv("MEMORANEXUS_LITELLM_E2E_MODEL", "gpt-4o-mini")
+LLM_MODEL = os.getenv("MEMORANEXUS_LITELLM_E2E_MODEL", "gpt-6-luna")
 
 # Sleep time between retain and recall to allow fact extraction to complete.
 RETAIN_SLEEP = 5

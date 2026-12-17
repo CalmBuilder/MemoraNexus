@@ -181,3 +181,22 @@ Usage: include "memoranexus.revisionHistoryLimit" (dict "local" .Values.api.revi
 {{- if not (kindIs "invalid" .local) }}{{ $limit = .local }}{{ end -}}
 {{- if not (kindIs "invalid" $limit) }}revisionHistoryLimit: {{ $limit }}{{ end -}}
 {{- end }}
+
+{{/*
+topologySpreadConstraints list for a workload. A constraint without a
+labelSelector gets the component's selector labels, so one chart-wide value
+spreads each component's own pods (with no labelSelector Kubernetes counts no
+pods and the constraint does nothing).
+Usage: include "memoranexus.topologySpreadConstraints" (dict "constraints" $list "selectorLabels" (include "memoranexus.api.selectorLabels" $))
+*/}}
+{{- define "memoranexus.topologySpreadConstraints" -}}
+{{- $out := list }}
+{{- range .constraints }}
+{{- $c := deepCopy . }}
+{{- if not (hasKey $c "labelSelector") }}
+{{- $_ := set $c "labelSelector" (dict "matchLabels" (fromYaml $.selectorLabels)) }}
+{{- end }}
+{{- $out = append $out $c }}
+{{- end }}
+{{- toYaml $out }}
+{{- end }}

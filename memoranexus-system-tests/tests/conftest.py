@@ -599,6 +599,42 @@ def worker_retry_server(stub_server, tmp_path_factory: pytest.TempPathFactory) -
     server.stop()
 
 
+#: The schema of the server that learns rules from sessions. Its own, so its worker (which runs
+#: reflect with a decision model) never claims another story's queued work.
+LEARNING_SCHEMA = "systest_learning"
+
+
+@pytest.fixture(scope="module")
+def learning_server(stub_server, tmp_path_factory: pytest.TempPathFactory) -> Iterator[object]:
+    """A server whose live sessions learn rules from the agent's verdicts on notes.
+
+    Learning and the session checks both run as worker tasks and both need reflect's decision
+    model, so unlike ``typesafe_server`` this one keeps its worker, in a schema of its own.
+    Module-scoped: one file uses it, and kept up for the whole run its connections left a later
+    story's server unable to open a pool ("too many clients").
+    """
+    server = start_memoranexus_server(
+        stub_url=stub_server.url,
+        log_path=tmp_path_factory.mktemp("learning-server") / "server.log",
+        extra_env={
+            "MEMORANEXUS_API_DATABASE_SCHEMA": LEARNING_SCHEMA,
+            "MEMORANEXUS_API_REFLECT_DECISION_MODEL_PROVIDER": "typesafe",
+            "MEMORANEXUS_API_REFLECT_DECISION_MODEL_API_KEY": "stub-key",
+            "MEMORANEXUS_API_REFLECT_DECISION_MODEL_BASE_URL": stub_server.url,
+            "MEMORANEXUS_API_SESSION_LEARN_RULES": "true",
+        },
+    )
+    yield server
+    server.stop()
+
+
+@pytest.fixture
+async def learning_client(learning_server) -> AsyncIterator[MemoraNexus]:
+    client = MemoraNexus(base_url=learning_server.url)
+    yield client
+    await client.aclose()
+
+
 @pytest.fixture
 async def worker_retry_client(worker_retry_server) -> AsyncIterator[MemoraNexus]:
     client = MemoraNexus(base_url=worker_retry_server.url)
@@ -655,6 +691,54 @@ async def echo_primary_client(echo_primary_server) -> AsyncIterator[MemoraNexus]
     client = MemoraNexus(base_url=echo_primary_server.url)
     yield client
     await client.aclose()
+
+
+#: Its own schema, so this chain's worker runs its page refreshes, and no other server's does.
+CHAIN_SCHEMA = "systest_chain"
+
+
+@pytest.fixture(scope="session")
+def chain_server(stub_server, tmp_path_factory: pytest.TempPathFactory) -> Iterator[object]:
+    """``echo_primary_server``'s two-model chain, with a worker, for work that runs in the background.
+
+    A page refresh is queued, not answered in the request, so the chain has to sit in the
+    process that claims it: on the shared schema the default server's single-model worker
+    would run it and the chain would never be asked.
+    """
+    run_dir = tmp_path_factory.mktemp("chain-server")
+    server = start_memoranexus_server(
+        stub_url=stub_server.url,
+        log_path=run_dir / "server.log",
+        extra_env={
+            "MEMORANEXUS_API_DATABASE_SCHEMA": CHAIN_SCHEMA,
+            "MEMORANEXUS_API_LLM_MODEL": "stub-echo",
+            "MEMORANEXUS_API_LLM_MAX_RETRIES": "0",
+            "MEMORANEXUS_API_LLM_STRATEGY": '{"mode": "failover"}',
+            "MEMORANEXUS_API_LLM_1_PROVIDER": "openai",
+            "MEMORANEXUS_API_LLM_1_MODEL": "stub-model",
+            "MEMORANEXUS_API_LLM_1_API_KEY": "stub-key",
+            "MEMORANEXUS_API_LLM_1_BASE_URL": f"{stub_server.url}/v1",
+        },
+    )
+    asyncio.run(_delete_leftover_banks(server.url))
+    yield server
+    server.stop()
+
+
+@pytest.fixture
+async def chain_client(chain_server) -> AsyncIterator[MemoraNexus]:
+    client = MemoraNexus(base_url=chain_server.url)
+    yield client
+    await client.aclose()
+
+
+@pytest.fixture
+async def chain_bank(chain_client: MemoraNexus) -> AsyncIterator[str]:
+    """A bank of this test's own on ``chain_server``, deleted when the test ends."""
+    name = f"{BANK_PREFIX}{uuid.uuid4().hex[:12]}"
+    yield name
+    with contextlib.suppress(Exception):
+        await chain_client.banks.delete_bank(name)
 
 
 @pytest.fixture(scope="session")

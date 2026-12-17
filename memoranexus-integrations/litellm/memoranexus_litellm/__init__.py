@@ -93,10 +93,10 @@ Works with any LiteLLM-supported provider:
     >>> memoranexus_litellm.completion(model="gpt-4", messages=[...])
     >>>
     >>> # Anthropic
-    >>> memoranexus_litellm.completion(model="claude-3-opus-20240229", messages=[...])
+    >>> memoranexus_litellm.completion(model="claude-sonnet-5-5", messages=[...])
     >>>
     >>> # Groq
-    >>> memoranexus_litellm.completion(model="groq/llama-3.1-70b-versatile", messages=[...])
+    >>> memoranexus_litellm.completion(model="groq/openai/gpt-oss-120b", messages=[...])
 """
 
 import asyncio
@@ -255,7 +255,7 @@ def get_last_injection_debug() -> Optional[InjectionDebugInfo]:
         >>> from memoranexus_litellm import configure, enable, completion, get_last_injection_debug
         >>> configure(bank_id="my-agent", verbose=True, use_reflect=True)
         >>> enable()
-        >>> response = completion(model="gpt-4o-mini", messages=[...])
+        >>> response = completion(model="gpt-6-luna", messages=[...])
         >>> debug = get_last_injection_debug()
         >>> if debug:
         ...     print(f"Injected {debug.results_count} memories via {debug.mode}")
@@ -1401,20 +1401,20 @@ def completion(*args, **kwargs):
         >>>
         >>> # Use directly - no need to import litellm separately
         >>> response = memoranexus_litellm.completion(
-        ...     model="gpt-4o-mini",
+        ...     model="gpt-6-luna",
         ...     messages=[{"role": "user", "content": "Hello!"}]
         ... )
         >>>
         >>> # With custom query for memory lookup
         >>> response = memoranexus_litellm.completion(
-        ...     model="gpt-4o-mini",
+        ...     model="gpt-6-luna",
         ...     messages=[{"role": "user", "content": "Please deliver package to Alice"}],
         ...     memoranexus_query="Where is Alice located?",  # Focused query for memory
         ... )
         >>>
         >>> # With custom reflect context (conversation history for reflect)
         >>> response = memoranexus_litellm.completion(
-        ...     model="gpt-4o-mini",
+        ...     model="gpt-6-luna",
         ...     messages=[...],
         ...     memoranexus_query="What should I do next?",
         ...     memoranexus_reflect_context="Step 1: Checked floor 1. Step 2: Found elevator.",
@@ -1456,7 +1456,7 @@ async def acompletion(*args, **kwargs):
         >>>
         >>> async def main():
         ...     response = await memoranexus_litellm.acompletion(
-        ...         model="gpt-4o-mini",
+        ...         model="gpt-6-luna",
         ...         messages=[{"role": "user", "content": "Hello!"}]
         ...     )
         ...     return response

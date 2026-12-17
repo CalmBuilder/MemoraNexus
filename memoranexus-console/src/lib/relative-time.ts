@@ -28,6 +28,18 @@ export function formatRelativeTime(dateStr: string, locale: string = defaultLoca
   return formatter.format(-Math.round(value), unit);
 }
 
+/**
+ * Calendar date in the viewer's timezone. The ISO form uses UTC and may
+ * point to a different day near midnight.
+ */
+export function formatLocalDate(timestamp: number | Date): string {
+  const date = new Date(timestamp);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export function formatAbsoluteDateTime(dateStr: string, locale: string = defaultLocale): string {
   const date = new Date(dateStr);
   if (!Number.isFinite(date.getTime())) return "—";

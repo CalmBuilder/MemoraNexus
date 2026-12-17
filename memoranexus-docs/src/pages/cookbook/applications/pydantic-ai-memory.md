@@ -154,7 +154,7 @@ instructions_fn = memory_instructions(
 from pydantic_ai import Agent
 
 agent = Agent(
-    "openai:gpt-4o-mini",
+    "openai:gpt-6-luna",
     system_prompt="You are a helpful assistant with long-term memory...",
     tools=tools,
     instructions=[instructions_fn],
@@ -178,7 +178,7 @@ Let the agent decide when to search memory, rather than always injecting context
 
 ```python
 agent = Agent(
-    "openai:gpt-4o-mini",
+    "openai:gpt-6-luna",
     tools=create_memoranexus_tools(client=client, bank_id="my-bank"),
 )
 ```
@@ -189,7 +189,7 @@ Auto-inject memories without giving the agent explicit retain/recall/reflect too
 
 ```python
 agent = Agent(
-    "openai:gpt-4o-mini",
+    "openai:gpt-6-luna",
     instructions=[memory_instructions(client=client, bank_id="my-bank")],
 )
 ```

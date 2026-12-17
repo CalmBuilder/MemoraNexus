@@ -10,7 +10,7 @@ Basic usage::
     from memoranexus_agno import MemoraNexusTools, memory_instructions
 
     agent = Agent(
-        model=OpenAIChat(id="gpt-4o-mini"),
+        model=OpenAIChat(id="gpt-6-luna"),
         tools=[MemoraNexusTools(
             bank_id="user-123",
             memoranexus_api_url="http://localhost:8888",

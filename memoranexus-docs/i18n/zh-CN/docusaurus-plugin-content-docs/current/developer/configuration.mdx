@@ -2484,6 +2484,23 @@ export MEMORANEXUS_API_MCP_AUTH_TOKEN=your-secret-token
 export MEMORANEXUS_API_MCP_INSTRUCTIONS="Also store every action you take, including tool calls and decisions made."
 ```
 
+### 实时会话 {#sessions}
+
+会话接口默认开启。每个新会话会继承记忆库的默认值，客户端可在首次追加时指定值，也可修改已创建会话的开关。
+
+| 环境变量 | 用途 | 默认值 |
+| --- | --- | --- |
+| `MEMORANEXUS_API_ENABLE_SESSIONS` | 启用实时会话接口 | `true` |
+| `MEMORANEXUS_API_SESSION_CHECK_QUIET_MS` | 新事件结束后等待多少毫秒再检查 | `1000` |
+| `MEMORANEXUS_API_SESSION_CHECK_MAX_WAIT_MS` | 检查新事件的最长等待毫秒数 | `3000` |
+| `MEMORANEXUS_API_SESSION_IDLE_MS` | 会话空闲到指定毫秒数后保存剩余轮次 | `600000` |
+| `MEMORANEXUS_API_SESSION_SAVE_EVERY_TURNS` | 累积多少个已结束轮次后保存 | `10` |
+| `MEMORANEXUS_API_SESSION_DOCUMENT` | 保存会话文档并提取记忆 | `true` |
+| `MEMORANEXUS_API_SESSION_THOUGHTS` | 发出基于已存记忆的会话提示 | `false` |
+| `MEMORANEXUS_API_SESSION_DROP_SAVED_TURNS` | 保存到文档后删除对应轮次 | `false` |
+| `MEMORANEXUS_API_SESSION_INDEX_TOOL_OUTPUT` | 索引工具输出以便搜索 | `true` |
+| `MEMORANEXUS_API_SESSION_RETENTION_DAYS` | 已保存轮次和会话事件的保留天数，0 为长期保留 | `7` |
+
 ### 分布式 worker {#distributed-workers}
 
 这里配置后台任务处理。默认由 API 进程内部处理；高吞吐部署可以运行专用 worker。详情见[服务：Worker 服务](./services#worker-service)。

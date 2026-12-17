@@ -476,6 +476,57 @@ class TestReflectAgentMocked:
         assert all("[REFLECT engine-id]" in m for m in tagged), tagged
 
     @pytest.mark.asyncio
+    async def test_info_log_carries_lengths_not_the_users_words(self, mock_llm, mock_functions, caplog):
+        """The query, the tool queries and the answer are personal data (#7428)."""
+        mock_functions["search_mental_models_fn"].return_value = {
+            "mental_models": [{"id": "mm-1", "name": "P", "content": "Fresh.", "is_stale": False}]
+        }
+        mock_llm.call_with_tools.side_effect = [
+            self._mm_call(query="knee pain"),
+            LLMToolCallResult(
+                tool_calls=[
+                    LLMToolCall(
+                        id="2",
+                        name="done",
+                        arguments={"answer": "Your knee pain answer.", "mental_model_ids": ["mm-1"]},
+                    )
+                ],
+                finish_reason="tool_calls",
+            ),
+        ]
+
+        async def run(level: int) -> str:
+            caplog.clear()
+            with caplog.at_level(level, logger="memoranexus_api.engine.reflect.agent"):
+                await run_reflect_agent(
+                    llm_config=mock_llm,
+                    bank_id="test-bank",
+                    query="my private knee pain question",
+                    bank_profile={"name": "Test", "mission": "Testing"},
+                    has_mental_models=True,
+                    budget="low",
+                    max_iterations=5,
+                    reflect_id="engine-id",
+                    **mock_functions,
+                )
+            return "\n".join(r.getMessage() for r in caplog.records if r.levelno >= level)
+
+        info = await run(logging.INFO)
+        assert "knee" not in info
+        assert "query_length=29" in info
+        assert "answer_length=" in info
+        assert "search_mental_models((query_length=9," in info
+
+        mock_llm.call_with_tools.side_effect = [
+            self._mm_call(),
+            LLMToolCallResult(
+                tool_calls=[LLMToolCall(id="2", name="done", arguments={"answer": "Your knee pain answer."})],
+                finish_reason="tool_calls",
+            ),
+        ]
+        assert "my private knee pain question" in await run(logging.DEBUG)
+
+    @pytest.mark.asyncio
     async def test_stale_mental_model_gets_no_answer_now_guidance(self, mock_llm, mock_functions):
         mock_functions["search_mental_models_fn"].return_value = {
             "mental_models": [{"id": "mm-1", "name": "P", "content": "Old.", "is_stale": True}]
@@ -548,7 +599,9 @@ class TestReflectAgentMocked:
             assert "respond in that SAME language" not in messages[0]["content"]
             assert "Respond exclusively in English" not in messages[0]["content"]
             assert messages[1]["role"] == "user"
-            assert messages[1]["content"].startswith("张伟负责什么工作？")
+            # The current time opens the message (#6422); the question follows it.
+            assert messages[1]["content"].startswith("## Current Date and Time")
+            assert "\n\n张伟负责什么工作？" in messages[1]["content"]
             assert "Respond exclusively in English" in messages[1]["content"]
             # The done tool schema is the last thing the model reads before writing the
             # answer; its own "SAME language" rule has to go too, or it wins from there.
@@ -604,6 +657,8 @@ class TestReflectAgentMocked:
         assert all(call.kwargs["temperature"] == 0.17 for call in mock_llm.call_with_tools.await_args_list)
         rewrite_user_msg = mock_llm.call.await_args.kwargs["messages"][1]["content"]
         assert "Target budget: 8 tokens" in rewrite_user_msg
+        # What to keep depends on what was asked, so the rewrite sees the question (#7247).
+        assert "Question:\ntest query\n\nText to rewrite:" in rewrite_user_msg
         assert result.usage.total_tokens == 150
         assert result.llm_trace[-1].scope == "final_rewrite"
 
@@ -661,6 +716,8 @@ class TestReflectAgentMocked:
         assert mock_llm.call.await_count == 2
         rewrite_user_msg = mock_llm.call.await_args.kwargs["messages"][1]["content"]
         assert "Target budget: 8 tokens" in rewrite_user_msg
+        # What to keep depends on what was asked, so the rewrite sees the question (#7247).
+        assert "Question:\ntest query\n\nText to rewrite:" in rewrite_user_msg
         # Uncapped transport on the rewrite as well -- the budget is a prompt target (#3365).
         assert mock_llm.call.await_args.kwargs["max_completion_tokens"] is None
         assert mock_llm.call.await_args.kwargs["temperature"] == 0.17
@@ -1724,6 +1781,32 @@ class TestReflectAgentMocked:
         assert f"under {cap} tokens" in final_prompt
 
     @pytest.mark.asyncio
+    async def test_wall_timeout_logs_the_trace_so_far(self, mock_llm, mock_functions, caplog):
+        """A run cut off mid-call still logs the calls it made (#7310)."""
+
+        async def recall_then_hang(*args, **kwargs):
+            if mock_llm.call_with_tools.await_count > 1:
+                await asyncio.Event().wait()
+            return LLMToolCallResult(
+                tool_calls=[LLMToolCall(id="1", name="recall", arguments={"query": "q"})],
+                finish_reason="tool_calls",
+            )
+
+        mock_llm.call_with_tools.side_effect = recall_then_hang
+        with caplog.at_level(logging.INFO), pytest.raises(TimeoutError):
+            async with asyncio.timeout(3):
+                await run_reflect_agent(
+                    llm_config=mock_llm,
+                    bank_id="test-bank",
+                    query="test query",
+                    bank_profile={"name": "Test", "mission": "Testing"},
+                    reflect_id="rid",
+                    **mock_functions,
+                )
+        line = next(r.getMessage() for r in caplog.records if "[REFLECT rid] interrupted" in r.getMessage())
+        assert "iterations=1 |" in line and "tools=[recall(" in line
+
+    @pytest.mark.asyncio
     async def test_max_iterations_reached(self, mock_llm, mock_functions):
         """Test that agent stops after max iterations even with errors."""
         # LLM keeps calling unknown tools
@@ -2215,6 +2298,8 @@ class TestOverBudgetDocumentTrim:
 
         assert result.text == "## Ops\n\nShort."
         assert mock_llm.call.await_count == 1
+        # A page's trim sees the question too (#7247).
+        assert "Question:\nq\n\nDocument to shorten:" in mock_llm.call.await_args.kwargs["messages"][1]["content"]
 
 
 class TestContextOverflowHelpers:
@@ -3584,6 +3669,26 @@ class TestFreeTurnsSignalReady:
         assert [c.scope for c in result.llm_trace] == ["agent_1", "agent_2", "closing_done"]
 
     @pytest.mark.asyncio
+    async def test_the_closing_request_lets_a_chain_pass_over_an_unusable_done(self):
+        """A fallback chain asks its next member when this check refuses the closing reply (#7313)."""
+        llm = MagicMock()
+        llm.call_with_tools = AsyncMock(
+            side_effect=[
+                self._call("recall", "r", query="q"),
+                self._call("answer_ready", "ready"),
+                self._call("done", "d", answer="the answer", memory_ids=["mem-1"]),
+            ]
+        )
+
+        await self._reflect(llm, self._functions())
+
+        accept = llm.call_with_tools.await_args_list[-1].kwargs["accept_reply"]
+        assert accept(self._call("done", "d", answer="the answer"))
+        assert not accept(self._call("done", "d", _raw="not json"))
+        assert not accept(self._call("done", "d", answer_found=True))
+        assert not accept(LLMToolCallResult(content="prose only"))
+
+    @pytest.mark.asyncio
     async def test_retrieval_called_with_answer_ready_still_runs(self):
         recall = AsyncMock(return_value={"memories": [{"id": "mem-1", "content": "m"}]})
         llm = MagicMock()
@@ -3745,6 +3850,7 @@ async def test_done_with_malformed_id_fields_keeps_the_answer():
         reflect_id="r",
         directives_applied=[],
         presenter=ToolResultPresenter(),
+        query="q",
     )
 
     assert result.text == "The answer."

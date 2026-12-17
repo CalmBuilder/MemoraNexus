@@ -190,6 +190,10 @@ ENV_LLM_DEFAULT_HEADERS = "MEMORANEXUS_API_LLM_DEFAULT_HEADERS"
 # "openai_prompt_cache_key" sends OpenAI's prompt_cache_key field. See
 # engine/cache_affinity.py. Per-operation variants override the global one.
 ENV_LLM_CACHE_AFFINITY = "MEMORANEXUS_API_LLM_CACHE_AFFINITY"
+# Extra hosts (comma-separated, exact or parent domain) treated like opencode.ai, so a
+# self-hosted gateway fronting OpenCode also gets the required x-opencode-session
+# header (#4071, #7434). Added on top of the built-in opencode.ai.
+ENV_LLM_OPENCODE_DOMAINS = "MEMORANEXUS_API_LLM_OPENCODE_DOMAINS"
 # Grammar-enforced structured output. The global flag applies to every internal
 # LLM call; the per-operation variants override it for a single operation, so an
 # operator can enable strict schema where it fixes malformed/truncated JSON
@@ -598,6 +602,9 @@ ENV_EMBEDDINGS_LOCAL_MODEL = "MEMORANEXUS_API_EMBEDDINGS_LOCAL_MODEL"
 ENV_EMBEDDINGS_LOCAL_FORCE_CPU = "MEMORANEXUS_API_EMBEDDINGS_LOCAL_FORCE_CPU"
 ENV_EMBEDDINGS_LOCAL_TRUST_REMOTE_CODE = "MEMORANEXUS_API_EMBEDDINGS_LOCAL_TRUST_REMOTE_CODE"
 ENV_EMBEDDINGS_LOCAL_MAX_CONCURRENT = "MEMORANEXUS_API_EMBEDDINGS_LOCAL_MAX_CONCURRENT"
+# Share one copy of the local (SentenceTransformers) embedding/reranker models between
+# every MemoraNexus process on the machine (see engine/shared_models.py).
+ENV_LOCAL_MODELS_SHARED = "MEMORANEXUS_API_LOCAL_MODELS_SHARED"
 ENV_EMBEDDINGS_ONNX_MODEL_ID = "MEMORANEXUS_API_EMBEDDINGS_ONNX_MODEL_ID"
 ENV_EMBEDDINGS_ONNX_MODEL_PATH = "MEMORANEXUS_API_EMBEDDINGS_ONNX_MODEL_PATH"
 ENV_EMBEDDINGS_ONNX_TOKENIZER_NAME_OR_PATH = "MEMORANEXUS_API_EMBEDDINGS_ONNX_TOKENIZER_NAME_OR_PATH"
@@ -746,6 +753,7 @@ ENV_RERANKER_TEI_HTTP_TIMEOUT = "MEMORANEXUS_API_RERANKER_TEI_HTTP_TIMEOUT"
 ENV_RERANKER_COHERE_TIMEOUT = "MEMORANEXUS_API_RERANKER_COHERE_TIMEOUT"
 ENV_RERANKER_COHERE_MAX_CONCURRENT = "MEMORANEXUS_API_RERANKER_COHERE_MAX_CONCURRENT"
 ENV_RERANKER_OPENROUTER_TIMEOUT = "MEMORANEXUS_API_RERANKER_OPENROUTER_TIMEOUT"
+ENV_RERANKER_OPENROUTER_EXTRA_BODY = "MEMORANEXUS_API_RERANKER_OPENROUTER_EXTRA_BODY"
 ENV_RERANKER_ZEROENTROPY_TIMEOUT = "MEMORANEXUS_API_RERANKER_ZEROENTROPY_TIMEOUT"
 ENV_RERANKER_SILICONFLOW_TIMEOUT = "MEMORANEXUS_API_RERANKER_SILICONFLOW_TIMEOUT"
 ENV_RERANKER_ALIBABA_TIMEOUT = "MEMORANEXUS_API_RERANKER_ALIBABA_TIMEOUT"
@@ -799,6 +807,8 @@ ENV_RERANKER_TYPESAFE_PRUNE_CANDIDATES = "MEMORANEXUS_API_RERANKER_TYPESAFE_PRUN
 # Alibaba Cloud DashScope configuration (reranker only)
 ENV_RERANKER_ALIBABA_API_KEY = "MEMORANEXUS_API_RERANKER_ALIBABA_API_KEY"
 ENV_RERANKER_ALIBABA_MODEL = "MEMORANEXUS_API_RERANKER_ALIBABA_MODEL"
+ENV_RERANKER_ALIBABA_BASE_URL = "MEMORANEXUS_API_RERANKER_ALIBABA_BASE_URL"
+ENV_RERANKER_ALIBABA_INSTRUCT = "MEMORANEXUS_API_RERANKER_ALIBABA_INSTRUCT"
 
 # Google Discovery Engine reranker configuration
 ENV_RERANKER_GOOGLE_MODEL = "MEMORANEXUS_API_RERANKER_GOOGLE_MODEL"
@@ -815,6 +825,7 @@ ENV_DECISION_MODEL_BASE_URL = "MEMORANEXUS_API_DECISION_MODEL_BASE_URL"
 ENV_DECISION_MODEL_TIMEOUT = "MEMORANEXUS_API_DECISION_MODEL_TIMEOUT"
 ENV_DECISION_MODEL_MAX_CONCURRENT = "MEMORANEXUS_API_DECISION_MODEL_MAX_CONCURRENT"
 ENV_DECISION_MODEL_MAX_REQUEST_TOKENS = "MEMORANEXUS_API_DECISION_MODEL_MAX_REQUEST_TOKENS"
+ENV_DECISION_MODEL_MAX_QUESTIONS = "MEMORANEXUS_API_DECISION_MODEL_MAX_QUESTIONS"
 ENV_DECISION_MODEL_VISION = "MEMORANEXUS_API_DECISION_MODEL_VISION"
 ENV_DECISION_MODEL_TOKENIZER = "MEMORANEXUS_API_DECISION_MODEL_TOKENIZER"
 ENV_RECALL_DECISION_MODEL_PRUNE = "MEMORANEXUS_API_RECALL_DECISION_MODEL_PRUNE"
@@ -1073,6 +1084,7 @@ ENV_DEFAULT_TIMEZONE = "MEMORANEXUS_API_DEFAULT_TIMEZONE"
 ENV_ENABLE_DOCUMENT_EXPORT_API = "MEMORANEXUS_API_ENABLE_DOCUMENT_EXPORT_API"
 ENV_ENABLE_DOCUMENT_IMPORT_API = "MEMORANEXUS_API_ENABLE_DOCUMENT_IMPORT_API"
 ENV_ENABLE_KB = "MEMORANEXUS_API_ENABLE_KB"
+ENV_ENABLE_SESSIONS = "MEMORANEXUS_API_ENABLE_SESSIONS"
 
 # Observations settings (consolidated knowledge from facts)
 ENV_ENABLE_OBSERVATIONS = "MEMORANEXUS_API_ENABLE_OBSERVATIONS"
@@ -1166,6 +1178,18 @@ ENV_WORKER_TASK_RETRY_BACKOFF_SECONDS = "MEMORANEXUS_API_WORKER_TASK_RETRY_BACKO
 ENV_WORKER_HTTP_PORT = "MEMORANEXUS_API_WORKER_HTTP_PORT"
 ENV_WORKER_MAX_SLOTS = "MEMORANEXUS_API_WORKER_MAX_SLOTS"
 ENV_WORKER_SHUTDOWN_DRAIN_SECONDS = "MEMORANEXUS_API_WORKER_SHUTDOWN_DRAIN_SECONDS"
+
+# Live sessions: how long MemoraNexus lets a session settle before it checks a moment
+ENV_SESSION_CHECK_QUIET_MS = "MEMORANEXUS_API_SESSION_CHECK_QUIET_MS"
+ENV_SESSION_CHECK_MAX_WAIT_MS = "MEMORANEXUS_API_SESSION_CHECK_MAX_WAIT_MS"
+ENV_SESSION_IDLE_MS = "MEMORANEXUS_API_SESSION_IDLE_MS"
+ENV_SESSION_SAVE_EVERY_TURNS = "MEMORANEXUS_API_SESSION_SAVE_EVERY_TURNS"
+# A session's flags when it is created without them (per bank)
+ENV_SESSION_DOCUMENT = "MEMORANEXUS_API_SESSION_DOCUMENT"
+ENV_SESSION_THOUGHTS = "MEMORANEXUS_API_SESSION_THOUGHTS"
+ENV_SESSION_DROP_SAVED_TURNS = "MEMORANEXUS_API_SESSION_DROP_SAVED_TURNS"
+ENV_SESSION_INDEX_TOOL_OUTPUT = "MEMORANEXUS_API_SESSION_INDEX_TOOL_OUTPUT"
+ENV_SESSION_RETENTION_DAYS = "MEMORANEXUS_API_SESSION_RETENTION_DAYS"
 # How long a task shed for store backpressure is held before it is retried.
 ENV_BACKPRESSURE_DEFER_SECONDS = "MEMORANEXUS_API_BACKPRESSURE_DEFER_SECONDS"
 ENV_OPERATION_RETENTION_DAYS = "MEMORANEXUS_API_OPERATION_RETENTION_DAYS"
@@ -1193,6 +1217,7 @@ WORKER_SLOT_TYPE_DEFAULTS: dict[str, int] = {
     "import_bank": 0,
     "export_bank": 0,
     "clone_bank": 0,
+    "delete_documents": 0,
     "knowledge_ingest": 0,
 }
 
@@ -1318,6 +1343,7 @@ ENV_FAIL_ON_EXTRACTION_ERRORS = "MEMORANEXUS_API_FAIL_ON_EXTRACTION_ERRORS"
 
 # LLM request tracing settings
 ENV_LLM_TRACE_ENABLED = "MEMORANEXUS_API_LLM_TRACE_ENABLED"
+ENV_LLM_TRACE_DETAIL = "MEMORANEXUS_API_LLM_TRACE_DETAIL"
 ENV_LLM_TRACE_SCOPES = "MEMORANEXUS_API_LLM_TRACE_SCOPES"
 ENV_LLM_TRACE_EXCLUDE_SCOPES = "MEMORANEXUS_API_LLM_TRACE_EXCLUDE_SCOPES"
 ENV_LLM_TRACE_RETENTION_DAYS = "MEMORANEXUS_API_LLM_TRACE_RETENTION_DAYS"
@@ -1475,6 +1501,7 @@ DEFAULT_EMBEDDINGS_LOCAL_MODEL = "BAAI/bge-small-en-v1.5"
 DEFAULT_EMBEDDINGS_LOCAL_FORCE_CPU = False  # Force CPU mode for local embeddings
 DEFAULT_EMBEDDINGS_LOCAL_TRUST_REMOTE_CODE = False  # Security: disabled by default, required for some models
 DEFAULT_EMBEDDINGS_LOCAL_MAX_CONCURRENT = 4  # Threads that run the local model; each keeps its own native pools (#6110)
+DEFAULT_LOCAL_MODELS_SHARED = False
 DEFAULT_EMBEDDINGS_ONNX_MODEL_ID = "intfloat/multilingual-e5-small"
 DEFAULT_EMBEDDINGS_ONNX_FILE = "onnx/model.onnx"
 DEFAULT_EMBEDDINGS_ONNX_MAX_TOKENS = 512
@@ -1781,6 +1808,9 @@ DEFAULT_RERANKER_TYPESAFE_MAX_CONCURRENT = 24
 DEFAULT_RERANKER_TYPESAFE_PRUNE_CANDIDATES = False
 
 DEFAULT_RERANKER_ALIBABA_MODEL = "qwen3-rerank"
+# Full rerank endpoint URL. A native DashScope URL (.../api/v1/services/rerank/...) switches
+# the request/response format to the native one; see DashScopeRerankClient.
+DEFAULT_RERANKER_ALIBABA_BASE_URL = "https://dashscope.aliyuncs.com/compatible-api/v1/reranks"
 
 DEFAULT_RERANKER_GOOGLE_MODEL = "semantic-ranker-default-004"
 
@@ -1806,6 +1836,8 @@ class _DecisionProviderDefaults:
     #: Most tokens one request may carry, sized for the model's window; None takes
     #: DEFAULT_DECISION_MODEL_MAX_REQUEST_TOKENS.
     max_request_tokens: int | None = None
+    # Most questions one request may carry; None uses the provider default.
+    max_questions: int | None = None
 
 
 # "none": no decision model; operations that could use one keep their LLM-only path.
@@ -1820,13 +1852,22 @@ DECISION_MODEL_PROVIDER_DEFAULTS = {
         max_request_tokens=54_000,
     ),
     "typesafe": _DecisionProviderDefaults(model="jev-latest", base_url="https://api.typesafe.ai", tokenizer="jev"),
-    "cloudflare": _DecisionProviderDefaults(model="clef", base_url=None),
+    # Clef refuses a request of more than 64 questions ("questions must contain 1-64 fields", #7355).
+    "cloudflare": _DecisionProviderDefaults(model="clef", base_url=None, max_questions=64),
     "openai": _DecisionProviderDefaults(model="gpt-6-luna", base_url="https://api.openai.com"),
+    # Gemini's Decisions API: a 262,144-token window, less a margin for counting it with another
+    # vocabulary; up to 1,000 questions a request, so the System One default (700) already fits.
+    "gemini": _DecisionProviderDefaults(
+        model="gemini-decision-1",
+        base_url="https://generativelanguage.googleapis.com",
+        max_request_tokens=220_000,
+    ),
 }
 DECISION_MODEL_PROVIDERS = ("none", *DECISION_MODEL_PROVIDER_DEFAULTS)
-# Providers whose endpoint is System One itself (<base_url>/v1/systemone): the ones reflect's
-# decision-orchestrated mode runs on (MemoryEngine._reflect_decision_model).
-SYSTEM_ONE_DECISION_MODEL_PROVIDERS = frozenset({"memoranexus", "typesafe"})
+# The providers reflect's decision-orchestrated mode and the delta page gate run on
+# (MemoryEngine._reflect_decision_model): the ones measured there. Every provider speaks the same
+# questions through DecisionModel, so this is a list of what was checked, not of what can work.
+REFLECT_DECISION_MODEL_PROVIDERS = frozenset({"memoranexus", "typesafe", "cloudflare", "gemini", "openai"})
 DEFAULT_DECISION_MODEL_PROVIDER = "none"
 DEFAULT_DECISION_MODEL_TIMEOUT = 60.0
 DEFAULT_DECISION_MODEL_MAX_CONCURRENT = 24
@@ -2220,6 +2261,11 @@ DEFAULT_ENABLE_DOCUMENT_IMPORT_API = True
 # Off, the knowledge bank HTTP routes answer 404, reflect ignores linked knowledge banks and the UI
 # hides them.
 DEFAULT_ENABLE_KB = True
+# Live sessions (append, notes, thoughts). On by default: a session only stores and saves turns, the
+# model calls (thoughts) are a per-session flag that is off by default (DEFAULT_SESSION_THOUGHTS).
+# Off, their HTTP routes answer 404 (clients fall back to retaining per turn), their MCP tools are
+# hidden and the UI hides the Sessions tab. Was off until launch (2026-12).
+DEFAULT_ENABLE_SESSIONS = True
 
 # Observations defaults (consolidated knowledge from facts)
 DEFAULT_ENABLE_OBSERVATIONS = True  # Observations enabled by default
@@ -2384,6 +2430,29 @@ DEFAULT_WORKER_POLL_INTERVAL_MS = 500  # Poll database every 500ms
 DEFAULT_WORKER_MAX_RETRIES = 3  # Max retries before marking task failed
 DEFAULT_WORKER_TASK_RETRY_BACKOFF_SECONDS = 60  # Seconds between retries on transient task failure
 DEFAULT_WORKER_HTTP_PORT = 8889  # HTTP port for worker metrics/health
+
+# A moment is checked once its session has been quiet this long, or at the latest this long after
+# it appeared: an agent's plan and the command right after it are one check, not two. The values
+# the sde-bench client watcher used (1s quiet, 3s at most).
+DEFAULT_SESSION_CHECK_QUIET_MS = 1000
+DEFAULT_SESSION_CHECK_MAX_WAIT_MS = 3000
+# A session quiet this long is idle: its unsaved turns are saved (a client that stopped mid-turn).
+DEFAULT_SESSION_IDLE_MS = 600_000
+# A session with `document` on is saved into its document once this many turns have ended since the
+# last save (and when it goes idle). Each save appends to the document and re-chunks it, so saving
+# every turn paid that for every reply.
+DEFAULT_SESSION_SAVE_EVERY_TURNS = 10
+# A new session's flags, unless its first append sets them: saved into its document, no thoughts,
+# its turns kept after the save, tool outputs searchable.
+DEFAULT_SESSION_DOCUMENT = True
+DEFAULT_SESSION_THOUGHTS = False
+DEFAULT_SESSION_DROP_SAVED_TURNS = False
+DEFAULT_SESSION_INDEX_TOOL_OUTPUT = True
+# Sessions' turns and moments are kept this many days, like the LLM request log: the conversation is
+# memory once saved into its document, and the turn table is the one that grows with every message
+# (562 MB for 3.5k sessions on a live bank, 2026-12-09). A turn not saved yet is never removed. 0 keeps
+# them forever.
+DEFAULT_SESSION_RETENTION_DAYS = 7
 DEFAULT_WORKER_MAX_SLOTS = 10  # Total concurrent tasks per worker
 # How long shutdown waits for in-flight tasks before cancelling them and handing their
 # rows back to 'pending'. Counted from SIGTERM. Drain + ~5s cancel + ~2s release must fit
@@ -2526,6 +2595,8 @@ DEFAULT_FAIL_ON_EXTRACTION_ERRORS = (
 
 # LLM request tracing defaults
 DEFAULT_LLM_TRACE_ENABLED = True  # Enabled by default
+LLM_TRACE_DETAILS = frozenset({"full", "metadata"})
+DEFAULT_LLM_TRACE_DETAIL = "full"  # "metadata" stores no prompts, replies, request details or error text
 DEFAULT_LLM_TRACE_SCOPES = ""  # Empty = trace all call scopes
 DEFAULT_LLM_TRACE_EXCLUDE_SCOPES = ""  # Empty = exclude nothing
 DEFAULT_LLM_TRACE_RETENTION_DAYS = 1  # Retain trace rows for 1 day by default
@@ -3339,6 +3410,8 @@ class RerankerMemberConfig:
     openrouter_model: str
     openrouter_base_url: str
     openrouter_timeout: float
+    # Merged into every rerank request body, e.g. {"provider": {"zdr": true}} for OpenRouter routing.
+    openrouter_extra_body: dict | None
     # flashrank
     flashrank_model: str
     flashrank_cache_dir: str | None
@@ -3383,6 +3456,8 @@ class RerankerMemberConfig:
     alibaba_api_key: str | None
     alibaba_model: str
     alibaba_timeout: float
+    alibaba_base_url: str
+    alibaba_instruct: str | None
     # google
     google_model: str
     google_project_id: str | None
@@ -3511,6 +3586,7 @@ def _parse_reranker_members() -> list[RerankerMemberConfig]:
                 openrouter_model=_member_str(base, "OPENROUTER_MODEL", DEFAULT_RERANKER_OPENROUTER_MODEL),
                 openrouter_base_url=_member_str(base, "OPENROUTER_BASE_URL", DEFAULT_RERANKER_OPENROUTER_BASE_URL),
                 openrouter_timeout=_member_float(base, "OPENROUTER_TIMEOUT", DEFAULT_RERANKER_OPENROUTER_TIMEOUT),
+                openrouter_extra_body=json.loads(os.getenv(base + "OPENROUTER_EXTRA_BODY", "null")),
                 flashrank_model=_member_str(base, "FLASHRANK_MODEL", DEFAULT_RERANKER_FLASHRANK_MODEL),
                 flashrank_cache_dir=_member_opt_str(base, "FLASHRANK_CACHE_DIR"),
                 flashrank_cpu_mem_arena=_member_bool(
@@ -3557,6 +3633,8 @@ def _parse_reranker_members() -> list[RerankerMemberConfig]:
                 alibaba_api_key=_member_opt_str(base, "ALIBABA_API_KEY"),
                 alibaba_model=_member_str(base, "ALIBABA_MODEL", DEFAULT_RERANKER_ALIBABA_MODEL),
                 alibaba_timeout=_member_float(base, "ALIBABA_TIMEOUT", DEFAULT_RERANKER_ALIBABA_TIMEOUT),
+                alibaba_base_url=_member_str(base, "ALIBABA_BASE_URL", DEFAULT_RERANKER_ALIBABA_BASE_URL),
+                alibaba_instruct=_member_opt_str(base, "ALIBABA_INSTRUCT"),
                 google_model=_member_str(base, "GOOGLE_MODEL", DEFAULT_RERANKER_GOOGLE_MODEL),
                 google_project_id=_member_opt_str(base, "GOOGLE_PROJECT_ID"),
                 google_service_account_key=_member_opt_str(base, "GOOGLE_SERVICE_ACCOUNT_KEY"),
@@ -3632,6 +3710,8 @@ class DecisionModelConfig:
     max_concurrent: int
     #: None: the endpoint fits requests itself, so they are split only to stay under its body-size limit.
     max_request_tokens: int | None
+    #: Most questions one request may carry; None: the System One default (MAX_QUESTIONS).
+    max_questions: int | None = None
     #: The vocabulary ``max_request_tokens`` and the reranker's caps are counted in; None
     #: counts with MEMORANEXUS_API_TOKENIZER_ENCODING.
     tokenizer: str | None = None
@@ -3950,6 +4030,7 @@ class MemoraNexusConfig:
     embeddings_local_force_cpu: bool
     embeddings_local_trust_remote_code: bool
     embeddings_local_max_concurrent: int
+    local_models_shared: bool
     embeddings_onnx_model_id: str
     embeddings_onnx_model_path: str | None
     embeddings_onnx_tokenizer_name_or_path: str | None
@@ -4072,6 +4153,8 @@ class MemoraNexusConfig:
     reranker_alibaba_api_key: str | None
     reranker_alibaba_model: str
     reranker_alibaba_timeout: float
+    reranker_alibaba_base_url: str
+    reranker_alibaba_instruct: str | None
     reranker_google_model: str
     reranker_google_project_id: str | None
     reranker_google_service_account_key: str | None
@@ -4197,6 +4280,7 @@ class MemoraNexusConfig:
     enable_document_export_api: bool
     enable_document_import_api: bool
     enable_kb: bool
+    enable_sessions: bool
 
     # Observations settings (consolidated knowledge from facts)
     enable_observations: bool
@@ -4311,6 +4395,15 @@ class MemoraNexusConfig:
     worker_enabled: bool
     worker_id: str | None
     worker_poll_interval_ms: int
+    session_check_quiet_ms: int
+    session_check_max_wait_ms: int
+    session_idle_ms: int
+    session_save_every_turns: int
+    session_document: bool
+    session_thoughts: bool
+    session_drop_saved_turns: bool
+    session_retention_days: int  # 0 = keep forever
+    session_index_tool_output: bool
     worker_max_retries: int
     worker_task_retry_backoff_seconds: int
     worker_http_port: int
@@ -4370,6 +4463,7 @@ class MemoraNexusConfig:
 
     # LLM request tracing configuration (static - server-level only)
     llm_trace_enabled: bool  # Master switch for per-bank LLM request tracing
+    llm_trace_detail: str  # "full" stores prompts and replies; "metadata" only usage, timing and status
     llm_trace_scopes: list[str]  # Allowlist of call scopes to trace (empty = all)
     llm_trace_exclude_scopes: list[str]  # Call scopes never traced; wins over the allowlist
     llm_trace_retention_days: int  # -1 = keep forever, >0 = delete after N days
@@ -4404,6 +4498,7 @@ class MemoraNexusConfig:
     embeddings_gemini_batch_size: int = DEFAULT_EMBEDDINGS_GEMINI_BATCH_SIZE
     embeddings_openai_dimensions: int | None = None
     embeddings_openai_extra_body: dict | None = None
+    reranker_openrouter_extra_body: dict | None = None
     embeddings_query_prefix: str = DEFAULT_EMBEDDINGS_QUERY_PREFIX
     embeddings_passage_prefix: str = DEFAULT_EMBEDDINGS_PASSAGE_PREFIX
     embeddings_zeroentropy_api_key: str | None = None
@@ -4466,6 +4561,11 @@ class MemoraNexusConfig:
     webhook_allowed_hosts: list[str] = field(default_factory=list)
     webhook_expose_response_body: bool = DEFAULT_WEBHOOK_EXPOSE_RESPONSE_BODY
 
+    # Extra OpenCode hosts (static, server-level): which hosts are OpenCode upstreams
+    # is a fact about the deployment's network, not a per-bank behaviour.
+    # See ENV_LLM_OPENCODE_DOMAINS and engine/cache_affinity.is_opencode_host.
+    llm_opencode_domains: list[str] = field(default_factory=list)
+
     # Headers forwarded to extensions via RequestContext.extra_headers (static,
     # server-level only — deliberately NOT per-bank configurable: a tenant must
     # not be able to widen the set of request headers its own extension code
@@ -4503,6 +4603,8 @@ class MemoraNexusConfig:
     decision_model_max_concurrent: int = DEFAULT_DECISION_MODEL_MAX_CONCURRENT
     # None: the provider's default (DecisionModelConfig.max_request_tokens holds the resolved value).
     decision_model_max_request_tokens: int | None = None
+    # None: the provider's default (DecisionModelConfig.max_questions holds the resolved value).
+    decision_model_max_questions: int | None = None
     #: Whether the decision model is shown pictures (reflect's knowledge-bank pictures, when it
     #: asks "is this enough?"). Server-wide, for the System One providers only.
     decision_model_vision: bool = DEFAULT_DECISION_MODEL_VISION
@@ -4687,6 +4789,11 @@ class MemoraNexusConfig:
         "mcp_enabled_tools",
         # Instructions sent to MCP clients when they connect to the bank
         "mcp_server_instructions",
+        # A new session's flags (sessions/service.py), per bank
+        "session_document",
+        "session_thoughts",
+        "session_drop_saved_turns",
+        "session_index_tool_output",
         # Audit logging on/off, per bank. The actions allowlist and retention
         # window remain server-level and are deliberately not configurable.
         "audit_log_enabled",
@@ -4823,6 +4930,7 @@ class MemoraNexusConfig:
             openrouter_model=self.reranker_openrouter_model,
             openrouter_base_url=self.reranker_openrouter_base_url,
             openrouter_timeout=self.reranker_openrouter_timeout,
+            openrouter_extra_body=self.reranker_openrouter_extra_body,
             # flashrank has no MemoraNexusConfig fields — it is read from the env directly
             flashrank_model=os.environ.get(ENV_RERANKER_FLASHRANK_MODEL, DEFAULT_RERANKER_FLASHRANK_MODEL),
             flashrank_cache_dir=os.environ.get(ENV_RERANKER_FLASHRANK_CACHE_DIR, DEFAULT_RERANKER_FLASHRANK_CACHE_DIR),
@@ -4870,6 +4978,8 @@ class MemoraNexusConfig:
             alibaba_api_key=self.reranker_alibaba_api_key,
             alibaba_model=self.reranker_alibaba_model,
             alibaba_timeout=self.reranker_alibaba_timeout,
+            alibaba_base_url=self.reranker_alibaba_base_url,
+            alibaba_instruct=self.reranker_alibaba_instruct,
             google_model=self.reranker_google_model,
             google_project_id=self.reranker_google_project_id,
             google_service_account_key=self.reranker_google_service_account_key,
@@ -5454,6 +5564,7 @@ class MemoraNexusConfig:
             embeddings_local_max_concurrent=int(
                 getenv(ENV_EMBEDDINGS_LOCAL_MAX_CONCURRENT, str(DEFAULT_EMBEDDINGS_LOCAL_MAX_CONCURRENT))
             ),
+            local_models_shared=_parse_boolean_env(ENV_LOCAL_MODELS_SHARED, DEFAULT_LOCAL_MODELS_SHARED),
             embeddings_onnx_model_id=getenv(ENV_EMBEDDINGS_ONNX_MODEL_ID, DEFAULT_EMBEDDINGS_ONNX_MODEL_ID),
             embeddings_onnx_model_path=getenv(ENV_EMBEDDINGS_ONNX_MODEL_PATH) or None,
             embeddings_onnx_tokenizer_name_or_path=getenv(ENV_EMBEDDINGS_ONNX_TOKENIZER_NAME_OR_PATH) or None,
@@ -5781,6 +5892,7 @@ class MemoraNexusConfig:
             reranker_openrouter_timeout=float(
                 os.getenv(ENV_RERANKER_OPENROUTER_TIMEOUT, str(DEFAULT_RERANKER_OPENROUTER_TIMEOUT))
             ),
+            reranker_openrouter_extra_body=json.loads(os.getenv(ENV_RERANKER_OPENROUTER_EXTRA_BODY, "null")),
             # LiteLLM reranker (with backward-compatible fallback to shared config)
             reranker_litellm_api_base=os.getenv(ENV_RERANKER_LITELLM_API_BASE)
             or os.getenv(ENV_LITELLM_API_BASE, DEFAULT_LITELLM_API_BASE),
@@ -5850,6 +5962,8 @@ class MemoraNexusConfig:
             reranker_alibaba_timeout=float(
                 os.getenv(ENV_RERANKER_ALIBABA_TIMEOUT, str(DEFAULT_RERANKER_ALIBABA_TIMEOUT))
             ),
+            reranker_alibaba_base_url=os.getenv(ENV_RERANKER_ALIBABA_BASE_URL) or DEFAULT_RERANKER_ALIBABA_BASE_URL,
+            reranker_alibaba_instruct=os.getenv(ENV_RERANKER_ALIBABA_INSTRUCT) or None,
             # Google Discovery Engine reranker (with fallback to LLM Vertex AI keys)
             reranker_google_model=os.getenv(ENV_RERANKER_GOOGLE_MODEL, DEFAULT_RERANKER_GOOGLE_MODEL),
             reranker_google_project_id=os.getenv(ENV_RERANKER_GOOGLE_PROJECT_ID)
@@ -5871,6 +5985,9 @@ class MemoraNexusConfig:
                 int(max_request_tokens)
                 if (max_request_tokens := os.getenv(ENV_DECISION_MODEL_MAX_REQUEST_TOKENS))
                 else None
+            ),
+            decision_model_max_questions=(
+                int(max_questions) if (max_questions := os.getenv(ENV_DECISION_MODEL_MAX_QUESTIONS)) else None
             ),
             decision_model_tokenizer=os.getenv(ENV_DECISION_MODEL_TOKENIZER) or None,
             decision_model_vision=os.getenv(ENV_DECISION_MODEL_VISION, str(DEFAULT_DECISION_MODEL_VISION)).lower()
@@ -6213,6 +6330,7 @@ class MemoraNexusConfig:
             ).lower()
             == "true",
             enable_kb=os.getenv(ENV_ENABLE_KB, str(DEFAULT_ENABLE_KB)).lower() == "true",
+            enable_sessions=_parse_boolean_env(ENV_ENABLE_SESSIONS, DEFAULT_ENABLE_SESSIONS),
             # Observations settings (consolidated knowledge from facts)
             enable_observations=os.getenv(ENV_ENABLE_OBSERVATIONS, str(DEFAULT_ENABLE_OBSERVATIONS)).lower() == "true",
             enable_auto_consolidation=os.getenv(
@@ -6354,6 +6472,23 @@ class MemoraNexusConfig:
             worker_enabled=os.getenv(ENV_WORKER_ENABLED, str(DEFAULT_WORKER_ENABLED)).lower() == "true",
             worker_id=os.getenv(ENV_WORKER_ID) or DEFAULT_WORKER_ID,
             worker_poll_interval_ms=int(os.getenv(ENV_WORKER_POLL_INTERVAL_MS, str(DEFAULT_WORKER_POLL_INTERVAL_MS))),
+            session_check_quiet_ms=int(os.getenv(ENV_SESSION_CHECK_QUIET_MS, str(DEFAULT_SESSION_CHECK_QUIET_MS))),
+            session_check_max_wait_ms=int(
+                os.getenv(ENV_SESSION_CHECK_MAX_WAIT_MS, str(DEFAULT_SESSION_CHECK_MAX_WAIT_MS))
+            ),
+            session_idle_ms=int(os.getenv(ENV_SESSION_IDLE_MS, str(DEFAULT_SESSION_IDLE_MS))),
+            session_save_every_turns=max(
+                1, int(os.getenv(ENV_SESSION_SAVE_EVERY_TURNS, str(DEFAULT_SESSION_SAVE_EVERY_TURNS)))
+            ),
+            session_document=_parse_boolean_env(ENV_SESSION_DOCUMENT, DEFAULT_SESSION_DOCUMENT),
+            session_thoughts=_parse_boolean_env(ENV_SESSION_THOUGHTS, DEFAULT_SESSION_THOUGHTS),
+            session_drop_saved_turns=_parse_boolean_env(ENV_SESSION_DROP_SAVED_TURNS, DEFAULT_SESSION_DROP_SAVED_TURNS),
+            session_retention_days=_parse_non_negative_int(
+                ENV_SESSION_RETENTION_DAYS, os.getenv(ENV_SESSION_RETENTION_DAYS), DEFAULT_SESSION_RETENTION_DAYS
+            ),
+            session_index_tool_output=_parse_boolean_env(
+                ENV_SESSION_INDEX_TOOL_OUTPUT, DEFAULT_SESSION_INDEX_TOOL_OUTPUT
+            ),
             worker_max_retries=int(os.getenv(ENV_WORKER_MAX_RETRIES, str(DEFAULT_WORKER_MAX_RETRIES))),
             worker_task_retry_backoff_seconds=int(
                 os.getenv(
@@ -6506,6 +6641,10 @@ class MemoraNexusConfig:
             == "true",
             # LLM request tracing configuration (static, server-level only)
             llm_trace_enabled=os.getenv(ENV_LLM_TRACE_ENABLED, str(DEFAULT_LLM_TRACE_ENABLED)).lower() == "true",
+            llm_trace_detail=_parse_optional_choice(
+                ENV_LLM_TRACE_DETAIL, os.getenv(ENV_LLM_TRACE_DETAIL, "").strip(), LLM_TRACE_DETAILS
+            )
+            or DEFAULT_LLM_TRACE_DETAIL,
             llm_trace_scopes=[
                 s.strip() for s in os.getenv(ENV_LLM_TRACE_SCOPES, DEFAULT_LLM_TRACE_SCOPES).split(",") if s.strip()
             ],
@@ -6574,6 +6713,9 @@ class MemoraNexusConfig:
                 if t.strip()
             ],
             webhook_allowed_hosts=[h.strip() for h in os.getenv(ENV_WEBHOOK_ALLOWED_HOSTS, "").split(",") if h.strip()],
+            llm_opencode_domains=[
+                d.strip().lower() for d in os.getenv(ENV_LLM_OPENCODE_DOMAINS, "").split(",") if d.strip()
+            ],
             webhook_expose_response_body=_parse_boolean_env(
                 ENV_WEBHOOK_EXPOSE_RESPONSE_BODY, DEFAULT_WEBHOOK_EXPOSE_RESPONSE_BODY
             ),
@@ -6675,10 +6817,6 @@ class MemoraNexusConfig:
             )
         if provider == "none":
             return None
-        # MemoraNexus's decision model is set up for consolidation, reflect and pages. Recall keeps
-        # its reranker unless the recall override names it: on recall the reranker evaluated better.
-        if provider == "memoranexus" and operation == "recall" and own_provider is None:
-            return None
         defaults = DECISION_MODEL_PROVIDER_DEFAULTS[provider]
         inherits_global = provider == (self.decision_model_provider or "").lower()
 
@@ -6707,6 +6845,14 @@ class MemoraNexusConfig:
                 f"not {max_request_tokens}"
             )
 
+        max_questions = (
+            self.decision_model_max_questions
+            if self.decision_model_max_questions is not None
+            else defaults.max_questions
+        )
+        if max_questions is not None and max_questions < 1:
+            raise ValueError(f"{ENV_DECISION_MODEL_MAX_QUESTIONS} must be at least 1, not {max_questions}")
+
         def required(value: str | None, env_setting: str) -> str:
             if not value:
                 raise ValueError(
@@ -6726,6 +6872,9 @@ class MemoraNexusConfig:
             except ValueError as err:
                 raise ValueError(f"{ENV_DECISION_MODEL_TOKENIZER}: {err}") from err
         api_key = setting("api_key")
+        if not api_key and provider == "gemini" and self.llm_provider == "gemini":
+            # One Google key for both: the LLM's, when that is Gemini too.
+            api_key = self.llm_api_key
         if not api_key and provider == "memoranexus":
             # Imported here: cloud_auth pulls in aiohttp's server, which only this provider needs.
             from .engine.providers.cloud_auth import saved_api_key
@@ -6744,6 +6893,7 @@ class MemoraNexusConfig:
             timeout=self.decision_model_timeout,
             max_concurrent=self.decision_model_max_concurrent,
             max_request_tokens=max_request_tokens,
+            max_questions=max_questions,
             tokenizer=tokenizer,
             vision=self.decision_model_vision,
         )

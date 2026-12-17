@@ -67,7 +67,7 @@ memory = MemoraNexusMemoryService.from_url(
     api_key="YOUR_API_TOKEN",
 )
 
-agent = LlmAgent(name="assistant", model="gemini-2.0-flash")
+agent = LlmAgent(name="assistant", model="gemini-3.8-flash")
 
 runner = Runner(
     app_name="my-app",
@@ -134,7 +134,7 @@ tools = create_memoranexus_tools(
     api_key="YOUR_API_TOKEN",
 )
 
-agent = LlmAgent(name="assistant", model="gemini-2.0-flash", tools=tools)
+agent = LlmAgent(name="assistant", model="gemini-3.8-flash", tools=tools)
 ```
 
 The agent gets three tools (toggle with `include_retain` / `include_recall` / `include_reflect`):

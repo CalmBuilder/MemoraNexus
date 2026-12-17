@@ -169,8 +169,8 @@ def test_existing_body_append_respects_builtin_rule(action, redacted):
     assert len(batches) > 1
     actual = batches[0].document_body
     assert actual is not None
-    expected = append_document_body(previous, BODY)
-    if redacted:
-        expected = expected.replace(TOKEN, MARKER)
+    # Match an ordinary append: redaction screens the incoming tail and the
+    # stored prefix remains byte-for-byte intact for the append guard.
+    expected = append_document_body(previous, BODY.replace(TOKEN, MARKER) if redacted else BODY)
     assert actual.text == expected
     assert actual.content_hash == hashlib.sha256((_sanitize_text(expected) or "").encode()).hexdigest()

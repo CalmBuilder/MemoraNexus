@@ -57,7 +57,7 @@ Register the MemoraNexus tools on both the assistant and the executing agent in 
 from autogen import AssistantAgent, UserProxyAgent, LLMConfig
 from memoranexus_ag2 import register_memoranexus_tools
 
-llm_config = LLMConfig(api_type="openai", model="gpt-4o-mini")
+llm_config = LLMConfig(api_type="openai", model="gpt-6-luna")
 
 with llm_config:
     assistant = AssistantAgent(
@@ -122,7 +122,7 @@ Multiple agents can share a single memory bank by registering the tools with the
 from autogen import AssistantAgent, UserProxyAgent, GroupChat, GroupChatManager, LLMConfig
 from memoranexus_ag2 import register_memoranexus_tools
 
-llm_config = LLMConfig(api_type="openai", model="gpt-4o-mini")
+llm_config = LLMConfig(api_type="openai", model="gpt-6-luna")
 
 with llm_config:
     researcher = AssistantAgent(name="researcher", system_message="You research topics.")

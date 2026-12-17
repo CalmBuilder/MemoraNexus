@@ -523,16 +523,16 @@ def _render_reflect(
     if config.reflect_mission:
         profile["mission"] = config.reflect_mission
 
-    # The same rule the engine applies: a System One decision model the bank keeps on takes the
-    # free turn's done as the answer; otherwise the closing step writes it, and the model
-    # signals it is ready with answer_ready (#5832).
-    from ..config import SYSTEM_ONE_DECISION_MODEL_PROVIDERS
+    # The same rule the engine applies: when the bank keeps a decision model on, on a provider
+    # reflect runs on (REFLECT_DECISION_MODEL_PROVIDERS), the free turn's done is the answer;
+    # otherwise the closing step writes it, and the model signals it is ready with answer_ready (#5832).
+    from ..config import REFLECT_DECISION_MODEL_PROVIDERS
 
     decision_setup = config.decision_model_config("reflect")
     decision_orchestrated = (
         config.reflect_use_decision_model
         and decision_setup is not None
-        and decision_setup.provider in SYSTEM_ONE_DECISION_MODEL_PROVIDERS
+        and decision_setup.provider in REFLECT_DECISION_MODEL_PROVIDERS
     )
     system_prompt = build_system_prompt_for_tools(
         profile,
@@ -546,10 +546,11 @@ def _render_reflect(
         budget=None,
         llm_output_language=config.llm_output_language,
         answer_ready=not decision_orchestrated,
-        tz=bank_timezone(config),
     )
     mission = (profile.get("mission") or "").strip()
-    user_prompt = build_agent_user_prompt(PLACEHOLDER_REFLECT_QUERY, config.llm_output_language, mission)
+    user_prompt = build_agent_user_prompt(
+        PLACEHOLDER_REFLECT_QUERY, config.llm_output_language, mission, bank_timezone(config)
+    )
 
     # The identity head is the bank's own name and disposition traits, so it reads as
     # hardcoded prompt text unless it is called out. Both lines come from the prompt

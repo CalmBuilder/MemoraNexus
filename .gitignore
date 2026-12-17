@@ -107,3 +107,6 @@ blog-post*
 **/credentials.json
 **/credentials.yaml
 **/credentials.yml
+
+# Embedded PostgreSQL used by this checkout's development and tests.
+.local-db/

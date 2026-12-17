@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { Spinner } from "@/components/ui/spinner";
 import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { REMARK_PLUGINS } from "@/components/compact-markdown";
 import { TagChip } from "@/components/ui/facet-chip";
 
 interface Directive {
@@ -115,7 +115,7 @@ export function DirectiveDetailModal({ directiveId, onClose }: DirectiveDetailMo
                 {t("content")}
               </div>
               <div className="prose prose-base dark:prose-invert max-w-none">
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>{directive.content}</ReactMarkdown>
+                <ReactMarkdown remarkPlugins={REMARK_PLUGINS}>{directive.content}</ReactMarkdown>
               </div>
             </div>
 

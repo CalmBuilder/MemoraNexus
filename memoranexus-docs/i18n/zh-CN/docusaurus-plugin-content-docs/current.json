@@ -282,5 +282,13 @@
   "sidebar.developerSidebar.doc.sdks/embed": {
     "message": "Daemon CLI",
     "description": "The label for the doc item 'Daemon CLI' in sidebar 'developerSidebar', linking to the doc sdks/embed"
+  },
+  "sidebar.developerSidebar.doc.Live sessions": {
+    "message": "实时会话",
+    "description": "The label for the doc item Live sessions in sidebar developerSidebar"
+  },
+  "sidebar.developerSidebar.doc.Sessions API": {
+    "message": "会话 API",
+    "description": "The label for the doc item Sessions API in sidebar developerSidebar"
   }
 }

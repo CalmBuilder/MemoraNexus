@@ -91,7 +91,7 @@ jobs:
     steps:
     - uses: actions/checkout@v6
 
-    - uses: dorny/paths-filter@v4
+    - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
       id: filter
       with:
         filters: |
@@ -340,7 +340,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
 
@@ -380,7 +380,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
 
@@ -761,7 +761,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -854,7 +854,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Set up Deno
-      uses: denoland/setup-deno@v2
+      uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
       with:
         deno-version: v2.x
 
@@ -1103,7 +1103,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -1140,7 +1140,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -1177,7 +1177,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -1210,7 +1210,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -1271,7 +1271,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -1483,7 +1483,7 @@ jobs:
         echo "MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=$PROJECT_ID" >> $GITHUB_ENV
 
     - name: Install Rust
-      uses: dtolnay/rust-toolchain@stable
+      uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
 
     - name: Cache cargo
       uses: actions/cache@v5
@@ -1495,7 +1495,7 @@ jobs:
         key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
 
     - name: Install cargo-about
-      uses: taiki-e/install-action@v2
+      uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
       with:
         tool: cargo-about@0.9.1
 
@@ -1534,7 +1534,7 @@ jobs:
         retention-days: 1
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -1630,7 +1630,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install Helm
-      uses: azure/setup-helm@v5
+      uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
       with:
         version: 'latest'
 
@@ -1689,6 +1689,43 @@ jobs:
         test "$(grep -c 'terminationGracePeriodSeconds: 60' <<<"$out")" = 2
         out=$(helm template rel helm/memoranexus -s templates/api-deployment.yaml --set api.terminationGracePeriodSeconds=90)
         grep -q 'terminationGracePeriodSeconds: 90' <<<"$out"
+
+    - name: Render topologySpreadConstraints
+      run: |
+        # Unset by default.
+        if helm template rel helm/memoranexus --set worker.enabled=true | grep -q topologySpreadConstraints; then exit 1; fi
+        # The global value reaches every workload, each with its own selector;
+        # the worker's own value wins over it.
+        out=$(helm template rel helm/memoranexus --set worker.enabled=true \
+          --set tei.reranker.enabled=true --set tei.embedding.enabled=true \
+          --set-json 'topologySpreadConstraints=[{"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"ScheduleAnyway"}]' \
+          --set-json 'worker.topologySpreadConstraints=[{"maxSkew":2,"topologyKey":"topology.kubernetes.io/zone","whenUnsatisfiable":"DoNotSchedule"}]')
+        echo "$out"
+        test "$(grep -c 'topologySpreadConstraints:' <<<"$out")" = 5
+        test "$(grep -c 'topologyKey: kubernetes.io/hostname' <<<"$out")" = 4
+        for c in api control-plane tei-reranker tei-embedding worker; do
+          grep -A3 'labelSelector:' <<<"$out" | grep -q "app.kubernetes.io/component: $c"
+        done
+        grep -q 'topologyKey: topology.kubernetes.io/zone' <<<"$out"
+
+    - name: Render DB password and tenant API key from separate Secrets
+      run: |
+        # Default external DB: password from the chart Secret, key postgres-password.
+        out=$(helm template rel helm/memoranexus --set postgresql.enabled=false -s templates/api-deployment.yaml)
+        grep -A4 'name: POSTGRES_PASSWORD' <<<"$out" | grep -q 'key: postgres-password'
+        out=$(helm template rel helm/memoranexus --set postgresql.enabled=false --set worker.enabled=true \
+          --set postgresql.external.existingSecret=db-secret --set postgresql.external.existingSecretPasswordKey=db-pass \
+          --set-json 'api.extraEnv=[{"name":"MEMORANEXUS_API_TENANT_API_KEY","valueFrom":{"secretKeyRef":{"name":"tenant-secret","key":"api-key"}}}]' \
+          --set-json 'worker.extraEnv=[{"name":"WORKER_EXTRA","value":"1"}]' \
+          -s templates/api-deployment.yaml -s templates/worker-statefulset.yaml)
+        echo "$out"
+        if grep -q envFrom <<<"$out"; then exit 1; fi
+        test "$(grep -c 'name: db-secret' <<<"$out")" = 2
+        test "$(grep -c 'key: db-pass' <<<"$out")" = 2
+        # The password is defined before the URL that references it.
+        grep -A8 'name: POSTGRES_PASSWORD' <<<"$out" | grep -q 'MEMORANEXUS_API_DATABASE_URL'
+        grep -A4 'name: MEMORANEXUS_API_TENANT_API_KEY' <<<"$out" | grep -q 'name: tenant-secret'
+        grep -q 'name: WORKER_EXTRA' <<<"$out"
 
   test-standalone-start-script:
     needs: [detect-changes]
@@ -1781,7 +1818,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Free Disk Space
-      uses: jlumbroso/free-disk-space@main
+      uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
       with:
         tool-cache: true
         android: true
@@ -1792,10 +1829,10 @@ jobs:
         swap-storage: true
 
     - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v4
+      uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
     - name: Build ${{ matrix.name }} image (${{ matrix.variant }})
-      uses: docker/build-push-action@v7
+      uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
       with:
         context: .
         file: docker/standalone/Dockerfile
@@ -1904,7 +1941,7 @@ jobs:
         echo "MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=$PROJECT_ID" >> $GITHUB_ENV
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -1982,6 +2019,8 @@ jobs:
       run: |
         mkdir -p pg-server-log
         cp -r ~/.pg0/instances/*/data/log/. pg-server-log/ 2>/dev/null || true
+        # The test suite keeps its server's data in the checkout (tests/conftest.py).
+        cp -r "$GITHUB_WORKSPACE"/.local-db/*/log/. pg-server-log/ 2>/dev/null || true
         ls -la pg-server-log/ || true
 
     - name: Upload Postgres server log on failure
@@ -2042,7 +2081,7 @@ jobs:
         echo "MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=$PROJECT_ID" >> $GITHUB_ENV
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -2114,7 +2153,9 @@ jobs:
             model: openai/gpt-oss-20b
             api_key_secret: GROQ_API_KEY
           - provider: bedrock
-            model: us.amazon.nova-2-lite-v1:0
+            # Was us.amazon.nova-2-lite-v1:0; swapped for Claude so Claude-only reply paths
+            # (#6671 reflect cache shape) run in CI — #6956 shipped because none did (#7076).
+            model: us.anthropic.claude-haiku-5-5
           - provider: litellmrouter
             model: gpt-6-luna
             # Single-deployment chain over OpenAI — verifies the Router-backed
@@ -2145,7 +2186,7 @@ jobs:
         echo "MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=$PROJECT_ID" >> $GITHUB_ENV
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -2255,7 +2296,7 @@ jobs:
     #   - docker-images is pointless here (the Oracle service container is already
     #     running, so its image is in use and cannot be pruned anyway).
     - name: Free Disk Space
-      uses: jlumbroso/free-disk-space@main
+      uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
       with:
         tool-cache: false
         android: true
@@ -2301,7 +2342,7 @@ jobs:
         echo "MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=$PROJECT_ID" >> $GITHUB_ENV
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -2384,7 +2425,7 @@ jobs:
         echo "MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=$PROJECT_ID" >> $GITHUB_ENV
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -2465,7 +2506,9 @@ jobs:
 
     - name: Run Python client tests
       working-directory: ./memoranexus-clients/python
-      run: uv run pytest tests -v
+      # 960s, above pyproject's 300s: the server retries a busy (429) CI LLM for about
+      # 10 minutes, and the client waits 900s (#7333, #7344).
+      run: uv run pytest tests -v --timeout 960
 
     - name: Show API server logs
       if: always()
@@ -2512,7 +2555,7 @@ jobs:
         echo "MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=$PROJECT_ID" >> $GITHUB_ENV
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -2677,7 +2720,7 @@ jobs:
     #   - docker-images is pointless here (the Oracle service container is already
     #     running, so its image is in use and cannot be pruned anyway).
     - name: Free Disk Space
-      uses: jlumbroso/free-disk-space@main
+      uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
       with:
         tool-cache: false
         android: true
@@ -2720,7 +2763,7 @@ jobs:
         echo "MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=$PROJECT_ID" >> $GITHUB_ENV
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -2807,8 +2850,9 @@ jobs:
       working-directory: ./memoranexus-clients/python
       # -n0 overrides the "-n auto" default in pyproject.toml. Oracle's
       # row-level locking deadlocks (ORA-00060) under concurrent retain
-      # cleanup — same reason test-api-oracle runs sequentially.
-      run: uv run pytest tests -v -n0
+      # cleanup — same reason test-api-oracle runs sequentially. --timeout 960: see
+      # test-python-client (#7333, #7344).
+      run: uv run pytest tests -v -n0 --timeout 960
 
     - name: Show API server logs
       if: always()
@@ -2874,7 +2918,7 @@ jobs:
     #   - docker-images is pointless here (the Oracle service container is already
     #     running, so its image is in use and cannot be pruned anyway).
     - name: Free Disk Space
-      uses: jlumbroso/free-disk-space@main
+      uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
       with:
         tool-cache: false
         android: true
@@ -2917,7 +2961,7 @@ jobs:
         echo "MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=$PROJECT_ID" >> $GITHUB_ENV
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -3051,7 +3095,7 @@ jobs:
         echo "MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=$PROJECT_ID" >> $GITHUB_ENV
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -3069,7 +3113,7 @@ jobs:
         cache-dependency-path: package-lock.json
 
     - name: Set up Deno
-      uses: denoland/setup-deno@v2
+      uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
       with:
         deno-version: v2.x
 
@@ -3167,7 +3211,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install Rust
-      uses: dtolnay/rust-toolchain@stable
+      uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
       with:
         targets: aarch64-unknown-linux-gnu
 
@@ -3200,7 +3244,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install Rust
-      uses: dtolnay/rust-toolchain@stable
+      uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
 
     - name: Cache cargo
       uses: actions/cache@v5
@@ -3265,7 +3309,7 @@ jobs:
         echo "MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=$PROJECT_ID" >> $GITHUB_ENV
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -3276,7 +3320,7 @@ jobs:
         python-version-file: ".python-version"
 
     - name: Install Rust
-      uses: dtolnay/rust-toolchain@stable
+      uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
 
     - name: Cache cargo
       uses: actions/cache@v5
@@ -3397,7 +3441,7 @@ jobs:
         echo "MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=$PROJECT_ID" >> $GITHUB_ENV
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -3529,7 +3573,7 @@ jobs:
         echo "MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=$PROJECT_ID" >> $GITHUB_ENV
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -3674,7 +3718,7 @@ jobs:
         echo "MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=$PROJECT_ID" >> $GITHUB_ENV
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -3781,7 +3825,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -3834,7 +3878,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -3867,7 +3911,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -3904,7 +3948,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -3943,7 +3987,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -3982,7 +4026,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4025,7 +4069,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4064,7 +4108,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4102,7 +4146,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4202,7 +4246,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4246,7 +4290,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4295,7 +4339,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4344,7 +4388,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4384,7 +4428,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4422,7 +4466,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4459,7 +4503,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4498,7 +4542,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4542,7 +4586,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4586,7 +4630,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4619,7 +4663,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4658,7 +4702,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4697,7 +4741,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4736,7 +4780,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4775,7 +4819,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4814,7 +4858,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4852,7 +4896,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4891,7 +4935,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -4951,7 +4995,7 @@ jobs:
         echo "MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=$PROJECT_ID" >> $GITHUB_ENV
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -5053,6 +5097,9 @@ jobs:
       # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
       MEMORANEXUS_API_LLM_MAX_RETRIES: "14"
       MEMORANEXUS_API_LLM_INITIAL_BACKOFF: "2"
+      # The CLI gives up on a request after 120s by default; the server above retries a
+      # busy LLM for ~10 min, so let the CLI wait it out (#7333).
+      MEMORANEXUS_TIMEOUT: "900"
       MEMORANEXUS_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       MEMORANEXUS_API_VLM_PROVIDER: vertexai
       MEMORANEXUS_API_VLM_MODEL: google/gemini-2.5-flash-lite
@@ -5071,7 +5118,7 @@ jobs:
         echo "MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=$PROJECT_ID" >> $GITHUB_ENV
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -5130,6 +5177,9 @@ jobs:
       # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
       MEMORANEXUS_API_LLM_MAX_RETRIES: "14"
       MEMORANEXUS_API_LLM_INITIAL_BACKOFF: "2"
+      # The CLI gives up on a request after 120s by default; the server above retries a
+      # busy LLM for ~10 min, so let the CLI wait it out (#7333).
+      MEMORANEXUS_TIMEOUT: "900"
       MEMORANEXUS_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       MEMORANEXUS_API_VLM_PROVIDER: vertexai
       MEMORANEXUS_API_VLM_MODEL: google/gemini-2.5-flash-lite
@@ -5157,7 +5207,7 @@ jobs:
         echo "MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=$PROJECT_ID" >> "$GITHUB_ENV"
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -5194,7 +5244,7 @@ jobs:
     # built from this commit. Build it and drop it into ~/.local/bin where
     # find_cli_binary() looks first.
     - name: Install Rust
-      uses: dtolnay/rust-toolchain@stable
+      uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
 
     - name: Cache cargo build
       uses: actions/cache@v5
@@ -5328,7 +5378,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -5405,7 +5455,7 @@ jobs:
         echo "MEMORANEXUS_API_LLM_VERTEXAI_PROJECT_ID=$PROJECT_ID" >> $GITHUB_ENV
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -5464,6 +5514,14 @@ jobs:
       working-directory: ./memoranexus-all
       run: uv run pytest tests/ -v
 
+    - name: Show embedded daemon logs
+      if: failure()
+      run: |
+        for f in $(find ~/.memoranexus -name '*.log' 2>/dev/null); do
+          echo "=== $f ==="
+          tail -n 200 "$f"
+        done
+
   test-doc-examples:
     needs: [detect-changes]
     if: >-
@@ -5492,6 +5550,9 @@ jobs:
       # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
       MEMORANEXUS_API_LLM_MAX_RETRIES: "14"
       MEMORANEXUS_API_LLM_INITIAL_BACKOFF: "2"
+      # The CLI gives up on a request after 120s by default; the server above retries a
+      # busy LLM for ~10 min, so let the CLI wait it out (#7333).
+      MEMORANEXUS_TIMEOUT: "900"
       MEMORANEXUS_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       MEMORANEXUS_API_VLM_PROVIDER: vertexai
       MEMORANEXUS_API_VLM_MODEL: google/gemini-2.5-flash-lite
@@ -5517,7 +5578,7 @@ jobs:
 
     - name: Install Rust
       if: matrix.language == 'cli'
-      uses: dtolnay/rust-toolchain@stable
+      uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
 
     - name: Cache cargo
       if: matrix.language == 'cli'
@@ -5537,7 +5598,7 @@ jobs:
         cp target/release/memoranexus /usr/local/bin/memoranexus
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -5606,6 +5667,8 @@ jobs:
         MEMORANEXUS_API_LLM_OPENAI_COMPATIBLE_JSON_MODE=${{ env.MEMORANEXUS_API_LLM_OPENAI_COMPATIBLE_JSON_MODE }}
         MEMORANEXUS_API_VLM_PROVIDER=${{ env.MEMORANEXUS_API_VLM_PROVIDER }}
         MEMORANEXUS_API_VLM_MODEL=${{ env.MEMORANEXUS_API_VLM_MODEL }}
+        # Sessions are off by default; the sessions page examples need them.
+        MEMORANEXUS_API_ENABLE_SESSIONS=true
         EOF
 
     - name: Start API server
@@ -5679,7 +5742,7 @@ jobs:
       run: git fetch --tags
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
         prune-cache: false
@@ -5758,7 +5821,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
 
@@ -5803,7 +5866,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
 
@@ -5820,7 +5883,7 @@ jobs:
         cache-dependency-path: package-lock.json
 
     - name: Install Rust
-      uses: dtolnay/rust-toolchain@stable
+      uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
 
     - name: Cache cargo
       uses: actions/cache@v5
@@ -5890,7 +5953,7 @@ jobs:
         fetch-depth: 0  # Fetch full git history to access base branch
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
 
@@ -5956,7 +6019,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
 
@@ -5997,7 +6060,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
 
@@ -6034,7 +6097,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha || '' }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: true
 

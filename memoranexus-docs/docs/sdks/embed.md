@@ -59,7 +59,7 @@ memoranexus-embed configure
 # Or non-interactive via environment variables
 export MEMORANEXUS_API_LLM_PROVIDER=openai
 export MEMORANEXUS_API_LLM_API_KEY=sk-xxxxxxxxxxxx
-export MEMORANEXUS_API_LLM_MODEL=gpt-4o-mini
+export MEMORANEXUS_API_LLM_MODEL=gpt-6-luna
 memoranexus-embed configure
 ```
 
@@ -67,7 +67,7 @@ Configuration is saved to `~/.memoranexus/embed`:
 
 ```bash
 MEMORANEXUS_API_LLM_PROVIDER=openai
-MEMORANEXUS_API_LLM_MODEL=gpt-4o-mini
+MEMORANEXUS_API_LLM_MODEL=gpt-6-luna
 MEMORANEXUS_API_LLM_API_KEY=sk-xxxxxxxxxxxx
 
 # Daemon settings (macOS: force CPU to avoid MPS/XPC issues)
