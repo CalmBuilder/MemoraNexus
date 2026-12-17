@@ -31,6 +31,7 @@ from opentelemetry.sdk.metrics import MeterProvider
 from opentelemetry.sdk.metrics.view import ExplicitBucketHistogramAggregation, View
 from opentelemetry.sdk.resources import Resource
 
+from memoranexus_api import __version__
 from memoranexus_api.operation_runs import add_phase
 from memoranexus_api.schema_context import _current_schema, get_current_schema
 
@@ -205,7 +206,7 @@ LOOP_LAG_BUCKETS = (0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2
 PHASE_BUCKETS = (0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1.0, 2.5, 5.0, 10.0)
 
 
-def initialize_metrics(service_name: str = "memoranexus-api", service_version: str = "1.0.0"):
+def initialize_metrics(service_name: str = "memoranexus-api", service_version: str = __version__):
     """
     Initialize OpenTelemetry metrics with Prometheus exporter.
 

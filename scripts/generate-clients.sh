@@ -35,6 +35,10 @@ fi
 echo "✓ OpenAPI spec found"
 echo ""
 
+# Both generators default their package version independently of the OpenAPI
+# document. Use the API version so installed clients report the release tag.
+CLIENT_VERSION=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["info"]["version"])' "$OPENAPI_SPEC")
+
 # Check for Docker (we'll use Docker to run openapi-generator)
 if ! command -v docker &> /dev/null; then
     echo "❌ Error: Docker not found. Please install Docker"
@@ -131,7 +135,8 @@ docker run --rm \
     -i /local/openapi.json \
     -g python \
     -o /local/out \
-    -c /local/config.yaml || true
+    -c /local/config.yaml \
+    --additional-properties "packageVersion=$CLIENT_VERSION" || true
 
 # Verify critical generated files exist in the tmp dir
 if [ ! -f "$GEN_TMP_DIR/memoranexus_client_api/api_client.py" ]; then
@@ -713,7 +718,7 @@ else
         --git-user-id CalmBuilder \
         --git-repo-id MemoraNexus/memoranexus-clients/go \
         --global-property apiDocs=false,apiTests=false,modelDocs=false,modelTests=false \
-        --additional-properties useOneOfDiscriminatorLookup=true
+        --additional-properties "useOneOfDiscriminatorLookup=true,packageVersion=$CLIENT_VERSION"
 
     # Remove OpenAPI Generator boilerplate files
     echo "Removing boilerplate files..."

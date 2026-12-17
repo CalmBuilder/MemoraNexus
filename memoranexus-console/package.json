@@ -1,6 +1,6 @@
 {
   "name": "memoranexus-console",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Control plane for MemoraNexus - Semantic memory system",
   "bin": {
     "memoranexus-console": "./bin/cli.js"

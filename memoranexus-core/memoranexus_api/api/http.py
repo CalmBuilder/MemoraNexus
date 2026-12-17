@@ -4819,7 +4819,7 @@ def create_app(
         # closed DB pool — installed for the rest of the process (#3780).
         previous_metrics_collector = get_metrics_collector()
         try:
-            prometheus_reader = initialize_metrics(service_name="memoranexus-api", service_version="1.0.0")
+            prometheus_reader = initialize_metrics(service_name="memoranexus-api")
             create_metrics_collector()
             app.state.prometheus_reader = prometheus_reader
             if config.metrics_worker_label:

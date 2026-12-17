@@ -9,7 +9,7 @@
 **Remember. Reflect. Evolve.**  
 让记忆沉淀，让智能进化。
 
-**当前版本：v1.0.0**
+**当前版本：[v1.1.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.1.0)**
 
 [GitHub 仓库](https://github.com/CalmBuilder/MemoraNexus)
 

@@ -5,6 +5,13 @@ description: MemoraNexus 项目版本记录。
 
 # 更新日志
 
+## [v1.1.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.1.0)
+
+- 新增实时会话、轮次回读、搜索和可选的记忆提示。
+- 改进追加顺序、重试去重和已有文档保留。
+- 新增批量删除文档、按 ID 批量读取记忆和模型请求详情。
+- 改进范围检索、页面刷新和对象存储导出。
+
 ## [v1.0.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.0.0)
 
 MemoraNexus 企业级统一智能记忆引擎的首个版本。

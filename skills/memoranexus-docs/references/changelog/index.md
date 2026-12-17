@@ -5,6 +5,13 @@ description: Releases of the MemoraNexus project.
 
 # Changelog
 
+## [v1.1.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.1.0)
+
+- Added live sessions with turn history, search, and optional memory-backed suggestions.
+- Improved append ordering, retry deduplication, and preservation of existing documents.
+- Added bulk document deletion, multi-ID memory lookup, and model request detail.
+- Improved scoped retrieval, page refresh, and storage-backed exports.
+
 ## [v1.0.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.0.0)
 
 The first release of MemoraNexus, an enterprise unified memory engine.
