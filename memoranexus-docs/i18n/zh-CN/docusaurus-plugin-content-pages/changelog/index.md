@@ -5,6 +5,13 @@ description: MemoraNexus 项目版本记录。
 
 # 更新日志
 
+## [v1.2.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.2.0)
+
+- 实时会话支持自定义检查问题，并保留未发出提示的检查记录。
+- 改进编码代理的会话保存、认证刷新和页面检索过滤。
+- 限制 PostgreSQL 检索扩展的扫描开销，按字面搜索百分号和下划线。
+- 扩展 OpenAI Responses 提示缓存亲和支持，更新集成开发依赖。
+
 ## [v1.1.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.1.0)
 
 - 新增实时会话、轮次回读、搜索和可选的记忆提示。

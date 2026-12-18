@@ -39,7 +39,7 @@ vi.mock("./config", async (importOriginal) => {
     ...actual,
     loadConfig: (...a: Parameters<typeof actual.loadConfig>) =>
       rawConfig
-        ? actual.resolveConfig({ apiToken: "test-key", ...rawConfig })
+        ? actual.resolveConfig({ apiUrl: "http://127.0.0.1:9", apiToken: "test-key", ...rawConfig })
         : actual.loadConfig(...a),
   };
 });
@@ -48,6 +48,25 @@ vi.mock("./config", async (importOriginal) => {
 const listPagesOk = async () => ({ items: [{ id: "p1", name: "Component map" }] });
 
 describe("buildSessionStartContext", () => {
+  it("can hide the bank banner while keeping context and actionable warnings", async () => {
+    const args = {
+      cwd: "/repo/dir",
+      bankId: "bank-1",
+      cfg: resolveConfig({ autoSeed: false, showHookNotices: false }),
+      client: { listDocumentIds: async () => new Set(["git:a"]), listPages: listPagesOk },
+    };
+    const out = await buildSessionStartContext({ ...args, harness: "codex" });
+    expect(out.systemMessage).toBeUndefined();
+    expect(out.additionalContext).toContain("<memoranexus_pages>");
+
+    const legacy = await buildSessionStartContext({
+      ...args,
+      detectLegacyPlugin: () => "memoranexus-memory@memoranexus",
+    });
+    expect(legacy.systemMessage).toContain("claude plugin uninstall");
+    expect(legacy.systemMessage).not.toContain("bank-1");
+  });
+
   it("warns in the user-visible banner when the old Claude Code plugin is still active", async () => {
     const client = { listDocumentIds: async () => new Set(["git:a"]), listPages: listPagesOk };
     const detectLegacyPlugin = vi.fn().mockReturnValue("memoranexus-memory@memoranexus");
@@ -1095,7 +1114,7 @@ describe("buildSessionStartContext — server not answering", () => {
     const out = await buildSessionStartContext({
       cwd: "/repo/dir",
       bankId: "bank-1",
-      cfg: resolveConfig({ autoSeed: false }),
+      cfg: resolveConfig({ autoSeed: false, showHookNotices: false }),
       client,
       detectLegacyPlugin: () => undefined,
     });

@@ -47,7 +47,7 @@ from pydantic_ai import Agent
 client = MemoraNexus(base_url="http://localhost:8888", api_key="YOUR_API_TOKEN")
 
 agent = Agent(
-    "openai:gpt-4o",
+    "openai:gpt-6-luna",
     capabilities=[MemoraNexusMemory(client=client, bank_id="user-123")],
 )
 
@@ -90,7 +90,7 @@ memory = MemoraNexusMemory(
     budget="mid",
     max_tokens=4096,
 )
-agent = Agent("openai:gpt-4o", capabilities=[memory])
+agent = Agent("openai:gpt-6-luna", capabilities=[memory])
 ```
 
 ## Building Blocks: Tools and Instructions
@@ -103,7 +103,7 @@ If you want the agent to decide when to use memory rather than always injecting 
 
 ```python
 agent = Agent(
-    "openai:gpt-4o",
+    "openai:gpt-6-luna",
     tools=create_memoranexus_tools(client=client, bank_id="user-123"),
 )
 ```
@@ -114,7 +114,7 @@ If you just want memories auto-injected without giving the agent explicit memory
 
 ```python
 agent = Agent(
-    "openai:gpt-4o",
+    "openai:gpt-6-luna",
     instructions=[memory_instructions(client=client, bank_id="user-123")],
 )
 ```

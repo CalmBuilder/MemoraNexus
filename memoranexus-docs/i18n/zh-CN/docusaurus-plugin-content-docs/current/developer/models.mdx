@@ -56,7 +56,7 @@ LLM 用于事实提取、实体消解、观察结果整理和回答生成。各�
 ### 模型要求 {#model-requirements}
 
 - **能够遵循 JSON schema。**事实提取和 Reflect 工具调用等使用结构化输出；实际兼容性取决于服务商与模型，应检查输出质量。
-- **输出预算。**Retain 默认 `MEMORANEXUS_API_RETAIN_MAX_COMPLETION_TOKENS=64000`；若模型上限较小，可调整该值，例如 `32000` 或 `16000`，并满足服务端对 `MEMORANEXUS_API_RETAIN_CHUNK_SIZE`（默认 `3000`）的校验。请同时验证输出完整性，不能只按最大 token 数选型。
+- **输出预算。**Retain 默认 `MEMORANEXUS_API_RETAIN_MAX_COMPLETION_TOKENS=64000`；若模型上限较小，可调整该值，例如 `32000` 或 `16000`，并满足服务端对 `MEMORANEXUS_API_RETAIN_CHUNK_SIZE`（默认 `3000` 字符）的校验。启动时按每 4 个字符约 1 个 token 估算。请同时验证输出完整性，不能只按最大 token 数选型。
 - **推理模型可能共用输出预算。**部分服务商将推理 token 与可见回答计入同一输出上限；设置过小时，推理可能耗尽预算。Reflect 综合回答默认不设单独上限；如设置 `MEMORANEXUS_API_REFLECT_MAX_COMPLETION_TOKENS`，需给推理和回答都留足空间。Gemini 达到上限时可能记录 `truncated at max_output_tokens` 警告。
 
 LLM 可能成为 Retain 的主要瓶颈，具体取决于部署。性能调优参见[性能](./performance)。

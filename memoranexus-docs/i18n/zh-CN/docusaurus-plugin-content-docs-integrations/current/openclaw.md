@@ -88,6 +88,8 @@ openclaw gateway
 
 **防止反馈循环：** 插件在存储对话之前会自动剥离注入的记忆标签（`<memoranexus_memories>`）。这可以防止被召回的记忆被重新提取为新的事实，从而导致记忆呈指数级增长和重复条目。
 
+插件会从自动召回查询中移除 OpenClaw 添加的附件和会话包装。写入时会跳过工具发现结果、MemoraNexus 自己的工具调用，以及其他插件注入且并非用户发送的提示。
+
 传统的记忆系统给代理提供了一个 `search_memory` 工具——但模型并不总是一致地使用它。自动 recall 通过在每轮之前自动注入记忆来解决这个问题。
 
 ## 配置
@@ -275,6 +277,9 @@ openclaw gateway
 - `autoRetain` - 设置为 `false` 以完全禁用自动保留（如果你自己处理保留，这很有用）
 - `retainRoles` - 控制包含在保留转录中的消息角色。每轮仅保留来自最后一条用户消息的消息，防止重复存储。
 
+- `retainFormat` 默认使用 `json` 保存结构化消息，也可设置为 `text` 使用旧格式。
+- `retainToolCalls` 在 JSON 模式下控制是否保存工具调用及结果，默认为 `true`。工具结果最多保留 2,000 字符。
+
 ### LLM 配置
 
 > 如果你在快速开始中使用了 `memoranexus-openclaw-setup`，本节
@@ -398,6 +403,10 @@ tail -f /tmp/openclaw/openclaw-*.log | grep MemoraNexus
 ```
 
 如果你看到守护进程启动消息，请验证你的配置是否正确。
+
+## 回填历史会话
+
+从源码构建 OpenClaw 插件后，可在集成目录运行 `node dist/backfill.js --openclaw-root ~/.openclaw --dry-run` 查看将要导入哪些会话。工具优先读运行中的 Gateway，无法连接时再读本地旧版 JSONL。默认沿用实时写入的库路由和会话筛选规则，无法确认归属的会话会列为跳过。确认目标记忆库和输出后再进行实际写入。
 
 ## 检查记忆
 

@@ -377,6 +377,13 @@ npx @memoranexus/coding-agents install claude-code --server cloud --api-url http
 
 导出的 `MEMORANEXUS_API_*` 变量会转发给守护进程，因此无需为服务端设置另设同名选项。
 
+## 会话保存、检索与连接选项
+
+- `retainActions: false` 可省略保存的工具动作行，仍会保存对话。使用 `autoInject: "thoughts"` 时，实时检查需要工具动作，这些动作仍可能写入。
+- `pageSearchMinScores` 可分别设置 `semantic` 和 `keyword` 分数下限。召回默认发送用户当地时间及 UTC 偏移量，以便解释“昨天”之类的时间表达。
+- `requireGitRepo: true` 让插件仅在 Git 仓库或 `mapPathToBank` 明确指定的路径启用。设置 `showHookNotices: false` 可隐藏例行通知。
+- `apiTokenEnv` 接受环境变量名，同一配置段中的 `apiToken` 优先。也可用 `apiHeadersCommand` 从自己配置的命令读取短期认证头。只将可信命令写入本机用户配置。认证失败或跳往外部登录页时，插件刷新凭据后可向原服务重试。
+
 ## 配置 {#configuration}
 
 配置保存在**一个 JSON 文件**中：`~/.memoranexus/coding-agent.json`。同一字段按以下顺序覆盖，越靠后的优先级越高：

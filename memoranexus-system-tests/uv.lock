@@ -395,7 +395,7 @@ wheels = [
 
 [[package]]
 name = "memoranexus-sdk"
-version = "1.1.0"
+version = "1.2.0"
 source = { editable = "../memoranexus-clients/python" }
 dependencies = [
     { name = "aiohttp" },

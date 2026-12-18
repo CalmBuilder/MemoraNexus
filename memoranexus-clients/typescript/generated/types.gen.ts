@@ -6777,6 +6777,10 @@ export type MomentRecord = {
    */
   thought?: string | null;
   /**
+   * For a check that sent no thought (silent, a repeat, an error): what it asked, searched and answered. A sent thought keeps its trace with the thought.
+   */
+  trace?: ThoughtTrace | null;
+  /**
    * Steps
    *
    * How many steps the moment holds: 1 for a request.
@@ -9036,6 +9040,12 @@ export type SessionState = {
    * For a coding agent: the files it changed so far, with lines added and removed (as `git diff --numstat` prints them). Names and counts only, no code: a check reads which files the work touches.
    */
   files?: Array<FileChange> | null;
+  /**
+   * Thought Query
+   *
+   * What the client wants memory to look for, added to the watcher's own question at every check from now on (e.g. a harness's rules, or what the agent is about to do). The latest one sent is kept; an empty string clears it.
+   */
+  thought_query?: string | null;
 };
 
 /**
@@ -9911,7 +9921,7 @@ export type TraceStep = {
   /**
    * Kind
    *
-   * search, or the model call's scope (e.g. decision_pick, final).
+   * search, or the model call's scope (e.g. round_query, final).
    */
   kind: string;
   /**
@@ -9921,7 +9931,7 @@ export type TraceStep = {
   /**
    * Detail
    *
-   * The search's query and how many memories it found, or the decision.
+   * For a search: its query and how many memories it found.
    */
   detail?: string;
 };

@@ -5,6 +5,13 @@ description: Releases of the MemoraNexus project.
 
 # Changelog
 
+## [v1.2.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.2.0)
+
+- Improved session checks with a client-supplied question and traces for checks that sent no suggestion.
+- Improved coding-agent session retention, authentication refresh, and page relevance filtering.
+- Bound work for supported PostgreSQL search extensions and treated percent and underscore as literal search text.
+- Extended prompt-cache affinity to the OpenAI Responses provider and updated integration development dependencies.
+
 ## [v1.1.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.1.0)
 
 - Added live sessions with turn history, search, and optional memory-backed suggestions.

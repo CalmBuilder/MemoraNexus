@@ -209,7 +209,7 @@ export ANTHROPIC_API_KEY="your-key"
 | `retainEveryNTurns` | `MEMORANEXUS_RETAIN_EVERY_N_TURNS` | `10` | retain 的频率。`1` = 每轮。 |
 | `retainOverlapTurns` | — | `2` | 为了连续性而从前一个块中包含的额外轮次。 |
 | `retainContext` | `MEMORANEXUS_RETAIN_CONTEXT` | `"cursor"` | 保留记忆的源标签。 |
-| `retainToolCalls` | — | `false` | 是否在保留的转录中包含工具调用。 |
+| `retainToolCalls` | — | `false` | 当前 Cursor 的会话数据源不提供工具调用。此选项为兼容保留。 |
 
 ---
 

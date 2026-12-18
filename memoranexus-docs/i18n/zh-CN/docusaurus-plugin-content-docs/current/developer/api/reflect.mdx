@@ -220,6 +220,10 @@ MCP 的 `reflect` 工具只在提供 `tags` 时转发 `tags_match`。如果要�
 
 ---
 
+### 无相关记忆时返回空回答
+
+请求设为 `abstain: true` 时，Reflect 仍会照常检索和推理。若最终没有相关证据，会返回空的 `text` 和 `abstained: true`。启用 `include.facts` 后，可用 `based_on` 查看回答所依据的记忆。
+
 ## 响应 {#response}
 
 ### text

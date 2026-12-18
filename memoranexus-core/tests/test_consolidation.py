@@ -23,8 +23,8 @@ from memoranexus_api.engine.reflect.tools import (
     tool_search_mental_models,
     tool_search_observations,
 )
-from tests.llm_judge import assert_meets_criteria
 from tests.consolidation_answers import batch_fact_ids, batch_fact_texts, fact_answer
+from tests.llm_judge import assert_meets_criteria
 
 
 async def _unconsolidated(memory: MemoryEngine, bank_id: str, request_context) -> int:
@@ -1354,7 +1354,6 @@ class TestObservationDrillDown:
                     conn=conn,
                     bank_id=bank_id,
                     memory_ids=obs["source_fact_ids"][:2],  # Take first 2
-                    depth="chunk",
                     tags=None,
                     tags_match="any",
                     tag_groups=None,

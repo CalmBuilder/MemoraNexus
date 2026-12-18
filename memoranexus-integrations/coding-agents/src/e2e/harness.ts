@@ -165,6 +165,11 @@ function makeTestConfig(bankId: string): {
       autoSeed: false,
       codebaseSurvey: false,
       gitIngest: "none",
+      // Extra settings for one run, e.g. MEMORANEXUS_E2E_CONFIG_EXTRA='{"showHookNotices":false}', to
+      // prove an option against the real harness without editing this file.
+      ...(process.env.MEMORANEXUS_E2E_CONFIG_EXTRA
+        ? (JSON.parse(process.env.MEMORANEXUS_E2E_CONFIG_EXTRA) as RawConfig)
+        : {}),
     },
   };
 }

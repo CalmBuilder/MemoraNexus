@@ -238,7 +238,12 @@ describe("optInOnly", () => {
   });
 
   it("renders an unlisted project inert through the gate every entry point already checks", () => {
-    const cfg = resolveConfig({ optInOnly: true, optInPaths: [approved], apiToken: "test-key" });
+    const cfg = resolveConfig({
+      optInOnly: true,
+      optInPaths: [approved],
+      apiUrl: "http://127.0.0.1:9",
+      apiToken: "test-key",
+    });
     const inert = applyBankConfig(cfg, deriveBankId(cfg, other, "codex"), other);
     expect(inert.cfg.disabled).toBe(true);
 
@@ -248,7 +253,12 @@ describe("optInOnly", () => {
   });
 
   it("stays inert when no directory is known and the switch is on", () => {
-    const cfg = resolveConfig({ optInOnly: true, optInPaths: [approved], apiToken: "test-key" });
+    const cfg = resolveConfig({
+      optInOnly: true,
+      optInPaths: [approved],
+      apiUrl: "http://127.0.0.1:9",
+      apiToken: "test-key",
+    });
     expect(isOptedIn(cfg, "")).toBe(false);
   });
 
@@ -259,5 +269,57 @@ describe("optInOnly", () => {
       banks: { "coding-agent::throwaway": { optInOnly: false } as never },
     });
     expect(applyBankConfig(cfg, deriveBankId(cfg, other, "codex"), other).cfg.disabled).toBe(true);
+  });
+});
+
+/** #7452: memory only in git repositories, so a tool's scratch folder does not become a bank. */
+describe("requireGitRepo", () => {
+  let root: string;
+  let repo: string;
+  let scratch: string;
+
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), "hs-requiregit-"));
+    repo = join(root, "repo");
+    scratch = join(root, "scratch");
+    mkdirSync(join(repo, "src"), { recursive: true });
+    mkdirSync(scratch, { recursive: true });
+    execFileSync("git", ["init", "-q"], { cwd: repo });
+  });
+
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  const disabledAt = (raw: Parameters<typeof resolveConfig>[0], dir: string): boolean => {
+    const cfg = resolveConfig({ apiUrl: "http://127.0.0.1:9", apiToken: "test-key", ...raw });
+    return applyBankConfig(cfg, deriveBankId(cfg, dir, "codex"), dir).cfg.disabled;
+  };
+
+  it("changes nothing when off — a non-git folder still gets memory", () => {
+    expect(disabledAt({}, scratch)).toBe(false);
+  });
+
+  it("makes a non-git folder inert and leaves a repo (and its subfolders) alone", () => {
+    expect(disabledAt({ requireGitRepo: true }, scratch)).toBe(true);
+    expect(disabledAt({ requireGitRepo: true }, repo)).toBe(false);
+    expect(disabledAt({ requireGitRepo: true }, join(repo, "src"))).toBe(false);
+  });
+
+  it("probes git itself, even when resolveWorktrees is off", () => {
+    expect(disabledAt({ requireGitRepo: true, resolveWorktrees: false }, scratch)).toBe(true);
+    expect(disabledAt({ requireGitRepo: true, resolveWorktrees: false }, repo)).toBe(false);
+  });
+
+  it("lets a mapPathToBank entry give a non-git folder memory", () => {
+    expect(disabledAt({ requireGitRepo: true, mapPathToBank: { [root]: "mine" } }, scratch)).toBe(
+      false
+    );
+  });
+
+  it("ignores a banks.<id> or paths section trying to turn it off", () => {
+    const sections = {
+      banks: { "coding-agent::scratch": { requireGitRepo: false } as never },
+      paths: { [scratch]: { requireGitRepo: false } as never },
+    };
+    expect(disabledAt({ requireGitRepo: true, ...sections }, scratch)).toBe(true);
   });
 });

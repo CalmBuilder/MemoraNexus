@@ -8,9 +8,8 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from pydantic import BaseModel
 
-from memoranexus_api.engine.llm_interface import ProviderContentPolicyError
 from memoranexus_api.config import PROVIDER_DEFAULT_MODELS
-from memoranexus_api.engine.llm_interface import LLMToolChoice
+from memoranexus_api.engine.llm_interface import LLMToolChoice, ProviderContentPolicyError
 from memoranexus_api.engine.llm_wrapper import create_llm_provider, requires_api_key
 from memoranexus_api.engine.providers import github_copilot_llm as provider_module
 from memoranexus_api.engine.providers import tools_via_schema
@@ -321,7 +320,7 @@ async def test_attempt_timeout_includes_runtime_startup(monkeypatch):
 
     class _SlowRuntime(_FakeRuntime):
         async def get_client(self):
-            await asyncio.sleep(1)
+            await asyncio.sleep(30)
             return self.client
 
     runtime = _SlowRuntime(client)
@@ -341,7 +340,10 @@ async def test_attempt_timeout_includes_runtime_startup(monkeypatch):
             max_retries=0,
         )
 
-    assert time.monotonic() - started < 0.2
+    # Startup takes 30s and the timeout is 0.01s. A loaded CI runner can stall the
+    # process for a second or more (#7406), so allow that; only a call that waited
+    # out the startup fails.
+    assert time.monotonic() - started < 10
 
 
 @pytest.mark.asyncio

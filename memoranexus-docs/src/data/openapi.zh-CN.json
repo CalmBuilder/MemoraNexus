@@ -2314,5 +2314,10 @@
   "The search's query and how many memories it found, or the decision.": "搜索问题及找到的记忆数量，或模型调用及其决定。",
   "TraceStep": "跟踪步骤",
   "One step reflect took for the check: a search it ran, or a model call and what it decided.": "反思为完成检查执行的一个步骤，包括记忆搜索、模型调用和决定。",
-  "UserTurn": "用户轮次"
+  "UserTurn": "用户轮次",
+  "For a check that sent no thought (silent, a repeat, an error): what it asked, searched and answered. A sent thought keeps its trace with the thought.": "未发送提示的检查（静默、重复或出错）所记录的提问、检索和回答。已发送的提示自带追踪记录。",
+  "Thought Query": "会话检查问题",
+  "What the client wants memory to look for, added to the watcher's own question at every check from now on (e.g. a harness's rules, or what the agent is about to do). The latest one sent is kept; an empty string clears it.": "追加到此后每次会话检查问题中的补充内容，例如代理规则或下一步操作。保存最近一次收到的值，空字符串可清除。",
+  "search, or the model call's scope (e.g. round_query, final).": "步骤类型为 search，或模型调用范围，例如 round_query、final。",
+  "For a search: its query and how many memories it found.": "搜索步骤所用的查询及命中的记忆数量。"
 }
