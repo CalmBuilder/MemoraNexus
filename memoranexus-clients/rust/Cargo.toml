@@ -1,6 +1,6 @@
 [package]
 name = "memoranexus-sdk"
-version = "1.2.0"
+version = "1.3.0"
 edition = "2021"
 authors = ["MemoraNexus Team"]
 description = "Rust client library for MemoraNexus API - semantic memory system"

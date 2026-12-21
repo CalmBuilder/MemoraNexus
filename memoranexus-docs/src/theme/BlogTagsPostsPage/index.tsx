@@ -5,6 +5,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import type {Props} from '@theme/BlogTagsPostsPage';
 import type {PropBlogPostContent} from '@docusaurus/plugin-content-blog';
+import {useIsPublished} from '@site/src/lib/use-is-published';
 import styles from '../BlogListPage/styles.module.css';
 
 function formatDate(dateString: string, chinese: boolean): string {
@@ -68,7 +69,9 @@ const TAG_LABELS_ZH: Record<string, {title: string; subtitle: string}> = {
   tutorial: {title: '教程与集成', subtitle: '如何将 MemoraNexus 接入现有系统'},
 };
 
-export default function BlogTagsPostsPage({tag, items, listMetadata}: Props): React.ReactElement {
+export default function BlogTagsPostsPage({tag, items: allItems, listMetadata}: Props): React.ReactElement {
+  const isPublished = useIsPublished();
+  const items = allItems.filter(({content}) => isPublished(content.metadata.permalink));
   const chinese = useDocusaurusContext().i18n.currentLocale === 'zh-CN';
   const {totalPages, page, nextPage, previousPage} = listMetadata;
   const tagInfo = (chinese ? TAG_LABELS_ZH : TAG_LABELS)[tag.label] ?? {title: tag.label, subtitle: undefined};

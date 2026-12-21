@@ -173,8 +173,8 @@ export interface ClientOpts {
   /** Pages one page search returns. Default `DEFAULT_PAGE_SEARCH_LIMIT`. Lives on the
    *  client so every caller — the hook's injection and the MCP tool — shares one value. */
   pageSearchLimit?: number;
-  /** Score floors every page search sends as `min_scores` (config `pageSearchMinScores`). Absent
-   *  = no floor, the server's own default. */
+  /** Score floors every page search sends as `min_scores` (config `pageSearchMinScores`, which
+   *  supplies `DEFAULT_PAGE_SEARCH_MIN_SCORES` when unset). Absent here = no floor. */
   pageSearchMinScores?: PageSearchMinScores;
   /** Recall-body overrides, merged key-by-key over `DEFAULT_RECALL_OPTIONS`. Passed through to
    *  the API as given (`types`, `max_tokens`, `budget`, …); `query` is never overridable. */
@@ -389,6 +389,18 @@ export const DEFAULT_MAX_PARALLEL_RETAINS = 10;
  *  "Conventions") and a three-hit cut drops one. Ten snippets is a few hundred tokens on a call the
  *  agent made deliberately. */
 export const DEFAULT_PAGE_SEARCH_LIMIT = 10;
+/** Hard cap on one request when the caller gives none (see `req`). */
+const DEFAULT_REQUEST_TIMEOUT_MS = 15_000;
+/** The floor page search sends when `pageSearchMinScores` is unset (#5721). Search ranks pages, it
+ *  does not grade them, so with no floor every query gets every page back and the agent reads
+ *  unrelated openings as answers. Measured on the server's default embedder (bge-small-en-v1.5):
+ *  unrelated or nonsense queries scored 0.37-0.53 against every page, the right page for a real
+ *  question 0.63-0.76; 0.55 sits between them. Semantic only: the keyword half matches ANY shared
+ *  word, so it bites on short queries (the agent's own tool calls) more than on the hook's
+ *  injection, whose long prompt usually shares a word with most pages. No keyword floor, because
+ *  BM25's scale depends on the server's text-search backend. Other embedders score on other
+ *  scales, which is what the setting is for. */
+export const DEFAULT_PAGE_SEARCH_MIN_SCORES: Readonly<PageSearchMinScores> = { semantic: 0.55 };
 /**
  * The recall body this client sends when `recallOptions` overrides nothing — one object rather
  * than a field per parameter, so a new recall parameter needs no plumbing here.
@@ -530,6 +542,7 @@ function signalOnlyDispatcher(timeoutMs = CONNECT_TIMEOUT_MS): unknown {
 }
 
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+const MAX_REDIRECTS = 5;
 
 function isHttpsUpgrade(from: URL, target: URL): boolean {
   return (
@@ -561,7 +574,8 @@ export class MemoraNexusClient {
   readonly maxParallelRetains: number;
   readonly observationScopes: ObservationScopes;
   readonly pageSearchLimit: number;
-  private readonly pageSearchMinScores?: PageSearchMinScores;
+  /** Cleared once the server refused the floors (a bank whose pages an external store searches). */
+  private pageSearchMinScores?: PageSearchMinScores;
   readonly recallOptions: Record<string, unknown>;
   /** The tag filter recall and reflect send: `{}` when no recallTags are configured. */
   private readonly tagFilter: { tags?: string[]; tags_match?: TagsMatch };
@@ -661,7 +675,7 @@ export class MemoraNexusClient {
     let fromCommands = (await this.headersProvider?.(false)) ?? {};
     const send = async (): Promise<{ response: Response; loginOrigin?: string }> => {
       let here = new URL(url);
-      for (let redirects = 0; redirects <= 10; redirects++) {
+      for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
         const response = await fetch(here.href, {
           ...init,
           redirect: "manual",
@@ -669,6 +683,12 @@ export class MemoraNexusClient {
           ...bunTimeout,
           ...(dispatcher ? { dispatcher } : {}),
         } as RequestInit);
+        if (response.redirected && response.url) {
+          const effective = new URL(response.url);
+          if (effective.origin !== here.origin && !isHttpsUpgrade(here, effective)) {
+            return { response, loginOrigin: effective.origin };
+          }
+        }
         if (!REDIRECT_STATUSES.has(response.status)) return { response };
         const location = response.headers.get("location");
         if (!location) return { response };
@@ -693,7 +713,7 @@ export class MemoraNexusClient {
         }
         here = target;
       }
-      throw new Error("MemoraNexus API exceeded the redirect limit");
+      throw new Error(`MemoraNexus API redirected more than ${MAX_REDIRECTS} times`);
     };
     let result = await send();
     if (result.response.status === 401 || result.response.status === 403 || result.loginOrigin) {
@@ -734,7 +754,7 @@ export class MemoraNexusClient {
     url: string,
     body?: unknown,
     tolerate: number[] = [],
-    timeoutMs = 15_000
+    timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS
   ): Promise<Response> {
     // Hard cap on EVERY request: a stalled server (pool deadlock, network) must degrade to a
     // memoryless turn — never hang a host that awaits us (opencode blocks its BOOT on plugin init).
@@ -898,15 +918,18 @@ export class MemoraNexusClient {
   }
 
   /**
-   * The tags on one document, or undefined when the bank holds none with that id. Read from the
-   * document LISTING narrowed by `q` (a substring match on the id, so the exact id is picked out of
-   * the page) rather than GET /documents/{id}, which also sends the document's full text: the
-   * caller, the git-log freshness check on SessionStart, reads a ~100k-character document for one tag.
+   * The tags on one document, or undefined when the bank holds none with that id among the
+   * documents tagged `scopeTag` (a tag the document always carries). Read from the document
+   * LISTING narrowed by that tag rather than GET /documents/{id}, which also sends the document's
+   * full text: the caller, the git-log freshness check on SessionStart, reads a ~100k-character
+   * document for one tag. Not narrowed by `q`: the server matches it against the id AND the stored
+   * text of every document, with no index, which in a bank of git diffs outlasts the timeout (#7214).
    */
-  async documentTags(documentId: string): Promise<string[] | undefined> {
+  async documentTags(documentId: string, scopeTag: string): Promise<string[] | undefined> {
     const limit = 100;
+    const tag = encodeURIComponent(scopeTag);
     for (let offset = 0; ; offset += limit) {
-      const q = `?q=${encodeURIComponent(documentId)}&limit=${limit}&offset=${offset}`;
+      const q = `?tags=${tag}&tags_match=all_strict&limit=${limit}&offset=${offset}`;
       const r = await this.req("GET", this.bankUrl(`/documents${q}`));
       const j = (await r.json()) as { items?: { id?: string; tags?: string[] }[]; total?: number };
       const items = j.items ?? [];
@@ -1361,8 +1384,38 @@ export class MemoraNexusClient {
     // No `recallTags` here (#6967): seeded pages carry `knowledge:*` topic tags, not repo tags, so
     // a repo filter would hide every one of them.
     // A GET carries no body, so the floors ride JSON-encoded (#7576). Older servers ignore it.
-    if (this.pageSearchMinScores) q.set("min_scores", JSON.stringify(this.pageSearchMinScores));
-    const r = await this.pagesReq("GET", `/search?${q}`, undefined, [], opts.timeoutMs);
+    const floors = this.pageSearchMinScores;
+    if (floors) q.set("min_scores", JSON.stringify(floors));
+    const t0 = Date.now();
+    let r = await this.pagesReq(
+      "GET",
+      `/search?${q}`,
+      undefined,
+      floors ? [400] : [],
+      opts.timeoutMs
+    );
+    if (floors && r?.status === 400) {
+      // A bank whose pages an external store searches refuses any floor, and with one on by
+      // default every search there would fail. Retry without it only for that 400 (its detail
+      // names min_scores); the floors are dropped only once the retry worked. Remembered per
+      // process only: a hook harness starts one per prompt, so such a bank pays a second request
+      // per injection. Rare enough to accept; the retry gets only the time left, so the hook's
+      // injectTimeoutMs still bounds both.
+      const detail = await r.text();
+      if (!detail.includes("min_scores"))
+        throw new Error(
+          // Same shape as `req`'s error, so a 400 reads the same whichever path raised it.
+          `GET ${this.bankUrl(pagesPath("/search", this.legacyPagesPaths))} -> 400 ${detail}${this.authHint(400)}`
+        );
+      const left = (opts.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS) - (Date.now() - t0);
+      if (left <= 0) throw new Error("page search timed out after the server refused min_scores");
+      q.delete("min_scores");
+      r = await this.pagesReq("GET", `/search?${q}`, undefined, [], left);
+      if (r?.ok) {
+        this.log(`[pages] server refused min_scores for ${this.bank}; searching without a floor`);
+        this.pageSearchMinScores = undefined;
+      }
+    }
     // Routed through the same check as every other page endpoint. Without it a server with no
     // pages API parsed its own 404 body into zero hits and reported "nothing matched"
     // forever, which reads as an empty bank rather than a missing feature.

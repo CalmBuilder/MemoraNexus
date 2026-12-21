@@ -1,4 +1,5 @@
 import {themes as prismThemes} from 'prism-react-renderer';
+import {findScheduledPosts} from './scripts/scheduled-posts.mjs';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
@@ -23,6 +24,10 @@ const EMBEDDED = BASE_URL !== '/';
 const MAIN_SITE_URL = SITE_URL;
 // A hosted app is optional and has no default address.
 const APP_URL = (process.env.DOCS_APP_URL || '').replace(/\/$/, '');
+
+const scheduledPosts = process.env.NODE_ENV === 'production' && process.env.VERCEL_ENV !== 'preview'
+  ? findScheduledPosts(__dirname, ['guides'])
+  : {};
 
 const config: Config = {
   title: 'MemoraNexus',
@@ -61,6 +66,7 @@ const config: Config = {
   baseUrl: BASE_URL,
 
   customFields: {
+    scheduledPosts,
     appUrl: APP_URL,
     mainSiteUrl: MAIN_SITE_URL,
   },
@@ -136,7 +142,7 @@ const config: Config = {
           // src/theme/DocBreadcrumbs still renders: the original component
           // returns null on this flag, and the wrapper carries the skill banner.
           breadcrumbs: false,
-          // The current docs describe MemoraNexus 1.2.0. The numbered snapshots
+          // The current docs describe MemoraNexus 1.3.0. The numbered snapshots
           // were inherited from the upstream project and remain available as
           // historical references, not previous MemoraNexus releases.
           lastVersion: 'current',
@@ -152,7 +158,7 @@ const config: Config = {
           // Label upstream snapshots clearly in the version selector.
           versions: (() => {
             const config: Record<string, {badge: boolean; label: string}> = {
-              current: {badge: false, label: '1.2.0'},
+              current: {badge: false, label: '1.3.0'},
             };
             try {
               const versions = require('./versions.json') as string[];
@@ -263,6 +269,7 @@ const config: Config = {
         indexBlog: true,
         blogDir: 'guides',
         blogRouteBasePath: '/guides',
+        ignoreFiles: Object.keys(scheduledPosts),
         highlightSearchTermsOnTargetPage: false,
         // The search field lives in the docs sidebar (see
         // src/theme/DocSidebar/Desktop/Content), so its results panel opens to

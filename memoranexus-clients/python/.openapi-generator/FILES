@@ -124,6 +124,8 @@ memoranexus_client_api/models/graph_data_response.py
 memoranexus_client_api/models/http_validation_error.py
 memoranexus_client_api/models/image_content_block.py
 memoranexus_client_api/models/include_options.py
+memoranexus_client_api/models/invalidate_memories_request.py
+memoranexus_client_api/models/invalidate_memories_response.py
 memoranexus_client_api/models/knowledge_bank_config_response.py
 memoranexus_client_api/models/knowledge_bank_config_update.py
 memoranexus_client_api/models/knowledge_bank_list_response.py
@@ -175,6 +177,7 @@ memoranexus_client_api/models/memory_graph_edge_data.py
 memoranexus_client_api/models/memory_graph_node.py
 memoranexus_client_api/models/memory_graph_node_data.py
 memoranexus_client_api/models/memory_graph_table_row.py
+memoranexus_client_api/models/memory_invalidate_result.py
 memoranexus_client_api/models/memory_item.py
 memoranexus_client_api/models/memory_timeseries_bucket.py
 memoranexus_client_api/models/memory_unit_list_item.py

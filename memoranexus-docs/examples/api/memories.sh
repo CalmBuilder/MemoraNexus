@@ -93,6 +93,14 @@ if [ -n "$MEMORY_ID" ]; then
     -H "Content-Type: application/json" \
     -d '{"state": "valid"}'
   # [/docs:restore-memory]
+
+  # [docs:invalidate-memories]
+  # Retire many facts in one call (up to 1000 ids). Each id gets a status:
+  # invalidated, already_invalidated, not_found or not_curatable.
+  curl -s -X POST "$MEMORANEXUS_URL/v1/default/banks/$BANK_ID/memories/invalidate" \
+    -H "Content-Type: application/json" \
+    -d "{\"memory_ids\": [\"$MEMORY_ID\"], \"reason\": \"duplicate\"}"
+  # [/docs:invalidate-memories]
 fi
 
 # An observation (derived) exposes how it evolved as sources arrived.

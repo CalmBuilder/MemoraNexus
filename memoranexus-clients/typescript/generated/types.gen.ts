@@ -629,6 +629,12 @@ export type BankTemplateConfig = {
    */
   retain_extraction_mode?: string | null;
   /**
+   * Retain Chunking
+   *
+   * How retain cuts a document before extraction (experimental): fixed or scan
+   */
+  retain_chunking?: string | null;
+  /**
    * Retain Custom Instructions
    *
    * Custom extraction prompt (when mode='custom')
@@ -3402,6 +3408,38 @@ export type IncludeOptions = {
 };
 
 /**
+ * InvalidateMemoriesRequest
+ *
+ * Request body for invalidating several memories at once.
+ */
+export type InvalidateMemoriesRequest = {
+  /**
+   * Memory Ids
+   *
+   * World/experience memory IDs to invalidate, at most 1000. Duplicates count once.
+   */
+  memory_ids: Array<string>;
+  /**
+   * Reason
+   *
+   * Optional free-text reason recorded on every memory.
+   */
+  reason?: string | null;
+};
+
+/**
+ * InvalidateMemoriesResponse
+ *
+ * One result per distinct requested ID, in request order.
+ */
+export type InvalidateMemoriesResponse = {
+  /**
+   * Results
+   */
+  results: Array<MemoryInvalidateResult>;
+};
+
+/**
  * KnowledgeBankConfigResponse
  */
 export type KnowledgeBankConfigResponse = {
@@ -4408,6 +4446,18 @@ export type LlmCallTrace = {
    * What the call decided, when it is a decision
    */
   detail?: string | null;
+  /**
+   * Input Tokens
+   *
+   * Input tokens the call billed (0 for a decision-model call)
+   */
+  input_tokens?: number;
+  /**
+   * Output Tokens
+   *
+   * Output tokens the call billed (0 for a decision-model call)
+   */
+  output_tokens?: number;
 };
 
 /**
@@ -5231,6 +5281,24 @@ export type MemoryGraphTableRow = {
    * How many times the fact was independently seen
    */
   proof_count?: number | null;
+};
+
+/**
+ * MemoryInvalidateResult
+ *
+ * One id's outcome in a bulk invalidate.
+ */
+export type MemoryInvalidateResult = {
+  /**
+   * Memory Id
+   */
+  memory_id: string;
+  /**
+   * MemoryInvalidateStatus
+   *
+   * 'invalidated': moved to the archive by this call. 'already_invalidated': it was archived before (its recorded reason is left as it was). 'not_found': no such memory in this bank. 'not_curatable': an observation, which is derived and cannot be invalidated.
+   */
+  status: "invalidated" | "already_invalidated" | "not_found" | "not_curatable";
 };
 
 /**
@@ -9760,6 +9828,12 @@ export type ThoughtTrace = {
    * Reflect Ms
    */
   reflect_ms: number;
+  /**
+   * Trace Id
+   *
+   * The check's run: GET .../llm-requests?trace_id=<this> lists every model call it made (prompt, reply, tokens, duration), when the server records them (MEMORANEXUS_API_LLM_TRACE_ENABLED). Kept for a check that failed or timed out too; null on traces written before it was kept.
+   */
+  trace_id?: string | null;
 };
 
 /**
@@ -9934,6 +10008,18 @@ export type TraceStep = {
    * For a search: its query and how many memories it found.
    */
   detail?: string;
+  /**
+   * Input Tokens
+   *
+   * For an LLM call: the input tokens it billed. Null for a search, a decision-model call or a failed turn: their usage is on the check's llm_requests rows (trace_id).
+   */
+  input_tokens?: number | null;
+  /**
+   * Output Tokens
+   *
+   * For an LLM call: the output tokens it billed. Null for a search, a decision-model call or a failed turn.
+   */
+  output_tokens?: number | null;
 };
 
 /**
@@ -11815,6 +11901,47 @@ export type GetMemoriesResponses = {
 };
 
 export type GetMemoriesResponse = GetMemoriesResponses[keyof GetMemoriesResponses];
+
+export type InvalidateMemoriesData = {
+  body: InvalidateMemoriesRequest;
+  headers?: {
+    /**
+     * Authorization
+     */
+    authorization?: string | null;
+  };
+  path: {
+    /**
+     * Bank Id
+     */
+    bank_id: string;
+  };
+  query?: never;
+  url: "/v1/default/banks/{bank_id}/memories/invalidate";
+};
+
+export type InvalidateMemoriesErrors = {
+  /**
+   * The bank does not exist.
+   */
+  404: unknown;
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type InvalidateMemoriesError = InvalidateMemoriesErrors[keyof InvalidateMemoriesErrors];
+
+export type InvalidateMemoriesResponses = {
+  /**
+   * Successful Response
+   */
+  200: InvalidateMemoriesResponse;
+};
+
+export type InvalidateMemoriesResponse2 =
+  InvalidateMemoriesResponses[keyof InvalidateMemoriesResponses];
 
 export type GetMemoryData = {
   body?: never;

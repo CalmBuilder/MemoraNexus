@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import { buildPageTools } from "./page-tools";
 import { DEFAULT_REFLECT_TOOL_TIMEOUT_MS } from "./config";
+import { THOUGHT_QUERY } from "./session-sync";
 import type { MemoraNexusClient } from "./memoranexus";
 
 /** Minimal stub of the MemoraNexusClient surface the tools call — no SDK, no network. */
@@ -211,6 +212,8 @@ describe("buildPageTools", () => {
     expect(payload.message).toContain("No relevant page");
     // Nothing to credit: no crediting rule rides an empty result.
     expect(payload.crediting).toBeUndefined();
+    // The description matches: an empty list is an answer, not a broken search (#5721).
+    expect(tool.description).toContain("an empty list means no page covers it");
   });
 
   it("memoranexus_search_pages returns isError:true when the server search throws", async () => {
@@ -250,11 +253,24 @@ describe("buildPageTools", () => {
     const tool = findTool(buildPageTools(client, "repo-a"), "memoranexus_reflect");
     const result = await tool.handler({ query: "why is X 3?" });
     expect(result.isError).toBeFalsy();
-    expect(client.reflect).toHaveBeenCalledWith("why is X 3?", {
+    expect(client.reflect).toHaveBeenCalledWith(`why is X 3?\n\nAlso: ${THOUGHT_QUERY}`, {
       budget: "high",
       timeoutMs: DEFAULT_REFLECT_TOOL_TIMEOUT_MS,
     });
     expect(JSON.parse(result.content[0].text)).toBe("the decided rule is X=3");
+  });
+
+  // sde-bench, 2026-12-18: the server's prompt lost its code-is-state rule, and an agent checking a
+  // thought got the current buggy code back as the decision. The agent's question carries it now.
+  it("memoranexus_reflect asks for decisions, never the current code, after the agent's question", async () => {
+    const client = stubClient({ reflect: vi.fn(async () => "answer") });
+    await findTool(buildPageTools(client, "repo-a"), "memoranexus_reflect").handler({
+      query: "what was decided about rounding?",
+    });
+    const sent = (client.reflect as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as string;
+    expect(sent.startsWith("what was decided about rounding?\n\nAlso: ")).toBe(true);
+    expect(sent).toContain("what the code does");
+    expect(sent).toContain("is a state, never a decision");
   });
 
   // #3590: the handler used to pass NO timeout, so the client fell back to a hardcoded 120s and
@@ -266,7 +282,10 @@ describe("buildPageTools", () => {
       "memoranexus_reflect"
     );
     await tool.handler({ query: "why?" });
-    expect(client.reflect).toHaveBeenCalledWith("why?", { budget: "mid", timeoutMs: 660_000 });
+    expect(client.reflect).toHaveBeenCalledWith(`why?\n\nAlso: ${THOUGHT_QUERY}`, {
+      budget: "mid",
+      timeoutMs: 660_000,
+    });
   });
 
   it("memoranexus_reflect never leaves the timeout unset (the client default would abort at 120s)", async () => {

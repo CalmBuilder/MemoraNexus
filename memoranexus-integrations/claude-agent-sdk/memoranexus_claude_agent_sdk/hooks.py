@@ -219,6 +219,7 @@ def create_memory_hooks(
                     lines.append(f"{i}. {result.text}")
 
                 memory_text = cfg.recall_prefix + "\n".join(lines)
+                # additionalContext reaches the model; systemMessage is only shown to the user.
                 return {
                     "hookSpecificOutput": {
                         "hookEventName": "UserPromptSubmit",

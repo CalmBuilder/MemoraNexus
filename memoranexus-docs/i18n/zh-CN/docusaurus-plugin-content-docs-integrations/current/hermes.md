@@ -426,7 +426,7 @@ MemoraNexus initialized: chat=telegram/-1001234567890/42 (no chats entry), mode=
 
 ## 客户端版本 {#client-version}
 
-当前插件的 `pyproject.toml` 声明 `memoranexus-sdk>=0.10.1,<2` 和 `memoranexus-embed>=0.10.3,<2`，依赖来源指向本项目 Release 的 wheel；请检查实际安装版本是否满足要求。历史 `memoranexus-embed` 0.10.0 曾出现 `Timeout context manager should be used inside a task`；旧更新建议和当前安装器均未端到端验证，修改现有环境前请检查版本与依赖来源。
+当前插件的 `pyproject.toml` 声明 `memoranexus-sdk>=1.2.0,<2` 和 `memoranexus-embed>=1.2.0,<2`，依赖来源指向本项目 Release 的 wheel；请检查实际安装版本是否满足要求。历史 `memoranexus-embed` 0.10.0 曾出现 `Timeout context manager should be used inside a task`；旧更新建议和当前安装器均未端到端验证，修改现有环境前请检查版本与依赖来源。
 
 ## Hermes 网关（Telegram、Discord、Slack） {#hermes-gateway-telegram-discord-slack}
 
@@ -456,7 +456,7 @@ hermes config set memory.user_profile_enabled false   # optional: the USER.md pr
 **`Status: not available` 或 `No module named 'memoranexus_client'`：**Hermes 运行环境中可能缺少插件依赖（`memoranexus-sdk`；local_embedded 还需要 `memoranexus-embed`），例如虚拟环境重建或网关在插件安装前启动。运行中的网关使用其启动时的环境。
 历史排查建议运行 `hermes pm repair` 和 `hermes gateway restart`；请先核对所用 Hermes 版本的命令和依赖来源。MemoraNexus 服务端作为独立进程运行。嵌入式管理器优先使用可用本地源码或已安装组件，默认不下载缺失的项目包；下载回退需要显式设置 `MEMORANEXUS_EMBED_ALLOW_PACKAGE_DOWNLOAD=1`；管理器不会验证软件源，请自行核验 `uvx` 使用的已配置或默认源。
 
-**`Timeout context manager should be used inside a task`：**历史 `memoranexus-embed` 0.10.0 曾报告此问题。当前插件要求 `memoranexus-embed>=0.10.3,<2`；更新前请检查实际版本和可信依赖来源。安装与升级路径尚未端到端验证。
+**`Timeout context manager should be used inside a task`：**历史 `memoranexus-embed` 0.10.0 曾报告此问题。当前插件要求 `memoranexus-embed>=1.2.0,<2`；更新前请检查实际版本和可信依赖来源。安装与升级路径尚未端到端验证。
 
 **本地守护进程无法启动：**检查日志。以下路径使用默认 Hermes 目录和默认 `hermes` 配置；如果自定义了目录或配置名称，请先调整路径。日志可能包含敏感信息。
 

@@ -3061,3 +3061,7 @@ MEMORANEXUS_CP_DATAPLANE_API_URL=http://localhost:8888
 ---
 
 遇到此页未涵盖的配置问题，可以在 GitHub [提交 issue](https://github.com/CalmBuilder/MemoraNexus/issues)。
+
+## 会话写入分块
+
+`MEMORANEXUS_API_RETAIN_CHUNKING` 可选 `fixed`（默认）或实验项 `scan`。后者先按对话任务边界拆分，再提取事实。记忆库或写入策略可单独设置，详情见[记忆库 API](./api/memory-banks#retain-chunking)。

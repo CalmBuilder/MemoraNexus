@@ -125,6 +125,8 @@ class LLMCallTrace(BaseModel):
         json_schema_extra={"format": "int64"},
     )
     detail: str | None = Field(default=None, description="What the call decided, when it is a decision")
+    input_tokens: int = Field(default=0, description="Input tokens the call billed (0 for a decision-model call)")
+    output_tokens: int = Field(default=0, description="Output tokens the call billed (0 for a decision-model call)")
 
 
 class ObservationRef(BaseModel):
@@ -1304,4 +1306,27 @@ class DocumentDeleteCounts(BaseModel):
         default=0,
         description="Distinct surviving facts (from other documents) reset for re-consolidation because an "
         "observation they fed was removed.",
+    )
+
+
+# The most memory ids one bulk invalidate takes: Oracle caps an IN list at 1,000, so the
+# store reads and deletes the whole request in single statements.
+MAX_MEMORY_IDS_PER_INVALIDATE = 1000
+
+
+# What a bulk invalidate did with one memory id.
+MemoryInvalidateStatus = Literal["invalidated", "already_invalidated", "not_found", "not_curatable"]
+
+
+class MemoryInvalidateResult(BaseModel):
+    """One id's outcome in a bulk invalidate."""
+
+    memory_id: str
+    # Own title: the generated Rust client names inline enums by title, and a bare "Status"
+    # collided with the operation-status enum of the same name.
+    status: MemoryInvalidateStatus = Field(
+        title="MemoryInvalidateStatus",
+        description="'invalidated': moved to the archive by this call. 'already_invalidated': it was "
+        "archived before (its recorded reason is left as it was). 'not_found': no such memory in this "
+        "bank. 'not_curatable': an observation, which is derived and cannot be invalidated.",
     )

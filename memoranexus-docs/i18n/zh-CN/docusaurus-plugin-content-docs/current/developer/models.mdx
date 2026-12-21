@@ -1625,3 +1625,7 @@ export MEMORANEXUS_API_REFLECT_DECISION_MODEL_API_KEY=your-typesafe-key
 ```
 
 </ProviderSetup>
+
+## Azure OpenAI 的 Microsoft Entra ID 登录
+
+由部署者将所用提供方的 API Key 配置为 `azure-entra` 可启用 Entra ID。身份由 Azure SDK 从环境变量、工作负载或托管身份等配置中查找。支持 OpenAI 兼容和 Responses 路径、OpenAI 嵌入、配置了 Foundry 地址的 Cohere 重排，以及 MarkItDown 的 OCR。请给实际使用的身份分配 Azure 资源上的模型调用权限。

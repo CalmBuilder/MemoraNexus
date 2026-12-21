@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "memoranexus-api"
-version = "1.2.0"
+version = "1.3.0"
 description = "MemoraNexus: Enterprise Unified Memory Engine"
 license = "MIT"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "memoranexus-core[all]==1.2.0",
+    "memoranexus-core[all]==1.3.0",
 ]
 
 [tool.uv.sources]

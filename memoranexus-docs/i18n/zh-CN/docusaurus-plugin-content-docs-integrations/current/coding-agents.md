@@ -851,3 +851,11 @@ curl -s -H "$AUTH" -H 'Content-Type: application/json' \
 ```
 
 空库、401 和记忆库 ID 与会话提示不同对应不同排查方向：分别可能是初始化尚未运行、token 错误或库解析选择了其他库。
+
+## 会话保存更新
+
+页面检索默认使用 `pageSearchMinScores.semantic: 0.55` 过滤向量候选。若需要兼容原行为，可按需要调整阈值。
+
+#### 原生 oh-my-openagent {#-oh-my-openagent}
+
+原生 oh-my-openagent CLI 可用 `omo` 安装目标，复用当前插件的记忆设置和会话写回。

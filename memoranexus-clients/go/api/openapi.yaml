@@ -7,7 +7,7 @@ info:
     name: MIT
     url: https://opensource.org/license/mit
   title: MemoraNexus HTTP API
-  version: 1.2.0
+  version: 1.3.0
 servers:
 - url: /
 paths:
@@ -1624,6 +1624,56 @@ paths:
                 $ref: '#/components/schemas/HTTPValidationError'
           description: Validation Error
       summary: Get memory units by ID
+      tags:
+      - Memory
+  /v1/default/banks/{bank_id}/memories/invalidate:
+    post:
+      description: "Invalidate up to 1000 world/experience memories in one request,\
+        \ each exactly as PATCH /memories/{memory_id} with state 'invalidated' does\
+        \ (archived, excluded from recall, reversible one at a time with state 'valid').\
+        \ The work runs in one transaction and queues consolidation and graph maintenance\
+        \ once. Each ID gets a status; an unknown ID does not stop the others. A malformed\
+        \ ID fails the request with 400."
+      operationId: invalidate_memories
+      parameters:
+      - explode: false
+        in: path
+        name: bank_id
+        required: true
+        schema:
+          title: Bank Id
+          type: string
+        style: simple
+      - explode: false
+        in: header
+        name: authorization
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvalidateMemoriesRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidateMemoriesResponse'
+          description: Successful Response
+        "404":
+          description: The bank does not exist.
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Invalidate memory units
       tags:
       - Memory
   /v1/default/banks/{bank_id}/memories/{memory_id}:
@@ -9256,6 +9306,9 @@ components:
         retain_extraction_mode:
           nullable: true
           type: string
+        retain_chunking:
+          nullable: true
+          type: string
         retain_custom_instructions:
           nullable: true
           type: string
@@ -12187,6 +12240,44 @@ components:
         source_facts:
           $ref: '#/components/schemas/SourceFactsIncludeOptions'
       title: IncludeOptions
+    InvalidateMemoriesRequest:
+      description: Request body for invalidating several memories at once.
+      example:
+        memory_ids:
+        - 0b6e1d2a-6f0c-4a51-9d7e-3c2f4f1a9b10
+        - 5c9a7e44-2b1d-4c3e-8f6a-1d2e3f4a5b6c
+        reason: duplicate
+      properties:
+        memory_ids:
+          description: "World/experience memory IDs to invalidate, at most 1000. Duplicates\
+            \ count once."
+          items:
+            type: string
+          maxItems: 1000
+          minItems: 1
+          type: array
+        reason:
+          nullable: true
+          type: string
+      required:
+      - memory_ids
+      title: InvalidateMemoriesRequest
+    InvalidateMemoriesResponse:
+      description: "One result per distinct requested ID, in request order."
+      example:
+        results:
+        - memory_id: memory_id
+          status: invalidated
+        - memory_id: memory_id
+          status: invalidated
+      properties:
+        results:
+          items:
+            $ref: '#/components/schemas/MemoryInvalidateResult'
+          type: array
+      required:
+      - results
+      title: InvalidateMemoriesResponse
     KnowledgeBankConfigResponse:
       example:
         bank_id: bank_id
@@ -13741,6 +13832,16 @@ components:
         detail:
           nullable: true
           type: string
+        input_tokens:
+          default: 0
+          description: Input tokens the call billed (0 for a decision-model call)
+          title: Input Tokens
+          type: integer
+        output_tokens:
+          default: 0
+          description: Output tokens the call billed (0 for a decision-model call)
+          title: Output Tokens
+          type: integer
       required:
       - duration_ms
       - scope
@@ -14728,6 +14829,31 @@ components:
       required:
       - id
       title: MemoryGraphTableRow
+    MemoryInvalidateResult:
+      description: One id's outcome in a bulk invalidate.
+      example:
+        memory_id: memory_id
+        status: invalidated
+      properties:
+        memory_id:
+          title: Memory Id
+          type: string
+        status:
+          description: "'invalidated': moved to the archive by this call. 'already_invalidated':\
+            \ it was archived before (its recorded reason is left as it was). 'not_found':\
+            \ no such memory in this bank. 'not_curatable': an observation, which\
+            \ is derived and cannot be invalidated."
+          enum:
+          - invalidated
+          - already_invalidated
+          - not_found
+          - not_curatable
+          title: MemoryInvalidateStatus
+          type: string
+      required:
+      - memory_id
+      - status
+      title: MemoryInvalidateResult
     MemoryItem:
       description: Single memory item for retain.
       example:
@@ -16241,17 +16367,18 @@ components:
         not, and how it ended. Enough to see why a moment got a thought or not, never what memory said.
       example:
         thought: thought
-        ms: 9
+        ms: 6
         repeat_reason: same_words
         trigger: trigger
-        repeat_of: 6
-        steps: 8
+        repeat_of: 9
+        steps: 6
         moment: moment
         trace:
-          quote_score: 7.457744773683766
+          quote_score: 4.965218492984954
+          trace_id: trace_id
           question: question
           answer: answer
-          reflect_ms: 1
+          reflect_ms: 5
           context: context
           memories:
           - id: id
@@ -16261,17 +16388,21 @@ components:
           steps:
           - kind: kind
             ms: 6
+            output_tokens: 1
             detail: ""
+            input_tokens: 7
           - kind: kind
             ms: 6
+            output_tokens: 1
             detail: ""
+            input_tokens: 7
         at: 2000-01-23T04:56:07.000+00:00
         started_at: 2000-01-23T04:56:07.000+00:00
-        turn_seq: 4
+        turn_seq: 9
         outcome: outcome
-        thought_number: 9
+        thought_number: 8
         seen_at: 2000-01-23T04:56:07.000+00:00
-        from_seq: 5
+        from_seq: 9
       properties:
         at:
           description: "When it ended: the check's answer, or when the moment was\
@@ -18703,10 +18834,11 @@ components:
             verdict: used
           number: 1
           trace:
-            quote_score: 7.457744773683766
+            quote_score: 4.965218492984954
+            trace_id: trace_id
             question: question
             answer: answer
-            reflect_ms: 1
+            reflect_ms: 5
             context: context
             memories:
             - id: id
@@ -18716,10 +18848,14 @@ components:
             steps:
             - kind: kind
               ms: 6
+              output_tokens: 1
               detail: ""
+              input_tokens: 7
             - kind: kind
               ms: 6
+              output_tokens: 1
               detail: ""
+              input_tokens: 7
           turn_seq: 1
           text: text
           delivered_at: 2000-01-23T04:56:07.000+00:00
@@ -18740,10 +18876,11 @@ components:
             verdict: used
           number: 1
           trace:
-            quote_score: 7.457744773683766
+            quote_score: 4.965218492984954
+            trace_id: trace_id
             question: question
             answer: answer
-            reflect_ms: 1
+            reflect_ms: 5
             context: context
             memories:
             - id: id
@@ -18753,10 +18890,14 @@ components:
             steps:
             - kind: kind
               ms: 6
+              output_tokens: 1
               detail: ""
+              input_tokens: 7
             - kind: kind
               ms: 6
+              output_tokens: 1
               detail: ""
+              input_tokens: 7
           turn_seq: 1
           text: text
           delivered_at: 2000-01-23T04:56:07.000+00:00
@@ -18768,17 +18909,18 @@ components:
         created_at: 2000-01-23T04:56:07.000+00:00
         recent_moments:
         - thought: thought
-          ms: 9
+          ms: 6
           repeat_reason: same_words
           trigger: trigger
-          repeat_of: 6
-          steps: 8
+          repeat_of: 9
+          steps: 6
           moment: moment
           trace:
-            quote_score: 7.457744773683766
+            quote_score: 4.965218492984954
+            trace_id: trace_id
             question: question
             answer: answer
-            reflect_ms: 1
+            reflect_ms: 5
             context: context
             memories:
             - id: id
@@ -18788,29 +18930,34 @@ components:
             steps:
             - kind: kind
               ms: 6
+              output_tokens: 1
               detail: ""
+              input_tokens: 7
             - kind: kind
               ms: 6
+              output_tokens: 1
               detail: ""
+              input_tokens: 7
           at: 2000-01-23T04:56:07.000+00:00
           started_at: 2000-01-23T04:56:07.000+00:00
-          turn_seq: 4
+          turn_seq: 9
           outcome: outcome
-          thought_number: 9
+          thought_number: 8
           seen_at: 2000-01-23T04:56:07.000+00:00
-          from_seq: 5
+          from_seq: 9
         - thought: thought
-          ms: 9
+          ms: 6
           repeat_reason: same_words
           trigger: trigger
-          repeat_of: 6
-          steps: 8
+          repeat_of: 9
+          steps: 6
           moment: moment
           trace:
-            quote_score: 7.457744773683766
+            quote_score: 4.965218492984954
+            trace_id: trace_id
             question: question
             answer: answer
-            reflect_ms: 1
+            reflect_ms: 5
             context: context
             memories:
             - id: id
@@ -18820,24 +18967,28 @@ components:
             steps:
             - kind: kind
               ms: 6
+              output_tokens: 1
               detail: ""
+              input_tokens: 7
             - kind: kind
               ms: 6
+              output_tokens: 1
               detail: ""
+              input_tokens: 7
           at: 2000-01-23T04:56:07.000+00:00
           started_at: 2000-01-23T04:56:07.000+00:00
-          turn_seq: 4
+          turn_seq: 9
           outcome: outcome
-          thought_number: 9
+          thought_number: 8
           seen_at: 2000-01-23T04:56:07.000+00:00
-          from_seq: 5
+          from_seq: 9
         document_id: document_id
         checked_count: 6
         message_count: 0
         acked_thought: 9
         last_event_at: 2000-01-23T04:56:07.000+00:00
         thought_count: 1
-        turns_since_save: 9
+        turns_since_save: 3
         outcomes:
           key: 4
         save_every_turns: 6
@@ -20026,10 +20177,11 @@ components:
           verdict: used
         number: 1
         trace:
-          quote_score: 7.457744773683766
+          quote_score: 4.965218492984954
+          trace_id: trace_id
           question: question
           answer: answer
-          reflect_ms: 1
+          reflect_ms: 5
           context: context
           memories:
           - id: id
@@ -20039,10 +20191,14 @@ components:
           steps:
           - kind: kind
             ms: 6
+            output_tokens: 1
             detail: ""
+            input_tokens: 7
           - kind: kind
             ms: 6
+            output_tokens: 1
             detail: ""
+            input_tokens: 7
         turn_seq: 1
         text: text
         delivered_at: 2000-01-23T04:56:07.000+00:00
@@ -20106,10 +20262,11 @@ components:
       description: "How the server made a thought, step by step. Kept for thoughts\
         \ only: they are few."
       example:
-        quote_score: 7.457744773683766
+        quote_score: 4.965218492984954
+        trace_id: trace_id
         question: question
         answer: answer
-        reflect_ms: 1
+        reflect_ms: 5
         context: context
         memories:
         - id: id
@@ -20119,10 +20276,14 @@ components:
         steps:
         - kind: kind
           ms: 6
+          output_tokens: 1
           detail: ""
+          input_tokens: 7
         - kind: kind
           ms: 6
+          output_tokens: 1
           detail: ""
+          input_tokens: 7
       properties:
         question:
           description: The question reflect was asked.
@@ -20153,6 +20314,9 @@ components:
         reflect_ms:
           title: Reflect Ms
           type: integer
+        trace_id:
+          nullable: true
+          type: string
       required:
       - answer
       - context
@@ -20313,7 +20477,9 @@ components:
       example:
         kind: kind
         ms: 6
+        output_tokens: 1
         detail: ""
+        input_tokens: 7
       properties:
         kind:
           description: "search, or the model call's scope (e.g. round_query, final)."
@@ -20327,6 +20493,12 @@ components:
           description: "For a search: its query and how many memories it found."
           title: Detail
           type: string
+        input_tokens:
+          nullable: true
+          type: integer
+        output_tokens:
+          nullable: true
+          type: integer
       required:
       - kind
       - ms

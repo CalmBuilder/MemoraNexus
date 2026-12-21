@@ -29,6 +29,7 @@ import memoriesGo from '!!raw-loader!@site/examples/api/memories.go';
 | `POST` | `/v1/default/banks/{bank}/memories/get` | Fetch several memory units by ID |
 | `GET` | `/v1/default/banks/{bank}/memories/{id}/history` | Refresh history of a derived observation |
 | `PATCH` | `/v1/default/banks/{bank}/memories/{id}` | Curate: edit / invalidate / restore |
+| `POST` | `/v1/default/banks/{bank}/memories/invalidate` | Invalidate many memory units in one call |
 | `DELETE` | `/v1/default/banks/{bank}/memories/{id}/observations` | Clear a memory's derived observations |
 
 This DELETE can remove an entire observation and its recorded history even when it has other source facts; those remaining sources can be queued for rebuilding. Auto-consolidation must be enabled for the current implementation to submit a consolidation job. The underlying source fact is not deleted.
@@ -241,6 +242,25 @@ Restoring moves the fact back to the active set. On the current PostgreSQL path,
 </Tabs>
 
 In the current PostgreSQL implementation, invalidation moves the row from `memory_units` into a separate archive. Other stores and historical versions may implement the state transition differently.
+
+### Invalidate many memories at once
+
+A cleanup tool often retires a whole batch. `POST /memories/invalidate` takes up to 1000 ids and an optional `reason`, and invalidates each one exactly as above, but in one transaction: consolidation and graph maintenance are queued once for the batch instead of once per memory. Every id gets its own status — `invalidated`, `already_invalidated` (its recorded reason is left unchanged), `not_found`, or `not_curatable` (an observation) — so an unknown id does not stop the rest. Restore stays one memory at a time.
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoriesPy} section="invalidate-memories" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoriesMjs} section="invalidate-memories" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoriesSh} section="invalidate-memories" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoriesGo} section="invalidate-memories" language="go" />
+</TabItem>
+</Tabs>
 
 :::note Documents are the source of truth
 Editing or invalidating a fact does not change its source document. Explicit reprocessing re-extracts from the stored original with the current configuration and can replace previously curated facts and IDs. It requires retained original content and may call a configured model. Review its effects and back up important data first.

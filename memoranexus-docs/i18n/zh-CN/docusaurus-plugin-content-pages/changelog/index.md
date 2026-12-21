@@ -5,6 +5,13 @@ description: MemoraNexus 项目版本记录。
 
 # 更新日志
 
+## [v1.3.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.3.0)
+
+- 支持批量让记忆失效，为已有 PostgreSQL 租户补齐归档记录的级联清理。
+- 新增按任务切分对话的实验选项，文档重处理可从已提交的批次续跑。
+- 改进会话检查、反馈隔离、请求追踪和保留期清理。
+- 支持 Microsoft Entra ID 登录，改进编码代理和 Hermes 的会话写回。
+
 ## [v1.2.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.2.0)
 
 - 实时会话支持自定义检查问题，并保留未发出提示的检查记录。

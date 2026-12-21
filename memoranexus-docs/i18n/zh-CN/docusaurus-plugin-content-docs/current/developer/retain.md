@@ -280,3 +280,7 @@ POST /v1/default/banks/{bank_id}/documents/{document_id}/reprocess
 - [**召回**](./retrieval)：了解多策略检索。
 - [**反思**](./reflect)：了解智能体如何使用观察结果。
 - [**Retain API**](./api/retain)：查看代码示例和参数。
+
+## 按任务拆分对话
+
+可在[库配置](./api/memory-banks#retain-chunking)中启用实验项 `retain_chunking: scan`。它会先扫描一遍结构化会话，再尽量完整地把一个任务的目标、尝试和结论放在同一块提取。扫描需要一次额外模型调用。普通文本仍按长度分块。

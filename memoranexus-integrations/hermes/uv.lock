@@ -344,8 +344,8 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "memoranexus-embed", url = "https://github.com/CalmBuilder/MemoraNexus/releases/download/v1.0.0/memoranexus_embed-1.0.0-py3-none-any.whl" },
-    { name = "memoranexus-sdk", url = "https://github.com/CalmBuilder/MemoraNexus/releases/download/v1.0.0/memoranexus_sdk-1.0.0-py3-none-any.whl" },
+    { name = "memoranexus-embed", url = "https://github.com/CalmBuilder/MemoraNexus/releases/download/v1.2.0/memoranexus_embed-1.2.0-py3-none-any.whl" },
+    { name = "memoranexus-sdk", url = "https://github.com/CalmBuilder/MemoraNexus/releases/download/v1.2.0/memoranexus_sdk-1.2.0-py3-none-any.whl" },
 ]
 
 [package.metadata.requires-dev]
@@ -392,14 +392,14 @@ wheels = [
 
 [[package]]
 name = "memoranexus-embed"
-version = "1.0.0"
-source = { url = "https://github.com/CalmBuilder/MemoraNexus/releases/download/v1.0.0/memoranexus_embed-1.0.0-py3-none-any.whl" }
+version = "1.2.0"
+source = { url = "https://github.com/CalmBuilder/MemoraNexus/releases/download/v1.2.0/memoranexus_embed-1.2.0-py3-none-any.whl" }
 dependencies = [
     { name = "aiohttp" },
     { name = "rich" },
 ]
 wheels = [
-    { url = "https://github.com/CalmBuilder/MemoraNexus/releases/download/v1.0.0/memoranexus_embed-1.0.0-py3-none-any.whl", hash = "sha256:ec4114662739546179250d5caff9e457ba5d3457f6f1213c75a85c60203f0f82" },
+    { url = "https://github.com/CalmBuilder/MemoraNexus/releases/download/v1.2.0/memoranexus_embed-1.2.0-py3-none-any.whl", hash = "sha256:d4d1acfbbdf8805a9bf69ccb44ba0196b4b321bdb12aa7156f00bda8bd0ea5b9" },
 ]
 
 [package.metadata]
@@ -410,8 +410,8 @@ requires-dist = [
 
 [[package]]
 name = "memoranexus-sdk"
-version = "1.0.0"
-source = { url = "https://github.com/CalmBuilder/MemoraNexus/releases/download/v1.0.0/memoranexus_sdk-1.0.0-py3-none-any.whl" }
+version = "1.2.0"
+source = { url = "https://github.com/CalmBuilder/MemoraNexus/releases/download/v1.2.0/memoranexus_sdk-1.2.0-py3-none-any.whl" }
 dependencies = [
     { name = "aiohttp" },
     { name = "aiohttp-retry" },
@@ -422,7 +422,7 @@ dependencies = [
     { name = "yarl" },
 ]
 wheels = [
-    { url = "https://github.com/CalmBuilder/MemoraNexus/releases/download/v1.0.0/memoranexus_sdk-1.0.0-py3-none-any.whl", hash = "sha256:e496522ccdf2ba94616b2e44e2100f67459f4c1df97dada89f3b2b9e30359df1" },
+    { url = "https://github.com/CalmBuilder/MemoraNexus/releases/download/v1.2.0/memoranexus_sdk-1.2.0-py3-none-any.whl", hash = "sha256:e75e8a1df35a9b7b6356c5847beb25fae39c29d523dc2c1026d9b6bfd8b1be3f" },
 ]
 
 [package.metadata]

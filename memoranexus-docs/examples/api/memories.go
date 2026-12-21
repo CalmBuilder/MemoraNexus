@@ -128,6 +128,19 @@ func main() {
 				State: *memoranexus.NewNullableString(memoranexus.PtrString("valid")),
 			}).Execute()
 		// [/docs:restore-memory]
+
+		// [docs:invalidate-memories]
+		// Retire many facts in one call (up to 1000 ids). Each id gets a status:
+		// invalidated, already_invalidated, not_found or not_curatable.
+		result, _, _ := client.MemoryAPI.InvalidateMemories(ctx, memBankID).
+			InvalidateMemoriesRequest(memoranexus.InvalidateMemoriesRequest{
+				MemoryIds: []string{memoryID},
+				Reason:    *memoranexus.NewNullableString(memoranexus.PtrString("duplicate")),
+			}).Execute()
+		for _, item := range result.GetResults() {
+			fmt.Println(item.GetMemoryId(), item.GetStatus())
+		}
+		// [/docs:invalidate-memories]
 	}
 
 	// An observation (derived) exposes how it evolved as sources arrived.

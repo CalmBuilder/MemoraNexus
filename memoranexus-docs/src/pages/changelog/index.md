@@ -5,6 +5,13 @@ description: Releases of the MemoraNexus project.
 
 # Changelog
 
+## [v1.3.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.3.0)
+
+- Added bulk memory invalidation and fixed the archive cascade for existing PostgreSQL tenants.
+- Added experimental task-based conversation chunking and resumable retain sub-batches.
+- Improved session checks, per-session feedback, traces and retention.
+- Added Entra ID authentication and improved coding-agent and Hermes session write-back.
+
 ## [v1.2.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.2.0)
 
 - Improved session checks with a client-supplied question and traces for checks that sent no suggestion.

@@ -225,3 +225,22 @@ Retain 中显式提供的实体也支持[同名选项](./retain#resolve_entities
 ### 清理重复记忆 {#a-pruning-workflow}
 
 可先通过 `memories/list` 分页查看活动事实，逐条核对后只停用确认的目标。依赖它的观察结果及其历史可能被删除；请验证后续状态和后台任务。
+
+## 批量失效 {#invalidate-many-memories-at-once}
+
+`POST /v1/default/banks/{bank_id}/memories/invalidate` 一次接受最多 1000 个 ID 和可选的原因。已失效的事实进入归档，不再参与召回。可以用单条接口恢复。结果按请求顺序返回，重复 ID 只处理一次，格式错误会拒绝整个请求。
+
+<Tabs>
+<TabItem value="python" label="Python">
+<CodeSnippet code={memoriesPy} section="invalidate-memories" language="python" />
+</TabItem>
+<TabItem value="node" label="Node.js">
+<CodeSnippet code={memoriesMjs} section="invalidate-memories" language="javascript" />
+</TabItem>
+<TabItem value="cli" label="CLI">
+<CodeSnippet code={memoriesSh} section="invalidate-memories" language="bash" />
+</TabItem>
+<TabItem value="go" label="Go">
+<CodeSnippet code={memoriesGo} section="invalidate-memories" language="go" />
+</TabItem>
+</Tabs>

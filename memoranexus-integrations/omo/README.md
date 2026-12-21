@@ -2,6 +2,10 @@
 
 The repository contains hook scripts intended for [oh-my-openagent](https://github.com/code-yeongyu/oh-my-openagent). Installation, host event compatibility and the complete workflow with a real OMO client have not been verified by this project. Use a MemoraNexus server you operate; no managed cloud or public registry is configured.
 
+> **Native `omo` CLI (oh-my-openagent 5.x)?** This integration targets the OpenCode-plugin edition
+> (hooks in `~/.omo/hooks`, MCP env in `~/.config/opencode`). The native `omo` CLI does not read those
+> files: use `npx @memoranexus/coding-agents install omo` instead.
+
 ## Setup
 
 Inspect `hooks/hooks.json`, the scripts and the hook mechanism of the OMO version you actually use before making changes. The manifest expects `PLUGIN_ROOT` to contain `scripts/`, but this project has not verified that the host supplies it. The old copy commands could create a nested `scripts/scripts/` directory; they were removed rather than presented as a working installer. Back up existing host and user configuration first.

@@ -17,6 +17,7 @@ The snippets use variables set up elsewhere; they are not complete programs. Edi
 | `POST` | `/v1/default/banks/{bank}/memories/get` | Fetch several memory units by ID |
 | `GET` | `/v1/default/banks/{bank}/memories/{id}/history` | Refresh history of a derived observation |
 | `PATCH` | `/v1/default/banks/{bank}/memories/{id}` | Curate: edit / invalidate / restore |
+| `POST` | `/v1/default/banks/{bank}/memories/invalidate` | Invalidate many memory units in one call |
 | `DELETE` | `/v1/default/banks/{bank}/memories/{id}/observations` | Clear a memory's derived observations |
 
 This DELETE can remove an entire observation and its recorded history even when it has other source facts; those remaining sources can be queued for rebuilding. Auto-consolidation must be enabled for the current implementation to submit a consolidation job. The underlying source fact is not deleted.
@@ -454,6 +455,64 @@ client.MemoryAPI.UpdateMemory(ctx, memBankID, memoryID).
 ```
 
 In the current PostgreSQL implementation, invalidation moves the row from `memory_units` into a separate archive. Other stores and historical versions may implement the state transition differently.
+
+### Invalidate many memories at once
+
+A cleanup tool often retires a whole batch. `POST /memories/invalidate` takes up to 1000 ids and an optional `reason`, and invalidates each one exactly as above, but in one transaction: consolidation and graph maintenance are queued once for the batch instead of once per memory. Every id gets its own status — `invalidated`, `already_invalidated` (its recorded reason is left unchanged), `not_found`, or `not_curatable` (an observation) — so an unknown id does not stop the rest. Restore stays one memory at a time.
+
+### Python
+
+```python
+# Retire many facts in one call (up to 1000 ids). Each id gets a status:
+# invalidated, already_invalidated, not_found or not_curatable.
+result = await client.memory.invalidate_memories(
+    bank_id=BANK_ID,
+    invalidate_memories_request=InvalidateMemoriesRequest(
+        memory_ids=[memory_id],
+        reason="duplicate",
+    ),
+)
+for item in result.results:
+    print(item.memory_id, item.status)
+```
+
+### Node.js
+
+```javascript
+// Retire many facts in one call (up to 1000 ids). Each id gets a status:
+// invalidated, already_invalidated, not_found or not_curatable.
+const bulk = await fetch(`${MEMORANEXUS_URL}/v1/default/banks/${BANK_ID}/memories/invalidate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ memory_ids: [memoryId], reason: 'duplicate' }),
+}).then(r => r.json());
+for (const { memory_id, status } of bulk.results) console.log(memory_id, status);
+```
+
+### CLI
+
+```bash
+# Retire many facts in one call (up to 1000 ids). Each id gets a status:
+# invalidated, already_invalidated, not_found or not_curatable.
+curl -s -X POST "$MEMORANEXUS_URL/v1/default/banks/$BANK_ID/memories/invalidate" \
+  -H "Content-Type: application/json" \
+  -d "{\"memory_ids\": [\"$MEMORY_ID\"], \"reason\": \"duplicate\"}"
+```
+
+### Go
+
+```go
+// Retire many facts in one call (up to 1000 ids). Each id gets a status:
+// invalidated, already_invalidated, not_found or not_curatable.
+result, _, _ := client.MemoryAPI.InvalidateMemories(ctx, memBankID).
+	InvalidateMemoriesRequest(memoranexus.InvalidateMemoriesRequest{
+		MemoryIds: []string{memoryID},
+		Reason:    *memoranexus.NewNullableString(memoranexus.PtrString("duplicate")),
+	}).Execute()
+for _, item := range result.GetResults() {
+	fmt.Println(item.GetMemoryId(), item.GetStatus())
+}
+```
 
 > **📝 Documents are the source of truth**
 >

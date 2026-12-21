@@ -976,6 +976,7 @@ ENV_RETAIN_CHUNK_CONTEXT_TOKENS = "MEMORANEXUS_API_RETAIN_CHUNK_CONTEXT_TOKENS"
 ENV_RETAIN_EXTRACT_CAUSAL_LINKS = "MEMORANEXUS_API_RETAIN_EXTRACT_CAUSAL_LINKS"
 ENV_RETAIN_OPTIONAL_FACT_DIMENSIONS = "MEMORANEXUS_API_RETAIN_OPTIONAL_FACT_DIMENSIONS"
 ENV_RETAIN_EXTRACTION_MODE = "MEMORANEXUS_API_RETAIN_EXTRACTION_MODE"
+ENV_RETAIN_CHUNKING = "MEMORANEXUS_API_RETAIN_CHUNKING"
 ENV_RETAIN_MISSION = "MEMORANEXUS_API_RETAIN_MISSION"
 ENV_RETAIN_CUSTOM_INSTRUCTIONS = "MEMORANEXUS_API_RETAIN_CUSTOM_INSTRUCTIONS"
 ENV_RETAIN_DEFAULT_STRATEGY = "MEMORANEXUS_API_RETAIN_DEFAULT_STRATEGY"
@@ -2130,6 +2131,11 @@ DEFAULT_RETAIN_EXTRACT_CAUSAL_LINKS = True  # Extract causal links between facts
 DEFAULT_RETAIN_OPTIONAL_FACT_DIMENSIONS = False
 DEFAULT_RETAIN_EXTRACTION_MODE = "concise"  # Extraction mode: "concise", "verbose", or "custom"
 RETAIN_EXTRACTION_MODES = ("concise", "verbose", "custom", "verbatim", "chunks")  # Allowed extraction modes
+# How retain cuts a document before extraction (experimental). "fixed": every retain_chunk_size characters.
+# "scan": a conversation is cut where one topic (task, subject) ends and the next begins, from a one-line-per-turn
+# outline, and each piece is extracted whole (engine/retain/scan.py); other text is cut as "fixed".
+RETAIN_CHUNKING_MODES = ("fixed", "scan")
+DEFAULT_RETAIN_CHUNKING = "fixed"
 DEFAULT_RETAIN_MISSION = None  # Declarative spec of what to retain (injected into any extraction mode)
 DEFAULT_RETAIN_CUSTOM_INSTRUCTIONS = None  # Custom extraction guidelines (only used when mode="custom")
 DEFAULT_RETAIN_DEFAULT_STRATEGY = None  # Default strategy name (None = no strategy override)
@@ -2937,6 +2943,13 @@ def _parse_optional_choice(name: str, raw: str | None, allowed: frozenset[str]) 
         values = ", ".join(sorted(allowed))
         raise ValueError(f"{name} must be one of {values}, got {raw!r}")
     return normalized
+
+
+def _validate_retain_chunking(chunking: str) -> str:
+    chunking = chunking.lower().strip()
+    if chunking not in RETAIN_CHUNKING_MODES:
+        raise ValueError(f"Invalid retain chunking '{chunking}', must be one of {RETAIN_CHUNKING_MODES}")
+    return chunking
 
 
 def _validate_extraction_mode(mode: str) -> str:
@@ -4256,6 +4269,7 @@ class MemoraNexusConfig:
     retain_extract_causal_links: bool
     retain_optional_fact_dimensions: bool
     retain_extraction_mode: str
+    retain_chunking: str
     retain_mission: str | None
     retain_custom_instructions: str | None
     retain_default_strategy: str | None
@@ -4827,6 +4841,7 @@ class MemoraNexusConfig:
         "retain_chunk_size",
         "retain_structured_chunk_size",
         "retain_extraction_mode",
+        "retain_chunking",
         "retain_mission",
         "retain_custom_instructions",
         "retain_default_strategy",
@@ -6195,6 +6210,7 @@ class MemoraNexusConfig:
             retain_extraction_mode=_validate_extraction_mode(
                 os.getenv(ENV_RETAIN_EXTRACTION_MODE, DEFAULT_RETAIN_EXTRACTION_MODE)
             ),
+            retain_chunking=_validate_retain_chunking(os.getenv(ENV_RETAIN_CHUNKING, DEFAULT_RETAIN_CHUNKING)),
             retain_mission=os.getenv(ENV_RETAIN_MISSION) or DEFAULT_RETAIN_MISSION,
             retain_custom_instructions=os.getenv(ENV_RETAIN_CUSTOM_INSTRUCTIONS) or DEFAULT_RETAIN_CUSTOM_INSTRUCTIONS,
             retain_default_strategy=os.getenv(ENV_RETAIN_DEFAULT_STRATEGY) or DEFAULT_RETAIN_DEFAULT_STRATEGY,

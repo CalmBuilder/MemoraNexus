@@ -351,6 +351,15 @@ Renaming, moving and deleting pages are left to the MemoraNexus UI.
 
 ### Retain
 
+**What gets saved.** A turn is cleaned the same way whichever way it is saved (one retain per turn,
+the sessions API, or the checkpoint before Hermes compresses a conversation):
+
+- the recalled-memory block Hermes adds to a turn is never saved, so a bank's recall does not go back into it, or into another bank;
+- files and pages attached with `@file:`/`@url:` are saved as a one-line note naming them, not their content, so an attached page's first person is not read as the user's;
+- notices Hermes injects itself (a background process or delegation finishing, a runtime notice) are not saved as the user's words; the agent's reply to one is kept, and a notice nobody answered is not saved at all;
+- a tool call keeps only the web addresses among its arguments: paths and commands became facts like "User's scratch directory is ...". Tool output is never saved;
+- a turn Hermes marks as written by another agent is saved under that agent's name (`Bot` when it has none), not as the user's.
+
 | Key | Default | Description |
 |-----|---------|-------------|
 | `auto_retain` | `true` | Automatically retain conversation turns. Sub-agent (`delegate_task`) runs are never auto-retained, and kanban workers only with `retain_kanban`; their parent session keeps its own turns. |
@@ -365,8 +374,8 @@ Renaming, moving and deleting pages are left to the MemoraNexus UI.
 | `retain_source` | — | Opt-in `metadata.source` attached to retained memories (identifies the storing client, e.g. `hermes`). Empty by default — no attribution tag ships unless you set it. |
 | `retain_strategy` | — | Named retain strategy sent with every stored item (`MEMORANEXUS_RETAIN_STRATEGY`). The bank must define it under `retain_strategies`; an unknown name is ignored by the server. Empty lets the bank decide. |
 | `retain_indicator` | `true` | Show a `💭 MemoraNexus — saving to memory…` status line when a turn is saved (or that earlier saves failed, so a broken save path is not silent). Turn off for customer-facing agents. |
-| `retain_user_prefix` | `User` | Label used before user turns in auto-retained transcripts. A turn Hermes marks as written by another agent gets that agent's name as its role and label instead (`Bot` when it has none) |
-| `retain_assistant_prefix` | `Assistant` | Label used before assistant turns in auto-retained transcripts. The tools the agent called that turn go just before it, as one `Tool call: name(url, ...)` line each (only the web addresses among its arguments, output never sent), so a reply that summarises a page or video is not stored as the agent's or the user's own experience. Files and pages attached with `@file:`/`@url:` are saved as a one-line note naming them, not their content, and the recalled-memory block Hermes adds to a turn is never saved |
+| `retain_user_prefix` | `User` | Label used before user turns in auto-retained transcripts. (see [What gets saved](#retain) for a turn another agent wrote) |
+| `retain_assistant_prefix` | `Assistant` | Label used before assistant turns in auto-retained transcripts. The tools the agent called that turn go just before it, as one `Tool call: name(url, ...)` line each, so a reply that summarises a page or video is not stored as the agent's or the user's own experience |
 | `prefetch_waits_for_retain` | `true` | Before the background recall for the next turn, wait until the turn just saved can be found, so recall includes it. Runs off the reply path and adds no response time. |
 | `prefetch_retain_drain_timeout` | `10` | Most seconds that background recall waits for the save above before recalling anyway |
 
@@ -387,7 +396,7 @@ Renaming, moving and deleting pages are left to the MemoraNexus UI.
 | Key | Default | Description |
 |-----|---------|-------------|
 | `sessions_api` | `true` | Send the conversation through MemoraNexus's sessions API instead of retaining each turn. MemoraNexus saves the turns into memory itself, several at a time (every 10 messages, or once the conversation goes quiet), so a conversation costs far fewer extraction and consolidation calls than one retain per turn (with `auto_retain: false` nothing is saved). A server with sessions turned off (`MEMORANEXUS_API_ENABLE_SESSIONS=false`), or one from before them, answers 404 on the first turn, and from then on every turn is retained per turn. |
-| `thoughts` | `false` | With `sessions_api` on, the session also checks what the agent does against what memory records, and writes a note when something conflicts. The prompt goes in when a turn starts and each tool call with its result as soon as the tool returns; a note reaches the agent on the next tool result (or before the next turn), never delaying it, and the agent credits a note it used to you with a `From MemoraNexus memory (live session)` line. Each check is a model call. |
+| `thoughts` | `false` | With `sessions_api` on, the session also checks what the agent does against what memory records, and writes a thought when something conflicts. The prompt goes in when a turn starts and each tool call with its result as soon as the tool returns; a thought reaches the agent on the next tool result (or before the next turn), never delaying it, and the agent credits a thought it used to you with a `Thanks to MemoraNexus thought #N` line. Each check is a model call. |
 
 ### Integration
 
@@ -478,11 +487,11 @@ These are used **only when there is no config file at all**. Once `hermes memory
 | `MEMORANEXUS_RECALL_INDICATOR` | `false` hides the "recalled N memories" status line (`recall_indicator`) |
 | `MEMORANEXUS_RECALL_SYNC` | `true` recalls against the current message before answering (`recall_sync`) |
 | `MEMORANEXUS_SESSIONS_API` | `false` retains each turn instead of using the sessions API (`sessions_api`) |
-| `MEMORANEXUS_THOUGHTS` | `true` turns on the live session's checks and notes (`thoughts`) |
+| `MEMORANEXUS_THOUGHTS` | `true` turns on the live session's checks and thoughts (`thoughts`) |
 
 ## Client Version
 
-This plugin's current `pyproject.toml` declares `memoranexus-sdk>=0.10.1,<2` and `memoranexus-embed>=0.10.3,<2`. Its dependency sources reference project Release wheels; verify that the installed versions satisfy these constraints. A historical `memoranexus-embed` 0.10.0 issue reported
+This plugin's current `pyproject.toml` declares `memoranexus-sdk>=1.2.0,<2` and `memoranexus-embed>=1.2.0,<2`. Its dependency sources reference project Release wheels; verify that the installed versions satisfy these constraints. A historical `memoranexus-embed` 0.10.0 issue reported
 `Timeout context manager should be used inside a task`. The old update advice and the current installer have not been verified end to end; inspect the installed version and dependency source before changing a working environment.
 
 ## Hermes Gateway (Telegram, Discord, Slack)
@@ -521,7 +530,7 @@ Hermes is running in. That happens when a venv rebuild dropped the plugin member
 started before the plugin was installed: a running gateway keeps the environment it started with.
 Historical troubleshooting suggests `hermes pm repair` and `hermes gateway restart`; verify these commands and dependency sources for your Hermes version. The MemoraNexus server runs as a separate process. The embed manager prefers usable local source or installed components and does not download a missing project package by default; opt-in fallback requires `MEMORANEXUS_EMBED_ALLOW_PACKAGE_DOWNLOAD=1`; the manager does not verify the source, so check the configured or default `uvx` index yourself.
 
-**`Timeout context manager should be used inside a task`** — this was reported with historical `memoranexus-embed` 0.10.0. The current plugin requires `memoranexus-embed>=0.10.3,<2`; check the actual version and trusted dependency source before updating. The installer and upgrade path have not been verified end to end.
+**`Timeout context manager should be used inside a task`** — this was reported with historical `memoranexus-embed` 0.10.0. The current plugin requires `memoranexus-embed>=1.2.0,<2`; check the actual version and trusted dependency source before updating. The installer and upgrade path have not been verified end to end.
 
 **Local daemon not starting** — check the logs. These paths use the default Hermes home and `hermes` profile; adjust them if customized. Logs may contain sensitive information:
 

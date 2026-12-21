@@ -8,6 +8,10 @@ description: "Understand the OMO hook source, data flow and verification needed 
 
 [oh-my-openagent](https://github.com/code-yeongyu/oh-my-openagent) (OMO) is a separate project. This repository contains hook scripts intended to connect it to a self-operated MemoraNexus API, but their installation, host event compatibility and end-to-end operation with a real OMO client have not been verified here. No MemoraNexus managed cloud service is configured. The [historical changelog](/changelog/integrations/omo) does not establish current compatibility.
 
+> **Native `omo` CLI (oh-my-openagent 5.x)?** This integration targets the OpenCode-plugin edition
+> (hooks in `~/.omo/hooks`, MCP env in `~/.config/opencode`). The native `omo` CLI does not read those
+> files: use `npx @memoranexus/coding-agents install omo` instead (see [Coding Agents](/sdks/integrations/coding-agents)).
+
 ## Quick Start
 
 1. Start a MemoraNexus API you operate, and verify its address from the environment where OMO will run. A local readiness check such as `curl -fsS http://127.0.0.1:8888/health/ready` checks only the API, not the OMO integration. A remote process or container has its own `localhost`.

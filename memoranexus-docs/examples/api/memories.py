@@ -7,6 +7,7 @@ Run: python examples/api/memories.py
 # Guard is outside documentation snippets: these examples may delete fixed resources.
 import os as _docs_example_guard_os
 import sys as _docs_example_guard_sys
+
 if _docs_example_guard_os.environ.get('MEMORANEXUS_DOCS_DISPOSABLE_SERVER') != '1':
     print('Documentation examples may overwrite or delete data and files. Use a disposable server, database, and working directory; then set MEMORANEXUS_DOCS_DISPOSABLE_SERVER=1.', file=_docs_example_guard_sys.stderr)
     raise SystemExit(2)
@@ -14,6 +15,7 @@ import asyncio
 import os
 
 from memoranexus_client import MemoraNexus
+from memoranexus_client_api.models.invalidate_memories_request import InvalidateMemoriesRequest
 from memoranexus_client_api.models.update_memory_request import UpdateMemoryRequest
 
 MEMORANEXUS_URL = os.getenv("MEMORANEXUS_API_URL", "http://localhost:8888")
@@ -168,6 +170,23 @@ async def main():
         update_memory_request=UpdateMemoryRequest(state="valid"),
     )
     # [/docs:restore-memory]
+
+    await wait_for_idle(client, BANK_ID)
+
+    # [docs:invalidate-memories]
+    # Retire many facts in one call (up to 1000 ids). Each id gets a status:
+    # invalidated, already_invalidated, not_found or not_curatable.
+    result = await client.memory.invalidate_memories(
+        bank_id=BANK_ID,
+        invalidate_memories_request=InvalidateMemoriesRequest(
+            memory_ids=[memory_id],
+            reason="duplicate",
+        ),
+    )
+    for item in result.results:
+        print(item.memory_id, item.status)
+    # [/docs:invalidate-memories]
+    assert result.results[0].status == "invalidated"
 
     # =========================================================================
     # Cleanup (not shown in docs)
