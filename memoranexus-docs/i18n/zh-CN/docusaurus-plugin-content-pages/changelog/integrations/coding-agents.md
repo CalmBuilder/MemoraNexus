@@ -10,6 +10,10 @@ hide_table_of_contents: true
 
 ← [返回主更新日志](/changelog)
 
+## [0.10.1](https://github.com/CalmBuilder/MemoraNexus/tree/v1.4.0/memoranexus-integrations/coding-agents)
+
+所有适配器均可通过会话接口保存轮次，支持反思来源、标签组、实体和 Git 远端占位符。
+
 ## [0.9.1](https://github.com/CalmBuilder/MemoraNexus/tree/integrations/coding-agents/v0.9.1)
 
 [本次发布的提交记录 →](https://github.com/CalmBuilder/MemoraNexus/commits/integrations/coding-agents/v0.9.1)

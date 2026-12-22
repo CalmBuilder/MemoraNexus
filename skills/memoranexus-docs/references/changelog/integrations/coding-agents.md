@@ -10,6 +10,10 @@ For the source code, see [`memoranexus-integrations/coding-agents`](https://gith
 
 ← [Back to main changelog](../index.md)
 
+## [0.10.1](https://github.com/CalmBuilder/MemoraNexus/tree/v1.4.0/memoranexus-integrations/coding-agents)
+
+Save turns through sessions on all harnesses. Support reflect sources, tag groups, entities and Git remote placeholders.
+
 ## [0.9.1](https://github.com/CalmBuilder/MemoraNexus/tree/integrations/coding-agents/v0.9.1)
 
 [Commits in this release →](https://github.com/CalmBuilder/MemoraNexus/commits/integrations/coding-agents/v0.9.1)

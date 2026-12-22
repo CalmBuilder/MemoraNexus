@@ -347,6 +347,9 @@ elif [ -d "$PAGES_DIR/changelog" ]; then
         mkdir -p "$(dirname "$dest")"
         if [[ "$file" == *.mdx ]]; then
             convert_mdx_to_md "$file" "$dest"
+        elif [ "$rel" = "changelog/index.md" ]; then
+            # The Markdown skill has no React runtime. Keep the release dates as text.
+            sed -E '/^import ChangelogTimeline,/d; /^<ChangelogTimeline \/>$/d; s|^<Released date="([0-9-]+)" />$|\1|' "$file" > "$dest"
         else
             cp "$file" "$dest"
         fi

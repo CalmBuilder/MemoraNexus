@@ -142,7 +142,7 @@ const config: Config = {
           // src/theme/DocBreadcrumbs still renders: the original component
           // returns null on this flag, and the wrapper carries the skill banner.
           breadcrumbs: false,
-          // The current docs describe MemoraNexus 1.3.0. The numbered snapshots
+          // The current docs describe MemoraNexus 1.4.0. The numbered snapshots
           // were inherited from the upstream project and remain available as
           // historical references, not previous MemoraNexus releases.
           lastVersion: 'current',
@@ -158,7 +158,7 @@ const config: Config = {
           // Label upstream snapshots clearly in the version selector.
           versions: (() => {
             const config: Record<string, {badge: boolean; label: string}> = {
-              current: {badge: false, label: '1.3.0'},
+              current: {badge: false, label: '1.4.0'},
             };
             try {
               const versions = require('./versions.json') as string[];

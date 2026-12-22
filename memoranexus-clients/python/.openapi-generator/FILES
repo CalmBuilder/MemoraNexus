@@ -254,6 +254,7 @@ memoranexus_client_api/models/retain_request.py
 memoranexus_client_api/models/retain_response.py
 memoranexus_client_api/models/retry_operation_response.py
 memoranexus_client_api/models/run_setting_model.py
+memoranexus_client_api/models/session_activity.py
 memoranexus_client_api/models/session_append_request.py
 memoranexus_client_api/models/session_append_response.py
 memoranexus_client_api/models/session_detail.py
@@ -289,6 +290,7 @@ memoranexus_client_api/models/tag_group_or_output.py
 memoranexus_client_api/models/tag_item.py
 memoranexus_client_api/models/temporal_window.py
 memoranexus_client_api/models/text_content_block.py
+memoranexus_client_api/models/thought_count.py
 memoranexus_client_api/models/thought_feedback.py
 memoranexus_client_api/models/thought_log.py
 memoranexus_client_api/models/thought_trace.py
@@ -300,6 +302,7 @@ memoranexus_client_api/models/tool_calls_include_options.py
 memoranexus_client_api/models/tool_turn.py
 memoranexus_client_api/models/trace_memory.py
 memoranexus_client_api/models/trace_step.py
+memoranexus_client_api/models/turn_count.py
 memoranexus_client_api/models/update_directive_request.py
 memoranexus_client_api/models/update_disposition_request.py
 memoranexus_client_api/models/update_document_observation_scopes.py

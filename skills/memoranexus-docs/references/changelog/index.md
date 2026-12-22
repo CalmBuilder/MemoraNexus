@@ -3,9 +3,22 @@ title: Changelog
 description: Releases of the MemoraNexus project.
 ---
 
+
 # Changelog
 
+
+## [v1.4.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.4.0)
+
+2026-12-22
+
+- Chart session activity by time of day, set retention per bank and validate session operations through extensions.
+- In experimental scan mode, appends read new turns and the earlier context they refer to.
+- Knowledge bank ingest extensions can keep passages alone. Fixed upgrades from older schemas, Oracle session I/O and worker startup on Windows.
+- Coding agents now save through the sessions API across harnesses. Resuming a Hermes chat no longer reuses earlier message IDs.
+
 ## [v1.3.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.3.0)
+
+2026-12-21
 
 - Added bulk memory invalidation and fixed the archive cascade for existing PostgreSQL tenants.
 - Added experimental task-based conversation chunking and resumable retain sub-batches.
@@ -14,6 +27,8 @@ description: Releases of the MemoraNexus project.
 
 ## [v1.2.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.2.0)
 
+2026-12-18
+
 - Improved session checks with a client-supplied question and traces for checks that sent no suggestion.
 - Improved coding-agent session retention, authentication refresh, and page relevance filtering.
 - Bound work for supported PostgreSQL search extensions and treated percent and underscore as literal search text.
@@ -21,12 +36,16 @@ description: Releases of the MemoraNexus project.
 
 ## [v1.1.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.1.0)
 
+2026-12-17
+
 - Added live sessions with turn history, search, and optional memory-backed suggestions.
 - Improved append ordering, retry deduplication, and preservation of existing documents.
 - Added bulk document deletion, multi-ID memory lookup, and model request detail.
 - Improved scoped retrieval, page refresh, and storage-backed exports.
 
 ## [v1.0.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.0.0)
+
+2026-12-08
 
 The first release of MemoraNexus, an enterprise unified memory engine.
 

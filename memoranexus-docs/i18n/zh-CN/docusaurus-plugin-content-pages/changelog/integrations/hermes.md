@@ -10,6 +10,10 @@ hide_table_of_contents: true
 
 ← [返回主更新日志](/changelog)
 
+## [2.1.1](https://github.com/CalmBuilder/MemoraNexus/tree/v1.4.0/memoranexus-integrations/hermes)
+
+恢复聊天后为新增轮次分配独立编号。
+
 ## [2.0.0](https://github.com/CalmBuilder/MemoraNexus/tree/integrations/hermes/v2.0.0)
 
 [本版本中的提交记录 →](https://github.com/CalmBuilder/MemoraNexus/commits/integrations/hermes/v2.0.0)

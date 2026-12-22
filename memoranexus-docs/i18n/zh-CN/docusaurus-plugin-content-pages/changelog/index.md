@@ -3,9 +3,24 @@ title: 更新日志
 description: MemoraNexus 项目版本记录。
 ---
 
+import ChangelogTimeline, {Released} from '@site/src/components/ChangelogTimeline';
+
 # 更新日志
 
+<ChangelogTimeline />
+
+## [v1.4.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.4.0)
+
+<Released date="2026-12-22" />
+
+- 会话页新增每日活动图，按时段查看提问和建议。可按记忆库设置会话保留天数，并通过扩展校验会话操作。
+- 实验性 scan 模式追加对话时，只读取新增轮次及相关上文。
+- 知识库导入扩展可只保留段落。修复旧数据库升级时缺表、Oracle 会话读写及 Windows 后台任务启动问题。
+- 编码代理统一通过会话接口写回对话，修复 Hermes 恢复聊天时复用旧消息编号的问题。
+
 ## [v1.3.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.3.0)
+
+<Released date="2026-12-21" />
 
 - 支持批量让记忆失效，为已有 PostgreSQL 租户补齐归档记录的级联清理。
 - 新增按任务切分对话的实验选项，文档重处理可从已提交的批次续跑。
@@ -14,6 +29,8 @@ description: MemoraNexus 项目版本记录。
 
 ## [v1.2.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.2.0)
 
+<Released date="2026-12-18" />
+
 - 实时会话支持自定义检查问题，并保留未发出提示的检查记录。
 - 改进编码代理的会话保存、认证刷新和页面检索过滤。
 - 限制 PostgreSQL 检索扩展的扫描开销，按字面搜索百分号和下划线。
@@ -21,12 +38,16 @@ description: MemoraNexus 项目版本记录。
 
 ## [v1.1.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.1.0)
 
+<Released date="2026-12-17" />
+
 - 新增实时会话、轮次回读、搜索和可选的记忆提示。
 - 改进追加顺序、重试去重和已有文档保留。
 - 新增批量删除文档、按 ID 批量读取记忆和模型请求详情。
 - 改进范围检索、页面刷新和对象存储导出。
 
 ## [v1.0.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.0.0)
+
+<Released date="2026-12-08" />
 
 MemoraNexus 企业级统一智能记忆引擎的首个版本。
 

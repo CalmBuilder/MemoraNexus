@@ -10,6 +10,10 @@ For the source code, see [`memoranexus-integrations/hermes`](https://github.com/
 
 ← [Back to main changelog](/changelog)
 
+## [2.1.1](https://github.com/CalmBuilder/MemoraNexus/tree/v1.4.0/memoranexus-integrations/hermes)
+
+Keep distinct turn IDs when resuming a chat.
+
 ## [2.0.0](https://github.com/CalmBuilder/MemoraNexus/tree/integrations/hermes/v2.0.0)
 
 [Commits in this release →](https://github.com/CalmBuilder/MemoraNexus/commits/integrations/hermes/v2.0.0)

@@ -46,6 +46,7 @@ memoranexus-sdk = { path = "../memoranexus-clients/python", editable = true }
 # in the same shell is a coin flip.
 run-amb = "memoranexus_system_evals.amb:main"
 eval-table = "memoranexus_system_evals.table:main"
+append-turns = "memoranexus_system_evals.append_turns:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["memoranexus_system_evals"]
