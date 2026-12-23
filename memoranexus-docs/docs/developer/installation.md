@@ -137,6 +137,8 @@ Set `MEMORANEXUS_API_WORKER_ID` to a stable value (e.g., `-e MEMORANEXUS_API_WOR
 
 ### Locally built images
 
+Slim installations need PyAV to ingest audio, video and HEIC files into [knowledge banks](./knowledge-banks).
+
 No MemoraNexus image has been published. Build the relevant Dockerfile locally, or set `MEMORANEXUS_IMAGE` to an image that you have built and control. Size and model availability depend on that build.
 
 ## Helm / Kubernetes

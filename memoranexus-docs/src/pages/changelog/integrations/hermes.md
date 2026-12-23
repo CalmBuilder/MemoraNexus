@@ -10,6 +10,10 @@ For the source code, see [`memoranexus-integrations/hermes`](https://github.com/
 
 ← [Back to main changelog](/changelog)
 
+## [2.1.3](https://github.com/CalmBuilder/MemoraNexus/tree/v1.4.1/memoranexus-integrations/hermes)
+
+- Hermes now isolates concurrent chats, connects to the embedded service port and writes to additional banks. Tool output is opt-in and authentication stays on the original host.
+
 ## [2.1.1](https://github.com/CalmBuilder/MemoraNexus/tree/v1.4.0/memoranexus-integrations/hermes)
 
 Keep distinct turn IDs when resuming a chat.

@@ -9,6 +9,15 @@ import ChangelogTimeline, {Released} from '@site/src/components/ChangelogTimelin
 
 <ChangelogTimeline />
 
+## [v1.4.1](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.4.1)
+
+<Released date="2026-12-23" />
+
+- 修复会话保留期清理任务因读取默认配置失败而中断的问题。升级前请检查每个记忆库的保留天数。
+- 超长内容未指定文档编号时，分批写入和重试仍归入同一文档。已通过配置校验的实体标签名可正常写入。
+- 知识库重排跳过没有可读内容的结果，缺少 PyAV 时给出明确提示并停止无效重试。
+- Hermes 改进会话隔离、嵌入服务端口选择和多库写入。默认不发送工具输出，跨主机重定向时保护认证信息。
+
 ## [v1.4.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.4.0)
 
 <Released date="2026-12-22" />

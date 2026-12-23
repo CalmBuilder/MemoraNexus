@@ -10,6 +10,10 @@ hide_table_of_contents: true
 
 ← [返回主更新日志](/changelog)
 
+## [2.1.3](https://github.com/CalmBuilder/MemoraNexus/tree/v1.4.1/memoranexus-integrations/hermes)
+
+- Hermes 改进会话隔离、嵌入服务端口选择和多库写入。默认不发送工具输出，跨主机重定向时保护认证信息。
+
 ## [2.1.1](https://github.com/CalmBuilder/MemoraNexus/tree/v1.4.0/memoranexus-integrations/hermes)
 
 恢复聊天后为新增轮次分配独立编号。

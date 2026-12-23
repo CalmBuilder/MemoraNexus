@@ -9,10 +9,13 @@ from __future__ import annotations
 import json
 import re
 import threading
+import urllib.request
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
+
+import memoranexus_hermes as plugin
 
 
 class _Sessions:
@@ -250,6 +253,43 @@ def test_tool_calls_stream_mid_turn_and_thoughts_ride_on_the_result_without_wait
     assert "tool_calls" not in turn["messages"][1] and turn["acked_thought"] == 3
 
 
+def test_local_embedded_sends_the_session_to_the_daemons_own_port(provider, server):
+    """The embedded daemon runs on a port of its own; the session must not go to the default api_url (#7748)."""
+    instance, fake = provider({"sessions_api": True, "bank_id": "team"})
+    instance._mode, instance._embedded_url, instance._api_url = "local_embedded", server.url, "http://127.0.0.1:9"
+    instance.sync_turn("hello", "hi")
+    instance.shutdown()
+    assert len(server.bodies) == 1 and fake.retains == []
+
+
+def test_the_tool_result_hook_reaches_only_the_chat_the_call_came_from(provider, server, monkeypatch):
+    """Two chats in one gateway share Hermes' one hook: a call and its thoughts stay in their own chat (#7790)."""
+    # Only this test's two chats: providers other tests left mid-turn would also claim unnamed calls.
+    monkeypatch.setattr(plugin, "_live_providers", plugin.weakref.WeakSet())
+    config = {"sessions_api": True, "thoughts": True, "api_url": server.url, "bank_id": "team"}
+    a, _ = provider(config, session_id="s-a")
+    b, _ = provider(config, session_id="s-b")
+    a.on_turn_start(1, "A's question")
+    server.thoughts = [{"seq": 1, "text": "For A only.", "source": {}}]
+    # B's call while only A's turn runs: nobody takes it, and A's thought does not land on B's result.
+    assert plugin._on_tool_result("terminal", {}, "b-out", tool_call_id="b1", session_id="s-b") is None
+    assert not any("b1" in m["id"] for body in server.bodies for m in body["messages"])
+
+    b.on_turn_start(1, "B's question")
+    out = plugin._on_tool_result("terminal", {}, "a-out", tool_call_id="a1", session_id="s-a")
+    assert out.startswith("a-out") and "For A only." in out
+    assert server.bodies[-1]["path"].endswith("/sessions/s-a")
+    # An older Hermes names no session: with two turns running, the call goes nowhere.
+    calls = len(server.bodies)
+    assert plugin._on_tool_result("terminal", {}, "x", tool_call_id="x1") is None
+    assert len(server.bodies) == calls
+    # A chat that shut down mid-turn claims nothing more: the next unnamed call is B's alone.
+    a.shutdown()
+    plugin._on_tool_result("terminal", {}, "b-out", tool_call_id="b2")
+    assert server.bodies[-1]["path"].endswith("/sessions/s-b")
+    b.shutdown()
+
+
 def test_with_auto_retain_off_the_session_only_checks(provider, server):
     instance, _ = provider(
         {"sessions_api": True, "thoughts": True, "auto_retain": False, "api_url": server.url, "bank_id": "team"}
@@ -336,3 +376,61 @@ def test_live_sends_are_cleaned_too(provider, server):
     prompt, call = server.bodies[0]["messages"][0], server.bodies[1]["messages"][0]
     assert prompt["content"] == "what next?"
     assert json.loads(call["tool_calls"][0]["function"]["arguments"]) == {}
+
+
+_TOOL_TURN = [
+    {"role": "user", "content": "What is in .env?"},
+    {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [{"id": "c1", "type": "function", "function": {"name": "read_file", "arguments": "{}"}}],
+    },
+    {"role": "tool", "tool_call_id": "c1", "content": "API_KEY=sk-secret"},
+    {"role": "assistant", "content": "It holds one key."},
+]
+
+
+@pytest.mark.parametrize("opted_in", [False, True])
+def test_tool_output_leaves_the_machine_only_when_the_user_turns_it_on(provider, server, opted_in):
+    """The listed plugin never sent tool output; sessions send whole turns, so output is opt-in."""
+    config = {"sessions_api": True, "thoughts": True, "api_url": server.url, "bank_id": "team"}
+    instance, client = provider({**config, "retain_tool_outputs": opted_in})
+    instance.on_turn_start(1, "What is in .env?")
+    instance.on_tool_result("read_file", {"path": ".env"}, "API_KEY=sk-secret", tool_call_id="c2")
+    instance.sync_turn("What is in .env?", "It holds one key.", messages=_TOOL_TURN)
+    instance.on_pre_compress(_TOOL_TURN, require_checkpoint=True)
+    instance.shutdown()
+    sent = json.dumps(server.bodies) + json.dumps(client.retains)
+    # Live call, turn end and checkpoint: three copies of the output, or none.
+    assert sent.count("sk-secret") == (3 if opted_in else 0)
+    assert ("tool output not sent" in sent) is not opted_in
+
+
+def test_the_session_and_the_version_check_open_urls_without_forwarding_the_key(provider, server, monkeypatch):
+    """A redirect must not carry the API key to another host: every request goes through Hermes' opener."""
+    opened = []
+
+    def recording(req, *, timeout, **_):
+        opened.append(req.full_url)
+        return urllib.request.urlopen(req, timeout=timeout)
+
+    monkeypatch.setattr(plugin.sessions, "open_credentialed_url", recording)
+    monkeypatch.setattr(plugin, "open_credentialed_url", recording)
+    instance, _ = _session_provider(provider, server)
+    instance.sync_turn("hello", "hi")
+    instance.shutdown()
+    # The stand-in serves only the sessions POST: the probe finds no version, after opening every path.
+    with pytest.raises(plugin._VersionProbeUnreachable):
+        plugin._fetch_memoranexus_api_version(server.url, "key")
+    assert any("/sessions/" in url for url in opened) and any(url.endswith("/version") for url in opened)
+
+
+def test_extra_write_banks_still_get_every_turn_the_session_saves(provider, server):
+    """The session saves into the primary bank; additional banks get the turn as one retain each."""
+    config = {"sessions_api": True, "api_url": server.url, "bank_id": "team", "additional_banks": ["shared"]}
+    instance, client = provider(config)
+    instance.sync_turn("Fix the rounding", "Done.")
+    instance.shutdown()
+    assert len(server.bodies) == 1
+    assert [r["bank_id"] for r in client.retains] == ["shared"]
+    assert "Fix the rounding" in client.retains[0]["items"][0]["content"]

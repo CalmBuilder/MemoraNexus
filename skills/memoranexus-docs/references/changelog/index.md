@@ -7,6 +7,15 @@ description: Releases of the MemoraNexus project.
 # Changelog
 
 
+## [v1.4.1](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.4.1)
+
+2026-12-23
+
+- Fixed interrupted session cleanup when reading the server retention default. Review per-bank retention settings before upgrading.
+- Keep oversized items without an explicit ID in one document across batches and retries. Support all configured entity label keys during ingestion.
+- Skip unreadable hits during reranking and report missing PyAV without retrying the file.
+- Hermes now isolates concurrent chats, connects to the embedded service port and writes to additional banks. Tool output is opt-in and authentication stays on the original host.
+
 ## [v1.4.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.4.0)
 
 2026-12-22

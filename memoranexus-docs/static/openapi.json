@@ -10,7 +10,7 @@
       "name": "MIT",
       "url": "https://opensource.org/license/mit"
     },
-    "version": "1.4.0"
+    "version": "1.4.1"
   },
   "paths": {
     "/v1/default/knowledge-banks": {
