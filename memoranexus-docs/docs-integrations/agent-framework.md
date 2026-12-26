@@ -41,7 +41,7 @@ from memoranexus_agent_framework import MemoraNexusProvider
 agent = OpenAIChatClient().as_agent(
     name="assistant",
     instructions="You are a helpful assistant.",
-    context_providers=[MemoraNexusProvider(bank_id="user-123")],
+    context_providers=[MemoraNexusProvider(bank_id="user-123", retain_async=False)],
 )
 
 session = agent.create_session()
@@ -56,11 +56,27 @@ await agent.run("Suggest a recipe.", session=session)  # recalls the preference
 | `before_run` | Recall memories relevant to the user's message and inject them as a `## Memories` block in the agent's instructions. |
 | `after_run` | Retain the user input + agent response so future runs build on them. |
 
-Memories live in a MemoraNexus **bank** selected via `bank_id`. The hooks can be disabled independently. Bank, Recall and Retain request failures caught by the hooks are logged at debug level; other failures while constructing input or injecting context can still propagate. A normal reply alone does not prove a memory was retained or recalled; inspect the bank, documents and request logs. Recalled text is injected into agent instructions: treat memory as untrusted data, restrict who can write it, and apply your application’s authorization and prompt-injection defenses.
+Memories live in a MemoraNexus **bank** selected via `bank_id`. The hooks can be disabled independently. Bank, Recall and Retain request failures caught by the hooks are logged at debug level for bank setup and recall, and at warning level for retention; other failures while constructing input or injecting context can still propagate. A normal reply alone does not prove a memory was retained or recalled; inspect the bank, documents and request logs. Recalled text is injected into agent instructions: treat memory as untrusted data, restrict who can write it, and apply your application’s authorization and prompt-injection defenses.
+
+Automatic retention derives a stable document ID from the session ID and turn text. Replaying the same turn reuses that document. By default, `retain_async=True` queues the write. Set it to `False` for back-to-back runs that need to recall the preceding turn.
+
+## One bank per user
+
+Use an authenticated user ID that stays stable throughout the turn. Pass a function instead of a string to pick the bank on each run. It receives the `AgentSession` (or `None`) and the session state:
+
+```python
+MemoraNexusProvider(bank_id=lambda session, state: f"user-{state['user_id']}")
+```
+
+Add `session_tag=True` to tag retained memories `session:<session_id>`, which you can filter on with `recall_tags`.
+
+## Memory tools
+
+Set `enable_tools=True` to give the agent `memoranexus_retain`, `memoranexus_recall` and `memoranexus_reflect` tools, bound to the run's bank. They work alongside automatic recall and retain. If a tool call fails (server unreachable, reflect timeout), the run keeps going: the model gets an `Error: Function failed.` result and Agent Framework logs the exception.
 
 ## Configuration
 
-`MemoraNexusProvider(bank_id, ...)` accepts `memoranexus_api_url`, `api_key`, `budget` (low/mid/high), `max_tokens`, `tags`, `recall_tags`, `mission`, `auto_recall`, `auto_retain`, and more. Process-wide defaults can be set with `configure(...)`. With `mission` set, the first operation may create or update the bank; the provider marks initialization complete even if that attempt fails, so the same instance will not retry automatically. Check logs and the target bank before retrying.
+`MemoraNexusProvider(bank_id, ...)` accepts `memoranexus_api_url`, `api_key`, `budget` (low/mid/high), `max_tokens`, `tags`, `recall_tags`, `mission`, `auto_recall`, `auto_retain`, and more. Process-wide defaults can be set with `configure(...)`. With `mission` set, the first operation may create or update the bank; the provider marks initialization complete even if that attempt fails, so the same instance will not retry that bank automatically. Check logs and the target bank before retrying.
 
 :::warning Endpoint and credentials
 Unless a prebuilt client is passed, the URL comes from the explicit argument, `configure(...)`, or `http://localhost:8888`; this integration does not read `MEMORANEXUS_API_URL`. The current resolver chooses URL and API key separately: an explicit new URL may still use a key from global configuration or the `MEMORANEXUS_API_KEY` environment variable. Confirm that the key belongs to that server. To control credentials explicitly, construct a client and pass it as `client=`. Default tag matching may include untagged memories; filtering is not authorization.

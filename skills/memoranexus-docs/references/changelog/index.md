@@ -7,6 +7,14 @@ description: Releases of the MemoraNexus project.
 # Changelog
 
 
+## [v1.5.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.5.0)
+
+2026-12-26
+
+- Operation validators can control bank deletion, bank-wide reads and access to operation payloads separately. Follow-on writes respect the caller’s tag scope.
+- Microsoft Agent Framework integration 0.2.0. Select a bank per run. Automatic retention derives a stable document ID from the session and content. Enable asynchronous retention, session tags and explicit retain, recall and reflect tools as needed.
+- Updated document parsing, control center and coding assistant dependencies.
+
 ## [v1.4.1](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.4.1)
 
 2026-12-23

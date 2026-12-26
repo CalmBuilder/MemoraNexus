@@ -408,6 +408,24 @@ class MyValidator(OperationValidatorExtension):
 
 对于已进入操作计时的验证，拒绝可计入 `memoranexus.operation.total` 的 `success="rejected"`；`precheck` 在操作计时前拒绝时，不能保证这项计数会增加。验证器自身抛出异常的处理取决于钩子和执行方式：同步 HTTP 一般返回 `500`，MCP 工具可能返回错误结果，后台任务则需检查最终状态。请参阅[监控](/developer/monitoring)及下文操作后钩子的说明。
 
+#### 记忆库访问检查 {#bank-access-checks}
+
+读取记忆库任务状态时，校验器检查 `GET_OPERATION_STATUS`。从 v1.5.0 起，若请求带有 `include_payload=true`，还需通过 `GET_OPERATION_PAYLOAD`。任务内容可能包含用户提交的原文。使用操作白名单的扩展升级时，请仅为需要查看原文的调用方添加这项权限。仅查询进度的请求不受影响。
+
+在 `validate_bank_write` 中，可通过 `ctx.caller_requested` 区分直接请求与后续工作。引擎在已获准的写入后自动排队整理记忆、维护图或向量索引时，此值为 `False`。
+
+#### 控制记忆库列表的显示内容 {#showing-less-in-the-bank-list}
+
+`bank_list_scope` 决定可列出的记忆库。返回每页结果前，`present_bank_list(ctx)` 可隐藏使命、统计等字段，保留原有条目和顺序。此钩子不处理知识库列表。
+
+#### 反思时排除心智模型 {#reflecting-without-mental-models}
+
+若心智模型可能包含调用方无权读取的内容，`validate_reflect` 可返回 `ValidationResult.accept_with(exclude_mental_models=True)`，排除心智模型和基于它们的知识页面。校验器不能取消请求方已指定的排除条件。
+
+#### 删库后清理 {#bank-deletion-hook}
+
+删除记忆库或知识库后，`on_bank_delete_complete(result)` 可清理扩展维护的外部状态。清空记忆并保留库时不会调用。清理失败会记录日志，删除仍成功。对已不存在的库重复删除会再次调用，请确保清理可重复执行。
+
 #### 记忆整理操作钩子 {#memory-curation-hooks}
 
 对记忆进行人工整理（`PATCH /v1/default/banks/{bank_id}/memories/{memory_id}`：编辑、失效或恢复）时，除了先执行的 `validate_bank_write` 访问检查，还有一对专用钩子：
@@ -499,7 +517,9 @@ class TeamScopes(OperationValidatorExtension):
         return [f"user:{user}", "kind:rule"] if user == "kate" else [f"user:{user}"]
 ```
 
-调用方写入或修改的任何对象，其每个标签都必须匹配其中一个模式，否则写入以 `403` 拒绝；如果调用方连对象都不能读取，仍返回 `404`。无标签对象属于所有人，因此写入受限的调用方不能创建或修改无标签对象。覆盖范围包括：
+写入范围中的 `!` 表示排除，优先于允许规则。例如 `["project:*", "!project:legal"]` 允许项目标签，但禁止修改带有 `project:legal` 的对象。只有排除规则时，其他标签和无标签对象都可写，整库操作仍受限。
+
+存在允许模式时，调用方写入或修改的任何对象，其每个标签都必须匹配其中一个允许模式，否则写入以 `403` 拒绝；如果调用方连对象都不能读取，仍返回 `404`。无标签对象属于所有人，因此写入受限的调用方不能创建或修改无标签对象。覆盖范围包括：
 
 - **retain**（文本和文件）：各条目的标签、批次 `document_tags`，以及 retain 策略中 [实体标签](./api/memory-banks#entity-labels)设置 `tag: true` 后可能添加的全部标签（每个允许值为 `key:value`，开放词表为 `key:*`），还有显式 `observation_scopes`（`"shared"` 会写入无标签观察结果）。这些在提取之前检查，因此被拒绝的 retain 不会产生 LLM 调用费用。
 - **记忆和文档**：编辑、失效或清除记忆的观察结果；更新文档（包括新标签）、重新处理或删除文档。
@@ -508,7 +528,9 @@ class TeamScopes(OperationValidatorExtension):
 
 指令的读取遵循 reflect 使用指令的规则：无标签指令对所有人适用；带标签指令仅在调用方读取范围内适用。
 
-整库操作不管标签都会涉及所有记忆，因此带读取范围或写入范围的调用方均不能执行，返回 `403`：包括导出、克隆和导入，清除整库记忆或观察结果，删除记忆库，修改或重置其配置、使命或性格，以及按请求运行整理或重试失败的整理。引擎在受范围限制的调用方自己写入后排队的整理仍会执行。操作状态不会向受范围限制的调用方返回原始任务负载。没有按标签限制的读取（如统计、webhook）仍经过 `validate_bank_read` / `validate_bank_write`，这些检查只能整体允许或拒绝。
+整库操作不管标签都会涉及所有记忆，因此带读取范围或写入范围的调用方均不能执行，返回 `403`：包括导出、克隆和导入，清除整库记忆或观察结果，删除记忆库，修改或重置其配置、使命或性格，以及按请求运行整理或重试失败的整理。引擎在受范围限制的调用方自己写入后排队的整理仍会执行。操作状态不会向受范围限制的调用方返回原始任务负载。
+
+整库读取默认也会被拒绝。通过 `validate_bank_read` 后，扩展可以针对统计（`GET_BANK_STATS`）、操作列表（`LIST_OPERATIONS`）和 Webhook 设置（`LIST_WEBHOOKS`）在 `allows_bank_wide_read(ctx)` 中单独返回 `True`。操作列表可能包含文档 ID 与错误信息，但不包含任务原文。审计日志、模型请求日志和 Webhook 投递记录不能通过此钩子开放。
 
 #### 延迟执行操作 {#deferring-an-operation}
 

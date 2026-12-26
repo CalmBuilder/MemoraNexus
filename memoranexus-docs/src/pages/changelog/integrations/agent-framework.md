@@ -12,6 +12,10 @@ Current source: [`memoranexus-integrations/agent-framework`](https://github.com/
 
 ← [Back to main changelog](/changelog)
 
+## 0.2.0
+
+Select a bank per run. Automatic retention derives a stable document ID from the session and content. Enable asynchronous retention, session tags and explicit retain, recall and reflect tools as needed.
+
 ## 0.1.0
 
 **Historical feature**

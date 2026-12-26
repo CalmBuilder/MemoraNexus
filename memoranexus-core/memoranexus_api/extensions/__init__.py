@@ -44,6 +44,7 @@ from memoranexus_api.extensions.memory_defense import (
 )
 from memoranexus_api.extensions.model_call import ModelCall, ModelCallExtension, OperationRun
 from memoranexus_api.extensions.operation_validator import (
+    BankDeleteResult,
     # Bank Management operations
     BankListContext,
     BankListResult,
@@ -114,6 +115,7 @@ from memoranexus_api.models import RequestContext
 from memoranexus_api.worker.exceptions import DeferOperation
 
 __all__ = [
+    "BankDeleteResult",
     # Base
     "Extension",
     "BankScopedTable",

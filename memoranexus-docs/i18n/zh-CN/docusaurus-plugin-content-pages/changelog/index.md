@@ -9,6 +9,14 @@ import ChangelogTimeline, {Released} from '@site/src/components/ChangelogTimelin
 
 <ChangelogTimeline />
 
+## [v1.5.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.5.0)
+
+<Released date="2026-12-26" />
+
+- 操作校验器可分别管理记忆库删除、整库读取和操作内容访问。后续写入按调用者的标签范围校验。
+- Microsoft Agent Framework 集成升级至 0.2.0。每次运行可按会话选择记忆库。自动保存按会话和内容生成稳定的文档 ID，支持异步保存、会话标签和可选的写入、召回、反思工具。
+- 更新文档解析、控制中心和编程助手的依赖。
+
 ## [v1.4.1](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.4.1)
 
 <Released date="2026-12-23" />

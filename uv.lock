@@ -1714,7 +1714,7 @@ wheels = [
 
 [[package]]
 name = "memoranexus-all"
-version = "1.4.1"
+version = "1.5.0"
 source = { editable = "memoranexus-all" }
 dependencies = [
     { name = "memoranexus-core", extra = ["all"] },
@@ -1744,7 +1744,7 @@ provides-extras = ["local-llm", "test"]
 
 [[package]]
 name = "memoranexus-all-slim"
-version = "1.4.1"
+version = "1.5.0"
 source = { editable = "memoranexus-all-slim" }
 dependencies = [
     { name = "memoranexus-core" },
@@ -1770,7 +1770,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "memoranexus-api"
-version = "1.4.1"
+version = "1.5.0"
 source = { editable = "memoranexus-api" }
 dependencies = [
     { name = "memoranexus-core", extra = ["all"] },
@@ -1781,7 +1781,7 @@ requires-dist = [{ name = "memoranexus-core", extras = ["all"], editable = "memo
 
 [[package]]
 name = "memoranexus-core"
-version = "1.4.1"
+version = "1.5.0"
 source = { editable = "memoranexus-core" }
 dependencies = [
     { name = "aiohttp" },
@@ -2024,7 +2024,7 @@ dev = [
 
 [[package]]
 name = "memoranexus-sdk"
-version = "1.4.1"
+version = "1.5.0"
 source = { editable = "memoranexus-clients/python" }
 dependencies = [
     { name = "aiohttp" },
@@ -2062,7 +2062,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "memoranexus-dev"
-version = "1.4.1"
+version = "1.5.0"
 source = { editable = "memoranexus-dev" }
 dependencies = [
     { name = "memoranexus-api" },
@@ -2109,7 +2109,7 @@ dev = [
 
 [[package]]
 name = "memoranexus-embed"
-version = "1.4.1"
+version = "1.5.0"
 source = { editable = "memoranexus-embed" }
 dependencies = [
     { name = "aiohttp" },

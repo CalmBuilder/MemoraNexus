@@ -53,11 +53,21 @@ await agent.run("Suggest a recipe.", session=session)  # recalls the preference
 | `before_run` | 从本轮输入构造查询，尝试 Recall；有结果时将其加入智能体指令。 |
 | `after_run` | 从输入和响应构造对话文本，尝试通过 Retain 写入记忆库。 |
 
-两个钩子可分别通过 `auto_recall` 和 `auto_retain` 关闭。空输入可能不会触发对应操作。钩子会捕获建库、Recall 和 Retain 请求中的异常并写入调试日志，但构造输入或注入上下文等其他步骤的异常仍可能向外传播。智能体正常回复也不代表记忆一定已写入或召回，应检查目标库、文档和请求日志。召回文本会注入智能体指令：请将记忆视为不可信数据，限制写入权限，并在应用侧做好授权与提示注入防护。
+两个钩子可分别通过 `auto_recall` 和 `auto_retain` 关闭。空输入可能不会触发对应操作。建库与召回请求失败会写入调试日志，保存失败会记录警告，但构造输入或注入上下文等其他步骤的异常仍可能向外传播。智能体正常回复也不代表记忆一定已写入或召回，应检查目标库、文档和请求日志。召回文本会注入智能体指令：请将记忆视为不可信数据，限制写入权限，并在应用侧做好授权与提示注入防护。
+
+### 按用户选择记忆库 {#one-bank-per-user}
+
+`bank_id` 可以是固定库名，也可以传入函数，例如 `lambda session, state: f"user-{state['user_id']}"`。请从经过认证的会话读取用户标识，并确保同一轮内标识稳定。开启 `session_tag=True` 后，有会话 ID 的写入会带上 `session:<session_id>` 标签。访问权限仍由服务端校验。
+
+自动保存根据会话 ID 和本轮文本生成文档 ID。重复提交相同内容会复用同一份文档。默认的 `retain_async=True` 只等待服务器接收任务，内容可能要稍后才能召回。需要紧接着查询时，请使用 `retain_async=False`。
+
+### 记忆工具 {#memory-tools}
+
+设置 `enable_tools=True` 后，智能体可以调用绑定到本轮记忆库的 `memoranexus_retain`、`memoranexus_recall` 和 `memoranexus_reflect`。如只需要工具，可关闭两个自动钩子。
 
 ## 配置 {#configuration}
 
-`MemoraNexusProvider(bank_id, ...)` 支持 `client`、`memoranexus_api_url`、`api_key`、`budget`、`max_tokens`、`tags`、`recall_tags`、`mission` 等参数，也可以通过 `configure(...)` 设置进程级默认值。启用 `mission` 时，首次操作可能调用创建或更新记忆库，请先核对库 ID 和权限。即使初始化尝试失败，该提供器实例也会将其标记为已完成，不会自动重试；重试前请检查日志和目标库。
+`MemoraNexusProvider(bank_id, ...)` 支持 `client`、`memoranexus_api_url`、`api_key`、`budget`、`max_tokens`、`tags`、`recall_tags`、`mission` 等参数，也可以通过 `configure(...)` 设置进程级默认值。启用 `mission` 时，每个库的首次操作可能调用创建或更新记忆库，请先核对库 ID 和权限。即使初始化尝试失败，该提供器实例也会将其标记为已完成，不会自动重试；重试前请检查日志和目标库。
 
 :::warning 地址与凭据
 如果没有传入预先构造的客户端，地址来自显式参数、`configure(...)` 或默认的 `http://localhost:8888`；本集成不读取 `MEMORANEXUS_API_URL`。当前客户端解析逻辑会分别选择 URL 和密钥：更改 URL 时，即使未为新地址提供密钥，仍可能沿用全局配置或 `MEMORANEXUS_API_KEY` 环境变量中的密钥。请确认密钥属于目标服务；如需明确控制凭据，可自行构造客户端并通过 `client=` 传入。不要把生产密钥写入文档或示例代码。

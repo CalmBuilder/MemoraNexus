@@ -7,7 +7,7 @@ info:
     name: MIT
     url: https://opensource.org/license/mit
   title: MemoraNexus HTTP API
-  version: 1.4.1
+  version: 1.5.0
 servers:
 - url: /
 paths:
