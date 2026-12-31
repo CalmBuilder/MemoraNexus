@@ -9,6 +9,14 @@ import ChangelogTimeline, {Released} from '@site/src/components/ChangelogTimelin
 
 <ChangelogTimeline />
 
+## [v1.5.1](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.5.1)
+
+<Released date="2026-12-31" />
+
+- 减少银行卡号脱敏误报。时间戳和业务编号即使通过校验，也需匹配支持的卡号前缀和长度才会被遮盖。
+- 调整审计、图数据和模型通信的 JSON 编解码，保留二进制审计字段的占位符。
+- 后台任务启动时可通过可选的 PostgreSQL 函数筛选需要恢复的租户。未安装函数或查询失败时，仍检查所有租户。
+
 ## [v1.5.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.5.0)
 
 <Released date="2026-12-26" />

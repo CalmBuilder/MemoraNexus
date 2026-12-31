@@ -16,8 +16,8 @@ from memoranexus_system_tests.payloads import consolidation, extracted, fact
 
 pytestmark = pytest.mark.asyncio
 
-# 1202123456789019 passes the Luhn check, so the default policy redacts it.
-LUHN_ID = "1202123456789019"
+# 4202123456789013 matches both a supported prefix and the Luhn check, so the default policy redacts it.
+LUHN_ID = "4202123456789013"
 TOKEN = "ghp_" + "A" * 36
 CONTENT = f"Ad account {LUHN_ID} was linked using token {TOKEN}."
 DOCUMENT_ID = "ad-account-note"
@@ -44,3 +44,14 @@ async def test_an_unknown_pattern_name_is_rejected(client, bank_id):
     with pytest.raises(ApiException) as error:
         await client.banks.update_bank_config(bank_id, _policy(action="redact", exclude=["credit_cards"]))
     assert error.value.status == 422
+
+
+async def test_default_redaction_distinguishes_card_shaped_ids_from_timestamps(client, llm, bank_id, settled):
+    llm.on_step("extract_facts").returns(extracted(fact("An account was linked", entities=["account"])))
+    llm.on_step("consolidate").returns(consolidation())
+    await client.banks.update_bank_config(bank_id, _policy(action="redact"))
+    content = f"Account 1202123456789019 at 1798594725598 with card {LUHN_ID}."
+    await client.aretain(bank_id=bank_id, content=content, document_id=DOCUMENT_ID)
+    await settled(bank_id)
+    document = await client.documents.get_document(bank_id, DOCUMENT_ID)
+    assert document.original_text == "Account 1202123456789019 at 1798594725598 with card [REDACTED:credit_card]."

@@ -58,6 +58,16 @@ async def _truncate_body(request: web.Request) -> web.StreamResponse:
     return response
 
 
+@pytest.mark.parametrize("number", ["NaN", "Infinity", "-Infinity"])
+async def test_nonfinite_embedding_values_are_rejected(number: str) -> None:
+    async def handler(request: web.Request) -> web.Response:
+        return web.Response(text=f"[[0.1, {number}]]", content_type="application/json")
+
+    async with _tei(handler, max_retries=0) as embeddings:
+        with pytest.raises(ValueError):
+            await embeddings.encode(["text"])
+
+
 async def test_truncated_body_retries_then_succeeds() -> None:
     """A body cut short mid-transfer is an interruption, not a bad response: retry it."""
     attempts = 0

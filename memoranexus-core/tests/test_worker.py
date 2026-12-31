@@ -1079,7 +1079,8 @@ class TestWorkerPoller:
         """A retain the store sheds stays pending with its retries untouched (#6528) — until the
         store has refused it so many times it is stuck, not busy, and then it fails saying so (#6529).
         """
-        from memoranexus_api.worker import WorkerPoller, poller as poller_module
+        from memoranexus_api.worker import WorkerPoller
+        from memoranexus_api.worker import poller as poller_module
         from memoranexus_api.worker.poller import ClaimedTask
 
         monkeypatch.setattr(poller_module, "_STORE_BACKPRESSURE_MAX_DEFERS", 2)
@@ -2114,6 +2115,100 @@ class TestWorkerRecovery:
         assert parent_row["status"] == "pending"
 
 
+@pytest_asyncio.fixture
+async def recovery_tenants(pool):
+    """Two tenant schemas, each holding a task "restarted-worker" was running and a
+    stranded batch parent."""
+    schemas = [f"recovery_{uuid.uuid4().hex[:8]}" for _ in range(2)]
+    try:
+        for schema in schemas:
+            await pool.execute(f'CREATE SCHEMA "{schema}"')
+            await pool.execute(f'CREATE TABLE "{schema}".async_operations (LIKE public.async_operations INCLUDING ALL)')
+            await pool.execute(
+                f"""INSERT INTO "{schema}".async_operations
+                        (operation_id, bank_id, operation_type, status, task_payload, worker_id, claimed_at)
+                    VALUES ($1, 'b', 'test', 'processing', '{{}}'::jsonb, 'restarted-worker', now()),
+                           ($2, 'b', 'batch_retain', 'pending', NULL, NULL, NULL)""",
+                uuid.uuid4(),
+                uuid.uuid4(),
+            )
+
+        yield schemas
+    finally:
+        for schema in schemas:
+            await pool.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
+
+
+async def _recovery_statuses(pool, schema: str) -> dict[str, str]:
+    rows = await pool.fetch(f'SELECT operation_type, status FROM "{schema}".async_operations')
+    return {r["operation_type"]: r["status"] for r in rows}
+
+
+class TestRecoverySchemaDiscovery:
+    """Startup recovery visits only the schemas a deployment's routine names, and every
+    schema when there is no routine or it fails."""
+
+    UNTOUCHED = {"test": "processing", "batch_retain": "pending"}
+    RECOVERED = {"test": "pending", "batch_retain": "failed"}
+
+    @staticmethod
+    def _poller(backend, schemas):
+        from memoranexus_api.extensions.tenant import Tenant
+        from memoranexus_api.worker import WorkerPoller
+
+        tenants = MagicMock()
+        tenants.list_tenants = AsyncMock(return_value=[Tenant(schema=s) for s in schemas])
+        return WorkerPoller(
+            backend=backend, worker_id="restarted-worker", executor=AsyncMock(), tenant_extension=tenants
+        )
+
+    @pytest.mark.asyncio
+    async def test_visits_only_schemas_the_routine_names(self, pool, backend, clean_operations, recovery_tenants):
+        listed, unlisted = recovery_tenants
+        poller = self._poller(backend, ["public", listed, unlisted])
+        # 'public' keeps recovery in tests running alongside this one unaffected, and
+        # covers a routine that names the default schema. A schema that isn't a tenant
+        # (dropped since it was counted) must not be visited.
+        await pool.execute(
+            "CREATE FUNCTION public.schemas_with_unfinished_operations() RETURNS SETOF text "
+            f"LANGUAGE sql STABLE AS $$ VALUES ('public'), ('{listed}'), ('recovery_dropped') $$"
+        )
+        try:
+            assert await poller._schemas_to_recover() == [None, listed]
+            assert await poller.recover_own_tasks() == 1
+        finally:
+            await pool.execute("DROP FUNCTION IF EXISTS public.schemas_with_unfinished_operations()")
+
+        assert await _recovery_statuses(pool, listed) == self.RECOVERED
+        assert await _recovery_statuses(pool, unlisted) == self.UNTOUCHED
+
+    @pytest.mark.asyncio
+    async def test_visits_every_schema_without_the_routine(self, pool, backend, clean_operations, recovery_tenants):
+        schemas = recovery_tenants
+        poller = self._poller(backend, schemas)
+        poller._optional_routines._cache["schemas_with_unfinished_operations"] = False
+
+        assert await poller.recover_own_tasks() == 2
+        for schema in schemas:
+            assert await _recovery_statuses(pool, schema) == self.RECOVERED
+
+    @pytest.mark.asyncio
+    async def test_visits_every_schema_when_the_routine_fails(
+        self, pool, backend, clean_operations, recovery_tenants, caplog
+    ):
+        schemas = recovery_tenants
+        poller = self._poller(backend, schemas)
+
+        async def broken(conn, name):
+            raise RuntimeError("routine lookup failed")
+
+        with patch.object(poller._optional_routines, "is_installed", side_effect=broken):
+            assert await poller.recover_own_tasks() == 2
+        for schema in schemas:
+            assert await _recovery_statuses(pool, schema) == self.RECOVERED
+        assert "recovering across all 2" in caplog.text
+
+
 class TestBatchParentRecoveryCandidates:
     """Discovery removes healthy backlog work without changing locked recovery."""
 
@@ -2488,7 +2583,8 @@ class TestTaskReleaseOnStop:
         `self_exit` stops it the way a terminal write that never landed does
         (`_exit_process`); otherwise it is an ordinary signalled stop.
         """
-        from memoranexus_api.worker import WorkerPoller, poller as poller_module
+        from memoranexus_api.worker import WorkerPoller
+        from memoranexus_api.worker import poller as poller_module
 
         bank_id = f"test-worker-{uuid.uuid4().hex[:8]}"
         await _ensure_bank(pool, bank_id)

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import time
 import uuid
 from collections.abc import Awaitable, Callable, Iterator
@@ -16,7 +17,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
-import orjson
+import pydantic_core
 from pydantic import BaseModel, Field
 
 from ..engine.db_utils import acquire_with_retry
@@ -135,20 +136,32 @@ def _json_default(obj: Any) -> str:
     return str(obj)
 
 
+def _audit_value(value: Any) -> Any:
+    """Apply the same binary and non-finite number policy to both JSON encoders."""
+    if isinstance(value, dict):
+        return {_audit_value(k) if isinstance(k, bytes) else k: _audit_value(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, set, frozenset)):
+        return [_audit_value(v) for v in value]
+    if isinstance(value, (bytes, bytearray)):
+        return "<bytes>"
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    return value
+
+
 def _safe_json(data: Any) -> str | None:
     """Serialize data to JSON string, returning None on failure."""
     if data is None:
         return None
     try:
-        # A recall's audit row carries its whole response; stdlib json.dumps of it was ~3.5%
-        # of the API's busy CPU in a profile at 450 recalls/s. orjson emits the same JSON
-        # document (the column is JSON, so key order and escaping are not observable). It
-        # raises TypeError on what it cannot encode (e.g. ints wider than 64 bits), which the
-        # stdlib still handles, so that stays the fallback.
+        # The encoder treats UTF-8 bytes as text before it consults fallback.
+        # Keep binary fields out of the audit log, including in nested payloads.
+        safe = _audit_value(data)
         try:
-            return orjson.dumps(data, default=_json_default, option=orjson.OPT_NON_STR_KEYS).decode()
-        except TypeError:
-            return json.dumps(data, default=_json_default)
+            return pydantic_core.to_json(safe, fallback=_json_default, inf_nan_mode="null").decode()
+        except pydantic_core.PydanticSerializationError:
+            # The stdlib supports deeper nesting than the fast encoder.
+            return json.dumps(safe, default=_json_default, allow_nan=False)
     except Exception:
         logger.debug("Failed to serialize audit data", exc_info=True)
         return None

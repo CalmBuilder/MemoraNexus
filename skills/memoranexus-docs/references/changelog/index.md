@@ -7,6 +7,14 @@ description: Releases of the MemoraNexus project.
 # Changelog
 
 
+## [v1.5.1](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.5.1)
+
+2026-12-31
+
+- Reduce false positives when masking card numbers. Numeric IDs and timestamps must also match a supported prefix and length.
+- Update JSON handling for audit logs, graph data and model requests. Binary audit fields keep their placeholder.
+- Workers can use an optional PostgreSQL routine to narrow startup recovery to tenants with unfinished work. Missing or failed routines fall back to checking all tenants.
+
 ## [v1.5.0](https://github.com/CalmBuilder/MemoraNexus/releases/tag/v1.5.0)
 
 2026-12-26

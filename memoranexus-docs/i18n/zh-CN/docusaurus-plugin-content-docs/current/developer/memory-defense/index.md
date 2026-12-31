@@ -47,7 +47,7 @@ sidebar_position: 95
 
 ### 跳过个别规则 {#skipping-individual-patterns}
 
-部分规则可能误报，例如通过 Luhn 校验的长数字 ID 可能被识别为银行卡号。可在规则中使用 `exclude` 列出需要跳过的[规则标签](#patterns-covered)，其他规则继续执行：
+部分规则可能误报，例如前缀和长度与银行卡号相符且通过 Luhn 校验的长数字 ID 可能被识别为银行卡号。可在规则中使用 `exclude` 列出需要跳过的[规则标签](#patterns-covered)，其他规则继续执行：
 
 ```json
 { "on": "sensitive_data", "action": "redact", "exclude": ["credit_card", "ssn_us"] }
@@ -159,5 +159,5 @@ sidebar_position: 95
 
 | 标签 | 检测示例 |
 | --- | --- |
-| `credit_card` | 符合规则的 13–16 位数字，可带常见分隔符，并需通过 Luhn 校验 |
+| `credit_card` | 13–16 位数字，可用空格或连字符分隔，前缀和长度须匹配支持的卡号规则，并通过 Luhn 校验 |
 | `ssn_us` | 类似 `123-45-6789` 的美国社会保障号码格式 |

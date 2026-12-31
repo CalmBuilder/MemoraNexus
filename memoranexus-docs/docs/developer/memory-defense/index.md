@@ -45,7 +45,7 @@ Large inputs can be split into processing batches. Blocking a later batch does n
 
 ### Skipping individual patterns
 
-Some patterns can catch data you want to keep. For example, `credit_card` also matches long numeric IDs that happen to pass the card checksum. Add an `exclude` list of [pattern labels](#patterns-covered) to the rule, and those patterns are skipped while all the others still run:
+Some patterns can catch data you want to keep. For example, `credit_card` also matches long numeric IDs that match a card prefix and length and pass the card checksum. Add an `exclude` list of [pattern labels](#patterns-covered) to the rule, and those patterns are skipped while all the others still run:
 
 ```json
 { "on": "sensitive_data", "action": "redact", "exclude": ["credit_card", "ssn_us"] }
@@ -157,5 +157,5 @@ The 46 bundled pattern labels cover the categories below. They detect specific f
 
 | Label | Catches |
 |---|---|
-| `credit_card` | 13 to 16 digits with regular separators, subject to Luhn validation |
+| `credit_card` | 13 to 16 digits with optional spaces or hyphens, matching a supported card prefix and length and passing the Luhn check |
 | `ssn_us` | `123-45-6789` shape |
